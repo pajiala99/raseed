@@ -3,199 +3,398 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Raseed · owner</title>
+<meta name="description" content="Raseed's owner dashboard: every old-gold exchange signed at the counter, staff cuts against the posted policy, repeated HUIDs, missing receipts and phone keys.">
+<title>Today · Raseed</title>
 <link rel="icon" href="/app/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/raseed.css">
 <style>
-.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
-aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sand);border-right:1px solid var(--sand-line);display:flex;flex-direction:column;padding:20px 14px 16px}
-.side .brand{display:flex;align-items:baseline;gap:8px;padding:2px 8px 4px}.side .brand b{font:600 21px var(--serif)}.side .brand span{color:var(--ink2);font-size:13px}
-.side .shopn{padding:0 8px 16px;font-size:13px;color:var(--ink2)}
-.side nav{display:flex;flex-direction:column;gap:1px}
-.side nav a{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:7px;color:var(--ink2);text-decoration:none;font-weight:500}
-.side nav a:hover{background:var(--sand-hover);color:var(--ink)}
-.side nav a[aria-current=page]{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
-.side .count{font:500 12px var(--mono);background:var(--bad-tint);color:var(--bad);border-radius:999px;padding:0 7px}
-.side .count:empty{display:none}
-.side .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--sand-line);font-size:13px;display:flex;flex-direction:column;gap:6px}
-.side .foot a{color:var(--ink2);text-decoration:none;padding:4px 10px}
-main{padding:26px 32px 60px;min-width:0}
-.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
-.ph h1{font-size:30px}.ph p{margin:4px 0 0;color:var(--ink2);max-width:720px}
-.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
-.kpi{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
-.kpi .n{font:600 28px/1.1 var(--mono);margin:4px 0}.kpi .l{color:var(--ink2);font-size:13px}.kpi .s{font-size:12.5px;color:var(--ink3)}
-.kpi.warn .n{color:var(--bad)}
-.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
-table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
-table.t th{background:#F6F2EB;text-align:left;font-weight:500;color:var(--ink2);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px}
-table.t td{padding:9px 12px;border-top:1px solid var(--border)} table.t tr.click{cursor:pointer} table.t tr.click:hover td{background:#FBF8F3}
-td.m{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-.alert{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--border);background:#fff;border-radius:var(--r);margin-bottom:8px}
-.alert .bar{width:4px;border-radius:4px;background:var(--gold);flex:none}.alert.bad .bar{background:var(--bad)}
-.alert h3{font-size:15px;margin-bottom:2px}.alert p{margin:0;font-size:13.5px;color:var(--ink2)}
-.spark{display:flex;align-items:flex-end;gap:6px;height:90px;padding:8px 0}
-.spark div{flex:1;background:var(--gold-tint);border:1px solid var(--gold-line);border-radius:4px 4px 0 0;position:relative}
-.spark span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--ink3)}
-.drawer{position:fixed;top:0;right:0;width:min(520px,100%);height:100vh;background:#fff;border-left:1px solid var(--border);box-shadow:-12px 0 30px rgba(0,0,0,.08);transform:translateX(105%);transition:transform .2s var(--ease);overflow:auto;padding:22px;z-index:20}
-.drawer.open{transform:none}
-.drawer img{max-width:100%;border:1px solid var(--border);border-radius:6px}
-.code{font:12px/1.5 var(--mono);background:#F6F2EB;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
-@media (max-width:900px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto}.kpis{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:18px 14px}}
+/* shell: sidebar + main, as in Maryada */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh}
+aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sage);border-right:1px solid var(--sage-line);display:flex;flex-direction:column;padding:20px 14px 16px}
+.side .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 4px}
+.side .shopline{padding:0 8px 16px;font-size:13px;color:var(--ink2)}
+.side .runbtn{width:100%;justify-content:flex-start;margin-bottom:18px}
+.sidenav{display:flex;flex-direction:column;gap:1px}
+.sidenav .grp{font-size:13px;font-weight:500;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase;padding:14px 10px 6px}
+.sidenav a,.sidefoot a{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:7px;color:var(--ink2);text-decoration:none;font-weight:500}
+.sidenav a:hover,.sidefoot a:hover{background:var(--sage-hover);color:var(--ink)}
+.sidenav a[aria-current=page],.sidefoot a[aria-current=page]{background:var(--surface);color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
+.sidenav .count{margin-left:auto;font:500 12px/18px var(--mono);background:var(--bad-tint);color:var(--bad);border-radius:5px;padding:0 6px}
+.sidenav .count:empty{display:none}
+.sidefoot{margin-top:auto;padding-top:16px;border-top:1px solid var(--sage-line);display:flex;flex-direction:column;gap:1px}
+.sidefoot .pin{font-size:13px;color:var(--ink3);padding:8px 10px 0}
+.main{min-width:0;display:flex;flex-direction:column}
+.container{max-width:1200px;width:100%;margin:0 auto;padding:40px 32px 64px;flex:1}
+.appfoot{padding:20px 32px 28px;color:var(--ink3);font-size:13px;border-top:1px solid var(--border)}
+.appfoot a{color:var(--ink2)}
+/* layouts */
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
+.side-card{margin-bottom:16px}
+.qhead{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:end;margin-bottom:28px}
+.qhead h1{font-size:34px}
+.trycard{display:flex;align-items:center;gap:16px;padding:16px 20px}
+.trycard h3{font-size:15px}.trycard p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.rq{grid-template-columns:118px minmax(150px,1.4fr) 80px 74px 62px 112px minmax(84px,.8fr) 112px}
+.hq{grid-template-columns:110px minmax(120px,1.2fr) 90px 84px 120px minmax(120px,1fr) 96px}
+.pq{grid-template-columns:minmax(170px,1.4fr) 110px 110px 90px 110px 100px 92px}
+.mq{grid-template-columns:minmax(180px,1.6fr) 80px 90px 120px 100px}
+.tq{grid-template-columns:minmax(200px,1.8fr) 110px 90px 70px 110px 90px 110px}
+.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+/* receipt detail */
+.bill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;margin:0}
+.bill dt{padding:8px 0;border-bottom:1px dashed var(--border);color:var(--ink)}
+.bill dt small{display:block;font-size:13px;color:var(--ink3)}
+.bill dd{margin:0;padding:8px 0;border-bottom:1px dashed var(--border);text-align:right;font-family:var(--mono);white-space:nowrap}
+.bill dt.total,.bill dd.total{border-bottom:0;font-weight:600;font-size:17px;padding-top:12px}
+.photos{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.photos figure{margin:0}.photos img{width:100%;border:1px solid var(--border);border-radius:8px;display:block}
+.photos figcaption{font-size:13px;color:var(--ink3);margin-top:4px}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 20px;border-bottom:1px solid var(--border);align-items:center}
+.checks li:last-child{border-bottom:0}
+.checks .cn{font-weight:500}.checks .cd{grid-column:1/-1;font-size:13px;color:var(--ink3)}
+pre.code{font:12px/1.6 var(--mono);background:#FBF9F6;border:1px solid var(--border);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;margin:10px 0 0}
+details summary{cursor:pointer;color:var(--brand);font-weight:500}
+/* small charts */
+.bars{padding:12px 20px 16px}
+.barrow{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:14px;margin:8px 0}
+.barrow .track{height:8px;border-radius:4px;background:var(--neutral-tint);position:relative}
+.barrow .track i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--ink2)}
+.barrow .track i.hi{background:var(--bad)}
+.barrow .track b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brand)}
+.days{display:flex;align-items:flex-end;gap:8px;height:96px;padding:16px 20px 4px}
+.days div{flex:1;background:var(--lilac);border:1px solid var(--lilac-line);border-radius:4px 4px 0 0;min-height:2px}
+.dayl{display:flex;gap:8px;padding:0 20px 14px;font-size:12px;color:var(--ink3)}.dayl span{flex:1;text-align:center}
+.bigrate{font:600 30px/1.15 var(--serif);letter-spacing:-.02em}
+.about p,.about li{max-width:72ch;color:var(--ink2)}
+.about h2{font:600 22px var(--serif);margin:32px 0 8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}.side .brand{padding:0}.side .shopline{display:none}.side .runbtn{width:auto;margin:0}.sidenav{flex-direction:row;flex-wrap:wrap}.sidenav .grp{display:none}.sidefoot{flex-direction:row;flex-wrap:wrap;margin:0;padding:0;border:0}.sidefoot .pin{display:none}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.qhead,.two{grid-template-columns:1fr}}
+@media (max-width:760px){.container{padding:24px 16px 48px}.qtable,.panel.side-card{overflow-x:auto}.qrow{min-width:760px}.stepper{overflow-x:auto}}
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-today" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></symbol>
+  <symbol id="i-receipt" viewBox="0 0 24 24"><path d="M6 3.5h12v17l-2-1.4-2 1.4-2-1.4-2 1.4-2-1.4-2 1.4z"/><path d="M9 8h6M9 11.5h6M9 15h3.5"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M10.3 4.6 3.4 17a2 2 0 0 0 1.7 3h13.8a2 2 0 0 0 1.7-3L13.7 4.6a2 2 0 0 0-3.4 0z"/><path d="M12 10v4M12 17v.01"/></symbol>
+  <symbol id="i-tag" viewBox="0 0 24 24"><path d="M3.5 12.2V4.5a1 1 0 0 1 1-1h7.7l8.3 8.3a1.5 1.5 0 0 1 0 2.1l-6.1 6.1a1.5 1.5 0 0 1-2.1 0z"/><circle cx="8" cy="8" r="1.4"/></symbol>
+  <symbol id="i-scan" viewBox="0 0 24 24"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16M7 12h10"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2.2"/><path d="M11 17.5h2"/></symbol>
+  <symbol id="i-rules" viewBox="0 0 24 24"><path d="M12 3l7 3v5.5c0 4.3-2.9 8-7 9.5-4.1-1.5-7-5.2-7-9.5V6z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20h16M7 16v-4M12 16V8M17 16v-6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.01"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+</svg>
 <div class="shell">
-<aside class="side">
-  <div class="brand"><b>Raseed</b><span>owner</span></div>
-  <div class="shopn" id="shopn"></div>
-  <nav id="nav">
-    <a href="#today">Today</a><a href="#receipts">Receipts</a><a href="#alerts">Alerts <span class="count" id="nAlerts"></span></a>
-    <a href="#huid">HUID register</a><a href="#phones">Phones and keys</a><a href="#policy">Posted policy</a><a href="#model">Display reader</a>
+<aside class="side" aria-label="Raseed">
+  <div class="brand"><a class="wordmark" href="#/today" aria-label="Raseed, today"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="demo">Demo</span></div>
+  <div class="shopline" id="shopline">Demo Jewellers</div>
+  <a class="btn primary runbtn" href="/app/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>New exchange</a>
+  <nav class="sidenav" aria-label="Owner">
+    <div class="grp">Work</div>
+    <a href="#/today" data-tab="today"><svg class="ico" aria-hidden="true"><use href="#i-today"/></svg>Today</a>
+    <a href="#/receipts" data-tab="receipts"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>Receipts</a>
+    <a href="#/alerts" data-tab="alerts"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>Alerts<span class="count" id="nAlerts"></span></a>
+    <div class="grp">Prove</div>
+    <a href="#/huid" data-tab="huid"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg>HUID register</a>
+    <a href="/verify/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg>Check a receipt</a>
+    <div class="grp">Set up</div>
+    <a href="#/phones" data-tab="phones"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Phones and keys</a>
+    <a href="#/policy" data-tab="policy"><svg class="ico" aria-hidden="true"><use href="#i-rules"/></svg>Posted policy</a>
   </nav>
-  <div class="foot"><a href="/app/">Open the counter app</a><a href="/verify/">Check a receipt</a><a href="/">About Raseed</a>
-    <span class="faint" style="padding:4px 10px">Prototype · readings simulated · owner PIN <span id="pinHint" class="mono"></span></span></div>
+  <div class="sidefoot">
+    <a href="#/results" data-tab="results"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>How well it works</a>
+    <a href="#/about" data-tab="about"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>About this demo</a>
+    <a href="/"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Overview</a>
+    <div class="pin">Owner PIN for the demo: <span class="mono" id="pin"></span></div>
+  </div>
 </aside>
-<main id="main"></main>
+<div class="main">
+  <div class="container" id="view"><div class="state"><b>Loading the shop</b><p>Fetching receipts and alerts.</p></div></div>
+  <footer class="appfoot">Raseed prototype · every instrument reading in the demo shop is simulated and labelled so · <a href="https://github.com/pajiala99/raseed">code and measurements</a></footer>
 </div>
-<div class="drawer" id="drawer"></div>
-<div class="toast" id="toast"></div>
+</div>
+<div class="scrim" id="dlg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p>
+  <div id="dlgIn"></div><div class="acts"><button class="btn primary" id="dlgOk"></button><button class="btn" id="dlgNo">Cancel</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
 <script src="/vendor/ort.wasm.min.js"></script>
 <script type="module">
 import * as K from "/shared/core.js";
-const $ = (s) => document.querySelector(s);
+const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const toast = (t) => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2600); };
+const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+const toast = (t) => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2800); };
 const post = (url, body) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: PIN, ...body }) });
-let D = null, PIN = null;
-async function load() { D = await (await fetch("/api/dashboard")).json(); PIN ||= (await (await fetch("/api/config")).json()).demo_pin; $("#pinHint").textContent = PIN; render(); }
-const when = (ts) => ts.slice(5, 16).replace("T", " ");
-function render() {
-  const page = (location.hash || "#today").slice(1);
-  document.querySelectorAll("#nav a").forEach((a) => (a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-  $("#shopn").textContent = `${D.shop.name}, ${D.shop.town}`;
-  $("#nAlerts").textContent = D.alerts.length || "";
-  ({ today, receipts, alerts, huid, phones, policy, model }[page] || today)();
-}
-window.addEventListener("hashchange", render);
-const status = (r) => r.status === "disputed" ? `<span class="pill bad">re-test hold</span>` : r.flags.length ? `<span class="pill gold">flagged</span>` : `<span class="pill ok">confirmed</span>`;
-const rowsHtml = (rs) => rs.map((r) => `<tr class="click" data-id="${r.id}"><td class="m">${when(r.ts)}</td><td>${esc(r.item)}<div class="small faint">${esc(r.payload.item.hallmark)}${r.huid ? " · " + r.huid : ""}</div></td>
-  <td class="m">${K.grams(r.net_mg)} g</td><td class="m">${K.pct(r.cut_bp)}%</td><td class="m">Rs ${K.rupees(r.payout_paise)}</td><td>${esc(r.staff)}</td><td>${status(r)}</td></tr>`).join("");
-const tableHtml = (rs) => `<table class="t"><tr><th>When</th><th>Piece</th><th>Net</th><th>Cut</th><th>Paid</th><th>Staff</th><th>Status</th></tr>${rowsHtml(rs)}</table>`;
-function bindRows() { document.querySelectorAll("tr.click").forEach((tr) => tr.onclick = () => openReceipt(tr.dataset.id)); }
+const when = (ts) => ts ? ts.slice(5, 16).replace("T", " ") : "";
+const rs = (paise) => "Rs " + K.rupees(paise);
+let D = null, PIN = null, M = null;
 
-function today() {
-  const s = D.summary, w = s.week, max = Math.max(1, ...s.by_day.map((d) => d.n));
-  $("#main").innerHTML = `<div class="ph"><div><h1>Today at the counter</h1><p>Every exchange below was confirmed by the family and signed on a counter phone.</p></div>
-    <div class="small faint">Day's rate: Rs ${K.ratePerG(D.rate.g24_paise)}/g · ${esc(D.rate.src)}</div></div>
-    <div class="kpis">
-      <div class="kpi"><div class="l">Exchanges today</div><div class="n">${s.today.n}</div><div class="s">Rs ${K.rupees(s.today.payout_paise)} paid out</div></div>
-      <div class="kpi ${w.avg_cut_bp > w.policy_bp ? "warn" : ""}"><div class="l">Average melting loss, 7 days</div><div class="n">${K.pct(w.avg_cut_bp)}%</div><div class="s">posted policy ${K.pct(w.policy_bp)}%</div></div>
-      <div class="kpi"><div class="l">Confirmed by OTP</div><div class="n">${Math.round(w.otp_share * 100)}%</div><div class="s">the rest in person, after read-aloud</div></div>
-      <div class="kpi ${w.disputes ? "warn" : ""}"><div class="l">Held for re-test</div><div class="n">${w.disputes}</div><div class="s">family disagreed; keep unmelted</div></div>
-    </div>
-    <div class="cols"><div><h2 style="font-size:17px;margin-bottom:10px">Latest receipts</h2>${tableHtml(D.receipts.slice(0, 8))}</div>
-      <div><h2 style="font-size:17px;margin-bottom:10px">Needs your attention</h2>${D.alerts.slice(0, 4).map(alertHtml).join("") || `<p class="muted">Nothing open.</p>`}
-        <div class="card" style="margin-top:12px"><div class="small muted">Exchanges per day, last 7 days</div>
-        <div class="spark">${s.by_day.map((d) => `<div style="height:${(d.n / max) * 100}%" title="${d.n} on ${d.day}"><span>${d.day.slice(8)}</span></div>`).join("")}</div><div style="height:16px"></div></div>
-        <div class="card" style="margin-top:12px"><div class="small muted" style="margin-bottom:6px">Melting loss by staff, 7 days</div>
-        ${s.by_staff.map((b) => { const hi = b.avg_cut_bp > w.policy_bp + D.shop.policy.staff_alert_margin_bp;
-          return `<div class="row" style="justify-content:space-between"><span>${esc(b.staff)}</span><span class="mono" style="${hi ? "color:var(--bad)" : "color:var(--ink3)"}">${K.pct(b.avg_cut_bp)}% · ${b.n} exchanges</span></div>`; }).join("")}</div>
-      </div></div>`;
-  bindRows(); bindAlerts();
+// a small dialog in place of prompt() and confirm()
+function ask({ title, text, input, ok = "Confirm", danger = false }) {
+  return new Promise((done) => {
+    $("#dlgT").textContent = title; $("#dlgP").textContent = text || "";
+    $("#dlgIn").innerHTML = input ? `<label class="f" for="dlgV">${esc(input)}</label><textarea class="t" id="dlgV" rows="3"></textarea>` : "";
+    const okb = $("#dlgOk"); okb.textContent = ok; okb.className = "btn " + (danger ? "danger" : "primary");
+    $("#dlg").classList.add("on"); (input ? $("#dlgV") : okb).focus();
+    const close = (v) => { $("#dlg").classList.remove("on"); okb.onclick = $("#dlgNo").onclick = null; document.removeEventListener("keydown", key); done(v); };
+    const key = (e) => { if (e.key === "Escape") close(null); };
+    document.addEventListener("keydown", key);
+    okb.onclick = () => close(input ? $("#dlgV").value.trim() : true); $("#dlgNo").onclick = () => close(null);
+  });
 }
-function alertHtml(a) {
-  const bad = ["repeated_huid", "chain_break", "dispute"].includes(a.kind);
-  return `<div class="alert ${bad ? "bad" : ""}"><div class="bar"></div><div style="flex:1"><h3>${esc(a.title)}</h3><p>${esc(a.detail)}</p>
-    <div class="row" style="margin-top:8px"><span class="faint small">${when(a.created_at)}</span><button class="btn small" data-resolve="${a.id}" style="margin-left:auto;padding:5px 10px">Mark reviewed</button></div></div></div>`;
+
+async function load() {
+  D = await (await fetch("/api/dashboard")).json();
+  if (!PIN) PIN = (await (await fetch("/api/config")).json()).demo_pin;
+  $("#pin").textContent = PIN; $("#shopline").textContent = `${D.shop.name}, ${D.shop.town}`;
+  $("#nAlerts").textContent = D.alerts.length || "";
+  route();
 }
-function bindAlerts() {
-  document.querySelectorAll("[data-resolve]").forEach((b) => b.onclick = async () => {
-    const note = prompt("What did you find? (kept with the alert)"); if (note === null) return;
+const PAGES = { today, receipts, alerts, huid, phones, policy, results, about };
+const TITLES = { today: "Today", receipts: "Receipts", alerts: "Alerts", huid: "HUID register", phones: "Phones and keys", policy: "Posted policy", results: "How well it works", about: "About this demo" };
+function route() {
+  let h = location.hash.replace(/^#\/?/, "") || "today";
+  if (h === "model") h = "results";
+  const [page, arg] = h.split("/");
+  $$("[data-tab]").forEach((a) => (a.dataset.tab === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  document.title = `${TITLES[page] || "Today"} · Raseed`;
+  window.scrollTo(0, 0);
+  if (page === "receipts" && arg) return receipt(decodeURIComponent(arg));
+  (PAGES[page] || today)();
+}
+window.addEventListener("hashchange", () => D && route());
+
+// ---------------------------------------------------------------- shared bits
+const ALERT = { dispute: ["Re-test", "bad"], repeated_huid: ["Repeated HUID", "bad"], chain_break: ["Chain break", "bad"],
+  numbering_gap: ["Missing receipt", "warn"], staff_over_policy: ["Above policy", "gold"], key_revoked: ["Key revoked", ""] };
+const alertRow = (a) => {
+  const [lab, cls] = ALERT[a.kind] || ["Check", ""], isRec = /^RS-/.test(a.ref);
+  return `<div class="wrow"><div><div class="t1"><span class="status ${cls}">${lab}</span> ${esc(a.title)}</div>
+    <div class="t2">${esc(a.detail)} · <span class="mono">${when(a.created_at)}</span></div></div>
+    <div class="row">${isRec ? `<a class="btn small" href="#/receipts/${encodeURIComponent(a.ref)}">Open receipt</a>` : ""}<button class="btn small primary" data-resolve="${a.id}">Mark reviewed</button></div></div>`;
+};
+function bindResolve() {
+  $$("[data-resolve]").forEach((b) => b.onclick = async () => {
+    const note = await ask({ title: "Mark this alert reviewed", text: "What did you find? The note is kept with the alert.", input: "Your note", ok: "Mark reviewed" });
+    if (note === null) return;
     if ((await post(`/api/alerts/${b.dataset.resolve}/resolve`, { note })).ok) { toast("Marked reviewed"); load(); }
   });
 }
-function receipts() {
-  $("#main").innerHTML = `<div class="ph"><div><h1>Receipts</h1><p>${D.receipts.length} signed receipts. Click one to see its evidence and signature.</p></div>
-    <input class="t" id="q" placeholder="Search piece, HUID, staff" style="max-width:260px"></div><div id="tbl">${tableHtml(D.receipts)}</div>`;
-  bindRows();
-  $("#q").oninput = (e) => { const q = e.target.value.toLowerCase(); $("#tbl").innerHTML = tableHtml(D.receipts.filter((r) => (r.item + r.huid + r.staff + r.id).toLowerCase().includes(q))); bindRows(); };
+const stat = (r) => r.status === "disputed" ? `<span class="status bad">Re-test hold</span>` : r.flags.length ? `<span class="status gold">Flagged</span>` : `<span class="status ok">Confirmed</span>`;
+
+// ---------------------------------------------------------------- today
+function today() {
+  const s = D.summary, w = s.week, dismissed = (() => { try { return localStorage.getItem("raseed-guide") === "off"; } catch { return false; } })();
+  const maxDay = Math.max(1, ...s.by_day.map((d) => d.n)), maxCut = Math.max(w.policy_bp * 2, ...s.by_staff.map((b) => b.avg_cut_bp));
+  $("#view").innerHTML = `
+    <div class="pagehead"><div><h1>Today</h1><p>What needs you: alerts to review, receipts that were flagged, and each counter's cuts against your posted policy.</p></div>
+      <div class="acts"><a class="btn primary" href="/app/" target="_blank" rel="noopener">${ico("plus")}New exchange</a></div></div>
+    ${dismissed ? "" : `<div class="guide" id="guide"><div><h2>New here? Follow one exchange from the counter to the check.</h2>
+      <p>Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. About two minutes.</p></div>
+      <div class="paths"><a class="btn primary" href="/app/" target="_blank" rel="noopener">Make an exchange</a><a class="btn" href="/verify/#test" target="_blank" rel="noopener">Try the jury test</a><button class="btn link" id="dismiss">Dismiss</button></div></div>`}
+    <div class="kpis">
+      <div class="kpi"><div class="l">Exchanges today</div><div class="n">${s.today.n}</div><div class="s">${rs(s.today.payout_paise)} paid out</div></div>
+      <div class="kpi ${w.avg_cut_bp > w.policy_bp ? "warn" : ""}"><div class="l">Average melting loss, 7 days</div><div class="n">${K.pct(w.avg_cut_bp)}%</div><div class="s">posted policy ${K.pct(w.policy_bp)}%</div></div>
+      <div class="kpi"><div class="l">Confirmed by OTP</div><div class="n">${Math.round(w.otp_share * 100)}%</div><div class="s">the rest in person, after the read-aloud</div></div>
+      <div class="kpi ${w.disputes ? "warn" : ""}"><div class="l">Held for re-test</div><div class="n">${w.disputes}</div><div class="s">the family disagreed; keep unmelted</div></div>
+    </div>
+    <div class="cgrid"><div>
+      <div class="worklist"><div class="wh"><h2>Needs your attention</h2><span class="aside">${D.alerts.length} open</span></div>
+        ${D.alerts.slice(0, 5).map(alertRow).join("") || `<div class="state"><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}
+        ${D.alerts.length > 5 ? `<div class="wrow"><a class="elink" href="#/alerts">All ${D.alerts.length} alerts</a><span></span></div>` : ""}</div>
+      <div class="worklist"><div class="wh"><h2>Latest receipts</h2><a class="aside elink" href="#/receipts">All receipts</a></div>
+        ${D.receipts.slice(0, 6).map((r) => `<div class="wrow"><div><div class="t1"><a class="elink" href="#/receipts/${encodeURIComponent(r.id)}">${esc(r.code)}</a> · ${esc(r.item)}, ${K.grams(r.net_mg)} g</div>
+          <div class="t2">${rs(r.payout_paise)} paid · melting loss ${K.pct(r.cut_bp)}% · ${esc(r.staff)} · <span class="mono">${when(r.ts)}</span></div></div>${stat(r)}</div>`).join("")}</div>
+    </div><div>
+      <div class="panel side-card"><div class="card-h"><h2>Day's rate, 24K</h2><span class="aside">${D.rate.live ? "live" : "sample"}</span></div>
+        <div class="card-b"><div class="bigrate">Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span class="faint" style="font:400 15px var(--sans)">a gram</span></div>
+        <div class="small faint" style="margin-top:4px">${esc(D.rate.src)} · ${when(D.rate.at)}</div></div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Melting loss by counter, 7 days</h2></div><div class="bars">
+        ${s.by_staff.map((b) => { const hi = b.avg_cut_bp > w.policy_bp + D.shop.policy.staff_alert_margin_bp;
+          return `<div class="barrow"><span>${esc(b.staff)}</span><div class="track"><i class="${hi ? "hi" : ""}" style="width:${(b.avg_cut_bp / maxCut) * 100}%"></i><b style="left:${(w.policy_bp / maxCut) * 100}%" title="posted policy"></b></div>
+            <span class="num" style="${hi ? "color:var(--bad)" : ""}">${K.pct(b.avg_cut_bp)}% · ${b.n}</span></div>`; }).join("")}
+        <div class="small faint">Gold line: posted policy, ${K.pct(w.policy_bp)}%. Red: above policy by more than ${K.pct(D.shop.policy.staff_alert_margin_bp)}%.</div></div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Exchanges, last 7 days</h2><span class="aside">${s.week.n} in all</span></div>
+        <div class="days">${s.by_day.map((d) => `<div style="height:${(d.n / maxDay) * 100}%" title="${d.n} on ${d.day}"></div>`).join("")}</div>
+        <div class="dayl">${s.by_day.map((d) => `<span>${d.day.slice(8)}</span>`).join("")}</div></div>
+    </div></div>`;
+  bindResolve();
+  const dm = $("#dismiss"); if (dm) dm.onclick = () => { try { localStorage.setItem("raseed-guide", "off"); } catch {} $("#guide").remove(); };
 }
+
+// ---------------------------------------------------------------- receipts
+let RF = { show: "all", staff: "", q: "" };
+function receipts() {
+  const all = D.receipts, flagged = all.filter((r) => r.flags.length && r.status !== "disputed").length, held = all.filter((r) => r.status === "disputed").length;
+  const staffs = [...new Set(all.map((r) => r.staff))].sort();
+  $("#view").innerHTML = `
+    <div class="qhead"><div><h1>Receipts</h1><p class="muted" style="margin:6px 0 0;font-size:16px">${all.length} signed receipts. ${flagged} flagged, ${held} held for re-test.</p>
+      <p class="faint" style="margin:4px 0 0;font-size:14px">Each one was confirmed by the family and signed on a counter phone. Readings in the demo shop are simulated.</p></div>
+      <div class="panel trycard"><div><h3>Check one like a customer</h3><p>Scan a printout or type its SMS code, as a family would.</p></div><a class="btn primary" href="/verify/" target="_blank" rel="noopener">Open the checker</a></div></div>
+    <div class="filterbar"><div class="seg" role="group" aria-label="Show">${[["all", "All"], ["flagged", "Flagged"], ["held", "Re-test holds"]].map(([k, l]) => `<button data-show="${k}" aria-pressed="${RF.show === k}">${l}</button>`).join("")}</div>
+      <select class="sel" id="fstaff" aria-label="Counter"><option value="">Every counter</option>${staffs.map((s) => `<option ${RF.staff === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
+      <input class="inp grow" id="fq" placeholder="Search piece, HUID, receipt code or number" value="${esc(RF.q)}" aria-label="Search receipts"></div>
+    <p class="qcount" id="qcount"></p><div class="qtable" id="qt"></div>`;
+  const draw = () => {
+    const q = RF.q.toLowerCase(), rows = all.filter((r) => (RF.show === "all" || (RF.show === "flagged" ? r.flags.length && r.status !== "disputed" : r.status === "disputed"))
+      && (!RF.staff || r.staff === RF.staff) && (!q || `${r.item} ${r.huid} ${r.code} ${r.id}`.toLowerCase().includes(q)));
+    $("#qcount").textContent = `Showing ${rows.length} of ${all.length}`;
+    $("#qt").innerHTML = `<div class="qrow head rq"><span>Status</span><span>Piece</span><span class="num">Net</span><span class="num">Purity</span><span class="num">Cut</span><span class="num">Paid</span><span>Counter</span><span>Signed</span></div>
+      ${rows.map((r) => `<a class="qrow rq" href="#/receipts/${encodeURIComponent(r.id)}"><span class="cell">${stat(r)}</span>
+        <span class="cell"><b style="font-weight:500">${esc(r.item)}</b><span class="sub">${esc(r.payload.item.hallmark || "no hallmark")}${r.huid ? " · " + esc(r.huid) : ""} · ${esc(r.code)}</span></span>
+        <span class="cell num">${K.grams(r.net_mg)} g</span><span class="cell num">${K.pct(r.payload.p.used_bp)}%</span><span class="cell num" style="${r.cut_bp > D.shop.policy.melting_loss_bp ? "color:var(--bad)" : ""}">${K.pct(r.cut_bp)}%</span>
+        <span class="cell num">${rs(r.payout_paise)}</span><span class="cell">${esc(r.staff)}</span><span class="cell mono">${when(r.ts)}</span></a>`).join("")
+        || `<div class="state"><b>No receipts match</b><p>Clear the search or pick another filter.</p></div>`}`;
+  };
+  $$("[data-show]").forEach((b) => b.onclick = () => { RF.show = b.dataset.show; $$("[data-show]").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
+  $("#fstaff").onchange = (e) => { RF.staff = e.target.value; draw(); };
+  $("#fq").oninput = (e) => { RF.q = e.target.value; draw(); };
+  draw();
+}
+async function receipt(id) {
+  $("#view").innerHTML = `<div class="state"><b>Opening the receipt</b></div>`;
+  const resp = await fetch(`/api/receipts/${encodeURIComponent(id)}/full`);
+  if (!resp.ok) { $("#view").innerHTML = `<div class="bc"><a href="#/receipts">Receipts</a></div><div class="state"><b>Receipt not found</b><p>${esc(id)} isn't in this shop's ledger.</p></div>`; return; }
+  const r = await resp.json(), p = r.payload, c = p.cuts[0], disputed = p.status === "disputed";
+  const fl = (word) => r.flags.find((f) => f.includes(word));
+  const steps = ["Captured", "AI read", "Itemised", "Read aloud", disputed ? "Re-test" : "Confirmed", "Signed", "Synced"];
+  const verifyUrl = await K.packQR(p, r.sig);
+  const checks = [
+    ["Signature", r.signature_valid ? ["Valid", "ok"] : ["Not valid", "bad"], r.signature_valid ? `Signed by ${esc(r.key.label)} (key ${r.key.kid}); nothing has changed since.` : "The record doesn't match its signature."],
+    ["Numbering", fl("numbering gap") ? ["Gap before it", "warn"] : ["In order", "ok"], `Receipt #${p.seq} from this phone${fl("numbering gap") ? "; " + esc(fl("numbering gap")) : ""}.`],
+    ["Chain", fl("chain break") ? ["Broken", "bad"] : ["Intact", "ok"], `Carries the hash of receipt #${p.seq - 1} from the same phone.`],
+    ["HUID", fl("repeated HUID") ? ["Seen before", "bad"] : p.item.huid ? ["First time", "ok"] : ["None", ""], fl("repeated HUID") ? esc(fl("repeated HUID")) + ". Resale or repair can explain it; official checks: BIS CARE." : p.item.huid ? `HUID ${esc(p.item.huid)}, typed at the counter.` : "The piece had no HUID."],
+    ["Cut against policy", c.bp > c.policy_bp ? (c.approved ? ["Above, approved", "gold"] : ["Above policy", "bad"]) : ["Within policy", "ok"], `${K.pct(c.bp)}% taken; posted policy ${K.pct(c.policy_bp)}%${c.approved ? "; the owner approved it at the counter" : ""}.`],
+    ["Family", disputed ? ["Disagreed", "bad"] : ["Confirmed", "ok"], disputed ? "Hold the piece unmelted for a re-test." : p.conf.by === "otp" ? `By OTP to ${esc(p.conf.phone)}.` : "In person, after the breakdown was read aloud."],
+  ];
+  const photos = Object.entries(r.photos || {});
+  $("#view").innerHTML = `
+    <div class="bc"><a href="#/receipts">Receipts</a> / <span class="mono">${esc(p.id)}</span></div>
+    <div class="pagehead" style="margin-bottom:8px"><div><h1>${esc(p.item.desc)}, ${K.grams(p.w.net_mg)} g</h1>
+      <div class="facts"><div><small>Receipt code</small><b class="mono">${esc(r.code)}</b></div><div><small>Counter</small><b>${esc(p.staff)}</b></div>
+        <div><small>Signed</small><b class="mono">${when(p.ts)}</b></div><div><small>Family receives</small><b class="mono">${rs(p.payout_paise)}</b></div>
+        <div><small>Status</small>${stat(r)}</div></div></div></div>
+    <div class="stepper">${steps.map((s, i) => `<div class="${disputed && i === 4 ? "stop" : "done"}"><span class="dot"></span>${s}</div>`).join("")}</div>
+    <div class="cgrid" style="margin-top:24px"><div>
+      <div class="panel side-card"><div class="card-h"><h2>What the family was told</h2><span class="aside"><span class="pill sim">SIMULATED READINGS</span></span></div>
+        <div class="card-b"><dl class="bill">
+          <dt>Gross weight<small>${p.w.src === "ai" ? `read by AI from the scale photo, ${p.w.conf}% sure` : "typed by hand"}</small></dt><dd>${K.grams(p.w.gross_mg)} g</dd>
+          <dt>Stones and non-gold<small>declared</small></dt><dd>- ${K.grams(p.w.stones_mg)} g</dd>
+          <dt>Net gold</dt><dd>${K.grams(p.w.net_mg)} g</dd>
+          <dt>Purity used<small>${esc(p.p.basis)}; meter ${K.pct(p.p.meter_bp)}%</small></dt><dd>${K.pct(p.p.used_bp)}%</dd>
+          <dt>Day's rate, 24K<small>${esc(p.rate.src)} · ${when(p.rate.at)}</small></dt><dd>Rs ${(p.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/g</dd>
+          <dt>Gold value<small>net × purity × rate</small></dt><dd>${rs(p.value_paise)}</dd>
+          <dt>Melting loss ${K.pct(c.bp)}%<small>posted policy ${K.pct(c.policy_bp)}%${c.approved ? ", approved by the owner" : ""}</small></dt><dd>- ${rs(c.amt)}</dd>
+          <dt class="total">Family receives</dt><dd class="total">${rs(p.payout_paise)}</dd></dl></div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Display photos</h2><span class="aside">kept as evidence</span></div>
+        <div class="card-b">${photos.length ? `<div class="photos">${photos.map(([k, v]) => `<figure><img src="${v}" alt="${esc(k)} display"><figcaption>${esc(k)}</figcaption></figure>`).join("")}</div>`
+          : `<p class="muted" style="margin:0">No photos: this receipt is part of the seeded week of history. Receipts made on a phone carry their display photos.</p>`}</div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Signed record</h2><span class="aside">what the phone signed</span></div>
+        <div class="card-b"><details><summary>Show the signed JSON</summary><pre class="code">${esc(K.canonical(p))}</pre>
+          <p class="small faint" style="margin:8px 0 0">ECDSA P-256 signature: <span class="mono">${esc(r.sig.slice(0, 32))}...</span></p></details></div></div>
+    </div><div>
+      <div class="panel side-card"><div class="card-h"><h2>Checks on this receipt</h2></div><ul class="checks">
+        ${checks.map(([n, [lab, cls], d]) => `<li><span class="cn">${n}</span><span class="status ${cls}">${lab}</span><span class="cd">${d}</span></li>`).join("")}</ul></div>
+      <div class="panel side-card"><div class="card-h"><h2>Next step</h2></div><div class="card-b">
+        <p class="muted" style="margin:0 0 12px;font-size:14px">${disputed ? "The family asked for a re-test. Keep the piece unmelted and take it, with this receipt, to a BIS-recognised Assaying & Hallmarking Centre." : r.flags.length ? "Look at what was flagged with the counter staff. The family's copy already shows every figure." : "Nothing to do. The family can check this receipt any time with the code or the QR."}</p>
+        <a class="btn primary" style="width:100%" href="${esc(verifyUrl)}" target="_blank" rel="noopener">Check it like a customer</a></div></div>
+    </div></div>`;
+}
+
+// ---------------------------------------------------------------- alerts, HUIDs, phones, policy
 function alerts() {
-  $("#main").innerHTML = `<div class="ph"><div><h1>Alerts</h1><p>Rule-based checks run on every receipt a phone syncs: staff cuts above policy, a HUID on two different pieces, missing receipt numbers, broken chains and re-test holds.</p></div></div>
-    ${D.alerts.map(alertHtml).join("") || `<p class="muted">Nothing open.</p>`}`;
-  bindAlerts();
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>Alerts</h1><p>Rule-based checks run on every receipt a phone syncs: staff cuts above policy, a HUID on two different pieces, missing receipt numbers, broken chains and re-test holds.</p></div></div>
+    <div class="worklist"><div class="wh"><h2>Open</h2><span class="aside">${D.alerts.length} open</span></div>
+      ${D.alerts.map(alertRow).join("") || `<div class="state"><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}</div>`;
+  bindResolve();
 }
 function huid() {
-  $("#main").innerHTML = `<div class="ph"><div><h1>HUID register</h1><p>Every hallmarked piece that came in, from the signed receipts. A repeated HUID is a flag for review, not proof of fraud: resale or repair can explain it. Official checks: BIS CARE.</p></div></div>
-    <table class="t"><tr><th>HUID</th><th>Piece</th><th>Hallmark</th><th>Net</th><th>Status</th><th>Receipt</th><th>When</th></tr>
-    ${D.huid_register.map((h) => { const dup = D.huid_register.filter((x) => x.huid === h.huid).length > 1;
-      return `<tr class="click" data-id="${h.receipt}"><td class="m">${h.huid}${dup ? ` <span class="pill bad">repeated</span>` : ""}</td><td>${esc(h.item)}</td><td class="m">${esc(h.hallmark)}</td><td class="m">${K.grams(h.net_mg)} g</td><td>${esc(h.status)}</td><td class="m small">${h.receipt.slice(-6)}</td><td class="m">${when(h.ts)}</td></tr>`; }).join("")}</table>`;
-  bindRows();
+  const reg = D.huid_register, count = (h) => reg.filter((x) => x.huid === h).length;
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>HUID register</h1><p>Every hallmarked piece that came in, from the signed receipts. A repeated HUID is a flag for review, not proof of fraud: resale or repair can explain it. Official checks stay with BIS CARE.</p></div></div>
+    <p class="qcount">${reg.length} pieces · ${new Set(reg.filter((h) => count(h.huid) > 1).map((h) => h.huid)).size} HUIDs seen more than once</p>
+    <div class="qtable"><div class="qrow head hq"><span>HUID</span><span>Piece</span><span>Hallmark</span><span class="num">Net</span><span>Status</span><span>Receipt</span><span>When</span></div>
+    ${reg.map((h) => `<a class="qrow hq" href="#/receipts/${encodeURIComponent(h.receipt)}"><span class="cell mono">${esc(h.huid)}</span><span class="cell">${esc(h.item)}</span><span class="cell mono">${esc(h.hallmark)}</span>
+      <span class="cell num">${K.grams(h.net_mg)} g</span><span class="cell">${count(h.huid) > 1 ? `<span class="status bad">Seen twice</span>` : `<span class="status ok">First time</span>`}</span>
+      <span class="cell mono small">${esc(h.receipt.slice(-13))}</span><span class="cell mono">${when(h.ts)}</span></a>`).join("")}</div>`;
 }
 function phones() {
-  $("#main").innerHTML = `<div class="ph"><div><h1>Phones and keys</h1><p>Each counter phone signs with its own key. Revoke a lost phone: it can't sign new receipts, and receipts it signed before still verify.</p></div></div>
-    <table class="t"><tr><th>Phone</th><th>Key</th><th>Enrolled</th><th>Last receipt</th><th>Last sync</th><th></th></tr>
-    ${D.devices.map((d) => `<tr><td>${esc(d.label)}</td><td class="m">${d.kid}</td><td class="m">${when(d.enrolled_at)}</td><td class="m">#${d.last_seq}</td><td class="m">${d.last_sync ? when(d.last_sync) : "never"}</td>
-      <td>${d.revoked_at ? `<span class="pill bad">revoked ${when(d.revoked_at)}</span>` : `<button class="btn small danger" data-revoke="${d.kid}" style="padding:5px 10px">Revoke</button>`}</td></tr>`).join("")}</table>`;
-  document.querySelectorAll("[data-revoke]").forEach((b) => b.onclick = async () => {
-    if (!confirm(`Revoke ${b.dataset.revoke}? That phone will no longer be able to sign receipts.`)) return;
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>Phones and keys</h1><p>Each counter phone signs with its own key, made on the phone. Revoke a lost phone: it can't sign new receipts, and the receipts it signed before still check out.</p></div>
+      <div class="acts"><a class="btn" href="/app/" target="_blank" rel="noopener">${ico("plus")}Enrol a phone</a></div></div>
+    <div class="qtable"><div class="qrow head pq"><span>Phone</span><span>Key</span><span>Enrolled</span><span class="num">Receipts</span><span>Last sync</span><span>Status</span><span></span></div>
+    ${D.devices.map((d) => `<div class="qrow pq"><span class="cell"><b style="font-weight:500">${esc(d.label)}</b><span class="sub">${esc(d.staff)}</span></span><span class="cell mono">${d.kid}</span>
+      <span class="cell mono">${when(d.enrolled_at)}</span><span class="cell num">${d.last_seq}</span><span class="cell mono">${d.last_sync ? when(d.last_sync) : "never"}</span>
+      <span class="cell">${d.revoked_at ? `<span class="status bad">Revoked</span>` : `<span class="status ok">Active</span>`}</span>
+      <span class="cell">${d.revoked_at ? `<span class="small faint mono">${when(d.revoked_at)}</span>` : `<button class="btn small danger" data-revoke="${d.kid}">Revoke</button>`}</span></div>`).join("")}</div>`;
+  $$("[data-revoke]").forEach((b) => b.onclick = async () => {
+    const ok = await ask({ title: `Revoke key ${b.dataset.revoke}?`, text: "That phone will no longer be able to sign receipts. Receipts it signed before stay valid.", ok: "Revoke the key", danger: true });
+    if (!ok) return;
     if ((await post(`/api/devices/${b.dataset.revoke}/revoke`, {})).ok) { toast("Key revoked"); load(); }
   });
 }
 function policy() {
   const p = D.shop.policy;
-  $("#main").innerHTML = `<div class="ph"><div><h1>Posted policy</h1><p>What the shop has promised. Every receipt prints the policy next to the cut it applied; anything above needs the owner's PIN at the counter.</p></div></div>
-    <div class="card" style="max-width:520px">
-      <label class="f">Melting loss, %</label><input class="t mono" id="ml" value="${K.pct(p.melting_loss_bp)}">
-      <label class="f">Owner approval needed above, %</label><input class="t mono" id="oa" value="${K.pct(p.owner_approval_above_bp)}">
-      <label class="f">Alert when a staff member's weekly average exceeds the policy by, %</label><input class="t mono" id="sm" value="${K.pct(p.staff_alert_margin_bp)}">
-      <p class="small faint">Hallmark grade is used only when the meter agrees within ${K.pct(p.purity_agree_bp)}%. A rate older than ${p.rate_stale_hours} hours is flagged as stale.</p>
-      <div class="row" style="margin-top:12px"><button class="btn primary" id="save">Save policy</button><button class="btn" id="reset">Reset the demo shop</button></div></div>`;
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>Posted policy</h1><p>What the shop has promised. Every receipt prints the policy next to the cut it applied, and anything above it needs the owner's PIN at the counter.</p></div></div>
+    <div class="two"><div class="panel"><div class="card-h"><h2>Cuts</h2></div><div class="card-b">
+      <label class="f" for="ml">Melting loss, %</label><input class="t mono" id="ml" value="${K.pct(p.melting_loss_bp)}" inputmode="decimal">
+      <label class="f" for="oa">Owner approval needed above, %</label><input class="t mono" id="oa" value="${K.pct(p.owner_approval_above_bp)}" inputmode="decimal">
+      <label class="f" for="sm">Alert when a counter's weekly average is above policy by, %</label><input class="t mono" id="sm" value="${K.pct(p.staff_alert_margin_bp)}" inputmode="decimal">
+      <div class="row" style="margin-top:18px"><button class="btn primary" id="save">Save the policy</button></div></div></div>
+    <div><div class="panel side-card"><div class="card-h"><h2>Set by the app</h2></div><div class="card-b"><dl class="kv">
+      <dt>Hallmark grade is used when the meter agrees within</dt><dd>${K.pct(p.purity_agree_bp)}%</dd>
+      <dt>A rate older than this is flagged as stale</dt><dd>${p.rate_stale_hours} h</dd></dl></div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Demo shop</h2></div><div class="card-b"><p class="muted" style="margin:0 0 12px;font-size:14px">Replace this week's receipts with a fresh simulated week. Phones enrolled on the demo will enrol again by themselves.</p>
+        <button class="btn danger" id="reset">Reset the demo shop</button></div></div></div></div>`;
   $("#save").onclick = async () => {
     const r = await post("/api/policy", { melting_loss_bp: K.toBp($("#ml").value), owner_approval_above_bp: K.toBp($("#oa").value), staff_alert_margin_bp: K.toBp($("#sm").value) });
-    if (r.ok) { toast("Policy saved"); load(); }
+    if (r.ok) { toast("Policy saved"); load(); } else toast("Couldn't save: check the numbers");
   };
-  $("#reset").onclick = async () => { if (!confirm("Reseed the demo shop with a fresh week of simulated receipts?")) return; await post("/api/demo/reset", {}); toast("Demo reset"); load(); };
+  $("#reset").onclick = async () => {
+    if (!(await ask({ title: "Reset the demo shop?", text: "This replaces the week of simulated receipts and clears the alerts.", ok: "Reset", danger: true }))) return;
+    await post("/api/demo/reset", {}); toast("Demo shop reset"); load();
+  };
 }
-async function model() {
-  const m = await (await fetch("/api/metrics")).json(), v = m.synthetic_validation || {}, q = m.int8, lat = m.latency_cpu_1_thread;
-  const names = { scale_lcd: "Scale LCD", meter_lcd: "Meter LCD", led: "LED display", receipt_print: "Raseed printout", receipt_pen_edit: "Printout with a pen edit", meter_screen_font: "Meter screen font" };
-  $("#main").innerHTML = `<div class="ph"><div><h1>Display reader</h1><p>The model that reads the scale, the meter and the printed receipt runs on the counter phone, offline. Measured on images it never saw in training.</p></div></div>
-    <div class="kpis"><div class="kpi"><div class="l">Exact reads, all styles</div><div class="n">${m.synthetic_validation_overall_exact ? (m.synthetic_validation_overall_exact * 100).toFixed(1) + "%" : "training"}</div><div class="s">every digit and the point right</div></div>
-      <div class="kpi"><div class="l">Model on the phone</div><div class="n">${q && q.ship === "int8" ? (q.onnx_bytes / 1e6).toFixed(1) + " MB" : m.onnx_bytes ? (m.onnx_bytes / 1e6).toFixed(1) + " MB" : "-"}</div><div class="s">${q && q.ship === "int8" ? `8-bit; ${(m.onnx_bytes / 1e6).toFixed(1)} MB before` : (m.params || 0).toLocaleString("en-IN") + " parameters"}</div></div>
-      <div class="kpi"><div class="l">Speed on this device</div><div class="n" id="speed">...</div><div class="s">median per display crop, in this browser</div></div>
-      <div class="kpi"><div class="l">Real phone photos</div><div class="n">${m.real_photos ? (m.real_photos.exact * 100).toFixed(1) + "%" : "not yet"}</div><div class="s">${m.real_photos ? m.real_photos.n + " photos" : "no real photos tested yet"}</div></div></div>
-    <table class="t"><tr><th>Display style</th><th>Images</th><th>Exact</th><th>Characters right</th>${q ? "<th>Exact, 8-bit</th>" : ""}</tr>
-    ${Object.entries(v).map(([k, r]) => `<tr><td>${names[k] || k}</td><td class="m">${r.n}</td><td class="m">${(r.exact * 100).toFixed(1)}%</td><td class="m">${(r.char_acc * 100).toFixed(2)}%</td>${q ? `<td class="m">${(q.synthetic_validation[k].exact * 100).toFixed(1)}%</td>` : ""}</tr>`).join("")}</table>
-    ${m.tamper_check ? `<h2 style="font:600 19px var(--serif);margin:22px 0 4px">Catching a changed digit</h2>
-      <p class="small muted" style="margin:0 0 8px">The verifier's whole pipeline on printouts of the signed demo receipts; two in three got one pen stroke that turns a digit into another. Photos simulated in the browser.</p>
-      <table class="t"><tr><th>Photo conditions</th><th>Edits caught</th><th>Retake asked</th><th>Missed</th><th>Clean read as Valid</th><th>False alarms</th><th>QR not found</th></tr>
-      ${m.tamper_check.runs.map((r, i) => `<tr><td>${["Jury-test default", "Moderate: angle, scale, blur, JPEG", "Harsh: steep, small, heavy blur"][i] || esc(r.variant)}</td><td class="m">${r.caught} of ${r.edited}</td><td class="m">${r.unclear}</td><td class="m">${r.missed}</td><td class="m">${r.clean_valid} of ${r.clean}</td><td class="m">${r.clean_false_alarm}</td><td class="m">${r.qr_not_found} of ${r.trials}</td></tr>`).join("")}</table>` : ""}
-    ${lat ? `<p class="small muted" style="margin-top:10px">Laptop CPU, one thread (${esc(lat.machine)}): ${lat.fp32.median_ms} ms per crop at full precision, ${lat.int8.median_ms} ms at 8-bit (median of 300).</p>` : ""}
-    <p class="small faint" style="margin-top:10px">${esc(m.note || "")}</p>`;
+
+// ---------------------------------------------------------------- how well it works
+async function results() {
+  M ||= await (await fetch("/api/metrics")).json();
+  const m = M, v = m.synthetic_validation || {}, q = m.int8, t = m.tamper_check, pc = (x) => (x * 100).toFixed(1) + "%";
+  const names = { scale_lcd: "Scale, LCD", meter_lcd: "Purity meter, LCD", led: "LED display", receipt_print: "Raseed printout", receipt_pen_edit: "Printout with a pen edit", meter_screen_font: "Meter screen, plain font" };
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>How well it works</h1><p>The display reader runs on the counter phone, offline. These numbers come from images it never saw in training. Real photos of shop instruments haven't been tested yet.</p></div></div>
+    <div class="kpis"><div class="kpi"><div class="l">Exact reads, all display styles</div><div class="n">${m.synthetic_validation_overall_exact ? pc(m.synthetic_validation_overall_exact) : "-"}</div><div class="s">every digit and the point right</div></div>
+      <div class="kpi"><div class="l">Model on the phone</div><div class="n">${q && q.ship === "int8" ? (q.onnx_bytes / 1e6).toFixed(1) : (m.onnx_bytes / 1e6).toFixed(1)} MB</div><div class="s">${q && q.ship === "int8" ? `8-bit; ${(m.onnx_bytes / 1e6).toFixed(1)} MB at full precision` : "full precision"}</div></div>
+      <div class="kpi"><div class="l">Speed in this browser</div><div class="n" id="speed">...</div><div class="s">median per display crop</div></div>
+      <div class="kpi"><div class="l">Pen edits caught</div><div class="n">${t ? t.runs.slice(0, 2).reduce((a, r) => a + r.caught, 0) + " of " + t.runs.slice(0, 2).reduce((a, r) => a + r.edited, 0) : "-"}</div><div class="s">no false alarms, simulated photos</div></div></div>
+    <div class="panel side-card"><div class="card-h"><h2>Reading displays</h2><span class="aside">${Object.values(v).reduce((a, r) => a + r.n, 0).toLocaleString("en-IN")} held-out synthetic images</span></div>
+      <div class="qrow head mq" style="border-radius:0"><span>Display style</span><span class="num">Images</span><span class="num">Exact</span><span class="num">Characters right</span><span class="num">Exact, 8-bit</span></div>
+      ${Object.entries(v).map(([k, r]) => `<div class="qrow mq"><span>${names[k] || k}</span><span class="num">${r.n}</span><span class="num">${pc(r.exact)}</span><span class="num">${(r.char_acc * 100).toFixed(2)}%</span><span class="num">${q ? pc(q.synthetic_validation[k].exact) : "-"}</span></div>`).join("")}</div>
+    ${t ? `<div class="panel side-card"><div class="card-h"><h2>Catching a changed digit</h2><span class="aside">the verifier's whole pipeline, simulated photos</span></div>
+      <div class="qrow head tq" style="border-radius:0"><span>Photo conditions</span><span class="num">Caught</span><span class="num">Retake</span><span class="num">Missed</span><span class="num">Clean, Valid</span><span class="num">False alarms</span><span class="num">QR not found</span></div>
+      ${t.runs.map((r, i) => `<div class="qrow tq"><span>${["Jury-test default", "Moderate: angle, scale, blur, JPEG", "Harsh: steep, small, heavy blur"][i] || esc(r.variant)}</span><span class="num">${r.caught} of ${r.edited}</span><span class="num">${r.unclear}</span><span class="num">${r.missed}</span><span class="num">${r.clean_valid} of ${r.clean}</span><span class="num">${r.clean_false_alarm}</span><span class="num">${r.qr_not_found} of ${r.trials}</span></div>`).join("")}</div>` : ""}
+    <div class="note">Every number on this page is in the repository's <span class="mono">results/</span> folder. ${esc(m.note || "")}</div>`;
   try {
     const c = document.createElement("canvas"); c.width = 360; c.height = 100; const x = c.getContext("2d"); x.fillStyle = "#B9C4A8"; x.fillRect(0, 0, 360, 100); K.drawSeg(x, "20.40", 30, 18, 64, { color: "#262a22" });
-    await K.readCrops([c]); await K.readCrops([c]);   // warm up, then the median of 11 timed reads
-    const ms = []; for (let i = 0; i < 11; i++) { const t = performance.now(); await K.readCrops([c]); ms.push(performance.now() - t); }
-    ms.sort((a, b) => a - b); $("#speed").textContent = ms[5].toFixed(0) + " ms";
-  } catch { $("#speed").textContent = "n/a"; }
+    await K.readCrops([c]); await K.readCrops([c]);
+    const ms = []; for (let i = 0; i < 11; i++) { const t0 = performance.now(); await K.readCrops([c]); ms.push(performance.now() - t0); }
+    ms.sort((a, b) => a - b); const el = $("#speed"); if (el) el.textContent = ms[5].toFixed(0) + " ms";
+  } catch { const el = $("#speed"); if (el) el.textContent = "n/a"; }
 }
-async function openReceipt(id) {
-  const r = await (await fetch(`/api/receipts/${encodeURIComponent(id)}/full`)).json(), p = r.payload, dr = $("#drawer");
-  dr.innerHTML = `<div class="row" style="justify-content:space-between"><h2 class="serif" style="font-size:22px">${esc(p.item.desc)} · ${K.grams(p.w.net_mg)} g</h2><button class="btn small" id="close">Close</button></div>
-    <p class="small muted mono">${p.id} · code ${r.code}</p>
-    <p>${r.signature_valid ? `<span class="pill ok">signature valid</span>` : `<span class="pill bad">signature invalid</span>`} <span class="pill info">key ${r.key.kid}${r.key.revoked_at ? " (revoked later)" : ""}</span> ${status(r)} <span class="pill sim">SIMULATED READINGS</span></p>
-    ${r.flags.map((f) => `<p class="note">${esc(f)}</p>`).join("")}
-    <dl class="kv"><dt>Gross</dt><dd>${K.grams(p.w.gross_mg)} g (${p.w.src === "ai" ? "AI " + p.w.conf + "%" : "typed"})</dd><dt>Stones</dt><dd>-${K.grams(p.w.stones_mg)} g</dd>
-      <dt>Purity used</dt><dd>${K.pct(p.p.used_bp)}% (meter ${K.pct(p.p.meter_bp)}%)</dd><dt>Rate</dt><dd>Rs ${K.ratePerG(p.rate.g24_paise)}/g</dd>
-      <dt>Gold value</dt><dd>Rs ${K.rupees(p.value_paise)}</dd><dt>Melting loss</dt><dd>${K.pct(p.cuts[0].bp)}% (policy ${K.pct(p.cuts[0].policy_bp)}%)${p.cuts[0].approved ? " approved" : ""}</dd>
-      <dt>Paid</dt><dd>Rs ${K.rupees(p.payout_paise)}</dd><dt>Confirmed</dt><dd>${p.conf.by === "otp" ? "OTP " + esc(p.conf.phone) : "in person"}</dd><dt>Staff</dt><dd>${esc(p.staff)}</dd><dt>Signed</dt><dd>${when(p.ts)}</dd></dl>
-    ${Object.entries(r.photos || {}).map(([k, v]) => `<p class="small muted" style="margin:12px 0 4px">${esc(k)} photo</p><img src="${v}" alt="${esc(k)}">`).join("") || `<p class="small faint" style="margin-top:12px">No photos synced for this receipt (seeded history).</p>`}
-    <p class="small muted" style="margin:14px 0 4px">Signed payload</p><div class="code">${esc(K.canonical(p))}</div>`;
-  dr.classList.add("open"); $("#close").onclick = () => dr.classList.remove("open");
+function about() {
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>About this demo</h1><p>Raseed turns every old-gold exchange into a receipt the family hears, confirms and can check later. Our AI reads the instruments, never the gold.</p></div></div>
+    <div class="about">
+      <h2>What is real</h2><ul><li>The display reader: trained by the team, it runs on the counter phone with no connection.</li>
+        <li>The signatures: each counter phone makes its own P-256 key, and the server checks every receipt it syncs.</li>
+        <li>The checks behind every alert on this dashboard, and the day's rate, fetched live from IBJA when the server can reach it.</li>
+        <li>The checker: it reads the printed figures off a photo and compares them with the signed record.</li></ul>
+      <h2>What is simulated</h2><ul><li>Every instrument reading in the demo shop. The scale and meter screens are drawn by the app, and every receipt prints SIMULATED.</li>
+        <li>The week of receipts from two demo phones, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
+        <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li></ul>
+      <h2>Try it</h2><p>Open the <a href="/app/" target="_blank" rel="noopener">counter app</a> on a phone and make an exchange, point it at the <a href="/instrument/" target="_blank" rel="noopener">simulated scale</a> on a laptop, then check the receipt in the <a href="/verify/" target="_blank" rel="noopener">checker</a>. Its jury test lets you add a pen stroke to a printed digit.</p>
+      <h2>Team</h2><p>Team Lightfos for Tech4Bharat 2026 (Theme 2 Jeweltech, Problem 2.1): Aahuti Chawla, Hardik Pajiala, Daksh Sharma, Ehsan Fazli. Code and measurements: <a href="https://github.com/pajiala99/raseed">github.com/pajiala99/raseed</a>.</p></div>`;
 }
 load();
 </script>

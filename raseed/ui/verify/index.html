@@ -3,70 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Raseed · check a receipt</title>
+<title>Check a receipt · Raseed</title>
 <link rel="icon" href="/app/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/raseed.css">
 <style>
-body{max-width:760px;margin:0 auto;padding:22px 16px 60px}
-.head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px} .head b{font:600 24px var(--serif)} .head a{margin-left:auto;font-size:14px}
-.tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
-.tab{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:500}
-.tab.on{background:var(--dark);color:#fff;border-color:var(--dark)}
-.verdict{border-radius:var(--r);padding:16px 18px;margin:14px 0;display:none}
+.wrap{max-width:880px;margin:0 auto;padding:0 24px}
+nav.top{position:sticky;top:0;z-index:10;background:rgba(250,248,245,.96);border-bottom:1px solid var(--border)}
+nav.top .wrap{display:flex;align-items:center;gap:24px;height:64px;max-width:1200px}
+nav.top .links{display:flex;gap:22px;margin-left:auto}
+nav.top .links a{color:var(--ink2);text-decoration:none;font-size:15px;font-weight:500}
+nav.top .links a:hover{color:var(--ink)}
+main.wrap{padding-top:40px;padding-bottom:64px}
+.modes{margin:0 0 20px}
+.verdict{display:none;margin:20px 0;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);padding:20px 24px;animation:rise .2s var(--ease)}
 .verdict.show{display:block}
-.verdict.ok{background:var(--ok-tint);border:1px solid #CFE5D8} .verdict.bad{background:var(--bad-tint);border:1px solid #F0CFCA} .verdict.info{background:var(--sand);border:1px solid var(--sand-line)}
-.verdict h2{font:600 22px var(--serif);margin-bottom:6px}
-.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px} .cmp td,.cmp th{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
-.cmp th{font-weight:500;color:var(--ink2);font-size:13px} .cmp td.m{font-family:var(--mono)}
+.verdict.ok{border-left-color:var(--ok)} .verdict.bad{border-left-color:var(--bad)} .verdict.info{border-left-color:var(--warn)}
+.verdict h2{font:600 24px var(--serif);margin-bottom:6px}
+.verdict.ok h2{color:var(--ok)} .verdict.bad h2{color:var(--bad)}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px} .cmp td,.cmp th{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.cmp th{font-weight:500;color:var(--ink3);font-size:13px;background:#FBF9F6} .cmp td.m{font-family:var(--mono)}
 .crops img{height:34px;border:1px solid var(--border);border-radius:4px;background:#fff}
-#paper{width:100%;max-width:700px;background:#fff;border:1px solid var(--border);border-radius:8px;cursor:crosshair;touch-action:manipulation}
-.hear{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+#paper{width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;cursor:crosshair;touch-action:manipulation;display:block;margin:4px 0 0}
+.hear{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .hear .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
-.hear .chip{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;cursor:pointer}
-.hear .chip.on{background:var(--gold-tint);border-color:var(--gold);color:var(--gold-ink);font-weight:500}
-.hear .caption{margin-top:10px;background:var(--sand);border:1px solid var(--sand-line);border-radius:var(--r2);padding:10px 12px;line-height:1.65}
-.livebox{margin-top:12px}
-.livebox video{width:100%;max-height:60vh;object-fit:cover;border-radius:var(--r2);background:#111;display:block}
+.hear .chip{border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--r-ctl);padding:5px 11px;font-size:14px;cursor:pointer}
+.hear .chip.on{background:var(--brand-tint);border-color:var(--brand-line);color:var(--brand);font-weight:500}
+.hear .caption{margin-top:10px;background:var(--lilac);border:1px solid var(--lilac-line);border-radius:var(--r-ctl);padding:10px 14px;line-height:1.7}
+.livebox{margin-top:14px}
+.livebox video{width:100%;max-height:60vh;object-fit:cover;border-radius:var(--r-ctl);background:#111;display:block}
+@media (max-width:640px){nav.top .links{display:none}.wrap{padding:0 16px}main.wrap{padding-top:24px}}
 </style>
 </head>
 <body>
-<div class="head"><b>Raseed</b><span class="muted">check a receipt</span><a href="/">About Raseed</a></div>
-<p class="muted">A Raseed receipt is signed on the jeweller's phone the moment the family confirms it. This page checks the
-signature and compares the printed figures with the signed original. Anyone can use it; nothing is stored.</p>
-<div class="tabs"><button class="tab on" data-t="scan">Scan a printout</button><button class="tab" data-t="test">Jury test</button><button class="tab" data-t="code">Receipt code</button></div>
+<nav class="top"><div class="wrap">
+  <a class="wordmark" href="/" aria-label="Raseed"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="demo">Demo</span>
+  <div class="links"><a href="/">Overview</a><a href="/app/">Counter app</a><a href="/dashboard/">Owner's view</a></div>
+</div></nav>
+<main class="wrap">
+<div class="pagehead" style="margin-bottom:20px"><div><h1>Check a receipt</h1><p>A Raseed receipt is signed on the jeweller's phone the moment the family confirms it. This page checks the signature and compares the printed figures with the signed original. Anyone can use it, and nothing is stored.</p></div></div>
+<div class="seg modes" role="group" aria-label="How to check"><button class="tab on" data-t="scan" aria-pressed="true">Scan a printout</button><button class="tab" data-t="test" aria-pressed="false">Jury test</button><button class="tab" data-t="code" aria-pressed="false">Receipt code</button></div>
 
 <section id="t-scan">
-  <div class="card"><p style="margin-top:0">Point the camera at the whole receipt so the QR code and the four large figures are in view, or
-    photograph it. Any angle works.</p>
+  <div class="panel"><div class="card-h"><h2>Scan a printout</h2><span class="aside">any angle works</span></div><div class="card-b">
+    <p style="margin-top:0" class="muted">Point the camera at the whole receipt so the QR code and the four large figures are in view, or photograph it.</p>
     <div class="row"><button class="btn primary" id="liveBtn">Scan with the camera</button>
       <label class="btn">Take or choose a photo<input type="file" accept="image/*" capture="environment" id="file" hidden></label>
       <span class="small faint" id="scanStatus"></span></div>
     <div class="livebox" id="liveBox" hidden><video id="lv" playsinline muted autoplay></video>
       <div class="row" style="margin-top:8px"><span class="small" id="liveHint" aria-live="polite">Starting the camera...</span>
-        <button class="btn" id="liveStop" style="margin-left:auto">Stop</button></div></div></div>
+        <button class="btn small" id="liveStop" style="margin-left:auto">Stop</button></div></div></div></div>
 </section>
 
 <section id="t-test" hidden>
-  <div class="card"><p style="margin-top:0"><b>Try it yourself.</b> This is a real receipt signed by the demo shop's counter phone.
-    Tap any digit of the four large figures to add a pen stroke (a 0 becomes 8, a 1 becomes 7), then scan the "printout".</p>
+  <div class="panel"><div class="card-h"><h2>Jury test</h2><span class="aside">a real signed receipt from the demo shop</span></div><div class="card-b">
+    <p style="margin-top:0" class="muted">Tap any digit of the four large figures to add a pen stroke (a 0 becomes 8, a 1 becomes 7), then scan the printout. Tap again for another stroke, or to remove it.</p>
     <canvas id="paper" width="1400" height="560"></canvas>
-    <div class="row" style="margin-top:10px"><button class="btn" id="undo">Remove pen strokes</button>
-      <label class="small muted"><input type="checkbox" id="tilt" checked> photograph at an angle, with blur</label>
-      <button class="btn gold" id="scanPaper" style="margin-left:auto">Scan this printout</button></div>
-    <p class="small faint" id="penNote"></p></div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="undo">Remove pen strokes</button>
+      <label class="check"><input type="checkbox" id="tilt" checked> photograph at an angle, with blur</label>
+      <button class="btn primary" id="scanPaper" style="margin-left:auto">Scan this printout</button></div>
+    <p class="small faint" id="penNote" style="margin:10px 0 0"></p></div></div>
 </section>
 
 <section id="t-code" hidden>
-  <div class="card"><p style="margin-top:0">Families with a feature phone get an 8-character code by SMS. Type it here.</p>
-    <div class="row"><input class="t mono" id="code" placeholder="ABCD-EFGH" maxlength="9" style="max-width:200px;text-transform:uppercase"><button class="btn primary" id="lookup">Check</button></div></div>
+  <div class="panel"><div class="card-h"><h2>Receipt code</h2><span class="aside">for families without the printout</span></div><div class="card-b">
+    <p style="margin-top:0" class="muted">Families get an 8-character code by SMS. Type it here.</p>
+    <div class="row"><input class="inp mono" id="code" placeholder="ABCD-EFGH" maxlength="9" style="max-width:220px;min-width:0;text-transform:uppercase" aria-label="Receipt code"><button class="btn primary" id="lookup">Check</button></div></div></div>
 </section>
 
-<div class="verdict" id="verdict"></div>
-<div class="note" style="margin-top:18px">What a valid result proves: the figures were not changed after the family confirmed them, and they were
-signed by an enrolled Raseed phone. It does not prove the scale or meter was accurate, and it does not certify purity. Official
-HUID checks: BIS CARE. Prototype: every reading in the demo shop is simulated.</div>
+<div class="verdict" id="verdict" aria-live="polite"></div>
+<div class="note" style="margin-top:20px">What a valid result proves: the figures were not changed after the family confirmed them, and an enrolled Raseed phone signed them. It does not prove the scale or meter was accurate, and it does not certify purity. Official HUID checks: BIS CARE. Prototype: every reading in the demo shop is simulated.</div>
+</main>
 
 <script src="/vendor/ort.wasm.min.js"></script>
 <script src="/vendor/qrcode.js"></script>
@@ -84,7 +92,7 @@ async function keys() {
   return KEYS;
 }
 document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
-  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".tab").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
   ["scan", "test", "code"].forEach((t) => ($("#t-" + t).hidden = t !== b.dataset.t));
   if (b.dataset.t !== "scan") stopLiveScan();
   $("#verdict").className = "verdict";
@@ -259,6 +267,7 @@ $("#lookup").onclick = async () => {
   if (s.ok) wireHear(v, p);
 };
 
+if (location.hash === "#test") document.querySelector('.tab[data-t="test"]').click();
 (async () => {   // opened from a QR link: check the signature straight away
   if (!location.hash.includes("i=")) return;
   const s = await K.unpackQR(location.hash); if (!s) return;
