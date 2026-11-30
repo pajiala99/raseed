@@ -126,6 +126,32 @@ def _pin(body: dict):
 
 
 # ------------------------------------------------------------------ pages
+class CacheRules:
+    """Without a Cache-Control header browsers guess, and kept an old core.js for hours under a new page after a deploy.
+    Pages, scripts and styles are checked with the server on every load (a 304 when unchanged); the 11 MB runtime and
+    the model, which change only with a new version, are kept for a day. Plain ASGI, so large files still stream."""
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["path"].startswith("/api/"):
+            return await self.app(scope, receive, send)
+        rule = b"public, max-age=86400" if scope["path"].startswith(("/vendor/", "/app/model/")) else b"no-cache"
+
+        async def send_with_rule(message):
+            if message["type"] == "http.response.start":
+                headers = list(message.get("headers", []))
+                if not any(k.lower() == b"cache-control" for k, _ in headers):
+                    message = {**message, "headers": headers + [(b"cache-control", rule)]}
+            await send(message)
+
+        await self.app(scope, receive, send_with_rule)
+
+
+app.add_middleware(CacheRules)
+
+
 # slim Linux images may lack these, and the browser refuses a module or WebAssembly file sent with the wrong type
 for _type, _ext in (("application/wasm", ".wasm"), ("text/javascript", ".mjs"), ("application/manifest+json", ".webmanifest")):
     mimetypes.add_type(_type, _ext)

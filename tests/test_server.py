@@ -65,3 +65,39 @@ def test_demo_shop_keeps_trading_without_breaking_its_chains():
     store.revoke(counter2["kid"])
     assert seed.top_up(now=later + timedelta(days=2)) > 0
     assert store.receipts(seed.SHOP, limit=1)[0]["staff"] == "Counter 1"   # a revoked phone signs nothing
+
+
+def _get(path: str):
+    """One GET straight through the ASGI app (no HTTP client needed): returns (status, headers)."""
+    async def run():
+        sent, done, asked = [], asyncio.Event(), []
+
+        async def receive():   # the request once, then a client that stays until the response ends
+            if not asked:
+                asked.append(1)
+                return {"type": "http.request", "body": b"", "more_body": False}
+            await done.wait()
+            return {"type": "http.disconnect"}
+
+        async def send(message):
+            sent.append(message)
+            if message["type"] == "http.response.body" and not message.get("more_body"):
+                done.set()
+
+        scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET", "scheme": "http",
+                 "path": path, "raw_path": path.encode(), "query_string": b"", "headers": [(b"host", b"test")],
+                 "server": ("test", 80), "client": ("127.0.0.1", 1), "root_path": ""}
+        await app(scope, receive, send)
+        start = next(m for m in sent if m["type"] == "http.response.start")
+        return start["status"], {k.decode().lower(): v.decode() for k, v in start["headers"]}
+    return asyncio.run(run())
+
+
+def test_pages_and_scripts_are_rechecked_so_a_deploy_never_mixes_versions():
+    for path in ("/shared/core.js", "/dashboard/", "/verify/", "/app/app.js"):
+        status, headers = _get(path)
+        assert status == 200 and headers["cache-control"] == "no-cache", path
+    status, headers = _get("/vendor/qrcode.js")
+    assert status == 200 and headers["cache-control"] == "public, max-age=86400"
+    status, headers = _get("/api/health")
+    assert status == 200 and "cache-control" not in headers

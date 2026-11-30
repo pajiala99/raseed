@@ -121,7 +121,7 @@ function wireHear(root, p) {
 async function checkSigned(payload, sig) {
   const ks = await keys(), k = ks.find((x) => x.kid === payload.kid);
   if (!k) return { ok: false, why: "Signed by a key that is not an enrolled Raseed phone." };
-  if (k.revoked_at && payload.ts >= k.revoked_at) return { ok: false, why: `Signed after this phone's key was revoked (${k.revoked_at.slice(0, 16)}).`, key: k };
+  if (k.revoked_at && payload.ts >= k.revoked_at) return { ok: false, why: `Signed after this phone's key was revoked (${K.when(k.revoked_at)}).`, key: k };
   return (await K.verifySig(k.jwk, payload, sig)) ? { ok: true, key: k } : { ok: false, why: "The signature does not match the receipt's contents.", key: k };
 }
 
@@ -152,7 +152,7 @@ async function judge(res) {
   });
   const changed = rows.filter((r) => !r.same && !r.unsure), unclear = rows.filter((r) => r.unsure && !r.same);
   let cls = "ok", title = "Valid: matches the signed original";
-  let lead = `Signed by ${esc(sigRes.key?.label || payload.kid)} on ${payload.ts.slice(0, 16).replace("T", " ")}. Every printed figure matches.`;
+  let lead = `Signed by ${esc(sigRes.key?.label || payload.kid)} on ${K.when(payload.ts)}. Every printed figure matches.`;
   if (!sigRes.ok) { cls = "bad"; title = "Not a valid Raseed receipt"; lead = esc(sigRes.why); }
   else if (changed.length) { cls = "bad"; title = "Altered: this is not the signed original"; lead = changed.map((r) => `${r.label}: printed <b class="mono">${esc(r.printed)}</b>, signed <b class="mono">${esc(r.text)}</b>`).join("<br>"); }
   else if (unclear.length) { cls = "info"; title = "Signature valid; some figures were unclear"; lead = "Retake the photo closer and flatter to compare every figure."; }
@@ -261,7 +261,7 @@ $("#lookup").onclick = async () => {
   v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
     <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %"],
       ["Rate (24K)", "Rs " + K.ratePerG(p.rate.g24_paise) + "/g, " + p.rate.src], ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)], ["Family receives", "Rs " + K.rupees(p.payout_paise)],
-      ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", p.ts.slice(0, 16).replace("T", " ")]]
+      ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", K.when(p.ts)]]
       .map(([a, b]) => `<tr><td>${a}</td><td class="m">${esc(b)}</td></tr>`).join("")}</table>
     <p class="small faint">Compare these with the paper the family was given. Phone numbers are masked; photos are never shown here.</p>${s.ok ? hearBlock(p) : ""}`;
   if (s.ok) wireHear(v, p);

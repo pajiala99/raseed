@@ -5,8 +5,7 @@
 **A receipt nobody can quietly change.**
 Tech4Bharat 2026 · Theme 2 Jeweltech · Problem 2.1, verifying gold value · Team Lightfos
 
-**Live demo: <https://raseed-dfym.onrender.com>** (a free server: after 15 idle minutes the first visit takes about a
-minute to wake it).
+**Live demo: <https://raseed-dfym.onrender.com>** (a free server, kept awake until 28 Dec 2026).
 
 When a family exchanges old gold, the weight, purity, rate and deductions are usually said across the counter and
 never written down. Raseed turns each exchange into an itemised receipt that the family hears in their own language
@@ -15,6 +14,17 @@ any phone can show it.
 
 **Our AI reads the instruments, never the gold.** A small model on the counter phone reads the scale's display and
 the purity meter's screen from photos, offline. It does not guess purity from a picture of jewellery.
+
+<p>
+  <img src="docs/screens/today.png" width="49%" alt="The owner's Today page: alerts to review, the day's rate and each counter's melting-loss cut against the posted policy">
+  <img src="docs/screens/receipt.png" width="49%" alt="One receipt in the owner's view: what the family was told, line by line, and the checks on it">
+</p>
+<p>
+  <img src="docs/screens/check.png" width="66%" alt="The jury test: one pen stroke turned 7.42 g into 3.42 g on the printout, and the checker reads the paper and says Altered">
+</p>
+
+*Left: the owner's day. Right: one receipt and its checks. Below: the jury test. One pen stroke turned 7.42 g into
+3.42 g, and the checker read the paper with the on-phone model and said Altered.*
 
 ## Try it
 

@@ -319,7 +319,7 @@ async function itemise() {
       <tr><td>Stones and non-gold<span class="sub">declared</span></td><td>- ${K.grams(p.w.stones_mg)} g</td></tr>
       <tr><td>Net gold</td><td>${K.grams(p.w.net_mg)} g</td></tr>
       <tr><td>Purity used<span class="sub">${esc(p.p.basis)}; meter ${K.pct(p.p.meter_bp)}%</span></td><td>${K.pct(p.p.used_bp)}%</td></tr>
-      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)} · ${esc(rate.at.slice(0, 16).replace("T", " "))}${stale ? " · stale: confirm with family" : ""}</span></td><td>Rs ${K.ratePerG(p.rate.g24_paise)}/g</td></tr>
+      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)} · ${esc(K.when(rate.at))}${stale ? " · stale: confirm with family" : ""}</span></td><td>Rs ${K.ratePerG(p.rate.g24_paise)}/g</td></tr>
       <tr><td>Gold value<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
       <tr><td>Melting loss ${K.pct(cut.bp)}%<span class="sub">posted policy ${K.pct(pol.melting_loss_bp)}%${over ? (S.approved ? " · approved by owner" : " · above policy: owner must approve") : ""}</span></td><td>- Rs ${K.rupees(cut.amt)}</td></tr>
       ${p.buy ? `<tr><td>New ${esc(p.buy.desc)}<span class="sub">${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}% + making ${K.pct(p.buy.making_bp)}% (Rs ${K.rupees(p.buy.making_paise)})</span></td><td>Rs ${K.rupees(p.buy.total_paise)}</td></tr>` : ""}
@@ -422,7 +422,7 @@ async function receipt() {
   view.innerHTML = `${stepsBar(4)}
     <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : "gold"}">${rec.synced ? "synced" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
-      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono">${rec.code}</b> · signed by key <span class="mono">${p.kid}</span> · ${p.ts.slice(0, 16).replace("T", " ")}</p>
+      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono">${rec.code}</b> · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
     </div>`;
   await drawReceipt($("#rc"), rec);

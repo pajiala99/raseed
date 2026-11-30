@@ -130,7 +130,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const toast = (t) => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2800); };
 const post = (url, body) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: PIN, ...body }) });
-const when = (ts) => ts ? ts.slice(5, 16).replace("T", " ") : "";
+const when = (ts) => K.when(ts, false);   // "30 Nov, 19:56"
 const rs = (paise) => "Rs " + K.rupees(paise);
 let D = null, PIN = null, M = null;
 

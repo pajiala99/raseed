@@ -98,6 +98,10 @@ export function rupees(paise) {
 export const grams = (mg) => (mg / 1000).toFixed(2);
 export const pct = (bp) => (bp / 100).toFixed(2);
 export const ratePerG = (paise) => (paise / 100).toFixed(2);
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+/** "2026-11-30T19:56:00+05:30" -> "30 Nov 2026, 19:56", the time as the record states it (IST), never shifted. */
+export const when = (ts, year = true) => !ts ? "" :
+  `${+ts.slice(8, 10)} ${MONTHS[+ts.slice(5, 7) - 1]}${year ? " " + ts.slice(0, 4) : ""}, ${ts.slice(11, 16)}`;
 export const toMg = (s) => Math.round(parseFloat(s) * 1000);
 export const toBp = (s) => Math.round(parseFloat(s) * 100);
 export function hallmarkBp(h) {   // "22K916" -> 9160 basis points

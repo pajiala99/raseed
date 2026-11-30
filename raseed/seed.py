@@ -87,9 +87,8 @@ def seed(reset: bool = True):
     for day in range(6, -1, -1):
         for _ in range(rng.randint(4, 7) if day else 5):
             t = (now - timedelta(days=day)).replace(hour=rng.randint(10, 19), minute=rng.randint(0, 59), second=0)
-            if t > now:
-                t = now - timedelta(minutes=rng.randint(5, 240))
-            plan.append(t)
+            if t <= now:            # later today's exchanges come from top_up, in shop hours, as the day goes on
+                plan.append(t)
     plan.sort()
     special_clone = len(plan) - 9
     special_dispute = len(plan) - 4
@@ -104,7 +103,7 @@ def seed(reset: bool = True):
         h = huid(rng)
         gross = rng.choice([rng.randint(3000, 9000), rng.randint(9000, 25000), rng.randint(25000, 48000)])
         stones = rng.choice([0, 0, 0, rng.randint(100, 600)])
-        meter = hall_bp + rng.randint(-35, 25)
+        meter = min(hall_bp + rng.randint(-35, 25), 9995)   # a meter never shows more than 100% gold
         cut = 200
         approved = None
         if staff == "Counter 2" and t > now - timedelta(days=7):
@@ -172,7 +171,8 @@ def top_up(now: datetime | None = None, max_days: int = 7) -> int:
                 kid=kid, shop=SHOP, seq=int(dev["last_seq"] or 0) + 1, prev=dev["last_hash"] or R.ZERO, ts=t.isoformat(),
                 staff=staff, desc=desc, huid=huid(rng), hallmark=hallmark, hallmark_bp=hall_bp,
                 gross_mg=rng.choice([rng.randint(3000, 9000), rng.randint(9000, 25000), rng.randint(25000, 48000)]),
-                stones_mg=rng.choice([0, 0, 0, rng.randint(100, 600)]), meter_bp=hall_bp + rng.randint(-35, 25),
+                stones_mg=rng.choice([0, 0, 0, rng.randint(100, 600)]),
+                meter_bp=min(hall_bp + rng.randint(-35, 25), 9995),
                 rate_paise=1250000 + rng.randint(-9000, 9000), rate_src="IBJA 999 AM",
                 rate_at=t.replace(hour=11, minute=30).isoformat(), cut_bp=cut, policy_bp=policy,
                 approved="owner PIN" if cut > policy and rng.random() < 0.2 else None,
