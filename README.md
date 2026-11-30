@@ -193,6 +193,9 @@ docker build -t raseed . && docker run -p 8780:8780 raseed
 The live demo runs this way on Render's free plan. The demo shop reseeds itself when the database is empty, so an
 instance that sleeps and loses its disk comes back with the same demo data. A counter phone that finds the server has
 forgotten its key enrols the same key again and re-sends every receipt it signed, so nothing signed on a phone is lost.
+Until 28 Dec 2026 the server also visits its own public address every five minutes, so the free instance doesn't fall
+asleep while the jury is looking (`STAY_AWAKE_UNTIL` in `raseed/server.py`; `GET /api/health` shows how long it has
+been up).
 
 ## Limits
 

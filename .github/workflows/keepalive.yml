@@ -1,8 +1,8 @@
 name: keep the live demo awake
 
-# Render's free instance sleeps after 15 minutes without a visitor, and a sleeping instance takes about a minute to
-# answer and forgets the receipts made that day. During judging, ask it for the shop's config every few minutes.
-# One free instance kept awake all month stays inside Render's 750 free hours. Delete this file after judging.
+# Backup only. The server keeps itself awake until 28 Dec (raseed/server.py, stay_awake_plan), because GitHub delays or
+# skips 5-minute schedules too often to beat Render's 15-minute sleep. If the instance does fall asleep, this wakes it
+# on GitHub's next scheduled run. Delete this file after the finale (27 Dec).
 on:
   schedule:
     - cron: "*/5 * * * *"

@@ -11,6 +11,7 @@ Pages
 
 API
   GET  /api/config                shop, posted policy, the day's rate, demo PIN
+  GET  /api/health                up and since when (shows whether the free instance slept)
   GET  /api/rate                  the day's rate with source and time
   POST /api/devices               enrol a counter phone's public key        {shop, label, staff, jwk}
   POST /api/devices/{kid}/revoke  stop a lost phone signing new receipts    {pin}
@@ -25,9 +26,15 @@ API
 """
 from __future__ import annotations
 
+import asyncio
 import json
+import logging
 import mimetypes
 import os
+import time
+import urllib.request
+from contextlib import asynccontextmanager
+from datetime import date
 from pathlib import Path
 
 from fastapi import Body, FastAPI, HTTPException
@@ -39,16 +46,64 @@ from . import receipts as R
 
 UI = Path(__file__).parent / "ui"
 DEMO_PIN = os.environ.get("RASEED_PIN", "2468")
+UP_SINCE = int(time.time())
+log = logging.getLogger("uvicorn.error")
 
-app = FastAPI(title="Raseed API", version="0.2.0",
-              description="Signed, family-confirmed receipts for old-gold exchange. Prototype: every reading is simulated.")
+# Render's free instance sleeps after 15 minutes without a visitor, and waking takes about half a minute and wipes
+# its disk. A GitHub Actions schedule proved too unreliable to prevent that (GitHub delays or skips 5-minute
+# schedules), so while judging runs the server visits its own public address every few minutes. It stops by itself
+# after STAY_AWAKE_UNTIL, so it cannot use up the free hours after the finale (27 Dec); set RASEED_STAY_AWAKE_UNTIL to
+# "off" to stop it sooner. It runs only where Render (or RASEED_PUBLIC_URL) gives a public address, never locally.
+STAY_AWAKE_UNTIL = "2026-12-28"
+STAY_AWAKE_EVERY_S = 300
 
 
-@app.on_event("startup")
-def _startup():
+def stay_awake_plan(env=os.environ, today: date | None = None) -> tuple[str, date | None]:
+    """The address to visit and the last day to keep visiting it, or ("", None) when the server should be left to sleep."""
+    base = (env.get("RASEED_PUBLIC_URL") or env.get("RENDER_EXTERNAL_URL") or "").rstrip("/")
+    until_text = env.get("RASEED_STAY_AWAKE_UNTIL", STAY_AWAKE_UNTIL).strip()
+    try:
+        until = date.fromisoformat(until_text)
+    except ValueError:
+        return "", None
+    if not base.startswith("https://") or (today or date.today()) > until:
+        return "", None
+    return base + "/api/health", until
+
+
+def _visit(url: str) -> int:
+    req = urllib.request.Request(url, headers={"User-Agent": "raseed-stay-awake"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.status
+
+
+async def _stay_awake(url: str, until: date):
+    while date.today() <= until:
+        await asyncio.sleep(STAY_AWAKE_EVERY_S)
+        try:
+            await asyncio.to_thread(_visit, url)
+        except Exception as e:  # one missed visit still leaves ten minutes before Render would sleep
+            log.warning("stay-awake visit failed: %s", e)
+    log.info("stay-awake ended on %s; the free instance may sleep again", until)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
     store.db()
     if not store.shops():
         seed.seed(reset=False)
+    url, until = stay_awake_plan()
+    app.state.stay_awake = {"on": bool(url), "until": until.isoformat() if until else None}
+    task = asyncio.create_task(_stay_awake(url, until)) if url else None
+    if task:
+        log.info("stay-awake on: visiting %s every %ss until %s", url, STAY_AWAKE_EVERY_S, until)
+    yield
+    if task:
+        task.cancel()
+
+
+app = FastAPI(title="Raseed API", version="0.2.0", lifespan=lifespan,
+              description="Signed, family-confirmed receipts for old-gold exchange. Prototype: every reading is simulated.")
 
 
 def _pin(body: dict):
@@ -88,6 +143,13 @@ def config(shop: str = seed.SHOP):
         raise HTTPException(404, "no such shop")
     return {"shop": s, "rate": rates.current(), "server_time": store.now(), "demo_pin": DEMO_PIN,
             "staff": ["Counter 1", "Counter 2", "Counter 3"]}
+
+
+@app.get("/api/health")
+def health():
+    """Cheap to answer. up_since shows whether the instance slept: it changes every time Render wakes it."""
+    return {"ok": True, "up_since": UP_SINCE, "up_for_s": int(time.time()) - UP_SINCE,
+            "stay_awake": getattr(app.state, "stay_awake", {"on": False, "until": None})}
 
 
 @app.get("/api/rate")
