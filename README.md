@@ -5,6 +5,9 @@
 **A receipt nobody can quietly change.**
 Tech4Bharat 2026 · Theme 2 Jeweltech · Problem 2.1, verifying gold value · Team Lightfos
 
+**Live demo: <https://raseed-dfym.onrender.com>** (a free server: after 15 idle minutes the first visit takes about a
+minute to wake it).
+
 When a family exchanges old gold, the weight, purity, rate and deductions are usually said across the counter and
 never written down. Raseed turns each exchange into an itemised receipt that the family hears in their own language
 and confirms, and that the jeweller's phone signs. If anyone changes a digit afterwards, on paper or on the server,
@@ -14,6 +17,8 @@ any phone can show it.
 the purity meter's screen from photos, offline. It does not guess purity from a picture of jewellery.
 
 ## Try it
+
+Open the live demo on a laptop and a phone (the phone needs the HTTPS link for its camera and signing key).
 
 | Page | What to do there |
 |---|---|
@@ -173,8 +178,9 @@ Render: New, Blueprint, pick this repository (`render.yaml`). Docker:
 docker build -t raseed . && docker run -p 8780:8780 raseed
 ```
 
-The demo shop reseeds itself when the database is empty, so a free instance that sleeps and loses its disk comes back
-with the same demo data.
+The live demo runs this way on Render's free plan. The demo shop reseeds itself when the database is empty, so an
+instance that sleeps and loses its disk comes back with the same demo data. A counter phone that finds the server has
+forgotten its key enrols the same key again and re-sends every receipt it signed, so nothing signed on a phone is lost.
 
 ## Limits
 
