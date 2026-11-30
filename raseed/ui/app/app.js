@@ -122,7 +122,7 @@ async function home() {
     <p class="muted small">Phone key <span class="mono">${dev.kid}</span> · receipts signed here: ${dev.seq}</p></div>
     <div class="card sec">
       <h2>Receipts on this phone <button class="btn small" id="sync">Sync now</button></h2>
-      ${all.length ? all.slice(0, 30).map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0" aria-label="Open receipt ${r.code}">
+      ${all.length ? all.slice(0, 30).map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
         <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.net_mg)} g</span></div>
         <div class="small faint mono">${r.payload.id.slice(-6)} · ${r.payload.ts.slice(11, 16)} · ${r.code}</div></div>
         <div style="text-align:right"><div class="mono">Rs ${K.rupees(r.payload.payout_paise)}</div>

@@ -24,7 +24,7 @@ aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sag
 .sidenav .count{margin-left:auto;font:500 12px/18px var(--mono);background:var(--bad-tint);color:var(--bad);border-radius:5px;padding:0 6px}
 .sidenav .count:empty{display:none}
 .sidefoot{margin-top:auto;padding-top:16px;border-top:1px solid var(--sage-line);display:flex;flex-direction:column;gap:1px}
-.sidefoot .pin{font-size:13px;color:var(--ink3);padding:8px 10px 0}
+.sidefoot .pin{font-size:13px;color:var(--ink2);padding:8px 10px 0}
 .main{min-width:0;display:flex;flex-direction:column}
 .container{max-width:1200px;width:100%;margin:0 auto;padding:40px 32px 64px;flex:1}
 .appfoot{padding:20px 32px 28px;color:var(--ink3);font-size:13px;border-top:1px solid var(--border)}
@@ -92,7 +92,7 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 </svg>
 <div class="shell">
 <aside class="side" aria-label="Raseed">
-  <div class="brand"><a class="wordmark" href="#/today" aria-label="Raseed, today"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="demo">Demo</span></div>
+  <div class="brand"><a class="wordmark" href="#/today"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="demo">Demo</span></div>
   <div class="shopline" id="shopline">Demo Jewellers</div>
   <a class="btn primary runbtn" href="/app/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>New exchange</a>
   <nav class="sidenav" aria-label="Owner">
@@ -115,7 +115,7 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
   </div>
 </aside>
 <div class="main">
-  <div class="container" id="view"><div class="state"><b>Loading the shop</b><p>Fetching receipts and alerts.</p></div></div>
+  <main class="container" id="view"><div class="state"><b>Loading the shop</b><p>Fetching receipts and alerts.</p></div></main>
   <footer class="appfoot">Raseed prototype · every instrument reading in the demo shop is simulated and labelled so · <a href="https://github.com/pajiala99/raseed">code and measurements</a></footer>
 </div>
 </div>

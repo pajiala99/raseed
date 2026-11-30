@@ -110,7 +110,8 @@ hr.s{border:0;border-top:1px solid var(--border);margin:16px 0}
 .wrow:last-child{border-bottom:0}
 .wrow .t1{font-weight:500}
 .wrow .t2{font-size:14px;color:var(--ink2);margin-top:2px;line-height:1.6}
-.elink{color:var(--brand);text-decoration:none;font-weight:500}
+.elink{color:var(--brand);font-weight:500;text-decoration:underline;text-decoration-color:var(--brand-line);text-decoration-thickness:1px;text-underline-offset:3px}
+.elink:hover{text-decoration-color:currentColor}
 .elink:hover{text-decoration:underline}
 
 /* tables as grids */

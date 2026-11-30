@@ -36,8 +36,8 @@ nav.top .links a:hover{color:var(--ink)}
 .frag{background:var(--surface);border:1px solid var(--border);border-radius:10px}
 .frag.bill{padding:14px 16px}
 .frag.checks{padding:10px 0}
-.frag h4{margin:0 0 8px;font:500 13px var(--sans);color:var(--ink3);letter-spacing:.03em;text-transform:uppercase}
-.frag.checks h4{padding:0 14px}
+.frag .fh{margin:0 0 8px;font:500 13px var(--sans);color:var(--ink3);letter-spacing:.03em;text-transform:uppercase}
+.frag.checks .fh{padding:0 14px}
 .bl{display:flex;justify-content:space-between;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:8px;margin-top:8px;font-size:14px;line-height:1.5}
 .bl small{display:block;font-size:13px;color:var(--ink3)}
 .bl .v{font-family:var(--mono);white-space:nowrap}
@@ -62,7 +62,7 @@ section.block.alt{background:var(--surface);border-top:1px solid var(--border);b
 .frame{padding:20px 18px;border-right:1px solid var(--border)}
 .frame:last-child{border-right:0}
 .frame .n{font:500 13px var(--mono);color:var(--brand)}
-.frame h4{margin:6px 0;font:600 18px var(--serif)}
+.frame h3{margin:6px 0;font:600 18px var(--serif)}
 .frame p{margin:0;font-size:14px;color:var(--ink2)}
 .roles{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
 .role{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:24px;display:flex;flex-direction:column}
@@ -94,11 +94,12 @@ footer p{margin:0 0 8px}
   <symbol id="i-today" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></symbol>
 </svg>
 <nav class="top" id="top"><div class="wrap">
-  <a class="wordmark" href="/" aria-label="Raseed"><span class="dev">रसीद</span><span class="lat">Raseed</span></a>
+  <a class="wordmark" href="/"><span class="dev">रसीद</span><span class="lat">Raseed</span></a>
   <div class="links"><a href="#problem">The problem</a><a href="#flow">How it works</a><a href="#measured">Measured</a><a href="#shops">For shops</a><a href="https://github.com/pajiala99/raseed">Code</a></div>
   <a class="btn primary" href="/dashboard/">Open the demo</a>
 </div></nav>
 
+<main>
 <header class="hero"><div class="wrap">
   <div>
     <h1>A receipt nobody can quietly change.</h1>
@@ -108,7 +109,7 @@ footer p{margin:0 0 8px}
     <p class="hnote">Tech4Bharat 2026 · Theme 2 Jeweltech · Problem 2.1 · Team Lightfos. Every instrument reading in the demo is simulated and labelled so.</p>
   </div>
   <div class="frags" aria-label="A sample receipt and its checks">
-    <div class="frag bill"><h4>Sample exchange · necklace · Hindi</h4>
+    <div class="frag bill"><p class="fh">Sample exchange · necklace · Hindi</p>
       <div class="bl"><span>Gross weight<small>read by AI from the scale photo</small></span><span class="v">20.40 g</span></div>
       <div class="bl"><span>Purity used<small>hallmark 916, meter 91.42%</small></span><span class="v">91.60%</span></div>
       <div class="bl"><span>Day's rate, 24K<small>IBJA 999, with time</small></span><span class="v">Rs 12,529.20/g</span></div>
@@ -116,7 +117,7 @@ footer p{margin:0 0 8px}
       <div class="bl total"><span>Family receives</span><span class="v">Rs 2,24,944</span></div>
       <div class="voice"><b>Read aloud, in Hindi</b>आपके हार का कुल वज़न 20.40 ग्राम है। नग का 0.40 ग्राम घटाकर सोना 20.00 ग्राम है...</div>
     </div>
-    <div class="frag checks"><h4>Checks on this receipt</h4>
+    <div class="frag checks"><p class="fh">Checks on this receipt</p>
       <div class="rl">Signed on the counter phone<span class="status ok">Valid</span></div>
       <div class="rl">Numbered and chained<span class="status ok">In order</span></div>
       <div class="rl">HUID seen before<span class="status ok">First time</span></div>
@@ -149,11 +150,11 @@ footer p{margin:0 0 8px}
   <h2>One exchange, from the counter to the check.</h2>
   <p class="lede">Everything at the counter works offline on an ordinary phone. Receipts sync when there is a connection.</p>
   <div class="story">
-    <div class="frame"><div class="n">01</div><h4>Capture</h4><p>Photos of the piece, its hallmark, the scale display and the meter screen.</p></div>
-    <div class="frame"><div class="n">02</div><h4>AI reads</h4><p>A model on the phone reads the display live and locks the reading when three reads agree.</p></div>
-    <div class="frame"><div class="n">03</div><h4>Itemise and explain</h4><p>The day's IBJA rate and every cut against the posted policy, read aloud in seven Indian languages.</p></div>
-    <div class="frame"><div class="n">04</div><h4>Family confirms</h4><p>By OTP, or in person after the read-aloud. Or they disagree, and the piece is held for a re-test.</p></div>
-    <div class="frame"><div class="n">05</div><h4>Anyone checks</h4><p>Point a phone at the printout: it reads the printed figures and compares them with the signed record.</p></div>
+    <div class="frame"><div class="n">01</div><h3>Capture</h3><p>Photos of the piece, its hallmark, the scale display and the meter screen.</p></div>
+    <div class="frame"><div class="n">02</div><h3>AI reads</h3><p>A model on the phone reads the display live and locks the reading when three reads agree.</p></div>
+    <div class="frame"><div class="n">03</div><h3>Itemise and explain</h3><p>The day's IBJA rate and every cut against the posted policy, read aloud in seven Indian languages.</p></div>
+    <div class="frame"><div class="n">04</div><h3>Family confirms</h3><p>By OTP, or in person after the read-aloud. Or they disagree, and the piece is held for a re-test.</p></div>
+    <div class="frame"><div class="n">05</div><h3>Anyone checks</h3><p>Point a phone at the printout: it reads the printed figures and compares them with the signed record.</p></div>
   </div>
 </div></section>
 
@@ -196,6 +197,8 @@ footer p{margin:0 0 8px}
   </div>
   <p class="src">Jeweller count: Millennium Post. The price, the goal and the pass marks are from our round-1 plan and stay untested until the pilot.</p>
 </div></section>
+
+</main>
 
 <footer><div class="wrap"><div class="row">
   <div><p><b class="serif" style="font-size:18px">Raseed</b> · Team Lightfos · Tech4Bharat 2026</p><p>Aahuti Chawla, Hardik Pajiala, Daksh Sharma, Ehsan Fazli</p></div>
