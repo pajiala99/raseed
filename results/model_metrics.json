@@ -1,0 +1,106 @@
+{
+  "model": "convolutional CTC reader, 1x32x160 input, 40 steps, charset '0123456789.'",
+  "params": 1553132,
+  "onnx_bytes": 6208854,
+  "train_steps": 12000,
+  "batch": 128,
+  "train_minutes": 42.0,
+  "synthetic_validation": {
+    "scale_lcd": {
+      "n": 600,
+      "exact": 0.9983,
+      "char_acc": 0.9996
+    },
+    "meter_lcd": {
+      "n": 600,
+      "exact": 0.9983,
+      "char_acc": 0.9986
+    },
+    "led": {
+      "n": 600,
+      "exact": 0.9933,
+      "char_acc": 0.9986
+    },
+    "receipt_print": {
+      "n": 600,
+      "exact": 0.9983,
+      "char_acc": 0.9996
+    },
+    "receipt_pen_edit": {
+      "n": 600,
+      "exact": 0.9783,
+      "char_acc": 0.9944
+    },
+    "meter_screen_font": {
+      "n": 600,
+      "exact": 0.9967,
+      "char_acc": 0.9983
+    }
+  },
+  "synthetic_validation_overall_exact": 0.9939,
+  "note": "Measured on synthetic display images, made with fixed seeds, that training never saw. No photos of real shop instruments have been tested yet.",
+  "int8": {
+    "onnx_bytes": 1594708,
+    "synthetic_validation": {
+      "scale_lcd": {
+        "n": 600,
+        "exact": 0.9983,
+        "char_acc": 0.9996
+      },
+      "meter_lcd": {
+        "n": 600,
+        "exact": 0.9983,
+        "char_acc": 0.9986
+      },
+      "led": {
+        "n": 600,
+        "exact": 0.995,
+        "char_acc": 0.9989
+      },
+      "receipt_print": {
+        "n": 600,
+        "exact": 0.9983,
+        "char_acc": 0.9996
+      },
+      "receipt_pen_edit": {
+        "n": 600,
+        "exact": 0.9783,
+        "char_acc": 0.9944
+      },
+      "meter_screen_font": {
+        "n": 600,
+        "exact": 0.9967,
+        "char_acc": 0.9983
+      }
+    },
+    "synthetic_validation_overall_exact": 0.9941,
+    "fp32_overall_exact_same_sets_onnxruntime": 0.9939,
+    "ship": "int8"
+  },
+  "latency_cpu_1_thread": {
+    "machine": "MacBook, Apple silicon (arm64), onnxruntime 1.32.0, batch 1",
+    "fp32": {
+      "median_ms": 0.9,
+      "p90_ms": 0.91
+    },
+    "int8": {
+      "median_ms": 1.11,
+      "p90_ms": 1.13
+    },
+    "note": "A laptop CPU with one thread. Phones are slower; the dashboard's Display reader page times the model in whatever browser opens it."
+  },
+  "browser_check": {
+    "what": "48 displays drawn in the browser (scale LCD, meter LCD, LED, printout; 12 values each), read with onnxruntime-web 1.20.1 (WebAssembly, one thread), including preprocessing",
+    "fp32": {
+      "correct": 48,
+      "n": 48,
+      "mean_ms": 9.6
+    },
+    "int8": {
+      "correct": 48,
+      "n": 48,
+      "mean_ms": 10.4
+    },
+    "machine": "same MacBook, Chromium"
+  }
+}

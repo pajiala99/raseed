@@ -1,0 +1,4 @@
+# server (what Render / Docker installs)
+fastapi==0.165.0
+uvicorn==0.55.0
+cryptography==44.0.1

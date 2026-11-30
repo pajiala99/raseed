@@ -1,0 +1,8 @@
+# only to retrain the display reader (model/train.py); the app never needs these
+torch>=2.4
+numpy
+opencv-python
+pillow
+onnx
+onnxruntime
+pytest

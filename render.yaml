@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: raseed
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/config
+    envVars:
+      - key: RASEED_PIN
+        generateValue: false
+        value: "2468"

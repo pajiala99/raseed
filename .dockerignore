@@ -1,0 +1,6 @@
+.venv
+out
+data
+model/out
+tests
+.git

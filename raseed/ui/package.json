@@ -1,0 +1,6 @@
+{
+  "name": "raseed-ui",
+  "private": true,
+  "description": "Browser code for the counter app, verifier and dashboard. No build step; this file only tells Node (used by tests/) that these are ES modules.",
+  "type": "module"
+}

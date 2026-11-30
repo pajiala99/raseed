@@ -1,0 +1,18 @@
+// Raseed service worker: the app, its model and libraries work with no data connection once loaded.
+const CACHE = "raseed-v3";
+const SHELL = ["/app/", "/app/app.js", "/app/voice.js", "/app/manifest.webmanifest", "/app/icon.svg", "/app/icon-192.png", "/shared/core.js",
+  "/shared/raseed.css", "/vendor/ort.wasm.min.js", "/vendor/ort-wasm-simd-threaded.wasm", "/vendor/ort-wasm-simd-threaded.mjs",
+  "/vendor/qrcode.js", "/app/model/reader_int8.onnx"];
+self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())));
+self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", (e) => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== "GET") return;
+  if (u.pathname.startsWith("/api/")) return;   // the app handles offline API calls itself
+  e.respondWith(caches.match(e.request, { ignoreSearch: true }).then((hit) => hit || fetch(e.request).then((r) => {
+    if (r.ok && (u.origin === location.origin || u.hostname.endsWith("gstatic.com") || u.hostname.endsWith("googleapis.com"))) {
+      const copy = r.clone(); caches.open(CACHE).then((c) => c.put(e.request, copy));
+    }
+    return r;
+  })));
+});

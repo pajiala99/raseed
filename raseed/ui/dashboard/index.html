@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raseed · owner</title>
+<link rel="icon" href="/app/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/raseed.css">
+<style>
+.shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
+aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sand);border-right:1px solid var(--sand-line);display:flex;flex-direction:column;padding:20px 14px 16px}
+.side .brand{display:flex;align-items:baseline;gap:8px;padding:2px 8px 4px}.side .brand b{font:600 21px var(--serif)}.side .brand span{color:var(--ink2);font-size:13px}
+.side .shopn{padding:0 8px 16px;font-size:13px;color:var(--ink2)}
+.side nav{display:flex;flex-direction:column;gap:1px}
+.side nav a{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:7px;color:var(--ink2);text-decoration:none;font-weight:500}
+.side nav a:hover{background:var(--sand-hover);color:var(--ink)}
+.side nav a[aria-current=page]{background:#fff;color:var(--ink);box-shadow:inset 0 0 0 1px var(--border)}
+.side .count{font:500 12px var(--mono);background:var(--bad-tint);color:var(--bad);border-radius:999px;padding:0 7px}
+.side .count:empty{display:none}
+.side .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--sand-line);font-size:13px;display:flex;flex-direction:column;gap:6px}
+.side .foot a{color:var(--ink2);text-decoration:none;padding:4px 10px}
+main{padding:26px 32px 60px;min-width:0}
+.ph{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:18px}
+.ph h1{font-size:30px}.ph p{margin:4px 0 0;color:var(--ink2);max-width:720px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:var(--r);padding:14px 16px}
+.kpi .n{font:600 28px/1.1 var(--mono);margin:4px 0}.kpi .l{color:var(--ink2);font-size:13px}.kpi .s{font-size:12.5px;color:var(--ink3)}
+.kpi.warn .n{color:var(--bad)}
+.cols{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;background:#fff;border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+table.t th{background:#F6F2EB;text-align:left;font-weight:500;color:var(--ink2);font-size:12.5px;text-transform:uppercase;letter-spacing:.04em;padding:9px 12px}
+table.t td{padding:9px 12px;border-top:1px solid var(--border)} table.t tr.click{cursor:pointer} table.t tr.click:hover td{background:#FBF8F3}
+td.m{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.alert{display:flex;gap:12px;padding:12px 14px;border:1px solid var(--border);background:#fff;border-radius:var(--r);margin-bottom:8px}
+.alert .bar{width:4px;border-radius:4px;background:var(--gold);flex:none}.alert.bad .bar{background:var(--bad)}
+.alert h3{font-size:15px;margin-bottom:2px}.alert p{margin:0;font-size:13.5px;color:var(--ink2)}
+.spark{display:flex;align-items:flex-end;gap:6px;height:90px;padding:8px 0}
+.spark div{flex:1;background:var(--gold-tint);border:1px solid var(--gold-line);border-radius:4px 4px 0 0;position:relative}
+.spark span{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:11px;color:var(--ink3)}
+.drawer{position:fixed;top:0;right:0;width:min(520px,100%);height:100vh;background:#fff;border-left:1px solid var(--border);box-shadow:-12px 0 30px rgba(0,0,0,.08);transform:translateX(105%);transition:transform .2s var(--ease);overflow:auto;padding:22px;z-index:20}
+.drawer.open{transform:none}
+.drawer img{max-width:100%;border:1px solid var(--border);border-radius:6px}
+.code{font:12px/1.5 var(--mono);background:#F6F2EB;border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+@media (max-width:900px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto}.kpis{grid-template-columns:1fr 1fr}.cols{grid-template-columns:1fr}main{padding:18px 14px}}
+</style>
+</head>
+<body>
+<div class="shell">
+<aside class="side">
+  <div class="brand"><b>Raseed</b><span>owner</span></div>
+  <div class="shopn" id="shopn"></div>
+  <nav id="nav">
+    <a href="#today">Today</a><a href="#receipts">Receipts</a><a href="#alerts">Alerts <span class="count" id="nAlerts"></span></a>
+    <a href="#huid">HUID register</a><a href="#phones">Phones and keys</a><a href="#policy">Posted policy</a><a href="#model">Display reader</a>
+  </nav>
+  <div class="foot"><a href="/app/">Open the counter app</a><a href="/verify/">Check a receipt</a><a href="/">About Raseed</a>
+    <span class="faint" style="padding:4px 10px">Prototype · readings simulated · owner PIN <span id="pinHint" class="mono"></span></span></div>
+</aside>
+<main id="main"></main>
+</div>
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<script src="/vendor/ort.wasm.min.js"></script>
+<script type="module">
+import * as K from "/shared/core.js";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const toast = (t) => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); setTimeout(() => e.classList.remove("show"), 2600); };
+const post = (url, body) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: PIN, ...body }) });
+let D = null, PIN = null;
+async function load() { D = await (await fetch("/api/dashboard")).json(); PIN ||= (await (await fetch("/api/config")).json()).demo_pin; $("#pinHint").textContent = PIN; render(); }
+const when = (ts) => ts.slice(5, 16).replace("T", " ");
+function render() {
+  const page = (location.hash || "#today").slice(1);
+  document.querySelectorAll("#nav a").forEach((a) => (a.getAttribute("href") === "#" + page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
+  $("#shopn").textContent = `${D.shop.name}, ${D.shop.town}`;
+  $("#nAlerts").textContent = D.alerts.length || "";
+  ({ today, receipts, alerts, huid, phones, policy, model }[page] || today)();
+}
+window.addEventListener("hashchange", render);
+const status = (r) => r.status === "disputed" ? `<span class="pill bad">re-test hold</span>` : r.flags.length ? `<span class="pill gold">flagged</span>` : `<span class="pill ok">confirmed</span>`;
+const rowsHtml = (rs) => rs.map((r) => `<tr class="click" data-id="${r.id}"><td class="m">${when(r.ts)}</td><td>${esc(r.item)}<div class="small faint">${esc(r.payload.item.hallmark)}${r.huid ? " · " + r.huid : ""}</div></td>
+  <td class="m">${K.grams(r.net_mg)} g</td><td class="m">${K.pct(r.cut_bp)}%</td><td class="m">Rs ${K.rupees(r.payout_paise)}</td><td>${esc(r.staff)}</td><td>${status(r)}</td></tr>`).join("");
+const tableHtml = (rs) => `<table class="t"><tr><th>When</th><th>Piece</th><th>Net</th><th>Cut</th><th>Paid</th><th>Staff</th><th>Status</th></tr>${rowsHtml(rs)}</table>`;
+function bindRows() { document.querySelectorAll("tr.click").forEach((tr) => tr.onclick = () => openReceipt(tr.dataset.id)); }
+
+function today() {
+  const s = D.summary, w = s.week, max = Math.max(1, ...s.by_day.map((d) => d.n));
+  $("#main").innerHTML = `<div class="ph"><div><h1>Today at the counter</h1><p>Every exchange below was confirmed by the family and signed on a counter phone.</p></div>
+    <div class="small faint">Day's rate: Rs ${K.ratePerG(D.rate.g24_paise)}/g · ${esc(D.rate.src)}</div></div>
+    <div class="kpis">
+      <div class="kpi"><div class="l">Exchanges today</div><div class="n">${s.today.n}</div><div class="s">Rs ${K.rupees(s.today.payout_paise)} paid out</div></div>
+      <div class="kpi ${w.avg_cut_bp > w.policy_bp ? "warn" : ""}"><div class="l">Average melting loss, 7 days</div><div class="n">${K.pct(w.avg_cut_bp)}%</div><div class="s">posted policy ${K.pct(w.policy_bp)}%</div></div>
+      <div class="kpi"><div class="l">Confirmed by OTP</div><div class="n">${Math.round(w.otp_share * 100)}%</div><div class="s">the rest in person, after read-aloud</div></div>
+      <div class="kpi ${w.disputes ? "warn" : ""}"><div class="l">Held for re-test</div><div class="n">${w.disputes}</div><div class="s">family disagreed; keep unmelted</div></div>
+    </div>
+    <div class="cols"><div><h2 style="font-size:17px;margin-bottom:10px">Latest receipts</h2>${tableHtml(D.receipts.slice(0, 8))}</div>
+      <div><h2 style="font-size:17px;margin-bottom:10px">Needs your attention</h2>${D.alerts.slice(0, 4).map(alertHtml).join("") || `<p class="muted">Nothing open.</p>`}
+        <div class="card" style="margin-top:12px"><div class="small muted">Exchanges per day, last 7 days</div>
+        <div class="spark">${s.by_day.map((d) => `<div style="height:${(d.n / max) * 100}%" title="${d.n} on ${d.day}"><span>${d.day.slice(8)}</span></div>`).join("")}</div><div style="height:16px"></div></div>
+        <div class="card" style="margin-top:12px"><div class="small muted" style="margin-bottom:6px">Melting loss by staff, 7 days</div>
+        ${s.by_staff.map((b) => { const hi = b.avg_cut_bp > w.policy_bp + D.shop.policy.staff_alert_margin_bp;
+          return `<div class="row" style="justify-content:space-between"><span>${esc(b.staff)}</span><span class="mono" style="${hi ? "color:var(--bad)" : "color:var(--ink3)"}">${K.pct(b.avg_cut_bp)}% · ${b.n} exchanges</span></div>`; }).join("")}</div>
+      </div></div>`;
+  bindRows(); bindAlerts();
+}
+function alertHtml(a) {
+  const bad = ["repeated_huid", "chain_break", "dispute"].includes(a.kind);
+  return `<div class="alert ${bad ? "bad" : ""}"><div class="bar"></div><div style="flex:1"><h3>${esc(a.title)}</h3><p>${esc(a.detail)}</p>
+    <div class="row" style="margin-top:8px"><span class="faint small">${when(a.created_at)}</span><button class="btn small" data-resolve="${a.id}" style="margin-left:auto;padding:5px 10px">Mark reviewed</button></div></div></div>`;
+}
+function bindAlerts() {
+  document.querySelectorAll("[data-resolve]").forEach((b) => b.onclick = async () => {
+    const note = prompt("What did you find? (kept with the alert)"); if (note === null) return;
+    if ((await post(`/api/alerts/${b.dataset.resolve}/resolve`, { note })).ok) { toast("Marked reviewed"); load(); }
+  });
+}
+function receipts() {
+  $("#main").innerHTML = `<div class="ph"><div><h1>Receipts</h1><p>${D.receipts.length} signed receipts. Click one to see its evidence and signature.</p></div>
+    <input class="t" id="q" placeholder="Search piece, HUID, staff" style="max-width:260px"></div><div id="tbl">${tableHtml(D.receipts)}</div>`;
+  bindRows();
+  $("#q").oninput = (e) => { const q = e.target.value.toLowerCase(); $("#tbl").innerHTML = tableHtml(D.receipts.filter((r) => (r.item + r.huid + r.staff + r.id).toLowerCase().includes(q))); bindRows(); };
+}
+function alerts() {
+  $("#main").innerHTML = `<div class="ph"><div><h1>Alerts</h1><p>Rule-based checks run on every receipt a phone syncs: staff cuts above policy, a HUID on two different pieces, missing receipt numbers, broken chains and re-test holds.</p></div></div>
+    ${D.alerts.map(alertHtml).join("") || `<p class="muted">Nothing open.</p>`}`;
+  bindAlerts();
+}
+function huid() {
+  $("#main").innerHTML = `<div class="ph"><div><h1>HUID register</h1><p>Every hallmarked piece that came in, from the signed receipts. A repeated HUID is a flag for review, not proof of fraud: resale or repair can explain it. Official checks: BIS CARE.</p></div></div>
+    <table class="t"><tr><th>HUID</th><th>Piece</th><th>Hallmark</th><th>Net</th><th>Status</th><th>Receipt</th><th>When</th></tr>
+    ${D.huid_register.map((h) => { const dup = D.huid_register.filter((x) => x.huid === h.huid).length > 1;
+      return `<tr class="click" data-id="${h.receipt}"><td class="m">${h.huid}${dup ? ` <span class="pill bad">repeated</span>` : ""}</td><td>${esc(h.item)}</td><td class="m">${esc(h.hallmark)}</td><td class="m">${K.grams(h.net_mg)} g</td><td>${esc(h.status)}</td><td class="m small">${h.receipt.slice(-6)}</td><td class="m">${when(h.ts)}</td></tr>`; }).join("")}</table>`;
+  bindRows();
+}
+function phones() {
+  $("#main").innerHTML = `<div class="ph"><div><h1>Phones and keys</h1><p>Each counter phone signs with its own key. Revoke a lost phone: it can't sign new receipts, and receipts it signed before still verify.</p></div></div>
+    <table class="t"><tr><th>Phone</th><th>Key</th><th>Enrolled</th><th>Last receipt</th><th>Last sync</th><th></th></tr>
+    ${D.devices.map((d) => `<tr><td>${esc(d.label)}</td><td class="m">${d.kid}</td><td class="m">${when(d.enrolled_at)}</td><td class="m">#${d.last_seq}</td><td class="m">${d.last_sync ? when(d.last_sync) : "never"}</td>
+      <td>${d.revoked_at ? `<span class="pill bad">revoked ${when(d.revoked_at)}</span>` : `<button class="btn small danger" data-revoke="${d.kid}" style="padding:5px 10px">Revoke</button>`}</td></tr>`).join("")}</table>`;
+  document.querySelectorAll("[data-revoke]").forEach((b) => b.onclick = async () => {
+    if (!confirm(`Revoke ${b.dataset.revoke}? That phone will no longer be able to sign receipts.`)) return;
+    if ((await post(`/api/devices/${b.dataset.revoke}/revoke`, {})).ok) { toast("Key revoked"); load(); }
+  });
+}
+function policy() {
+  const p = D.shop.policy;
+  $("#main").innerHTML = `<div class="ph"><div><h1>Posted policy</h1><p>What the shop has promised. Every receipt prints the policy next to the cut it applied; anything above needs the owner's PIN at the counter.</p></div></div>
+    <div class="card" style="max-width:520px">
+      <label class="f">Melting loss, %</label><input class="t mono" id="ml" value="${K.pct(p.melting_loss_bp)}">
+      <label class="f">Owner approval needed above, %</label><input class="t mono" id="oa" value="${K.pct(p.owner_approval_above_bp)}">
+      <label class="f">Alert when a staff member's weekly average exceeds the policy by, %</label><input class="t mono" id="sm" value="${K.pct(p.staff_alert_margin_bp)}">
+      <p class="small faint">Hallmark grade is used only when the meter agrees within ${K.pct(p.purity_agree_bp)}%. A rate older than ${p.rate_stale_hours} hours is flagged as stale.</p>
+      <div class="row" style="margin-top:12px"><button class="btn primary" id="save">Save policy</button><button class="btn" id="reset">Reset the demo shop</button></div></div>`;
+  $("#save").onclick = async () => {
+    const r = await post("/api/policy", { melting_loss_bp: K.toBp($("#ml").value), owner_approval_above_bp: K.toBp($("#oa").value), staff_alert_margin_bp: K.toBp($("#sm").value) });
+    if (r.ok) { toast("Policy saved"); load(); }
+  };
+  $("#reset").onclick = async () => { if (!confirm("Reseed the demo shop with a fresh week of simulated receipts?")) return; await post("/api/demo/reset", {}); toast("Demo reset"); load(); };
+}
+async function model() {
+  const m = await (await fetch("/api/metrics")).json(), v = m.synthetic_validation || {}, q = m.int8, lat = m.latency_cpu_1_thread;
+  const names = { scale_lcd: "Scale LCD", meter_lcd: "Meter LCD", led: "LED display", receipt_print: "Raseed printout", receipt_pen_edit: "Printout with a pen edit", meter_screen_font: "Meter screen font" };
+  $("#main").innerHTML = `<div class="ph"><div><h1>Display reader</h1><p>The model that reads the scale, the meter and the printed receipt runs on the counter phone, offline. Measured on images it never saw in training.</p></div></div>
+    <div class="kpis"><div class="kpi"><div class="l">Exact reads, all styles</div><div class="n">${m.synthetic_validation_overall_exact ? (m.synthetic_validation_overall_exact * 100).toFixed(1) + "%" : "training"}</div><div class="s">every digit and the point right</div></div>
+      <div class="kpi"><div class="l">Model on the phone</div><div class="n">${q && q.ship === "int8" ? (q.onnx_bytes / 1e6).toFixed(1) + " MB" : m.onnx_bytes ? (m.onnx_bytes / 1e6).toFixed(1) + " MB" : "-"}</div><div class="s">${q && q.ship === "int8" ? `8-bit; ${(m.onnx_bytes / 1e6).toFixed(1)} MB before` : (m.params || 0).toLocaleString("en-IN") + " parameters"}</div></div>
+      <div class="kpi"><div class="l">Speed on this device</div><div class="n" id="speed">...</div><div class="s">median per display crop, in this browser</div></div>
+      <div class="kpi"><div class="l">Real phone photos</div><div class="n">${m.real_photos ? (m.real_photos.exact * 100).toFixed(1) + "%" : "not yet"}</div><div class="s">${m.real_photos ? m.real_photos.n + " photos" : "no real photos tested yet"}</div></div></div>
+    <table class="t"><tr><th>Display style</th><th>Images</th><th>Exact</th><th>Characters right</th>${q ? "<th>Exact, 8-bit</th>" : ""}</tr>
+    ${Object.entries(v).map(([k, r]) => `<tr><td>${names[k] || k}</td><td class="m">${r.n}</td><td class="m">${(r.exact * 100).toFixed(1)}%</td><td class="m">${(r.char_acc * 100).toFixed(2)}%</td>${q ? `<td class="m">${(q.synthetic_validation[k].exact * 100).toFixed(1)}%</td>` : ""}</tr>`).join("")}</table>
+    ${m.tamper_check ? `<h2 style="font:600 19px var(--serif);margin:22px 0 4px">Catching a changed digit</h2>
+      <p class="small muted" style="margin:0 0 8px">The verifier's whole pipeline on printouts of the signed demo receipts; two in three got one pen stroke that turns a digit into another. Photos simulated in the browser.</p>
+      <table class="t"><tr><th>Photo conditions</th><th>Edits caught</th><th>Retake asked</th><th>Missed</th><th>Clean read as Valid</th><th>False alarms</th><th>QR not found</th></tr>
+      ${m.tamper_check.runs.map((r, i) => `<tr><td>${["Jury-test default", "Moderate: angle, scale, blur, JPEG", "Harsh: steep, small, heavy blur"][i] || esc(r.variant)}</td><td class="m">${r.caught} of ${r.edited}</td><td class="m">${r.unclear}</td><td class="m">${r.missed}</td><td class="m">${r.clean_valid} of ${r.clean}</td><td class="m">${r.clean_false_alarm}</td><td class="m">${r.qr_not_found} of ${r.trials}</td></tr>`).join("")}</table>` : ""}
+    ${lat ? `<p class="small muted" style="margin-top:10px">Laptop CPU, one thread (${esc(lat.machine)}): ${lat.fp32.median_ms} ms per crop at full precision, ${lat.int8.median_ms} ms at 8-bit (median of 300).</p>` : ""}
+    <p class="small faint" style="margin-top:10px">${esc(m.note || "")}</p>`;
+  try {
+    const c = document.createElement("canvas"); c.width = 360; c.height = 100; const x = c.getContext("2d"); x.fillStyle = "#B9C4A8"; x.fillRect(0, 0, 360, 100); K.drawSeg(x, "20.40", 30, 18, 64, { color: "#262a22" });
+    await K.readCrops([c]); await K.readCrops([c]);   // warm up, then the median of 11 timed reads
+    const ms = []; for (let i = 0; i < 11; i++) { const t = performance.now(); await K.readCrops([c]); ms.push(performance.now() - t); }
+    ms.sort((a, b) => a - b); $("#speed").textContent = ms[5].toFixed(0) + " ms";
+  } catch { $("#speed").textContent = "n/a"; }
+}
+async function openReceipt(id) {
+  const r = await (await fetch(`/api/receipts/${encodeURIComponent(id)}/full`)).json(), p = r.payload, dr = $("#drawer");
+  dr.innerHTML = `<div class="row" style="justify-content:space-between"><h2 class="serif" style="font-size:22px">${esc(p.item.desc)} · ${K.grams(p.w.net_mg)} g</h2><button class="btn small" id="close">Close</button></div>
+    <p class="small muted mono">${p.id} · code ${r.code}</p>
+    <p>${r.signature_valid ? `<span class="pill ok">signature valid</span>` : `<span class="pill bad">signature invalid</span>`} <span class="pill info">key ${r.key.kid}${r.key.revoked_at ? " (revoked later)" : ""}</span> ${status(r)} <span class="pill sim">SIMULATED READINGS</span></p>
+    ${r.flags.map((f) => `<p class="note">${esc(f)}</p>`).join("")}
+    <dl class="kv"><dt>Gross</dt><dd>${K.grams(p.w.gross_mg)} g (${p.w.src === "ai" ? "AI " + p.w.conf + "%" : "typed"})</dd><dt>Stones</dt><dd>-${K.grams(p.w.stones_mg)} g</dd>
+      <dt>Purity used</dt><dd>${K.pct(p.p.used_bp)}% (meter ${K.pct(p.p.meter_bp)}%)</dd><dt>Rate</dt><dd>Rs ${K.ratePerG(p.rate.g24_paise)}/g</dd>
+      <dt>Gold value</dt><dd>Rs ${K.rupees(p.value_paise)}</dd><dt>Melting loss</dt><dd>${K.pct(p.cuts[0].bp)}% (policy ${K.pct(p.cuts[0].policy_bp)}%)${p.cuts[0].approved ? " approved" : ""}</dd>
+      <dt>Paid</dt><dd>Rs ${K.rupees(p.payout_paise)}</dd><dt>Confirmed</dt><dd>${p.conf.by === "otp" ? "OTP " + esc(p.conf.phone) : "in person"}</dd><dt>Staff</dt><dd>${esc(p.staff)}</dd><dt>Signed</dt><dd>${when(p.ts)}</dd></dl>
+    ${Object.entries(r.photos || {}).map(([k, v]) => `<p class="small muted" style="margin:12px 0 4px">${esc(k)} photo</p><img src="${v}" alt="${esc(k)}">`).join("") || `<p class="small faint" style="margin-top:12px">No photos synced for this receipt (seeded history).</p>`}
+    <p class="small muted" style="margin:14px 0 4px">Signed payload</p><div class="code">${esc(K.canonical(p))}</div>`;
+  dr.classList.add("open"); $("#close").onclick = () => dr.classList.remove("open");
+}
+load();
+</script>
+</body>
+</html>

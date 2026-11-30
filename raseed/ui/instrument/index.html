@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raseed · simulated instrument</title>
+<link rel="icon" href="/app/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/raseed.css">
+<style>
+html,body{background:#151311;color:#E9E4DC;min-height:100%}
+body{display:flex;flex-direction:column;min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 18px;border-bottom:1px solid #2b2723;font-size:13.5px}
+header a{color:#E3AD3F;text-decoration:none}
+main{flex:1;display:grid;place-items:center;padding:18px}
+#dev{width:100%;max-width:1100px;height:auto;display:block}
+.bar{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;align-items:center;padding:14px 16px 18px;border-top:1px solid #2b2723}
+.seg{display:inline-flex;border:1px solid #3a3530;border-radius:9px;overflow:hidden}
+.seg button{background:transparent;border:0;color:#CFC8BD;padding:9px 14px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:#E3AD3F;color:#1B1A17;font-weight:600}
+.bar .btn{background:#221f1c;border-color:#3a3530;color:#E9E4DC}
+.bar .btn:hover{background:#2c2824}
+.bar input{width:120px;background:#221f1c;border:1px solid #3a3530;border-radius:8px;padding:9px 10px;color:#fff;font-family:var(--mono)}
+.help{max-width:1100px;margin:0 auto;padding:0 18px 22px;display:flex;gap:18px;align-items:center;color:#B9B1A5;font-size:13.5px}
+.help canvas{background:#fff;border-radius:6px;flex:none}
+.help b{color:#fff;font-weight:600}
+@media (max-width:640px){.help{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+<header><span><b>Simulated instrument</b> · test the counter app's display reader with a real phone camera</span><a href="/">Raseed</a></header>
+<main><canvas id="dev" width="1200" height="520" aria-label="Simulated instrument display"></canvas></main>
+<div class="bar">
+  <div class="seg" role="group" aria-label="Display type">
+    <button data-m="scale" aria-pressed="true">Scale, LCD</button>
+    <button data-m="led" aria-pressed="false">Scale, LED</button>
+    <button data-m="meter" aria-pressed="false">Purity meter</button>
+  </div>
+  <input id="val" inputmode="decimal" aria-label="Reading to show" placeholder="20.40">
+  <button class="btn" id="show">Show this</button>
+  <button class="btn" id="next">New reading <span class="faint small">(space)</span></button>
+  <button class="btn" id="full">Full screen</button>
+</div>
+<div class="help">
+  <canvas id="qr" width="132" height="132" aria-label="QR code that opens the counter app"></canvas>
+  <div>Open the counter app on a phone (scan this, or go to <span class="mono" id="appUrl"></span>), start an exchange and
+    tap <b>Photo of the scale</b> or <b>Photo of the meter</b>. Fit these digits inside the gold frame and capture.
+    The model on the phone should read <b class="mono" id="expect"></b>. Every reading on this page is made up, and the
+    device says SIMULATED: nothing here is a real weight or purity.</div>
+</div>
+<script src="/vendor/qrcode.js"></script>
+<script type="module">
+import { drawSeg } from "/shared/core.js";
+const STYLES = {
+  scale: { body: "#2a2826", screen: "#B9C4A8", digit: "#262a22", ghost: "#a7b296", unit: "g", name: "SIMULATED SCALE", lo: 2, hi: 48 },
+  led:   { body: "#121212", screen: "#0a0606", digit: "#ff4a36", ghost: "#2a0f0c", unit: "g", name: "SIMULATED SCALE", lo: 2, hi: 48 },
+  meter: { body: "#22282b", screen: "#0d1512", digit: "#6CF0A8", ghost: "#16241e", unit: "Au %", name: "SIMULATED PURITY METER", lo: 75, hi: 99.5 },
+};
+let mode = "scale", text = "20.40";
+const cv = document.getElementById("dev"), x = cv.getContext("2d");
+function rand() {
+  const s = STYLES[mode];
+  if (mode === "meter") return (Math.random() < 0.6 ? 91.6 + (Math.random() - 0.65) * 1.2 : s.lo + Math.random() * (s.hi - s.lo)).toFixed(2);
+  return (s.lo + Math.random() * (s.hi - s.lo)).toFixed(2);
+}
+function rr(x0, y0, w, h, r, fill) { x.fillStyle = fill; x.beginPath(); x.roundRect(x0, y0, w, h, r); x.fill(); }
+function draw() {
+  const s = STYLES[mode];
+  x.fillStyle = "#151311"; x.fillRect(0, 0, cv.width, cv.height);
+  rr(40, 30, 1120, 460, 38, s.body);
+  x.fillStyle = "#8e877d"; x.font = "600 22px Inter, sans-serif"; x.fillText(s.name, 90, 82);
+  x.fillStyle = "#6f6a62"; x.font = "500 18px Inter, sans-serif"; x.fillText("Raseed test display · not a measurement", 90, 456);
+  rr(90, 110, 1020, 300, 14, s.screen);
+  // measure on a scratch canvas, then centre the digits in the screen
+  const h = 190, w = drawSeg(document.createElement("canvas").getContext("2d"), text, 0, 0, h).width;
+  const x0 = 90 + (1020 - w - 110) / 2, y0 = 110 + (300 - h) / 2;
+  drawSeg(x, text, x0, y0, h, { color: s.digit, ghost: s.ghost });
+  x.fillStyle = s.digit; x.font = "600 40px Inter, sans-serif"; x.fillText(s.unit, x0 + w + 24, y0 + h - 6);
+  document.getElementById("expect").textContent = text;
+}
+function set(t) { text = t; draw(); }
+document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => {
+  mode = b.dataset.m; document.querySelectorAll(".seg button").forEach((o) => o.setAttribute("aria-pressed", o === b)); set(rand());
+});
+document.getElementById("next").onclick = () => set(rand());
+document.getElementById("show").onclick = () => {
+  const el = document.getElementById("val"), v = el.value.trim();
+  const ok = mode === "meter" ? /^\d{2}(\.\d{1,2})?$/.test(v) && +v >= 30 && +v < 100 : /^\d{1,4}(\.\d{1,3})?$/.test(v) && +v > 0;
+  if (!ok) { el.setCustomValidity(mode === "meter" ? "A purity like 91.60" : "A weight like 20.40"); el.reportValidity(); return; }
+  set(mode === "meter" ? (+v).toFixed(2) : v.includes(".") ? v : (+v).toFixed(2));
+};
+document.getElementById("val").oninput = (e) => e.target.setCustomValidity("");
+document.getElementById("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());
+addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "INPUT") { e.preventDefault(); set(rand()); } });
+const url = location.origin + "/app/";
+document.getElementById("appUrl").textContent = url;
+const q = qrcode(0, "M"); q.addData(url); q.make();
+const qc = document.getElementById("qr").getContext("2d"), n = q.getModuleCount(), cell = Math.floor(120 / n), off = Math.floor((132 - cell * n) / 2);
+qc.fillStyle = "#fff"; qc.fillRect(0, 0, 132, 132); qc.fillStyle = "#111";
+for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) qc.fillRect(off + c * cell, off + r * cell, cell, cell);
+set(rand());
+</script>
+</body>
+</html>

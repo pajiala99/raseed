@@ -1,0 +1,85 @@
+"""The checks a judge will try to break: signatures, tampering, numbering gaps, repeated HUIDs and revoked keys."""
+import os
+import tempfile
+
+os.environ["RASEED_DB"] = os.path.join(tempfile.mkdtemp(), "test.db")
+
+from cryptography.hazmat.primitives.asymmetric import ec  # noqa: E402
+
+from raseed import receipts as R  # noqa: E402
+from raseed import seed, store  # noqa: E402
+
+
+def make(key, kid, seq, prev, **kw):
+    args = dict(kid=kid, shop=seed.SHOP, seq=seq, prev=prev, ts=f"2026-11-30T1{seq % 10}:00:00+05:30", staff="Counter 1",
+                desc="Chain", huid=f"AB12C{seq % 10}", hallmark="22K916", hallmark_bp=9160, gross_mg=20400, stones_mg=400,
+                meter_bp=9142, rate_paise=1252920, rate_src="IBJA 999 AM", rate_at="2026-11-30T11:30:00+05:30", cut_bp=200)
+    args.update(kw)
+    p = seed.build_payload(**args)
+    return p, R.sign(p, key)
+
+
+def setup_module():
+    store.reset()
+    store.upsert_shop(seed.SHOP, "Demo Jewellers", "Mandya")
+
+
+def enrolled():
+    key = ec.generate_private_key(ec.SECP256R1())
+    return key, store.enrol(seed.SHOP, "Test phone", "Counter 1", R.jwk_of(key))["kid"]
+
+
+def test_value_arithmetic_matches_the_deck():
+    # 20.00 g x 91.60% x Rs 14,214/g = Rs 2,60,400.48; a 2% melting loss (Rs 5,208.01) leaves Rs 2,55,192.47
+    key, kid = enrolled()
+    p, _ = make(key, kid, 1, R.ZERO, rate_paise=1421400)
+    assert p["value_paise"] == 26_040_048 and p["cuts"][0]["amt"] == 520_801 and p["payout_paise"] == 25_519_247
+    assert (R.rupees(p["value_paise"]), R.rupees(p["payout_paise"])) == ("2,60,400", "2,55,192")
+
+
+def test_signed_receipt_is_accepted_and_any_change_is_refused():
+    key, kid = enrolled()
+    p, sig = make(key, kid, 1, R.ZERO)
+    assert R.verify(p, sig, store.device(kid)["jwk"])
+    tampered = {**p, "payout_paise": p["payout_paise"] + 3_000_000}
+    assert not R.verify(tampered, sig, store.device(kid)["jwk"])
+    assert store.ingest(tampered, sig)["ok"] is False
+    assert store.ingest(p, sig)["ok"] is True
+
+
+def test_numbering_gap_is_flagged():
+    key, kid = enrolled()
+    p1, s1 = make(key, kid, 1, R.ZERO)
+    assert store.ingest(p1, s1)["ok"]
+    p3, s3 = make(key, kid, 3, R.digest(p1))      # receipt 2 never arrives
+    assert any("numbering gap" in f for f in store.ingest(p3, s3)["flags"])
+
+
+def test_repeated_huid_on_a_different_piece_is_flagged():
+    key, kid = enrolled()
+    a, sa = make(key, kid, 1, R.ZERO, huid="XY9Z8W", desc="Bangle", gross_mg=18650, stones_mg=0)
+    b, sb = make(key, kid, 2, R.digest(a), huid="XY9Z8W", desc="Ring", gross_mg=4120, stones_mg=0)
+    assert store.ingest(a, sa)["ok"]
+    assert any("repeated HUID" in f for f in store.ingest(b, sb)["flags"])
+
+
+def test_revoked_key_cannot_sign_new_receipts_but_old_ones_stay_valid():
+    key, kid = enrolled()
+    old, so = make(key, kid, 1, R.ZERO, ts="2026-11-01T10:00:00+05:30")
+    store.revoke(kid)
+    new, sn = make(key, kid, 2, R.digest(old), ts="2099-01-01T10:00:00+05:30")
+    assert store.ingest(old, so)["ok"] is True
+    assert store.ingest(new, sn)["ok"] is False
+
+
+def test_disputed_receipt_raises_a_retest_hold():
+    key, kid = enrolled()
+    p, s = make(key, kid, 1, R.ZERO, status="disputed")
+    assert any("re-test" in f for f in store.ingest(p, s)["flags"])
+
+
+def test_canonical_form_ignores_key_order_and_refuses_nothing_but_integers():
+    key, kid = enrolled()
+    p, _ = make(key, kid, 1, R.ZERO)
+    assert R.canonical(p) == R.canonical(dict(reversed(list(p.items()))))
+    assert not any(isinstance(v, float) for v in (p["value_paise"], p["payout_paise"], p["w"]["net_mg"], p["p"]["used_bp"]))

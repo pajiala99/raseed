@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Raseed · check a receipt</title>
+<link rel="icon" href="/app/icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/raseed.css">
+<style>
+body{max-width:760px;margin:0 auto;padding:22px 16px 60px}
+.head{display:flex;align-items:baseline;gap:10px;margin-bottom:4px} .head b{font:600 24px var(--serif)} .head a{margin-left:auto;font-size:14px}
+.tabs{display:flex;gap:6px;margin:16px 0;flex-wrap:wrap}
+.tab{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:8px 14px;cursor:pointer;font-weight:500}
+.tab.on{background:var(--dark);color:#fff;border-color:var(--dark)}
+.verdict{border-radius:var(--r);padding:16px 18px;margin:14px 0;display:none}
+.verdict.show{display:block}
+.verdict.ok{background:var(--ok-tint);border:1px solid #CFE5D8} .verdict.bad{background:var(--bad-tint);border:1px solid #F0CFCA} .verdict.info{background:var(--sand);border:1px solid var(--sand-line)}
+.verdict h2{font:600 22px var(--serif);margin-bottom:6px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px} .cmp td,.cmp th{padding:7px 6px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
+.cmp th{font-weight:500;color:var(--ink2);font-size:13px} .cmp td.m{font-family:var(--mono)}
+.crops img{height:34px;border:1px solid var(--border);border-radius:4px;background:#fff}
+#paper{width:100%;max-width:700px;background:#fff;border:1px solid var(--border);border-radius:8px;cursor:crosshair;touch-action:manipulation}
+.hear{margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+.hear .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hear .chip{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;cursor:pointer}
+.hear .chip.on{background:var(--gold-tint);border-color:var(--gold);color:var(--gold-ink);font-weight:500}
+.hear .caption{margin-top:10px;background:var(--sand);border:1px solid var(--sand-line);border-radius:var(--r2);padding:10px 12px;line-height:1.65}
+</style>
+</head>
+<body>
+<div class="head"><b>Raseed</b><span class="muted">check a receipt</span><a href="/">About Raseed</a></div>
+<p class="muted">A Raseed receipt is signed on the jeweller's phone the moment the family confirms it. This page checks the
+signature and compares the printed figures with the signed original. Anyone can use it; nothing is stored.</p>
+<div class="tabs"><button class="tab on" data-t="scan">Scan a printout</button><button class="tab" data-t="test">Jury test</button><button class="tab" data-t="code">Receipt code</button></div>
+
+<section id="t-scan">
+  <div class="card"><p style="margin-top:0">Photograph the whole receipt so the QR code and the four large figures are in the picture. Any angle works.</p>
+    <div class="row"><label class="btn primary">Take or choose a photo<input type="file" accept="image/*" capture="environment" id="file" hidden></label>
+    <span class="small faint" id="scanStatus"></span></div></div>
+</section>
+
+<section id="t-test" hidden>
+  <div class="card"><p style="margin-top:0"><b>Try it yourself.</b> This is a real receipt signed by the demo shop's counter phone.
+    Tap any digit of the four large figures to add a pen stroke (a 0 becomes 8, a 1 becomes 7), then scan the "printout".</p>
+    <canvas id="paper" width="1400" height="560"></canvas>
+    <div class="row" style="margin-top:10px"><button class="btn" id="undo">Remove pen strokes</button>
+      <label class="small muted"><input type="checkbox" id="tilt" checked> photograph at an angle, with blur</label>
+      <button class="btn gold" id="scanPaper" style="margin-left:auto">Scan this printout</button></div>
+    <p class="small faint" id="penNote"></p></div>
+</section>
+
+<section id="t-code" hidden>
+  <div class="card"><p style="margin-top:0">Families with a feature phone get an 8-character code by SMS. Type it here.</p>
+    <div class="row"><input class="t mono" id="code" placeholder="ABCD-EFGH" maxlength="9" style="max-width:200px;text-transform:uppercase"><button class="btn primary" id="lookup">Check</button></div></div>
+</section>
+
+<div class="verdict" id="verdict"></div>
+<div class="note" style="margin-top:18px">What a valid result proves: the figures were not changed after the family confirmed them, and they were
+signed by an enrolled Raseed phone. It does not prove the scale or meter was accurate, and it does not certify purity. Official
+HUID checks: BIS CARE. Prototype: every reading in the demo shop is simulated.</div>
+
+<script src="/vendor/ort.wasm.min.js"></script>
+<script src="/vendor/qrcode.js"></script>
+<script src="/vendor/jsQR.js"></script>
+<script type="module">
+import * as K from "/shared/core.js";
+import * as V from "/app/voice.js";
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+let KEYS = null;
+async function keys() {
+  if (KEYS) return KEYS;
+  try { const r = await fetch("/api/keys"); KEYS = (await r.json()).keys; localStorage.setItem("raseed-keys", JSON.stringify(KEYS)); }
+  catch { KEYS = JSON.parse(localStorage.getItem("raseed-keys") || "[]"); }
+  return KEYS;
+}
+document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
+  document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b));
+  ["scan", "test", "code"].forEach((t) => ($("#t-" + t).hidden = t !== b.dataset.t));
+  $("#verdict").className = "verdict";
+  if (b.dataset.t === "test") loadPaper();
+});
+
+// the family can hear the signed receipt again, at home, in the language they chose at the counter
+function hearBlock(p) {
+  const lang = V.ORDER.includes(p.conf?.lang) ? p.conf.lang : "hi";
+  return `<div class="hear" data-lang="${lang}"><div class="chips">${V.ORDER.map((l) => `<button class="chip ${l === lang ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
+    <button class="btn gold" data-say>Read this receipt aloud</button> <button class="btn ghost" data-stop>Stop</button><div class="caption" hidden></div></div>`;
+}
+function wireHear(root, p) {
+  const box = root.querySelector(".hear"); if (!box) return;
+  let lang = box.dataset.lang;
+  box.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { lang = b.dataset.l; box.querySelectorAll("[data-l]").forEach((x) => x.classList.toggle("on", x === b)); V.stop(); });
+  box.querySelector("[data-stop]").onclick = () => V.stop();
+  box.querySelector("[data-say]").onclick = () => {
+    const text = V.explain(lang, p, p.rate, { melting_loss_bp: p.cuts[0].policy_bp ?? p.cuts[0].bp });
+    const how = V.say(lang, text), cap = box.querySelector(".caption");
+    cap.hidden = false; cap.lang = V.LANGS[lang].tag;
+    cap.innerHTML = `<p style="margin:0">${esc(text)}</p>${how === "ok" ? "" : `<p class="small faint" lang="en" style="margin:6px 0 0">${how === "fallback" ? "Read with the Hindi voice: this device has no " + esc(V.LANGS[lang].name) + " voice." : "This device has no " + esc(V.LANGS[lang].name) + " voice, so the text is shown."}</p>`}`;
+  };
+}
+
+async function checkSigned(payload, sig) {
+  const ks = await keys(), k = ks.find((x) => x.kid === payload.kid);
+  if (!k) return { ok: false, why: "Signed by a key that is not an enrolled Raseed phone." };
+  if (k.revoked_at && payload.ts >= k.revoked_at) return { ok: false, why: `Signed after this phone's key was revoked (${k.revoked_at.slice(0, 16)}).`, key: k };
+  return (await K.verifySig(k.jwk, payload, sig)) ? { ok: true, key: k } : { ok: false, why: "The signature does not match the receipt's contents.", key: k };
+}
+
+async function readPrintout(canvas) {
+  const img = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
+  const qr = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+  if (!qr) return { error: "No Raseed QR found. Get the whole receipt in the photo, flat and in focus." };
+  const signed = await K.unpackQR(qr.data);
+  if (!signed) return { error: "That QR is not a Raseed receipt." };
+  if (signed.missing) return { error: `Receipt ${signed.id} is not on the server yet. If it was made offline, check again after the shop syncs.` };
+  const L = qr.location;
+  const H = K.homography([[0, 0], [1, 0], [1, 1], [0, 1]],
+    [[L.topLeftCorner.x, L.topLeftCorner.y], [L.topRightCorner.x, L.topRightCorner.y], [L.bottomRightCorner.x, L.bottomRightCorner.y], [L.bottomLeftCorner.x, L.bottomLeftCorner.y]]);
+  const crops = K.LINES.map((ln) => K.rectify(img, H, ln.digits, 300, 68));
+  return { signed, crops, reads: await K.readCrops(crops) };
+}
+async function judge(res) {
+  const v = $("#verdict");
+  if (res.error) { v.className = "verdict show info"; v.innerHTML = `<h2>Couldn't check it</h2><p>${esc(res.error)}</p>`; return; }
+  const { payload, sig } = res.signed, sigRes = await checkSigned(payload, sig);
+  const rows = K.printedFigures(payload).map((f, i) => {
+    const r = res.reads[i];
+    return { ...f, printed: r.text, conf: r.conf, same: r.text === f.text, unsure: r.conf < 0.5 || !r.text, crop: res.crops[i].toDataURL() };
+  });
+  const changed = rows.filter((r) => !r.same && !r.unsure), unclear = rows.filter((r) => r.unsure && !r.same);
+  let cls = "ok", title = "Valid: matches the signed original";
+  let lead = `Signed by ${esc(sigRes.key?.label || payload.kid)} on ${payload.ts.slice(0, 16).replace("T", " ")}. Every printed figure matches.`;
+  if (!sigRes.ok) { cls = "bad"; title = "Not a valid Raseed receipt"; lead = esc(sigRes.why); }
+  else if (changed.length) { cls = "bad"; title = "Altered: this is not the signed original"; lead = changed.map((r) => `${r.label}: printed <b class="mono">${esc(r.printed)}</b>, signed <b class="mono">${esc(r.text)}</b>`).join("<br>"); }
+  else if (unclear.length) { cls = "info"; title = "Signature valid; some figures were unclear"; lead = "Retake the photo closer and flatter to compare every figure."; }
+  v.className = `verdict show ${cls}`;
+  v.innerHTML = `<h2>${title}</h2><p>${lead}</p>
+    <table class="cmp"><tr><th>Figure</th><th>On the paper (read by the model)</th><th>Signed</th><th></th></tr>
+    ${rows.map((r) => `<tr><td>${r.label}</td><td class="m"><span class="crops"><img src="${r.crop}" alt=""></span><br>${esc(r.printed || "?")} <span class="faint small">${Math.round(r.conf * 100)}%</span></td>
+      <td class="m">${r.text}</td><td>${r.same ? `<span class="pill ok">same</span>` : r.unsure ? `<span class="pill gold">unclear</span>` : `<span class="pill bad">changed</span>`}</td></tr>`).join("")}</table>
+    <p class="small muted" style="margin-top:10px">Receipt ${esc(payload.id)} · ${esc(payload.item.desc)} ${esc(payload.item.hallmark)} · family
+    ${payload.status === "disputed" ? "<b>disagreed: held for re-test</b>" : payload.conf.by === "otp" ? "confirmed by OTP" : "confirmed in person"} ·
+    model ${Math.round(res.reads[0].ms)} ms per figure on this device</p>`;
+  v.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("#file").onchange = async (e) => {
+  const f = e.target.files[0]; if (!f) return; $("#scanStatus").textContent = "Reading...";
+  const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
+  const s = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  await judge(await readPrintout(c)); $("#scanStatus").textContent = ""; e.target.value = "";
+};
+
+// the jury test: a real signed receipt you can draw on
+const EDITS = { 0: [["8", "g"]], 1: [["7", "a"], ["4", "fg"]], 2: [["8", "cf"]], 3: [["9", "f"], ["8", "ef"]], 4: [["9", "ad"], ["8", "ade"]], 5: [["6", "e"], ["9", "b"]], 6: [["8", "b"]], 7: [["3", "gd"], ["9", "fgd"]], 9: [["8", "e"]] };
+let SAMPLE = null, pen = {}, boxes = [];
+async function loadPaper() { if (!SAMPLE) SAMPLE = await (await fetch("/api/sample")).json(); drawPaper(); }
+async function drawPaper() {
+  const c = $("#paper"), x = c.getContext("2d"), p = SAMPLE.payload;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
+  x.fillStyle = "#111"; x.font = "600 34px Newsreader, Georgia, serif"; x.fillText("Demo Jewellers · exchange receipt", 40, 54);
+  x.fillStyle = "#555"; x.font = "22px Inter, sans-serif"; x.fillText(`${p.item.desc} ${p.item.hallmark} · ${p.ts.slice(0, 16).replace("T", " ")} · code ${SAMPLE.code}`, 40, 90);
+  const qr = qrcode(0, "L"); qr.addData(await K.packQR(p, SAMPLE.sig)); qr.make();
+  boxes = K.drawVerifyBlock(x, qr, K.printedFigures(p), 380, 40, 130, pen);
+  const figs = K.printedFigures(p), edits = Object.entries(pen).flatMap(([k, m]) => Object.keys(m).map((d) => `${figs[k].label} digit ${+d + 1}`));
+  $("#penNote").textContent = edits.length ? `Pen strokes on: ${edits.join(", ")}` : "No pen strokes yet: scanning now should show Valid.";
+}
+$("#paper").onclick = (e) => {
+  const c = $("#paper"), r = c.getBoundingClientRect(), mx = (e.clientX - r.left) * (c.width / r.width), my = (e.clientY - r.top) * (c.height / r.height);
+  // forgiving taps: anywhere on a figure's line picks the nearest digit (fingers are wider than seven-segment digits)
+  let hit = null, best = Infinity;
+  boxes.forEach((line, k) => line.forEach((b) => {
+    if (my < b.y - b.h * 0.25 || my > b.y + b.h * 1.25) return;
+    const d = Math.abs(mx - (b.x + b.w / 2));
+    if (d < best && d < b.w * 1.2) { best = d; hit = [k, b]; }
+  }));
+  if (!hit) return;
+  const [k, b] = hit, opts = EDITS[b.char];
+  if (!opts) { $("#penNote").textContent = `A pen can't turn ${b.char === "8" ? "an 8" : "a " + b.char} into another digit by adding a stroke. Try another digit.`; return; }
+  pen[k] ||= {}; const cur = pen[k][b.index], i = opts.findIndex((o) => o[1] === cur), next = opts[i + 1];
+  if (next) pen[k][b.index] = next[1]; else delete pen[k][b.index];
+  drawPaper();
+};
+$("#undo").onclick = () => { pen = {}; drawPaper(); };
+$("#scanPaper").onclick = async () => {
+  const src = $("#paper"); let c = src;
+  if ($("#tilt").checked) {
+    c = document.createElement("canvas"); c.width = 1300; c.height = 620; const x = c.getContext("2d");
+    x.fillStyle = "#8d8478"; x.fillRect(0, 0, c.width, c.height);
+    x.save(); x.translate(60, 40); x.transform(1, 0.035, -0.06, 0.97, 0, 0); x.filter = "blur(0.8px)"; x.drawImage(src, 0, 0, 1150, 460); x.restore();
+  }
+  await judge(await readPrintout(c));
+};
+
+$("#lookup").onclick = async () => {
+  const code = $("#code").value.trim().toUpperCase(), v = $("#verdict");
+  const r = await fetch("/api/receipt/" + encodeURIComponent(code));
+  if (!r.ok) { v.className = "verdict show info"; v.innerHTML = `<h2>Not found yet</h2><p>${esc((await r.json()).detail)}</p>`; return; }
+  const d = await r.json(), p = d.payload, s = await checkSigned(p, d.sig);
+  v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
+  v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
+    <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %"],
+      ["Rate (24K)", "Rs " + K.ratePerG(p.rate.g24_paise) + "/g, " + p.rate.src], ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)], ["Family receives", "Rs " + K.rupees(p.payout_paise)],
+      ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", p.ts.slice(0, 16).replace("T", " ")]]
+      .map(([a, b]) => `<tr><td>${a}</td><td class="m">${esc(b)}</td></tr>`).join("")}</table>
+    <p class="small faint">Compare these with the paper the family was given. Phone numbers are masked; photos are never shown here.</p>${s.ok ? hearBlock(p) : ""}`;
+  if (s.ok) wireHear(v, p);
+};
+
+(async () => {   // opened from a QR link: check the signature straight away
+  if (!location.hash.includes("i=")) return;
+  const s = await K.unpackQR(location.hash); if (!s) return;
+  if (s.missing) { const v = $("#verdict"); v.className = "verdict show info"; v.innerHTML = `<h2>Not synced yet</h2><p>Receipt ${esc(s.id)} appears here after the shop's phone syncs.</p>`; return; }
+  const r = await checkSigned(s.payload, s.sig), v = $("#verdict");
+  v.className = `verdict show ${r.ok ? "ok" : "bad"}`;
+  v.innerHTML = `<h2>${r.ok ? "Signature valid" : "Not valid"}</h2><p>${r.ok ? "These are the signed figures. Compare them with the paper, or scan a photo of the printout to compare automatically." : esc(r.why)}</p>
+    <table class="cmp">${K.printedFigures(s.payload).map((f) => `<tr><td>${f.label}</td><td class="m">${f.text}</td></tr>`).join("")}</table>${r.ok ? hearBlock(s.payload) : ""}`;
+  if (r.ok) wireHear(v, s.payload);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,300 @@
+// Raseed core, shared by the counter app and the verifier. Plain ES2020 modules, no build step.
+// Mirrors raseed/receipts.py (canonical form, key ids, receipt codes) and model/synth.py (reader preprocessing).
+
+export const CHARS = "0123456789.";
+export const IH = 32, IW = 160;
+export const B32 = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+export const ZERO = "0".repeat(64);
+const enc = new TextEncoder();
+
+// ------------------------------------------------------------------ bytes
+export function b64u(buf) {
+  const b = new Uint8Array(buf); let s = "";
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode.apply(null, b.subarray(i, i + 0x8000));
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+export function unb64u(str) {
+  const s = atob(str.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((str.length + 3) % 4));
+  const out = new Uint8Array(s.length);
+  for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
+  return out;
+}
+export async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); }
+export const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+
+// ------------------------------------------------------------------ canonical form (integers only)
+export function canonical(v) {
+  if (v === null || typeof v !== "object") {
+    if (typeof v === "number" && !Number.isInteger(v)) throw new Error("signed payloads hold integers only");
+    return JSON.stringify(v);
+  }
+  if (Array.isArray(v)) return "[" + v.map(canonical).join(",") + "]";
+  return "{" + Object.keys(v).filter((k) => v[k] !== undefined).sort()
+    .map((k) => JSON.stringify(k) + ":" + canonical(v[k])).join(",") + "}";
+}
+export async function digest(payload) { return hex(await sha256(enc.encode(canonical(payload)))); }
+
+// ------------------------------------------------------------------ keys and signatures (ECDSA P-256)
+export async function newKeyPair() {
+  // the private key is non-extractable: it can sign, but can never be read out of this browser's key store
+  return crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+}
+export async function publicJwk(pair) {
+  const j = await crypto.subtle.exportKey("jwk", pair.publicKey);
+  return { kty: "EC", crv: "P-256", x: j.x, y: j.y };
+}
+export async function keyId(jwk) {
+  const h = await sha256(new Uint8Array([...unb64u(jwk.x), ...unb64u(jwk.y)]));
+  return "K" + [...h.slice(0, 7)].map((b) => B32[b % 32]).join("");
+}
+export async function sign(privateKey, payload) {
+  return b64u(await crypto.subtle.sign({ name: "ECDSA", hash: "SHA-256" }, privateKey, enc.encode(canonical(payload))));
+}
+export async function verifySig(jwk, payload, sig) {
+  try {
+    const key = await crypto.subtle.importKey("jwk", { ...jwk, ext: true }, { name: "ECDSA", namedCurve: "P-256" }, false, ["verify"]);
+    return await crypto.subtle.verify({ name: "ECDSA", hash: "SHA-256" }, key, unb64u(sig), enc.encode(canonical(payload)));
+  } catch { return false; }
+}
+export async function receiptCode(payload, sig) {
+  const h = await sha256(enc.encode(canonical(payload) + sig));
+  const s = [...h.slice(0, 8)].map((b) => B32[b % 32]).join("");
+  return s.slice(0, 4) + "-" + s.slice(4);
+}
+
+// ------------------------------------------------------------------ QR payload: deflate(canonical).sig
+async function pipe(bytes, stream) {
+  return new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+}
+// The QR carries the receipt id and its signature only (about 45x45 modules, easy to scan at an angle).
+// The verifier fetches the receipt's contents and checks them against this signature, so changing either the
+// server's copy or the QR fails the check.
+export async function packQR(payload, sig, origin = location.origin) {
+  return `${origin}/verify/#i=${payload.id}&s=${sig}`;
+}
+export async function unpackQR(text, fetchPayload = defaultFetch) {
+  const m = /[#?&]i=(RS-[A-Z0-9]+-\d{6})&s=([A-Za-z0-9_-]{80,90})/.exec(text || "");
+  if (!m) return null;
+  const payload = await fetchPayload(m[1]);
+  return payload ? { payload, sig: m[2], id: m[1] } : { id: m[1], sig: m[2], missing: true };
+}
+async function defaultFetch(id) {
+  try { const r = await fetch("/api/receipt/" + encodeURIComponent(id)); return r.ok ? (await r.json()).payload : null; }
+  catch { return null; }
+}
+export { pipe };
+
+// ------------------------------------------------------------------ money and units
+export function rupees(paise) {
+  const r = Math.round(paise / 100); let s = String(Math.abs(r));
+  if (s.length > 3) {
+    let head = s.slice(0, -3); const tail = s.slice(-3); const g = [];
+    while (head.length > 2) { g.unshift(head.slice(-2)); head = head.slice(0, -2); }
+    if (head) g.unshift(head);
+    s = g.join(",") + "," + tail;
+  }
+  return (r < 0 ? "-" : "") + s;
+}
+export const grams = (mg) => (mg / 1000).toFixed(2);
+export const pct = (bp) => (bp / 100).toFixed(2);
+export const ratePerG = (paise) => (paise / 100).toFixed(2);
+export const toMg = (s) => Math.round(parseFloat(s) * 1000);
+export const toBp = (s) => Math.round(parseFloat(s) * 100);
+export function hallmarkBp(h) {   // "22K916" -> 9160 basis points
+  const m = /(\d{3})\s*$/.exec(h || ""); if (m) return parseInt(m[1], 10) * 10;
+  const k = /(\d{2})\s*K/i.exec(h || ""); return k ? Math.round((parseInt(k[1], 10) / 24) * 10000) : 0;
+}
+
+// ------------------------------------------------------------------ the receipt (mirrors raseed/seed.py build_payload)
+export function buildPayload(r) {
+  const net = r.gross_mg - r.stones_mg;
+  const agree = r.hallmark_bp > 0 && Math.abs(r.meter_bp - r.hallmark_bp) <= (r.agree_bp ?? 50);
+  const used = agree ? r.hallmark_bp : r.meter_bp;
+  const value = Math.round((net * used * r.rate_paise) / 10_000_000);
+  const cutAmt = Math.round((value * r.cut_bp) / 10_000);
+  const p = {
+    v: 1, kind: "exchange", id: `RS-${r.kid}-${String(r.seq).padStart(6, "0")}`, seq: r.seq, prev: r.prev, kid: r.kid,
+    shop: r.shop, ts: r.ts, staff: r.staff,
+    item: { desc: r.desc, huid: r.huid, huid_src: r.huid_src, hallmark: r.hallmark },
+    w: { gross_mg: r.gross_mg, stones_mg: r.stones_mg, net_mg: net, src: r.w_src, conf: r.w_conf, sim: true },
+    p: { meter_bp: r.meter_bp, used_bp: used, basis: agree ? "hallmark, meter within 0.50%" : "meter reading",
+         src: r.p_src, conf: r.p_conf, sim: true },
+    rate: { g24_paise: r.rate_paise, src: r.rate_src, at: r.rate_at, stale: !!r.rate_stale },
+    cuts: [{ k: "melting_loss", bp: r.cut_bp, amt: cutAmt, policy_bp: r.policy_bp, approved: r.approved ?? null }],
+    value_paise: value, payout_paise: value - cutAmt,
+    conf: { by: r.conf_by, at: r.conf_at, phone: r.phone || "", lang: r.lang, heard: !!r.heard },
+    status: r.status, sim: true,
+  };
+  if (r.buy && r.buy.net_mg > 0) {
+    const bv = Math.round((r.buy.net_mg * r.buy.fine_bp * r.rate_paise) / 10_000_000);
+    const making = Math.round((bv * r.buy.making_bp) / 10_000);
+    p.buy = { desc: r.buy.desc, net_mg: r.buy.net_mg, fine_bp: r.buy.fine_bp, making_bp: r.buy.making_bp,
+              value_paise: bv, making_paise: making, total_paise: bv + making };
+    p.balance_paise = p.buy.total_paise - p.payout_paise;   // >0: family pays; <0: family receives
+  }
+  return p;
+}
+// the four figures the printout carries in seven-segment type, in print order
+export function printedFigures(p) {
+  return [
+    { key: "net", label: "NET g", text: grams(p.w.net_mg) },
+    { key: "purity", label: "PURITY %", text: pct(p.p.used_bp) },
+    { key: "rate", label: "RATE Rs/g", text: ratePerG(p.rate.g24_paise) },
+    { key: "payout", label: "PAYOUT Rs", text: String(Math.round(p.payout_paise / 100)) },
+  ];
+}
+
+// ------------------------------------------------------------------ seven-segment drawing
+export const SEG = { 0: "abcdef", 1: "bc", 2: "abged", 3: "abgcd", 4: "fgbc", 5: "afgcd", 6: "afgedc", 7: "abc", 8: "abcdefg", 9: "abcdfg" };
+function segPolys(x0, y0, w, h, t) {
+  const hm = h / 2, l = x0 + t / 2, r = x0 + w - t / 2, top = y0 + t / 2, mid = y0 + hm, bot = y0 + h - t / 2, g = t * 0.15;
+  const hs = (a, b, cy) => [[a, cy], [a + t / 2, cy - t / 2], [b - t / 2, cy - t / 2], [b, cy], [b - t / 2, cy + t / 2], [a + t / 2, cy + t / 2]];
+  const vs = (cx, a, b) => [[cx, a], [cx + t / 2, a + t / 2], [cx + t / 2, b - t / 2], [cx, b], [cx - t / 2, b - t / 2], [cx - t / 2, a + t / 2]];
+  return { a: hs(l + g, r - g, top), g: hs(l + g, r - g, mid), d: hs(l + g, r - g, bot), f: vs(l, top + g, mid - g),
+           b: vs(r, top + g, mid - g), e: vs(l, mid + g, bot - g), c: vs(r, mid + g, bot - g) };
+}
+// draw digits and '.' with digit height h; pen = {digitIndex: "segs"} adds hand-drawn strokes (the tamper test)
+export function drawSeg(ctx, text, x, y, h, { color = "#111", ghost = null, pen = {}, penColor = "#1d3a9a" } = {}) {
+  const w = h * 0.52, t = h * 0.12, space = w * 0.32; let di = 0; const boxes = [];
+  const fill = (pts, col) => { ctx.fillStyle = col; ctx.beginPath(); pts.forEach(([px, py], k) => (k ? ctx.lineTo(px, py) : ctx.moveTo(px, py))); ctx.closePath(); ctx.fill(); };
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]; if (c === ".") continue;
+    const polys = segPolys(x, y, w, h, t);
+    if (ghost) Object.values(polys).forEach((p) => fill(p, ghost));
+    for (const s of SEG[c] || "") fill(polys[s], color);
+    for (const s of pen[di] || "") {
+      const p = polys[s], xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+      const horiz = Math.max(...xs) - Math.min(...xs) > Math.max(...ys) - Math.min(...ys);
+      ctx.strokeStyle = penColor; ctx.lineWidth = t * 0.9; ctx.lineCap = "round"; ctx.beginPath();
+      if (horiz) { const cy = ys.reduce((a, b) => a + b) / ys.length; ctx.moveTo(Math.min(...xs) + t * 0.3, cy + 1); ctx.lineTo(Math.max(...xs) - t * 0.3, cy - 1); }
+      else { const cx = xs.reduce((a, b) => a + b) / xs.length; ctx.moveTo(cx - 1, Math.min(...ys) + t * 0.3); ctx.lineTo(cx + 1, Math.max(...ys) - t * 0.3); }
+      ctx.stroke();
+    }
+    boxes.push({ x, y, w, h, index: di, char: c });
+    if (text[i + 1] === ".") { ctx.fillStyle = color; const r = t * 0.62; ctx.fillRect(x + w + space * 0.45 - r, y + h - 2 * r, 2 * r, 2 * r); }
+    x += w + space; di++;
+  }
+  return { width: x, boxes };
+}
+
+// ------------------------------------------------------------------ the printed verify block, in QR units
+// The QR is the unit square; each figure line sits to its right at a fixed place, so a verifier that finds the
+// QR's corners in a photo knows exactly where every printed figure is, at any angle.
+export const LINES = [0, 1, 2, 3].map((k) => ({ label: [1.10, 0.03 + k * 0.25], digits: [1.62, 0.02 + k * 0.25, 2.55, 0.23 + k * 0.25] }));
+export function drawVerifyBlock(ctx, qr, figures, S, ox = 0, oy = 0, pen = {}) {
+  const n = qr.getModuleCount(), cell = S / n;
+  ctx.fillStyle = "#000";
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect(ox + c * cell, oy + r * cell, Math.ceil(cell), Math.ceil(cell));
+  const boxes = [];
+  figures.forEach((f, k) => {
+    const L = LINES[k];
+    ctx.fillStyle = "#555"; ctx.font = `${Math.round(S * 0.055)}px "IBM Plex Mono", monospace`; ctx.textBaseline = "top";
+    ctx.fillText(f.label, ox + L.label[0] * S, oy + L.label[1] * S + S * 0.07);
+    boxes.push(drawSeg(ctx, f.text, ox + (L.digits[0] + 0.03) * S, oy + (L.digits[1] + 0.025) * S, S * 0.15, { color: "#111", pen: pen[k] || {} }).boxes);
+  });
+  return boxes;
+}
+
+// ------------------------------------------------------------------ perspective: QR units -> image pixels
+export function homography(src, dst) {
+  const A = [], b = [];
+  for (let i = 0; i < 4; i++) {
+    const [x, y] = src[i], [u, v] = dst[i];
+    A.push([x, y, 1, 0, 0, 0, -u * x, -u * y]); b.push(u);
+    A.push([0, 0, 0, x, y, 1, -v * x, -v * y]); b.push(v);
+  }
+  for (let i = 0; i < 8; i++) {
+    let p = i; for (let r = i + 1; r < 8; r++) if (Math.abs(A[r][i]) > Math.abs(A[p][i])) p = r;
+    [A[i], A[p]] = [A[p], A[i]]; [b[i], b[p]] = [b[p], b[i]];
+    for (let r = 0; r < 8; r++) if (r !== i) { const f = A[r][i] / A[i][i]; for (let c = i; c < 8; c++) A[r][c] -= f * A[i][c]; b[r] -= f * b[i]; }
+  }
+  return [...b.map((v, i) => v / A[i][i]), 1];
+}
+export function project(H, x, y) {
+  const w = H[6] * x + H[7] * y + H[8];
+  return [(H[0] * x + H[1] * y + H[2]) / w, (H[3] * x + H[4] * y + H[5]) / w];
+}
+export function rectify(img, H, [u0, v0, u1, v1], outW = 360, outH = 54) {
+  const cv = document.createElement("canvas"); cv.width = outW; cv.height = outH;
+  const ctx = cv.getContext("2d"), out = ctx.createImageData(outW, outH), d = img.data, W = img.width, Hh = img.height;
+  for (let j = 0; j < outH; j++) for (let i = 0; i < outW; i++) {
+    const [x, y] = project(H, u0 + ((i + 0.5) / outW) * (u1 - u0), v0 + ((j + 0.5) / outH) * (v1 - v0));
+    const x0 = Math.max(0, Math.min(W - 2, Math.floor(x))), y0 = Math.max(0, Math.min(Hh - 2, Math.floor(y)));
+    const fx = Math.min(1, Math.max(0, x - x0)), fy = Math.min(1, Math.max(0, y - y0)), o = (j * outW + i) * 4;
+    for (let ch = 0; ch < 3; ch++) {
+      const p = (yy, xx) => d[(yy * W + xx) * 4 + ch];
+      out.data[o + ch] = (p(y0, x0) * (1 - fx) + p(y0, x0 + 1) * fx) * (1 - fy) + (p(y0 + 1, x0) * (1 - fx) + p(y0 + 1, x0 + 1) * fx) * fy;
+    }
+    out.data[o + 3] = 255;
+  }
+  ctx.putImageData(out, 0, 0); return cv;
+}
+
+// ------------------------------------------------------------------ the display reader (onnxruntime-web)
+let session = null;
+export async function loadReader(url = "/app/model/reader_int8.onnx") {   // 8-bit: 1.6 MB, same accuracy (model/quantize.py)
+  if (session) return session;
+  const ort = globalThis.ort;
+  ort.env.wasm.wasmPaths = "/vendor/"; ort.env.wasm.numThreads = 1;
+  session = await ort.InferenceSession.create(url, { executionProviders: ["wasm"] });
+  return session;
+}
+export function preprocess(srcCanvas) {   // exactly as model/synth.py preprocess()
+  const sw = srcCanvas.width, sh = srcCanvas.height, scale = Math.min(IH / sh, IW / sw);
+  const nw = Math.max(1, Math.round(sw * scale)), nh = Math.max(1, Math.round(sh * scale));
+  const c = document.createElement("canvas"); c.width = nw; c.height = nh;
+  const x = c.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.drawImage(srcCanvas, 0, 0, nw, nh);
+  const d = x.getImageData(0, 0, nw, nh).data, g = new Float32Array(nw * nh);
+  for (let i = 0; i < nw * nh; i++) g[i] = 0.299 * d[i * 4] + 0.587 * d[i * 4 + 1] + 0.114 * d[i * 4 + 2];
+  const border = [];
+  for (let i = 0; i < nw; i++) border.push(g[i], g[(nh - 1) * nw + i]);
+  for (let j = 0; j < nh; j++) border.push(g[j * nw], g[j * nw + nw - 1]);
+  border.sort((a, b) => a - b);
+  const out = new Float32Array(IH * IW).fill(border[Math.floor(border.length / 2)]);
+  const y0 = Math.floor((IH - nh) / 2), x0 = Math.floor((IW - nw) / 2);
+  for (let j = 0; j < nh; j++) for (let i = 0; i < nw; i++) out[(y0 + j) * IW + x0 + i] = g[j * nw + i];
+  let m = 0; for (const v of out) m += v; m /= out.length;
+  let s = 0; for (const v of out) s += (v - m) * (v - m); s = Math.sqrt(s / out.length) + 1e-6;
+  for (let i = 0; i < out.length; i++) out[i] = (out[i] - m) / s;
+  return out;
+}
+export async function readCrops(canvases) {   // -> [{text, conf 0..1 (least certain character), ms}]
+  const sess = await loadReader(), n = canvases.length, ort = globalThis.ort;
+  const data = new Float32Array(n * IH * IW);
+  canvases.forEach((c, i) => data.set(preprocess(c), i * IH * IW));
+  const t0 = performance.now();
+  const res = await sess.run({ image: new ort.Tensor("float32", data, [n, 1, IH, IW]) });
+  const ms = performance.now() - t0, L = res.logits, T = L.dims[1], C = L.dims[2], v = L.data, out = [];
+  for (let b = 0; b < n; b++) {
+    let text = "", prev = 0, conf = 1;
+    for (let t = 0; t < T; t++) {
+      const o = (b * T + t) * C; let best = 0, mx = -Infinity, sum = 0;
+      for (let k = 0; k < C; k++) if (v[o + k] > mx) { mx = v[o + k]; best = k; }
+      for (let k = 0; k < C; k++) sum += Math.exp(v[o + k] - mx);
+      if (best !== prev && best !== 0) { text += CHARS[best - 1]; conf = Math.min(conf, 1 / sum); }
+      prev = best;
+    }
+    out.push({ text, conf, ms: ms / n });
+  }
+  return out;
+}
+
+// ------------------------------------------------------------------ tiny IndexedDB store
+let _db;
+function idb() {
+  return (_db ||= new Promise((ok, bad) => {
+    const r = indexedDB.open("raseed", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("kv"); r.result.createObjectStore("receipts", { keyPath: "payload.id" }); };
+    r.onsuccess = () => ok(r.result); r.onerror = () => bad(r.error);
+  }));
+}
+async function tx(store, mode, fn) {
+  const db = await idb();
+  return new Promise((ok, bad) => { const t = db.transaction(store, mode); const r = fn(t.objectStore(store)); t.oncomplete = () => ok(r?.result); t.onerror = () => bad(t.error); });
+}
+export const kv = { get: (k) => tx("kv", "readonly", (s) => s.get(k)), set: (k, v) => tx("kv", "readwrite", (s) => s.put(v, k)) };
+export const local = {
+  put: (rec) => tx("receipts", "readwrite", (s) => s.put(rec)),
+  all: () => tx("receipts", "readonly", (s) => s.getAll()),
+};

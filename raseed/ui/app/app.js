@@ -1,0 +1,439 @@
+// Raseed counter app. One exchange: capture -> AI reads -> itemise + explain -> family confirms -> signed receipt.
+// Works offline once loaded: receipts are signed on this phone and queue until the server can be reached.
+import * as K from "/shared/core.js";
+import * as V from "/app/voice.js";
+
+const $ = (s) => document.querySelector(s);
+const view = $("#view"), bar = $("#bar");
+const IST = () => { const d = new Date(Date.now() + 5.5 * 3600e3); return d.toISOString().slice(0, 19) + "+05:30"; };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function toast(t, ms = 2600) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms); }
+
+const ITEMS = ["Chain", "Bangle", "Ring", "Earrings", "Necklace", "Mangalsutra", "Coin", "Other"];
+const HALLMARKS = [["22K916", "22K 916"], ["18K750", "18K 750"], ["24K999", "24K 999"], ["14K585", "14K 585"], ["", "No hallmark"]];
+let cfg = null, dev = null, keys = null, S = null, step = "home";
+
+// ------------------------------------------------------------------ boot
+async function boot() {
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js").catch(() => {});
+  dev = await K.kv.get("device");
+  cfg = await K.kv.get("config");
+  await refresh();
+  window.addEventListener("online", () => { netState(); syncNow(true); });
+  window.addEventListener("offline", netState);
+  netState();
+  if (!dev) return go("setup");
+  go("home");
+  K.loadReader().catch(() => toast("The reader model could not load; readings can be typed"));
+  syncNow(true);
+}
+async function refresh() {
+  try {
+    const r = await fetch("/api/config", { cache: "no-store" });
+    if (r.ok) { cfg = await r.json(); await K.kv.set("config", cfg); await K.kv.set("rate", cfg.rate); }
+    const k = await fetch("/api/keys"); if (k.ok) { keys = await k.json(); await K.kv.set("keys", keys); }
+  } catch { keys = await K.kv.get("keys"); }
+  if (cfg) $("#shopName").textContent = `${cfg.shop.name}, ${cfg.shop.town}`;
+  rateLine();
+}
+async function rateLine() {
+  const r = await K.kv.get("rate");
+  if (!r) { $("#rateText").textContent = "rate: not yet fetched"; return; }
+  const ageH = (Date.now() - Date.parse(r.at)) / 3600e3;
+  $("#rateText").textContent = `24K Rs ${K.ratePerG(r.g24_paise)}/g · ${r.live ? "IBJA" : "sample"}${ageH > (cfg?.shop.policy.rate_stale_hours ?? 6) ? " · stale" : ""}`;
+}
+function netState() {
+  const on = navigator.onLine; $("#net").className = "dot " + (on ? "on" : "off");
+  $("#netText").textContent = on ? "online" : "offline: receipts will queue";
+  queueLine();
+}
+async function queueLine() {
+  const all = (await K.local.all()) || [];
+  const q = all.filter((r) => !r.synced).length;
+  $("#queueText").textContent = q ? `${q} to sync` : (all.length ? "all synced" : "");
+}
+
+function go(s) { step = s; render(); window.scrollTo(0, 0); }
+function render() { ({ setup, home, capture, itemise, confirm, receipt }[step])(); }
+const stepsBar = (n) => `<div class="steps">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
+
+// ------------------------------------------------------------------ setup: enrol this phone's key
+function setup() {
+  const staff = cfg?.staff || ["Counter 1", "Counter 2", "Counter 3"];
+  view.innerHTML = `
+    <div class="sec"><h1 style="font-size:26px">Set up this counter phone</h1>
+    <p class="muted">Raseed makes a signing key on this phone. It can sign receipts but can never be copied out. The server
+    keeps only the public half, so anyone can check a receipt later.</p></div>
+    <div class="card sec"><label class="f">Who uses this phone</label>
+      <div class="chips" id="staff">${staff.map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}">${esc(s)}</button>`).join("")}</div>
+      <label class="f">Shop</label><div>${esc(cfg ? `${cfg.shop.name}, ${cfg.shop.town}` : "Demo Jewellers (connect once to enrol)")}</div>
+      <p class="note" style="margin-top:12px">Prototype: on the Android build the key lives in Android Keystore; in this browser
+      build it lives in the browser's own key store (WebCrypto, non-extractable). Every reading in this demo is simulated.</p>
+    </div>`;
+  chips("#staff");
+  bar.innerHTML = `<button class="btn primary big" id="enrol">Make key and enrol</button>`;
+  $("#enrol").onclick = async () => {
+    try {
+      const staffName = $("#staff .on").textContent;
+      const pair = await K.newKeyPair();
+      const jwk = await K.publicJwk(pair);
+      const r = await fetch("/api/devices", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ shop: cfg?.shop.id, label: `Counter phone (${staffName})`, staff: staffName, jwk }) });
+      if (!r.ok) throw new Error(await r.text());
+      const d = await r.json();
+      dev = { kid: d.kid, shop: d.shop, staff: staffName, label: d.label, pair, seq: 0, prev: K.ZERO, enrolled_at: d.enrolled_at };
+      await K.kv.set("device", dev);
+      toast(`Enrolled: key ${d.kid}`); await refresh(); go("home");
+    } catch (e) { toast("Enrolment needs a connection once: " + e.message, 4000); }
+  };
+}
+function chips(sel, onPick) {
+  document.querySelectorAll(`${sel} .chip`).forEach((b) => b.onclick = () => {
+    document.querySelectorAll(`${sel} .chip`).forEach((x) => x.classList.remove("on")); b.classList.add("on"); onPick && onPick(b);
+  });
+}
+
+// ------------------------------------------------------------------ home
+async function home() {
+  const all = ((await K.local.all()) || []).sort((a, b) => b.payload.ts.localeCompare(a.payload.ts));
+  view.innerHTML = `
+    <div class="sec"><h1 style="font-size:26px">Namaste, ${esc(dev.staff)}</h1>
+    <p class="muted small">Phone key <span class="mono">${dev.kid}</span> · receipts signed here: ${dev.seq}</p></div>
+    <div class="card sec">
+      <h2>Receipts on this phone <button class="btn small" id="sync">Sync now</button></h2>
+      ${all.length ? all.slice(0, 30).map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0" aria-label="Open receipt ${r.code}">
+        <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.net_mg)} g</span></div>
+        <div class="small faint mono">${r.payload.id.slice(-6)} · ${r.payload.ts.slice(11, 16)} · ${r.code}</div></div>
+        <div style="text-align:right"><div class="mono">Rs ${K.rupees(r.payload.payout_paise)}</div>
+        ${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.synced ? `<span class="pill ok">synced</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
+        : `<p class="muted">No receipts yet. Start the first exchange below.</p>`}
+    </div>
+    <div class="note">Try the jury test after making a receipt: print it, change any digit with a pen, and scan it in the
+      <a href="/verify/">verifier</a>.</div>`;
+  view.querySelectorAll(".rec").forEach((el) => {
+    el.onclick = () => { const r = all.find((x) => x.payload.id === el.dataset.id); S = { done: r }; go("receipt"); };
+    el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.onclick(); } };
+  });
+  $("#sync").onclick = () => syncNow(false);
+  bar.innerHTML = `<button class="btn primary big" id="new">New exchange</button>`;
+  $("#new").onclick = () => { S = fresh(); go("capture"); };
+}
+function fresh() {
+  return { desc: "Chain", huid: "", hallmark: "22K916", w: null, stones: "0.00", p: null, photos: {}, cut_bp: cfg?.shop.policy.melting_loss_bp ?? 200,
+           approved: null, lang: "hi", heard: false, phone: "", otp: null, verified: false, by: null, status: "confirmed", buy: null };
+}
+
+// ------------------------------------------------------------------ step 1: capture, AI reads
+function capture() {
+  const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
+      <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
+      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI from photo · ${Math.round(x.conf * 100)}%</span>` : `<span class="pill gold">Manual entry</span>`}
+      <span class="pill sim">SIMULATED</span></div></div></div>` : "";
+  view.innerHTML = `${stepsBar(1)}
+    <div class="card sec"><h2>The piece</h2>
+      <div class="chips" id="items">${ITEMS.map((i) => `<button class="chip ${S.desc === i ? "on" : ""}">${i}</button>`).join("")}</div>
+      <label class="f">Hallmark on the piece</label>
+      <div class="chips" id="hall">${HALLMARKS.map(([v, t]) => `<button class="chip ${S.hallmark === v ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
+      <label class="f">HUID (6 characters, from the hallmark photo)</label>
+      <div class="row"><input class="t mono" id="huid" maxlength="6" placeholder="AB12C3" value="${esc(S.huid)}" style="flex:1;text-transform:uppercase">
+      <button class="btn" id="hallPhoto">${S.photos.hallmark ? "Retake" : "Photo"}</button></div>
+      <div class="tags"><span class="pill gold">HUID typed: labelled manual</span>${S.photos.hallmark ? `<span class="pill ok">hallmark photo kept</span>` : ""}</div>
+    </div>
+    <div class="card sec"><h2>Scale display <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
+      ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. The model on this phone reads the digits.</p>`}
+      <label class="f">Stones and non-gold parts (declared, grams)</label><input class="t mono" id="stones" inputmode="decimal" value="${esc(S.stones)}">
+    </div>
+    <div class="card sec"><h2>Purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
+      ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen (XRF or karatmeter). No meter? Type the jeweller's touchstone estimate and it is labelled so.</p>`}
+      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type weight</button><button class="btn small" id="manualP">Type purity</button></div>
+    </div>`;
+  chips("#items", (b) => (S.desc = b.textContent));
+  chips("#hall", (b) => (S.hallmark = b.dataset.v));
+  $("#huid").oninput = (e) => (S.huid = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ""));
+  $("#stones").oninput = (e) => (S.stones = e.target.value);
+  $("#readW").onclick = () => camera("w");
+  $("#readP").onclick = () => camera("p");
+  $("#hallPhoto").onclick = () => camera("hallmark");
+  $("#manualW").onclick = () => manual("w"); $("#manualP").onclick = () => manual("p");
+  bar.innerHTML = `<button class="btn" id="back">Cancel</button><button class="btn primary" id="next">Itemise</button>`;
+  $("#back").onclick = () => go("home");
+  $("#next").onclick = () => {
+    if (!S.w || !S.p) return toast("Read the scale and the meter first (or type them)");
+    if (S.huid && !/^[A-Z0-9]{6}$/.test(S.huid)) return toast("HUID has 6 letters or digits");
+    const g = K.toMg(S.w.text), st = K.toMg(S.stones || "0");
+    if (!(g > 0) || st < 0 || st >= g) return toast("Check the weights: stones must be less than the gross weight");
+    go("itemise");
+  };
+}
+function manual(kind) {
+  const v = prompt(kind === "w" ? "Gross weight in grams (e.g. 20.40)" : "Purity in % (e.g. 91.40)");
+  if (!v) return;
+  const ok = kind === "w" ? /^\d{1,4}(\.\d{1,3})?$/.test(v) : /^\d{2}(\.\d{1,2})?$/.test(v) && +v >= 30 && +v < 100;
+  if (!ok) return toast("That doesn't look like a " + (kind === "w" ? "weight" : "purity"));
+  S[kind] = { text: (+v).toFixed(2), conf: 1, src: "manual", crop: placeholder(v) };
+  render();
+}
+function placeholder(t) { const c = document.createElement("canvas"); c.width = 264; c.height = 80; const x = c.getContext("2d"); x.fillStyle = "#F3EEE6"; x.fillRect(0, 0, 264, 80); x.fillStyle = "#8C6A1F"; x.font = "28px IBM Plex Mono, monospace"; x.fillText("typed " + t, 14, 52); return c.toDataURL("image/jpeg", 0.7); }
+
+// ------------------------------------------------------------------ camera with a guide frame
+let camKind = null, stream = null;
+async function camera(kind) {
+  camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
+  $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : "Fit the display's digits inside the frame";
+  $("#camSim").hidden = kind === "hallmark";
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: false }); $("#video").srcObject = stream; }
+  catch { $("#camHint").textContent = "No camera here: use Gallery, or Simulated for a demo display"; }
+}
+function closeCam() { $("#cam").classList.remove("show"); stream?.getTracks().forEach((t) => t.stop()); stream = null; }
+$("#camCancel").onclick = closeCam;
+$("#camShot").onclick = () => {
+  const v = $("#video"), sim = $("#simCanvas");
+  const src = !sim.hidden ? sim : v, w = src.videoWidth || src.width, h = src.videoHeight || src.height;
+  if (!w) return toast("Camera not ready");
+  const full = document.createElement("canvas"); full.width = w; full.height = h; full.getContext("2d").drawImage(src, 0, 0, w, h);
+  cropGuide(full, src);
+};
+$("#camFile").onchange = (e) => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0); cropGuide(c, null); };
+  img.src = URL.createObjectURL(f); e.target.value = "";
+};
+$("#camSim").onclick = () => {   // a simulated instrument display, drawn here, read by the same model
+  const c = $("#simCanvas"); c.hidden = false; $("#video").hidden = true; c.width = 1080; c.height = 1920;
+  const x = c.getContext("2d"); x.fillStyle = "#3a3633"; x.fillRect(0, 0, c.width, c.height);
+  const text = camKind === "w" ? (Math.random() * 45 + 3).toFixed(2) : (91.6 + (Math.random() - 0.6) * 0.8).toFixed(2);
+  const bw = 864, bh = 240, bx = 108, by = 840;
+  x.fillStyle = camKind === "w" ? "#B9C4A8" : "#0d1512"; x.fillRect(bx, by, bw, bh);
+  const g = camKind === "w" ? "#a7b296" : "#16241e", col = camKind === "w" ? "#262a22" : "#6CF0A8";
+  K.drawSeg(x, text, bx + 70, by + 45, 150, { color: col, ghost: g });
+  x.fillStyle = "#fff"; x.font = "34px Inter, sans-serif"; x.fillText(camKind === "w" ? "SIMULATED SCALE  ·  g" : "SIMULATED METER  ·  Au %", bx, by - 24);
+  $("#camHint").textContent = "Simulated display: tap Capture to read it";
+};
+async function cropGuide(full, src) {
+  // the guide is 80% of the stage width, 3.6:1, centred; map it into the image (object-fit: cover)
+  const stage = $("#cam .stage").getBoundingClientRect(), W = full.width, H = full.height;
+  const scale = Math.max(stage.width / W, stage.height / H), offX = (W * scale - stage.width) / 2, offY = (H * scale - stage.height) / 2;
+  let gw = stage.width * 0.8, gh = gw / 3.6, gx = stage.width * 0.1, gy = (stage.height - gh) / 2;
+  if (camKind === "hallmark") { gh = gw / 1.6; gy = (stage.height - gh) / 2; }
+  let sx = (gx + offX) / scale, sy = (gy + offY) / scale, sw = gw / scale, sh = gh / scale;
+  if (!src) { sw = W * 0.8; sh = sw / (camKind === "hallmark" ? 1.6 : 3.6); sx = W * 0.1; sy = (H - sh) / 2; }  // gallery: centre crop
+  const crop = document.createElement("canvas"); crop.width = Math.round(sw); crop.height = Math.round(sh);
+  crop.getContext("2d").drawImage(full, sx, sy, sw, sh, 0, 0, crop.width, crop.height);
+  const thumb = shrink(crop, 360);
+  closeCam();
+  if (camKind === "hallmark") { S.photos.hallmark = thumb; toast("Hallmark photo kept as evidence"); return render(); }
+  toast("Reading on this phone...");
+  try {
+    const [res] = await K.readCrops([crop]);
+    const ok = camKind === "w" ? /^\d{1,4}\.\d{1,3}$/.test(res.text) : /^\d{2}\.\d{1,2}$/.test(res.text) && +res.text >= 30 && +res.text < 100;
+    if (!ok || res.conf < 0.6) { toast(`Not sure ("${res.text || "nothing"}"). Retake closer, or type it.`, 3500); return; }
+    S[camKind] = { text: (+res.text).toFixed(2), conf: res.conf, src: "ai", crop: thumb, ms: Math.round(res.ms) };
+    S.photos[camKind === "w" ? "scale" : "meter"] = thumb;
+    toast(`Read ${res.text} in ${Math.round(res.ms)} ms`);
+  } catch (e) { toast("Reader failed: " + e.message); }
+  render();
+}
+function shrink(c, maxW) { const s = Math.min(1, maxW / c.width), o = document.createElement("canvas"); o.width = Math.round(c.width * s); o.height = Math.round(c.height * s); o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); return o.toDataURL("image/jpeg", 0.72); }
+
+// ------------------------------------------------------------------ step 2: itemise and explain
+async function quote() {
+  const rate = await K.kv.get("rate");
+  const pol = cfg?.shop.policy || { melting_loss_bp: 200, owner_approval_above_bp: 200, rate_stale_hours: 6, purity_agree_bp: 50 };
+  const stale = (Date.now() - Date.parse(rate.at)) / 3600e3 > pol.rate_stale_hours;
+  const base = {
+    kid: dev.kid, shop: dev.shop, seq: dev.seq + 1, prev: dev.prev, ts: IST(), staff: dev.staff, desc: S.desc, huid: S.huid,
+    huid_src: S.huid ? "manual" : "", hallmark: S.hallmark, hallmark_bp: K.hallmarkBp(S.hallmark), agree_bp: pol.purity_agree_bp,
+    gross_mg: K.toMg(S.w.text), stones_mg: K.toMg(S.stones || "0"), meter_bp: K.toBp(S.p.text),
+    w_src: S.w.src, w_conf: Math.round(S.w.conf * 100), p_src: S.p.src, p_conf: Math.round(S.p.conf * 100),
+    rate_paise: rate.g24_paise, rate_src: rate.src, rate_at: rate.at, rate_stale: stale,
+    cut_bp: S.cut_bp, policy_bp: pol.melting_loss_bp, approved: S.approved,
+    conf_by: S.by, conf_at: IST(), phone: S.phone ? "+91******" + S.phone.slice(-2) : "", lang: S.lang, heard: S.heard, status: S.status, buy: S.buy,
+  };
+  return { p: K.buildPayload(base), rate, pol, stale };
+}
+async function itemise() {
+  const { p, rate, pol, stale } = await quote();
+  const cut = p.cuts[0], over = cut.bp > pol.owner_approval_above_bp;
+  view.innerHTML = `${stepsBar(2)}
+    <div class="card sec"><h2>Itemised value <span class="pill sim">SIMULATED READINGS</span></h2>
+    <table class="bill">
+      <tr><td>Gross weight<span class="sub">${p.w.src === "ai" ? "read by AI from the scale photo" : "typed by hand"}</span></td><td>${K.grams(p.w.gross_mg)} g</td></tr>
+      <tr><td>Stones and non-gold<span class="sub">declared</span></td><td>- ${K.grams(p.w.stones_mg)} g</td></tr>
+      <tr><td>Net gold</td><td>${K.grams(p.w.net_mg)} g</td></tr>
+      <tr><td>Purity used<span class="sub">${esc(p.p.basis)}; meter ${K.pct(p.p.meter_bp)}%</span></td><td>${K.pct(p.p.used_bp)}%</td></tr>
+      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)} · ${esc(rate.at.slice(0, 16).replace("T", " "))}${stale ? " · stale: confirm with family" : ""}</span></td><td>Rs ${K.ratePerG(p.rate.g24_paise)}/g</td></tr>
+      <tr><td>Gold value<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
+      <tr><td>Melting loss ${K.pct(cut.bp)}%<span class="sub">posted policy ${K.pct(pol.melting_loss_bp)}%${over ? (S.approved ? " · approved by owner" : " · above policy: owner must approve") : ""}</span></td><td>- Rs ${K.rupees(cut.amt)}</td></tr>
+      ${p.buy ? `<tr><td>New ${esc(p.buy.desc)}<span class="sub">${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}% + making ${K.pct(p.buy.making_bp)}% (Rs ${K.rupees(p.buy.making_paise)})</span></td><td>Rs ${K.rupees(p.buy.total_paise)}</td></tr>` : ""}
+      <tr class="total"><td>${p.buy ? (p.balance_paise > 0 ? "Family pays" : "Family receives") : "Family receives"}</td><td>Rs ${K.rupees(p.buy ? Math.abs(p.balance_paise) : p.payout_paise)}</td></tr>
+    </table>
+    <div class="row" style="margin-top:10px"><label class="small muted">Melting loss %</label>
+      <input class="t mono" id="cut" style="width:90px" value="${K.pct(S.cut_bp)}" inputmode="decimal"><button class="btn small" id="buyBtn">${S.buy ? "Edit new purchase" : "Also buying new jewellery"}</button></div>
+    </div>
+    <div class="card sec"><h2>Explain it aloud</h2>
+      <div class="chips" id="lang">${V.ORDER.map((l) => `<button class="chip ${S.lang === l ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="speak">Read the breakdown aloud</button>${V.canListen ? `<button class="btn" id="ask">Ask by voice</button>` : ""}<button class="btn ghost" id="stop">Stop</button></div>
+      <div class="qa">${V.questions(S.lang).map((q, i) => `<button class="chip" data-q="${i}" lang="${V.LANGS[S.lang].tag}">${esc(q)}</button>`).join("")}</div>
+      <div class="caption" id="caption" aria-live="polite" lang="${V.LANGS[S.lang].tag}" hidden></div>
+      <p class="small faint" style="margin-top:8px">Speaks with this phone's own text-to-speech, so it works offline once the language's voice is installed. Asking by voice uses the phone's speech recogniser, which may need data; tapping a question always works.</p>
+    </div>`;
+  chips("#lang", (b) => { S.lang = b.dataset.l; V.stop(); render(); });
+  const speak = (text, heading) => {
+    const cap = $("#caption"); cap.hidden = false;
+    const spoke = V.say(S.lang, text);
+    cap.innerHTML = `${heading ? `<b>${esc(heading)}</b>` : ""}<p>${esc(text)}</p>${spoke === "ok" ? "" : `<p class="small faint" lang="en">${spoke === "fallback" ? `No ${esc(V.LANGS[S.lang].name)} voice on this phone, so the Hindi voice is reading it.` : `No ${esc(V.LANGS[S.lang].name)} voice is installed on this phone, so the text is shown instead.`} Add the language in the phone's text-to-speech settings.</p>`}`;
+  };
+  $("#speak").onclick = () => { speak(V.explain(S.lang, p, rate, pol)); S.heard = true; };
+  $("#stop").onclick = () => V.stop();
+  view.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => speak(V.answer(S.lang, +b.dataset.q, p, rate, pol), V.questions(S.lang)[+b.dataset.q]));
+  if ($("#ask")) $("#ask").onclick = () => {
+    const btn = $("#ask"); btn.textContent = "Listening..."; btn.disabled = true; V.stop();
+    const reset = () => { btn.textContent = "Ask by voice"; btn.disabled = false; };
+    V.listen(S.lang, {
+      onheard: (heard, i) => { reset(); if (i < 0) return toast(`Heard "${heard}". Ask about the cut, the rate, purity or a re-test.`, 4000); speak(V.answer(S.lang, i, p, rate, pol), `"${heard}"  ·  ${V.questions(S.lang)[i]}`); },
+      onfail: (msg) => { reset(); toast(msg, 3500); },
+    });
+  };
+  $("#cut").onchange = (e) => {
+    const bp = K.toBp(e.target.value);
+    if (!(bp >= 0 && bp <= 1000)) return toast("Enter a percentage between 0 and 10");
+    if (bp > pol.owner_approval_above_bp) {
+      const pin = prompt(`Above the posted ${K.pct(pol.owner_approval_above_bp)}%: owner PIN to approve (demo PIN ${cfg?.demo_pin || "2468"})`);
+      if (pin !== (cfg?.demo_pin || "2468")) { toast("Not approved; keeping the posted rate"); return render(); }
+      S.approved = "owner PIN";
+    } else S.approved = null;
+    S.cut_bp = bp; render();
+  };
+  $("#buyBtn").onclick = () => {
+    const w = prompt("New piece: net gold weight in grams", S.buy ? K.grams(S.buy.net_mg) : "10.00"); if (!w) return;
+    const m = prompt("Making charge %", S.buy ? K.pct(S.buy.making_bp) : "12.00"); if (!m) return;
+    S.buy = { desc: "jewellery", net_mg: K.toMg(w), fine_bp: 9160, making_bp: K.toBp(m) }; render();
+  };
+  bar.innerHTML = `<button class="btn" id="back">Back</button><button class="btn primary" id="next">Family confirms</button>`;
+  $("#back").onclick = () => go("capture"); $("#next").onclick = () => go("confirm");
+}
+// ------------------------------------------------------------------ step 3: the family confirms
+async function confirm() {
+  const { p } = await quote();
+  view.innerHTML = `${stepsBar(3)}
+    <div class="card sec"><h2>Family receives Rs ${K.rupees(p.payout_paise)}</h2>
+      <p class="muted small">Nothing is signed until the family agrees. They can also disagree and ask for a re-test.</p>
+      <label class="f">Family's mobile number (for the OTP and the receipt code)</label>
+      <div class="row"><span class="mono">+91</span><input class="t mono" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="sendOtp">${S.otp ? "Send OTP again" : "Send OTP by SMS"}</button></div>
+      ${S.otp ? `<label class="f">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6">
+        <p class="small faint">Prototype: the OTP is ${S.otp} (shown here because the demo has no SMS gateway; the SMS opens from this phone's own messages app).</p>` : ""}
+    </div>
+    <div class="card sec"><h2>No phone with the family?</h2>
+      <p class="small muted">Confirm in person after the breakdown has been read aloud. ${S.heard ? `<span class="pill ok">read aloud</span>` : `<span class="pill gold">not read aloud yet</span>`}</p>
+      <button class="btn" id="inPerson" ${S.heard ? "" : "disabled"}>Family agrees in person</button>
+    </div>
+    <div class="card sec" style="border-color:#F0CFCA"><h2>Family disagrees</h2>
+      <p class="small muted">The receipt is signed with the disagreement, and the piece is held unmelted for a re-test at a BIS-recognised Assaying & Hallmarking Centre.</p>
+      <button class="btn danger" id="dispute">Hold for re-test</button></div>`;
+  $("#phone").oninput = (e) => (S.phone = e.target.value.replace(/\D/g, ""));
+  $("#sendOtp").onclick = () => {
+    if (!/^\d{10}$/.test(S.phone)) return toast("Enter the family's 10-digit number");
+    S.otp = String(Math.floor(100000 + Math.random() * 900000));
+    const body = `Raseed OTP ${S.otp} to confirm your old-gold exchange at ${cfg?.shop.name || "the shop"}: you receive Rs ${K.rupees(p.payout_paise)}. Share it only if you agree.`;
+    location.href = `sms:+91${S.phone}?body=${encodeURIComponent(body)}`;
+    setTimeout(render, 400);
+  };
+  if (S.otp) $("#otpIn").oninput = async (e) => { if (e.target.value === S.otp) { S.by = "otp"; S.status = "confirmed"; await finish(); } };
+  $("#inPerson").onclick = async () => { S.by = "in_person"; S.status = "confirmed"; await finish(); };
+  $("#dispute").onclick = async () => { if (!confirm2("Sign this receipt as disputed and hold the piece for a re-test?")) return; S.by = S.otp ? "otp" : "in_person"; S.status = "disputed"; await finish(); };
+  bar.innerHTML = `<button class="btn" id="back">Back</button>`;
+  $("#back").onclick = () => go("itemise");
+}
+const confirm2 = (t) => window.confirm(t);
+
+// ------------------------------------------------------------------ sign, store, receipt
+async function finish() {
+  const { p } = await quote();
+  const sig = await K.sign(dev.pair.privateKey, p);
+  const code = await K.receiptCode(p, sig);
+  const rec = { payload: p, sig, code, photos: S.photos, synced: false, flags: [], phone: S.phone };
+  await K.local.put(rec);
+  dev.seq = p.seq; dev.prev = await K.digest(p); await K.kv.set("device", dev);
+  S = { done: rec };
+  toast(p.status === "disputed" ? "Signed as disputed: hold the piece" : "Signed on this phone");
+  go("receipt"); syncNow(true);
+}
+async function receipt() {
+  const rec = S.done, p = rec.payload;
+  view.innerHTML = `${stepsBar(4)}
+    <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : "gold"}">${rec.synced ? "synced" : "queued"}</span></h2>
+      <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
+      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono">${rec.code}</b> · signed by key <span class="mono">${p.kid}</span> · ${p.ts.slice(0, 16).replace("T", " ")}</p>
+      <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
+    </div>`;
+  await drawReceipt($("#rc"), rec);
+  bar.innerHTML = `<button class="btn" id="home">Done</button><button class="btn" id="sms">SMS code</button><button class="btn primary" id="print">Print</button>`;
+  $("#home").onclick = () => go("home");
+  $("#print").onclick = () => window.print();
+  $("#sms").onclick = () => {
+    const ph = rec.phone || "";   // the full number stays on this phone only; the signed receipt holds a masked one
+    location.href = `sms:${ph ? "+91" + ph : ""}?body=${encodeURIComponent(`Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}: Rs ${K.rupees(p.payout_paise)} for ${K.grams(p.w.net_mg)} g. Check it any time at ${location.origin}/verify/ with this code.`)}`;
+  };
+}
+export async function drawReceipt(c, rec) {
+  c.height = 1260;   // 9 bill lines + the verify block + footer
+  const p = rec.payload, x = c.getContext("2d"), W = c.width;
+  x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height); x.fillStyle = "#111"; x.textBaseline = "top";
+  x.font = "600 54px Newsreader, Georgia, serif"; x.fillText(cfg?.shop.name || "Demo Jewellers", 60, 50);
+  x.font = "28px Inter, sans-serif"; x.fillStyle = "#555"; x.fillText(`${cfg?.shop.town || ""} · Old-gold exchange receipt · ${p.ts.slice(0, 16).replace("T", " ")}`, 60, 120);
+  x.fillStyle = "#B42318"; x.font = "600 26px Inter, sans-serif"; x.fillText("PROTOTYPE · SIMULATED READINGS", 60, 162);
+  x.fillStyle = "#111"; x.font = "30px IBM Plex Mono, monospace";
+  const lines = [
+    [`${p.item.desc}${p.item.hallmark ? " · " + p.item.hallmark : ""}`, p.item.huid ? `HUID ${p.item.huid} (typed)` : "no HUID"],
+    ["Gross weight", `${K.grams(p.w.gross_mg)} g  ${p.w.src === "ai" ? "AI-read" : "typed"}`], ["Stones (declared)", `-${K.grams(p.w.stones_mg)} g`],
+    ["Purity used", `${K.pct(p.p.used_bp)} %  (meter ${K.pct(p.p.meter_bp)})`], ["Rate 24K", `Rs ${K.ratePerG(p.rate.g24_paise)}/g  ${p.rate.src.split(" (")[0]}`],
+    ["Gold value", `Rs ${K.rupees(p.value_paise)}`], [`Melting loss ${K.pct(p.cuts[0].bp)}% (policy ${K.pct(p.cuts[0].policy_bp)}%)`, `-Rs ${K.rupees(p.cuts[0].amt)}`],
+    ["Family receives", `Rs ${K.rupees(p.payout_paise)}`],
+    ["Confirmed", p.status === "disputed" ? "DISPUTED: re-test before melting" : p.conf.by === "otp" ? `by OTP ${p.conf.phone ? "to ..." + p.conf.phone.slice(-2) : ""}` : "in person, after read-aloud"],
+  ];
+  let y = 230;
+  for (const [a, b] of lines) { x.fillText(a, 60, y); const tw = x.measureText(b).width; x.fillText(b, W - 60 - tw, y); y += 50; }
+  const url = await K.packQR(p, rec.sig);
+  const qr = qrcode(0, "L"); qr.addData(url); qr.make();
+  const S0 = 330, oy = y + 50;
+  K.drawVerifyBlock(x, qr, K.printedFigures(p), S0, 60, oy);
+  x.fillStyle = "#111"; x.font = "28px IBM Plex Mono, monospace";
+  x.fillText(`Code ${rec.code}  ·  ${p.id}`, 60, oy + S0 + 40);
+  x.fillStyle = "#555"; x.font = "24px Inter, sans-serif";
+  x.fillText("Scan the QR at /verify: the app compares these printed figures with the signed original.", 60, oy + S0 + 90);
+  x.fillText("Changing any digit shows 'Altered'.", 60, oy + S0 + 124);
+  x.fillText("Raseed records the instruments' readings; it does not certify purity.", 60, oy + S0 + 158);
+}
+
+// ------------------------------------------------------------------ sync
+let syncing = false;
+async function syncNow(quiet) {
+  if (syncing || !dev) return; syncing = true;
+  try {
+    const all = (await K.local.all()) || [], q = all.filter((r) => !r.synced);
+    if (!q.length) { if (!quiet) toast("Nothing to sync"); return; }
+    const r = await fetch("/api/sync", { method: "POST", headers: { "content-type": "application/json" },
+      body: JSON.stringify({ receipts: q.map((x) => ({ payload: x.payload, sig: x.sig, photos: x.photos })) }) });
+    const out = await r.json();
+    for (const res of out.results) {
+      const rec = q.find((x) => x.payload.id === res.id); if (!rec) continue;
+      rec.synced = !!res.ok; rec.flags = res.flags || res.errors || []; await K.local.put(rec);
+    }
+    if (out.keys) await K.kv.set("keys", { keys: out.keys }); if (out.rate) await K.kv.set("rate", out.rate);
+    if (!quiet) toast(`Synced ${out.results.filter((x) => x.ok).length} receipt(s)`);
+    if (step === "home") render();
+    if (step === "receipt" && S?.done) {
+      const res = out.results.find((x) => x.id === S.done.payload.id);
+      if (res) {
+        S.done.synced = !!res.ok; S.done.flags = res.flags || res.errors || [];
+        const pill = view.querySelector("h2 .pill");
+        if (pill) { pill.className = `pill ${S.done.synced ? "ok" : "bad"}`; pill.textContent = S.done.synced ? "synced" : "refused"; }
+        $("#rflags").innerHTML = S.done.flags.map((f) => `<p class="note">${esc(f)}</p>`).join("");
+      }
+    }
+  } catch { if (!quiet) toast("Offline: receipts stay queued on this phone"); }
+  finally { syncing = false; queueLine(); rateLine(); }
+}
+
+boot();
