@@ -30,9 +30,11 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 ## One exchange
 
 1. **Capture.** The piece, its hallmark grade and HUID, and photos of the hallmark, the scale display and the meter screen.
-2. **AI reads.** The display reader runs on the phone (ONNX Runtime Web, WebAssembly) and returns each reading with a
-   confidence. Below 0.6 it asks for a retake. A reading typed by hand is marked "typed by hand" on the bill and in the
-   signed record.
+2. **AI reads.** The display reader runs on the phone (ONNX Runtime Web, WebAssembly). Pointed at the scale, it reads
+   the guide frame about five times a second, shows the reading live and locks it when three reads in a row agree,
+   the way a person waits for a scale to settle. A photo from the gallery is searched for the display (176 boxes,
+   clear winner only). Below 0.6 confidence it asks for a retake. A reading typed by hand is marked "typed by hand" on
+   the bill and in the signed record.
 3. **Itemise.** Net weight; the purity used (the hallmark grade only if the meter agrees within 0.50%, otherwise the
    meter's reading); the day's IBJA rate with its source and time; the melting-loss cut against the shop's posted
    policy. A cut above the policy needs the owner's PIN.
@@ -45,8 +47,9 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
    carries the hash of the one before, so a deleted or swapped receipt shows up.
 7. **Print.** A QR code (receipt id and signature) and, beside it, the four figures that matter (net grams, purity,
    rate, payout) in seven-segment type at fixed positions. Families without the printout get an 8-character SMS code.
-8. **Verify.** The verifier finds the QR's corners in a photo, maps where each printed figure must be, reads it with
-   the same model and compares it with the signed record. The result is Valid or Altered, and it names the figure that changed.
+8. **Verify.** Point a phone at the printout (or upload a photo). The verifier finds the QR's corners, maps where each
+   printed figure must be, reads it with the same model and compares it with the signed record. When two camera frames
+   agree it shows Valid or Altered, and it names the figure that changed.
    At home, a family can open the QR or SMS code on any phone, see the signed figures and hear them again in the
    language they chose at the counter.
 9. **Sync.** When the phone is online it sends its receipts. The server checks each one (below), and the owner sees the alerts.
@@ -79,8 +82,10 @@ The display reader, on 3,600 synthetic display images it never saw in training (
 
 No missed edits and no false alarms in 450 trials. When the photo is too poor, the verifier can't find the QR and asks for a retake rather than giving a verdict. Details are in `results/tamper_check.json`.
 
+**Finding the display in a gallery photo.** On 48 test photos with the display anywhere (synthetic, drawn in the browser with clutter and a price tag), a fixed centre crop read 0. The app's search over 176 boxes reads 30, declines 18 (the app asks for a retake) and got none wrong. A plain vote across the boxes would have got 12 wrong, so the app takes a clear winner only. Details are in `results/gallery_search.json`.
+
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
-- Every number here is in `results/model_metrics.json` or `results/tamper_check.json`.
+- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`.
 
 ## What is real and what is simulated
 

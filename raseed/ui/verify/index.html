@@ -27,6 +27,8 @@ body{max-width:760px;margin:0 auto;padding:22px 16px 60px}
 .hear .chip{border:1px solid var(--border-strong);background:#fff;border-radius:999px;padding:5px 11px;font-size:13.5px;cursor:pointer}
 .hear .chip.on{background:var(--gold-tint);border-color:var(--gold);color:var(--gold-ink);font-weight:500}
 .hear .caption{margin-top:10px;background:var(--sand);border:1px solid var(--sand-line);border-radius:var(--r2);padding:10px 12px;line-height:1.65}
+.livebox{margin-top:12px}
+.livebox video{width:100%;max-height:60vh;object-fit:cover;border-radius:var(--r2);background:#111;display:block}
 </style>
 </head>
 <body>
@@ -36,9 +38,14 @@ signature and compares the printed figures with the signed original. Anyone can 
 <div class="tabs"><button class="tab on" data-t="scan">Scan a printout</button><button class="tab" data-t="test">Jury test</button><button class="tab" data-t="code">Receipt code</button></div>
 
 <section id="t-scan">
-  <div class="card"><p style="margin-top:0">Photograph the whole receipt so the QR code and the four large figures are in the picture. Any angle works.</p>
-    <div class="row"><label class="btn primary">Take or choose a photo<input type="file" accept="image/*" capture="environment" id="file" hidden></label>
-    <span class="small faint" id="scanStatus"></span></div></div>
+  <div class="card"><p style="margin-top:0">Point the camera at the whole receipt so the QR code and the four large figures are in view, or
+    photograph it. Any angle works.</p>
+    <div class="row"><button class="btn primary" id="liveBtn">Scan with the camera</button>
+      <label class="btn">Take or choose a photo<input type="file" accept="image/*" capture="environment" id="file" hidden></label>
+      <span class="small faint" id="scanStatus"></span></div>
+    <div class="livebox" id="liveBox" hidden><video id="lv" playsinline muted autoplay></video>
+      <div class="row" style="margin-top:8px"><span class="small" id="liveHint" aria-live="polite">Starting the camera...</span>
+        <button class="btn" id="liveStop" style="margin-left:auto">Stop</button></div></div></div>
 </section>
 
 <section id="t-test" hidden>
@@ -79,6 +86,7 @@ async function keys() {
 document.querySelectorAll(".tab").forEach((b) => b.onclick = () => {
   document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === b));
   ["scan", "test", "code"].forEach((t) => ($("#t-" + t).hidden = t !== b.dataset.t));
+  if (b.dataset.t !== "scan") stopLiveScan();
   $("#verdict").className = "verdict";
   if (b.dataset.t === "test") loadPaper();
 });
@@ -109,11 +117,15 @@ async function checkSigned(payload, sig) {
   return (await K.verifySig(k.jwk, payload, sig)) ? { ok: true, key: k } : { ok: false, why: "The signature does not match the receipt's contents.", key: k };
 }
 
-async function readPrintout(canvas) {
+async function fetchRecord(id) {
+  try { const r = await fetch("/api/receipt/" + encodeURIComponent(id)); return r.ok ? (await r.json()).payload : null; }
+  catch { return null; }
+}
+async function readPrintout(canvas, cache) {
   const img = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
   const qr = jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
   if (!qr) return { error: "No Raseed QR found. Get the whole receipt in the photo, flat and in focus." };
-  const signed = await K.unpackQR(qr.data);
+  const signed = await K.unpackQR(qr.data, cache ? async (id) => { if (!cache.has(id)) cache.set(id, await fetchRecord(id)); return cache.get(id); } : undefined);
   if (!signed) return { error: "That QR is not a Raseed receipt." };
   if (signed.missing) return { error: `Receipt ${signed.id} is not on the server yet. If it was made offline, check again after the shop syncs.` };
   const L = qr.location;
@@ -146,6 +158,43 @@ async function judge(res) {
     model ${Math.round(res.reads[0].ms)} ms per figure on this device</p>`;
   v.scrollIntoView({ behavior: "smooth", block: "start" });
 }
+// Live scan: read camera frames a few times a second; when two frames in a row give the same receipt and the same
+// printed figures, show the verdict and stop.
+let lv = null;
+$("#liveBtn").onclick = async () => {
+  if (lv) return;
+  let stream;
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: false }); }
+  catch { $("#scanStatus").textContent = "No camera available here: take or choose a photo instead."; return; }
+  $("#liveBox").hidden = false; $("#lv").srcObject = stream; $("#verdict").className = "verdict";
+  $("#liveHint").textContent = "Point at the receipt: the QR and the four large figures.";
+  lv = { stream, prev: "", timer: 0, busy: false, cache: new Map() };
+  const tick = async () => {
+    if (!lv) return;
+    const v = $("#lv");
+    if (!lv.busy && v.videoWidth) {
+      lv.busy = true;
+      try {
+        const sc = Math.min(1, 1280 / v.videoWidth), c = document.createElement("canvas");
+        c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
+        c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
+        const res = await readPrintout(c, lv.cache);
+        if (!lv) return;
+        if (res.error) { $("#liveHint").textContent = res.error.startsWith("No Raseed QR") ? "Looking for the receipt's QR code..." : res.error; lv.prev = ""; }
+        else {
+          const key = res.signed.id + "|" + res.reads.map((r) => r.text).join(",");
+          if (key === lv.prev) { stopLiveScan(); await judge(res); return; }
+          lv.prev = key; $("#liveHint").textContent = "Found the receipt. Hold still...";
+        }
+      } catch { /* a dropped frame; keep going */ }
+      finally { if (lv) lv.busy = false; }
+    }
+    if (lv) lv.timer = setTimeout(tick, 250);
+  };
+  tick();
+};
+function stopLiveScan() { if (!lv) return; clearTimeout(lv.timer); lv.stream.getTracks().forEach((t) => t.stop()); lv = null; $("#liveBox").hidden = true; }
+$("#liveStop").onclick = stopLiveScan;
 $("#file").onchange = async (e) => {
   const f = e.target.files[0]; if (!f) return; $("#scanStatus").textContent = "Reading...";
   const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();

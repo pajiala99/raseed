@@ -181,27 +181,93 @@ function manual(kind) {
 }
 function placeholder(t) { const c = document.createElement("canvas"); c.width = 264; c.height = 80; const x = c.getContext("2d"); x.fillStyle = "#F3EEE6"; x.fillRect(0, 0, 264, 80); x.fillStyle = "#8C6A1F"; x.font = "28px IBM Plex Mono, monospace"; x.fillText("typed " + t, 14, 52); return c.toDataURL("image/jpeg", 0.7); }
 
-// ------------------------------------------------------------------ camera with a guide frame
-let camKind = null, stream = null;
+// ------------------------------------------------------------------ camera: a guide frame and a live reading
+let camKind = null, stream = null, live = null;
+const validReading = (kind, t) => kind === "w" ? /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0 : /^\d{2}\.\d{1,2}$/.test(t) && +t >= 30 && +t < 100;
 async function camera(kind) {
   camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
-  $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : "Fit the display's digits inside the frame";
+  $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : "Fit the display's digits inside the frame. It reads live and locks when steady.";
   $("#camSim").hidden = kind === "hallmark";
-  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: false }); $("#video").srcObject = stream; }
-  catch { $("#camHint").textContent = "No camera here: use Gallery, or Simulated for a demo display"; }
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: false });
+    $("#video").srcObject = stream; startLive();
+  } catch { $("#camHint").textContent = "No camera here: use Gallery, or Simulated for a demo display"; }
 }
-function closeCam() { $("#cam").classList.remove("show"); stream?.getTracks().forEach((t) => t.stop()); stream = null; }
+function closeCam() { stopLive(); $("#cam").classList.remove("show"); stream?.getTracks().forEach((t) => t.stop()); stream = null; }
 $("#camCancel").onclick = closeCam;
-$("#camShot").onclick = () => {
+function frameNow() {   // the current camera (or simulated) frame as a canvas
   const v = $("#video"), sim = $("#simCanvas");
   const src = !sim.hidden ? sim : v, w = src.videoWidth || src.width, h = src.videoHeight || src.height;
-  if (!w) return toast("Camera not ready");
+  if (!w || !h) return null;
   const full = document.createElement("canvas"); full.width = w; full.height = h; full.getContext("2d").drawImage(src, 0, 0, w, h);
-  cropGuide(full, src);
+  return full;
+}
+function guideRect(full) {   // the on-screen guide (80% of the width, centred) mapped into the frame (object-fit: cover)
+  const stage = $("#cam .stage").getBoundingClientRect(), W = full.width, H = full.height;
+  const scale = Math.max(stage.width / W, stage.height / H), offX = (W * scale - stage.width) / 2, offY = (H * scale - stage.height) / 2;
+  const gw = stage.width * 0.8, gh = gw / (camKind === "hallmark" ? 1.6 : 3.6), gx = stage.width * 0.1, gy = (stage.height - gh) / 2;
+  return [(gx + offX) / scale, (gy + offY) / scale, gw / scale, gh / scale];
+}
+// Live reading: the model reads the guide about five times a second. Three identical, confident readings in a row
+// lock the value in, the way a person waits for a scale to settle. Capture still works at any time.
+function startLive() {
+  if (camKind === "hallmark") return;
+  stopLive(); live = { seen: [], busy: false, timer: 0 };
+  const el = $("#camLive");
+  const tick = async () => {
+    if (!live) return;
+    const full = live.busy ? null : frameNow();
+    if (full) {
+      live.busy = true;
+      try {
+        const crop = K.cropCanvas(full, guideRect(full)), [res] = await K.readCrops([crop]);
+        if (!live) return;
+        const ok = validReading(camKind, res.text) && res.conf >= 0.75;
+        live.seen = ok ? [...live.seen, res.text].slice(-3) : [];
+        const locked = live.seen.length === 3 && live.seen.every((t) => t === res.text);
+        el.hidden = false; el.classList.toggle("ok", ok);
+        el.textContent = ok ? `${res.text} ${camKind === "w" ? "g" : "%"} · ${Math.round(res.conf * 100)}% · ${locked ? "locked" : "hold steady"}`
+          : "Looking for the digits...";
+        if (locked) { navigator.vibrate?.(40); const kind = camKind; closeCam(); useReading(kind, crop, res, "live"); return; }
+      } catch { /* the model may still be loading; try again on the next tick */ }
+      finally { if (live) live.busy = false; }
+    }
+    if (live) live.timer = setTimeout(tick, 200);
+  };
+  live.timer = setTimeout(tick, 300);
+}
+function stopLive() { if (live) clearTimeout(live.timer); live = null; const el = $("#camLive"); if (el) { el.hidden = true; el.textContent = ""; } }
+$("#camShot").onclick = async () => {
+  const full = frameNow(); if (!full) return toast("Camera not ready");
+  const kind = camKind, rect = guideRect(full), crop = K.cropCanvas(full, rect, 480);
+  closeCam();
+  if (kind === "hallmark") { S.photos.hallmark = shrink(crop, 360); toast("Hallmark photo kept as evidence"); return render(); }
+  toast("Reading on this phone...");
+  try {
+    let [res] = await K.readCrops([crop]), used = crop;
+    if (!validReading(kind, res.text) || res.conf < 0.6) {   // nudge the frame a little before asking for a retake
+      const best = await K.readBest(full, K.jitterRects(rect, full.width, full.height), (x) => validReading(kind, x));
+      if (best) { res = best; used = K.cropCanvas(full, best.rect, 480); }
+    }
+    useReading(kind, used, res, "capture");
+  } catch (e) { toast("Reader failed: " + e.message); }
 };
-$("#camFile").onchange = (e) => {
+$("#camFile").onchange = (e) => {   // a photo from the gallery has no guide frame, so look for the display in it
   const f = e.target.files[0]; if (!f) return;
-  const img = new Image(); img.onload = () => { const c = document.createElement("canvas"); c.width = img.width; c.height = img.height; c.getContext("2d").drawImage(img, 0, 0); cropGuide(c, null); };
+  const kind = camKind, img = new Image();
+  img.onload = async () => {
+    const s = Math.min(1, 2000 / Math.max(img.width, img.height)), full = document.createElement("canvas");
+    full.width = Math.round(img.width * s); full.height = Math.round(img.height * s);
+    full.getContext("2d").drawImage(img, 0, 0, full.width, full.height);
+    closeCam();
+    if (kind === "hallmark") { S.photos.hallmark = shrink(full, 360); toast("Hallmark photo kept as evidence"); return render(); }
+    toast("Looking for the display in the photo...");
+    try {
+      const best = await K.readBest(full, K.searchRects(full.width, full.height), (x) => validReading(kind, x));
+      if (!best) return toast("Couldn't find a clear reading in that photo. Crop it to the display, retake it, or type it.", 4000);
+      useReading(kind, K.cropCanvas(full, best.rect, 480), best, "gallery");
+    } catch (er) { toast("Reader failed: " + er.message); }
+  };
   img.src = URL.createObjectURL(f); e.target.value = "";
 };
 $("#camSim").onclick = () => {   // a simulated instrument display, drawn here, read by the same model
@@ -213,30 +279,16 @@ $("#camSim").onclick = () => {   // a simulated instrument display, drawn here, 
   const g = camKind === "w" ? "#a7b296" : "#16241e", col = camKind === "w" ? "#262a22" : "#6CF0A8";
   K.drawSeg(x, text, bx + 70, by + 45, 150, { color: col, ghost: g });
   x.fillStyle = "#fff"; x.font = "34px Inter, sans-serif"; x.fillText(camKind === "w" ? "SIMULATED SCALE  ·  g" : "SIMULATED METER  ·  Au %", bx, by - 24);
-  $("#camHint").textContent = "Simulated display: tap Capture to read it";
+  $("#camHint").textContent = "Simulated display: the reader is reading it live";
+  startLive();
 };
-async function cropGuide(full, src) {
-  // the guide is 80% of the stage width, 3.6:1, centred; map it into the image (object-fit: cover)
-  const stage = $("#cam .stage").getBoundingClientRect(), W = full.width, H = full.height;
-  const scale = Math.max(stage.width / W, stage.height / H), offX = (W * scale - stage.width) / 2, offY = (H * scale - stage.height) / 2;
-  let gw = stage.width * 0.8, gh = gw / 3.6, gx = stage.width * 0.1, gy = (stage.height - gh) / 2;
-  if (camKind === "hallmark") { gh = gw / 1.6; gy = (stage.height - gh) / 2; }
-  let sx = (gx + offX) / scale, sy = (gy + offY) / scale, sw = gw / scale, sh = gh / scale;
-  if (!src) { sw = W * 0.8; sh = sw / (camKind === "hallmark" ? 1.6 : 3.6); sx = W * 0.1; sy = (H - sh) / 2; }  // gallery: centre crop
-  const crop = document.createElement("canvas"); crop.width = Math.round(sw); crop.height = Math.round(sh);
-  crop.getContext("2d").drawImage(full, sx, sy, sw, sh, 0, 0, crop.width, crop.height);
+function useReading(kind, crop, res, how) {
+  if (!validReading(kind, res.text) || res.conf < 0.6) { toast(`Not sure ("${res.text || "nothing"}"). Retake closer, or type it.`, 3500); return render(); }
   const thumb = shrink(crop, 360);
-  closeCam();
-  if (camKind === "hallmark") { S.photos.hallmark = thumb; toast("Hallmark photo kept as evidence"); return render(); }
-  toast("Reading on this phone...");
-  try {
-    const [res] = await K.readCrops([crop]);
-    const ok = camKind === "w" ? /^\d{1,4}\.\d{1,3}$/.test(res.text) : /^\d{2}\.\d{1,2}$/.test(res.text) && +res.text >= 30 && +res.text < 100;
-    if (!ok || res.conf < 0.6) { toast(`Not sure ("${res.text || "nothing"}"). Retake closer, or type it.`, 3500); return; }
-    S[camKind] = { text: (+res.text).toFixed(2), conf: res.conf, src: "ai", crop: thumb, ms: Math.round(res.ms) };
-    S.photos[camKind === "w" ? "scale" : "meter"] = thumb;
-    toast(`Read ${res.text} in ${Math.round(res.ms)} ms`);
-  } catch (e) { toast("Reader failed: " + e.message); }
+  S[kind] = { text: kind === "w" && /\.\d{3}$/.test(res.text) ? res.text : (+res.text).toFixed(2), conf: res.conf, src: "ai", crop: thumb, ms: Math.round(res.ms) };
+  S.photos[kind === "w" ? "scale" : "meter"] = thumb;
+  toast(how === "live" ? `Locked ${res.text}: three matching reads` : how === "gallery" ? `Read ${res.text}: ${res.votes} of ${res.n} crops agree`
+    : `Read ${res.text} in ${Math.round(res.ms)} ms`);
   render();
 }
 function shrink(c, maxW) { const s = Math.min(1, maxW / c.width), o = document.createElement("canvas"); o.width = Math.round(c.width * s); o.height = Math.round(c.height * s); o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); return o.toDataURL("image/jpeg", 0.72); }

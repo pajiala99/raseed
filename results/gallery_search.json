@@ -1,0 +1,10 @@
+{
+  "what": "Gallery photos where the scale display can be anywhere: 48 test images (1200x1600, JPEG quality 80) drawn in the browser with the display at a random place and size (42-87% of the width, 18-78% of the height), four display colour schemes, background clutter and a printed price tag. Read with the 8-bit reader in onnxruntime-web. These are synthetic test photos, not camera photos.",
+  "old_fixed_centre_crop": {"correct": 0, "n": 48},
+  "search_176_boxes": {
+    "plain_vote": {"correct": 36, "declined": 0, "wrong": 12},
+    "clear_winner_rule": {"rule": "at least 3 boxes agree and the reading scores at least twice its nearest rival", "correct": 30, "declined": 18, "wrong": 0}
+  },
+  "shipped": "clear_winner_rule: a declined photo makes the app ask for a retake or a typed value",
+  "date": "2026-11-30"
+}

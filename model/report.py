@@ -68,16 +68,29 @@ def section() -> list[str]:
         text += ["", f"{'No' if not missed else missed} missed edits and {'no' if not alarms else alarms} false alarms in "
                  f"{trials} trials. When the photo is too poor, the verifier can't find the QR and asks for a retake "
                  "rather than giving a verdict. Details are in `results/tamper_check.json`.", ""]
+    gs = ROOT / "results/gallery_search.json"
+    if gs.exists():
+        g = json.loads(gs.read_text())
+        rule, plain = g["search_176_boxes"]["clear_winner_rule"], g["search_176_boxes"]["plain_vote"]
+        n = g["old_fixed_centre_crop"]["n"]
+        text += ["**Finding the display in a gallery photo.** On {n} test photos with the display anywhere (synthetic, drawn in "
+                 "the browser with clutter and a price tag), a fixed centre crop read {old}. The app's search over 176 boxes "
+                 "reads {c}, declines {d} (the app asks for a retake) and got {w} wrong. A plain vote across the boxes would "
+                 "have got {pw} wrong, so the app takes a clear winner only. Details are in `results/gallery_search.json`."
+                 .format(n=n, old=g["old_fixed_centre_crop"]["correct"], c=rule["correct"], d=rule["declined"],
+                         w="none" if not rule["wrong"] else rule["wrong"], pw=plain["wrong"]), ""]
     rp = m.get("real_photos")
     if rp:
         text.append(f"- Real photos of shop displays ({rp['n']}, `model/bench.py`): {pc(rp['exact'])} read exactly at the "
                     f"app's crop; the app asked for a retake on {rp['asked_retake']} and would have accepted "
-                    f"{rp['wrong_but_accepted']} wrong reading{'s' if rp['wrong_but_accepted'] != 1 else ''}. "
-                    "Every photo's result is in `results/real_photos.json`.")
+                    f"{rp['wrong_but_accepted']} wrong reading{'s' if rp['wrong_but_accepted'] != 1 else ''}"
+                    + (f"; the gallery search read {rp['gallery_search']['correct']}, declined {rp['gallery_search']['declined']} "
+                       f"and got {rp['gallery_search']['wrong']} wrong" if rp.get("gallery_search") else "")
+                    + ". Every photo's result is in `results/real_photos.json`.")
     else:
         text.append("- Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.")
-    text.append("- Every number here is in `results/model_metrics.json` or `results/tamper_check.json`"
-                + (" or `results/real_photos.json`." if rp else "."))
+    text.append("- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`"
+                + (", `real_photos.json`." if rp else "."))
     return text
 
 

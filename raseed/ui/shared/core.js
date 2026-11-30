@@ -280,6 +280,59 @@ export async function readCrops(canvases) {   // -> [{text, conf 0..1 (least cer
   return out;
 }
 
+// ------------------------------------------------------------------ finding the display in a frame or photo
+// Crops are scaled down to at most 320 px wide: the reader sees 160x32 anyway, and a cheap phone holds many of them.
+export function cropCanvas(src, [x, y, w, h], maxW = 320) {
+  const s = Math.min(1, maxW / w), c = document.createElement("canvas");
+  c.width = Math.max(1, Math.round(w * s)); c.height = Math.max(1, Math.round(h * s));
+  const g = c.getContext("2d"); g.imageSmoothingQuality = "high"; g.drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+  return c;
+}
+// candidate display boxes for a photo with no guide frame: four widths, two shapes, eleven heights (and three
+// horizontal places for the smaller boxes) = 176 boxes
+export function searchRects(W, H, aspect = 3.6) {
+  const out = [];
+  for (const fw of [0.9, 0.7, 0.55, 0.42]) for (const ar of [aspect, aspect * 0.75]) {
+    const w = W * fw, h = Math.min(H, w / ar);
+    for (const cx of fw > 0.6 ? [0.5] : [0.32, 0.5, 0.68]) for (let k = 0; k <= 10; k++) {
+      const cy = 0.2 + k * 0.06;
+      out.push([Math.min(Math.max(0, W * cx - w / 2), W - w), Math.min(Math.max(0, H * cy - h / 2), H - h), w, h]);
+    }
+  }
+  return out;
+}
+// small nudges around the guide frame, for a capture that didn't read cleanly (27 boxes)
+export function jitterRects([x, y, w, h], W, H) {
+  const out = [];
+  for (const s of [0.88, 1, 1.14]) for (const dx of [-0.06, 0, 0.06]) for (const dy of [-0.12, 0, 0.12]) {
+    const nw = w * s, nh = h * s, nx = Math.max(0, x + (w - nw) / 2 + dx * w), ny = Math.max(0, y + (h - nh) / 2 + dy * h);
+    const cw = Math.min(W - nx, nw), ch = Math.min(H - ny, nh);
+    if (cw > 8 && ch > 8) out.push([nx, ny, cw, ch]);
+  }
+  return out;
+}
+// Read every box (48 at a time); the valid reading the boxes agree on most, weighted by confidence, wins.
+export async function readBest(src, rects, valid, { chunk = 48, margin = 2, minVotes = 3 } = {}) {
+  const tally = new Map(); let ms = 0;
+  for (let i = 0; i < rects.length; i += chunk) {
+    const part = rects.slice(i, i + chunk), reads = await readCrops(part.map((r) => cropCanvas(src, r)));
+    reads.forEach((r, j) => {
+      ms += r.ms;
+      if (!r.text || !valid(r.text)) return;
+      const t = tally.get(r.text) || { text: r.text, score: 0, votes: 0, conf: 0, rect: part[j] };
+      t.score += r.conf; t.votes++;
+      if (r.conf > t.conf) { t.conf = r.conf; t.rect = part[j]; }
+      tally.set(r.text, t);
+    });
+  }
+  const [best, second] = [...tally.values()].sort((a, b) => b.score - a.score);
+  // A clear winner only: at least three boxes agree and the reading scores twice its nearest rival. On 48 test photos
+  // with the display anywhere, this read 30, declined 18 (the app asks for a retake) and got none wrong; a plain vote
+  // got 12 wrong (results/gallery_search.json).
+  if (!best || best.votes < minVotes || (second && best.score < margin * second.score)) return null;
+  return { ...best, n: rects.length, ms, runnerUp: second ? { text: second.text, score: second.score, votes: second.votes } : null };
+}
+
 // ------------------------------------------------------------------ tiny IndexedDB store
 let _db;
 function idb() {
