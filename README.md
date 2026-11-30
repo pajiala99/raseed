@@ -143,7 +143,7 @@ checks the receipt on the server side, and the other way round.
 | `raseed/ui/shared/core.js` | Canonical form, keys and signatures, receipt codes, the printed verify block, homography, the reader |
 | `raseed/ui/verify/`, `dashboard/`, `instrument/`, `landing/` | The other pages |
 | `raseed/server.py`, `store.py`, `receipts.py`, `rates.py`, `seed.py` | API, ledger and checks, signatures (Python side), IBJA rate, demo shop |
-| `model/synth.py`, `train.py`, `quantize.py` | Synthetic displays, training, 8-bit version and its measurements |
+| `model/synth.py`, `train.py`, `quantize.py`, `bench.py`, `report.py` | Synthetic displays, training, the 8-bit version, the real-photo test, and the script that writes the Measured section |
 | `results/` | `model_metrics.json` and `tamper_check.json`: every number in the Measured section |
 | `tests/` | Ledger checks, phone/server parity, the read-aloud in every language |
 
@@ -167,7 +167,14 @@ Retrain the display reader (about 40 minutes on a laptop):
 
 ```bash
 .venv/bin/pip install -r requirements-model.txt
-.venv/bin/python model/train.py --steps 12000 && .venv/bin/python model/quantize.py
+.venv/bin/python model/train.py --steps 12000 && .venv/bin/python model/quantize.py && .venv/bin/python model/report.py
+```
+
+Test it on real photos: photograph scale or meter displays, name each file by what the display shows (`20.40.jpg`,
+`20.40_2.jpg`), put them in `data/real/` (never used for training), then:
+
+```bash
+.venv/bin/python model/bench.py && .venv/bin/python model/report.py
 ```
 
 ## Deploy
