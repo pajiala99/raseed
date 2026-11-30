@@ -152,6 +152,35 @@ class CacheRules:
 app.add_middleware(CacheRules)
 
 
+class BodyLimit:
+    """The demo is public and the free instance has 512 MB, so refuse a request body over 25 MB (a counter phone's
+    whole day of receipts with their display photos is a few MB) instead of reading it into memory."""
+
+    def __init__(self, app, limit: int = 25_000_000):
+        self.app, self.limit = app, limit
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] not in ("POST", "PUT", "PATCH"):
+            return await self.app(scope, receive, send)
+        declared = dict(scope.get("headers") or []).get(b"content-length")
+        if declared is not None and (not declared.isdigit() or int(declared) > self.limit):
+            return await JSONResponse({"detail": "request too large"}, status_code=413)(scope, receive, send)
+        seen = 0
+
+        async def counted():
+            nonlocal seen
+            message = await receive()
+            seen += len(message.get("body", b""))
+            if seen > self.limit:
+                raise HTTPException(413, "request too large")
+            return message
+
+        await self.app(scope, counted, send)
+
+
+app.add_middleware(BodyLimit)
+
+
 # slim Linux images may lack these, and the browser refuses a module or WebAssembly file sent with the wrong type
 for _type, _ext in (("application/wasm", ".wasm"), ("text/javascript", ".mjs"), ("application/manifest+json", ".webmanifest")):
     mimetypes.add_type(_type, _ext)

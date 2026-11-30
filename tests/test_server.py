@@ -125,3 +125,32 @@ def test_a_receipt_code_is_found_however_the_family_types_it():
     for typed in (code, code.lower(), code.replace("-", ""), f" {code[:4]} {code[5:]} ", r["id"].lower()):
         assert store.receipt(typed)["id"] == r["id"], typed
     assert store.receipt("ZZZZ-ZZZZ") is None
+
+
+def _post(path: str, body: bytes, declared: int | None = None):
+    """One POST straight through the ASGI app: returns the status."""
+    async def run():
+        sent, asked = [], []
+
+        async def receive():
+            if not asked:
+                asked.append(1)
+                return {"type": "http.request", "body": body, "more_body": False}
+            await asyncio.sleep(3600)
+
+        async def send(message):
+            sent.append(message)
+
+        headers = [(b"host", b"test"), (b"content-type", b"application/json"),
+                   (b"content-length", str(len(body) if declared is None else declared).encode())]
+        scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http",
+                 "path": path, "raw_path": path.encode(), "query_string": b"", "headers": headers,
+                 "server": ("test", 80), "client": ("127.0.0.1", 1), "root_path": ""}
+        await app(scope, receive, send)
+        return next(m for m in sent if m["type"] == "http.response.start")["status"]
+    return asyncio.run(run())
+
+
+def test_a_huge_request_is_refused_before_it_is_read():
+    assert _post("/api/sync", b'{"receipts": []}', declared=30_000_000) == 413
+    assert _post("/api/devices", b"{}") == 400   # read and refused for what it says (no key), not for its size
