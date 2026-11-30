@@ -200,6 +200,8 @@ function placeholder(t) { const c = document.createElement("canvas"); c.width = 
 
 // ------------------------------------------------------------------ camera: a guide frame and a live reading
 let camKind = null, stream = null, live = null;
+// one value however it is written: 37.8 and 37.80 are the same weight
+const sameReading = (kind, a, b) => kind === "w" ? K.toMg(a) === K.toMg(b) : K.toBp(a) === K.toBp(b);
 const validReading = (kind, t) => kind === "w" ? /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0 : /^\d{2}\.\d{1,2}$/.test(t) && +t >= 30 && +t < 100;
 async function camera(kind) {
   camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
@@ -225,8 +227,9 @@ function guideRect(full) {   // the on-screen guide (80% of the width, centred) 
   const gw = stage.width * 0.8, gh = gw / (camKind === "hallmark" ? 1.6 : 3.6), gx = stage.width * 0.1, gy = (stage.height - gh) / 2;
   return [(gx + offX) / scale, (gy + offY) / scale, gw / scale, gh / scale];
 }
-// Live reading: the model reads the guide about five times a second. Three identical, confident readings in a row
-// lock the value in, the way a person waits for a scale to settle. Capture still works at any time.
+// Live reading: the model reads the guide about five times a second. Three identical, confident readings in a row,
+// confirmed by a vote of nudged boxes, lock the value in, the way a person waits for a scale to settle. Capture still
+// works at any time.
 function startLive() {
   if (camKind === "hallmark") return;
   stopLive(); live = { seen: [], busy: false, timer: 0 };
@@ -239,11 +242,21 @@ function startLive() {
       try {
         const crop = K.cropCanvas(full, guideRect(full)), [res] = await K.readCrops([crop]);
         if (!live) return;
-        const ok = validReading(camKind, res.text) && res.conf >= 0.75;
+        const ok = validReading(camKind, res.text) && res.conf >= 0.75, unit = camKind === "w" ? "g" : "%";
         live.seen = ok ? [...live.seen, res.text].slice(-3) : [];
-        const locked = live.seen.length === 3 && live.seen.every((t) => t === res.text);
+        let locked = false;
         el.hidden = false; el.classList.toggle("ok", ok);
-        el.textContent = ok ? `${res.text} ${camKind === "w" ? "g" : "%"} · ${Math.round(res.conf * 100)}% · ${locked ? "locked" : "hold steady"}`
+        if (live.seen.length === 3 && live.seen.every((t) => t === res.text)) {
+          // Before a value locks, 27 boxes nudged around the guide must clearly agree with it (the same vote a gallery
+          // photo gets). On the same 1,800 simulated photos of the test display on a laptop screen, this halved wrong
+          // locks, 10 to 5 (model/screen_test.py, results/screen_test.json).
+          el.textContent = `${res.text} ${unit} · checking`;
+          const kind = camKind, best = await K.readBest(full, K.jitterRects(guideRect(full), full.width, full.height), (x) => validReading(kind, x));
+          if (!live) return;
+          locked = !!best && sameReading(kind, best.text, res.text);
+          if (!locked) live.seen = [];
+        }
+        el.textContent = ok ? `${res.text} ${unit} · ${Math.round(res.conf * 100)}% · ${locked ? "locked" : "hold steady"}`
           : "Looking for the digits...";
         if (locked) { navigator.vibrate?.(40); const kind = camKind; closeCam(); useReading(kind, crop, res, "live"); return; }
       } catch { /* the model may still be loading; try again on the next tick */ }

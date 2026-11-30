@@ -295,10 +295,12 @@ def policy(body: dict = Body(...)):
 
 @app.get("/api/metrics")
 def metrics():
-    p, t = store.ROOT / "results" / "model_metrics.json", store.ROOT / "results" / "tamper_check.json"
+    res = store.ROOT / "results"
+    p = res / "model_metrics.json"
     out = json.loads(p.read_text()) if p.exists() else {"status": "model not trained yet"}
-    if t.exists():
-        out["tamper_check"] = json.loads(t.read_text())
+    for key, name in (("tamper_check", "tamper_check.json"), ("screen_test", "screen_test.json")):
+        if (res / name).exists():
+            out[key] = json.loads((res / name).read_text())
     return JSONResponse(out)
 
 

@@ -1,0 +1,194 @@
+{
+  "what": "Simulated phone-camera photos of the /instrument/ test display on a laptop screen (RGB subpixels, moire, tilt, defocus, exposure, white balance, reflections, glare, noise, JPEG), read by the shipped int8 model the way the counter app reads live. Not real photos.",
+  "date": "2026-12-01",
+  "seed": 7,
+  "model": "reader_int8.onnx",
+  "frames_per_trial": 15,
+  "rules": {
+    "three_reads": "lock after 3 identical valid reads in a row, each at confidence >= 0.75",
+    "three_reads_then_vote": "the same, then 27 boxes nudged around the guide must clearly agree (core.js readBest); the counter app uses this one"
+  },
+  "shipped": "three_reads_then_vote",
+  "three_reads": {
+    "overall": {
+      "trials": 1800,
+      "first_frame_exact": 0.9617,
+      "all_frames_exact": 0.9037,
+      "locked_within_3s": 0.9656,
+      "locked_right": 1728,
+      "locked_wrong": 10,
+      "median_frames_to_lock": 3,
+      "locks_vetoed": 0
+    },
+    "by_display": {
+      "scale": {
+        "trials": 600,
+        "first_frame_exact": 0.9433,
+        "all_frames_exact": 0.8833,
+        "locked_within_3s": 0.9633,
+        "locked_right": 568,
+        "locked_wrong": 10,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 0
+      },
+      "led": {
+        "trials": 600,
+        "first_frame_exact": 0.9733,
+        "all_frames_exact": 0.9368,
+        "locked_within_3s": 0.9783,
+        "locked_right": 587,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 0
+      },
+      "meter": {
+        "trials": 600,
+        "first_frame_exact": 0.9683,
+        "all_frames_exact": 0.8939,
+        "locked_within_3s": 0.955,
+        "locked_right": 573,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 0
+      }
+    },
+    "wrong_locks": [
+      {
+        "mode": "scale",
+        "truth": "19.93",
+        "locked": "119.93",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "16.16",
+        "locked": "16.76",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "28.96",
+        "locked": "8.96",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "42.79",
+        "locked": "142.79",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "39.51",
+        "locked": "39.5",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "36.12",
+        "locked": "136.12",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "43.88",
+        "locked": "43.8",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "13.47",
+        "locked": "13.473",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "45.62",
+        "locked": "45.63",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "35.12",
+        "locked": "39.12",
+        "dpr": 1
+      }
+    ]
+  },
+  "three_reads_then_vote": {
+    "overall": {
+      "trials": 1800,
+      "first_frame_exact": 0.9617,
+      "all_frames_exact": 0.8983,
+      "locked_within_3s": 0.9589,
+      "locked_right": 1721,
+      "locked_wrong": 5,
+      "median_frames_to_lock": 3,
+      "locks_vetoed": 38
+    },
+    "by_display": {
+      "scale": {
+        "trials": 600,
+        "first_frame_exact": 0.9433,
+        "all_frames_exact": 0.868,
+        "locked_within_3s": 0.945,
+        "locked_right": 562,
+        "locked_wrong": 5,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 28
+      },
+      "led": {
+        "trials": 600,
+        "first_frame_exact": 0.9733,
+        "all_frames_exact": 0.9373,
+        "locked_within_3s": 0.9767,
+        "locked_right": 586,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 7
+      },
+      "meter": {
+        "trials": 600,
+        "first_frame_exact": 0.9683,
+        "all_frames_exact": 0.8944,
+        "locked_within_3s": 0.955,
+        "locked_right": 573,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 3
+      }
+    },
+    "wrong_locks": [
+      {
+        "mode": "scale",
+        "truth": "19.93",
+        "locked": "119.93",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "16.16",
+        "locked": "16.76",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "39.51",
+        "locked": "39.5",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "36.12",
+        "locked": "136.12",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "35.12",
+        "locked": "39.12",
+        "dpr": 1
+      }
+    ]
+  }
+}

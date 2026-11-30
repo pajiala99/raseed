@@ -2,7 +2,8 @@
 
     python model/report.py
 
-Reads results/model_metrics.json (train.py, quantize.py, bench.py) and results/tamper_check.json, and replaces only
+Reads results/model_metrics.json (train.py, quantize.py, bench.py), tamper_check.json, gallery_search.json and
+screen_test.json (screen_test.py), and replaces only
 the text between "## Measured" and "## What is real" in README.md.
 """
 from __future__ import annotations
@@ -79,6 +80,26 @@ def section() -> list[str]:
                  "have got {pw} wrong, so the app takes a clear winner only. Details are in `results/gallery_search.json`."
                  .format(n=n, old=g["old_fixed_centre_crop"]["correct"], c=rule["correct"], d=rule["declined"],
                          w="none" if not rule["wrong"] else rule["wrong"], pw=plain["wrong"]), ""]
+    st = ROOT / "results/screen_test.json"
+    if st.exists():
+        sc = json.loads(st.read_text())
+        a3, av = sc["three_reads"]["overall"], sc["three_reads_then_vote"]["overall"]
+        text += [f"**Pointing a phone at the test display on a laptop.** The jury's likeliest test, simulated: {a3['trials']:,} "
+                 "phone-camera photos of the `/instrument/` page on a laptop screen, with the screen's RGB pixel grid and the "
+                 "moire it makes, tilt, defocus, exposure, white balance, reflections, glare, noise and JPEG "
+                 "(`model/screen_test.py`). Each try gets up to 3 seconds of frames, read live the way the counter app reads, "
+                 "and both rules see the same photos.", "",
+                 "| Live lock rule | Locked within 3 s | Right | Wrong | Median time to lock |", "|---|---:|---:|---:|---:|",
+                 f"| Three identical confident reads | {pc(a3['locked_within_3s'])} | {a3['locked_right']:,} | {a3['locked_wrong']} | "
+                 f"{a3['median_frames_to_lock'] * 0.2:.1f} s |",
+                 f"| **Then 27 nudged boxes must clearly agree (in use)** | **{pc(av['locked_within_3s'])}** | **{av['locked_right']:,}** "
+                 f"| **{av['locked_wrong']}** | {av['median_frames_to_lock'] * 0.2:.1f} s |", "",
+                 "Wrong locks were a misread digit, a digit lost or gained at the edge of the guide, or the screen's edge "
+                 "read as a leading 1. The vote is the same clear-winner rule the gallery search uses; it halves them at "
+                 "little cost. The counter still sees each locked value next to its photo, and the family hears it read "
+                 "aloud. When nothing locks, the counter captures a still or types the "
+                 "reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in "
+                 "`results/screen_test.json`.", ""]
     rp = m.get("real_photos")
     if rp:
         text.append(f"- Real photos of shop displays ({rp['n']}, `model/bench.py`): {pc(rp['exact'])} read exactly at the "
@@ -89,8 +110,8 @@ def section() -> list[str]:
                     + ". Every photo's result is in `results/real_photos.json`.")
     else:
         text.append("- Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.")
-    text.append("- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`"
-                + (", `real_photos.json`." if rp else "."))
+    text.append("- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, "
+                "`screen_test.json`" + (", `real_photos.json`." if rp else "."))
     return text
 
 

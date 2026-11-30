@@ -94,8 +94,17 @@ No missed edits and no false alarms in 450 trials. When the photo is too poor, t
 
 **Finding the display in a gallery photo.** On 48 test photos with the display anywhere (synthetic, drawn in the browser with clutter and a price tag), a fixed centre crop read 0. The app's search over 176 boxes reads 30, declines 18 (the app asks for a retake) and got none wrong. A plain vote across the boxes would have got 12 wrong, so the app takes a clear winner only. Details are in `results/gallery_search.json`.
 
+**Pointing a phone at the test display on a laptop.** The jury's likeliest test, simulated: 1,800 phone-camera photos of the `/instrument/` page on a laptop screen, with the screen's RGB pixel grid and the moire it makes, tilt, defocus, exposure, white balance, reflections, glare, noise and JPEG (`model/screen_test.py`). Each try gets up to 3 seconds of frames, read live the way the counter app reads, and both rules see the same photos.
+
+| Live lock rule | Locked within 3 s | Right | Wrong | Median time to lock |
+|---|---:|---:|---:|---:|
+| Three identical confident reads | 96.6% | 1,728 | 10 | 0.6 s |
+| **Then 27 nudged boxes must clearly agree (in use)** | **95.9%** | **1,721** | **5** | 0.6 s |
+
+Wrong locks were a misread digit, a digit lost or gained at the edge of the guide, or the screen's edge read as a leading 1. The vote is the same clear-winner rule the gallery search uses; it halves them at little cost. The counter still sees each locked value next to its photo, and the family hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.
+
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
-- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`.
+- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`.
 
 ## What is real and what is simulated
 
