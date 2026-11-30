@@ -1,6 +1,7 @@
 """Shrink the display reader to 8-bit and measure what that costs, on the same held-out sets as training.
 
-    python model/quantize.py            # after model/train.py has written raseed/ui/app/model/reader.onnx
+    python model/quantize.py              # after model/train.py has written raseed/ui/app/model/reader.onnx
+    python model/quantize.py --candidate  # the same for model/out/candidate (train.py --candidate)
 
 Writes raseed/ui/app/model/reader_int8.onnx and adds, to results/model_metrics.json, the int8 accuracy per display
 style next to the fp32 numbers and the single-thread CPU latency of both. The phone uses whichever file the metrics
@@ -30,6 +31,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FP32 = ROOT / "raseed/ui/app/model/reader.onnx"
 INT8 = ROOT / "raseed/ui/app/model/reader_int8.onnx"
 METRICS = ROOT / "results/model_metrics.json"
+CANDIDATE = ROOT / "model/out/candidate"   # --candidate: model/train.py --candidate wrote reader.onnx and metrics here
 
 
 class Calib(CalibrationDataReader):
@@ -78,6 +80,10 @@ def latency(sess, runs=300):
 
 
 def main():
+    global FP32, INT8, METRICS
+    if "--candidate" in sys.argv or "--dir" in sys.argv:
+        d = Path(sys.argv[sys.argv.index("--dir") + 1]) if "--dir" in sys.argv else CANDIDATE
+        FP32, INT8, METRICS = d / "reader.onnx", d / "reader_int8.onnx", d / "model_metrics.json"
     pre = INT8.with_name("reader_pre.onnx")
     quant_pre_process(str(FP32), str(pre))
     quantize_static(str(pre), str(INT8), Calib(), quant_format=QuantFormat.QDQ, per_channel=True,
@@ -89,11 +95,13 @@ def main():
     fp_res, fp_all = accuracy(fp_sess, sets)
     q_res, q_all = accuracy(q_sess, sets)
     m = json.loads(METRICS.read_text())
+    scr = train.screen_val_set()
     m["int8"] = {
         "onnx_bytes": INT8.stat().st_size,
         "synthetic_validation": q_res,
         "synthetic_validation_overall_exact": q_all,
         "fp32_overall_exact_same_sets_onnxruntime": fp_all,
+        "screen_photo_validation": accuracy(q_sess, scr)[0]["screen_photo"],
         "ship": "int8" if fp_all - q_all < 0.005 else "fp32",
     }
     m["latency_cpu_1_thread"] = {

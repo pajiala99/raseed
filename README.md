@@ -66,42 +66,47 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 
 ## Measured
 
-The display reader, on 3,600 synthetic display images it never saw in training (fixed seeds, `model/train.py`). Exact means every digit and the decimal point right.
+The display reader, on 3,600 synthetic display images it never saw in training (fixed seeds, `model/train.py`), plus a set of displays framed inside their instrument, the frame catching the bezel or the window's edge (`screen_val_set`). Exact means every digit and the decimal point right.
 
 | Display style | Images | Exact | Characters right | Exact, 8-bit |
 |---|---:|---:|---:|---:|
 | Scale, LCD | 600 | 99.8% | 99.96% | 99.8% |
-| Purity meter, LCD | 600 | 99.8% | 99.86% | 99.8% |
-| LED display | 600 | 99.3% | 99.86% | 99.5% |
-| Raseed printout | 600 | 99.8% | 99.96% | 99.8% |
-| Printout with a pen edit (reads what the pen made) | 600 | 97.8% | 99.44% | 97.8% |
-| Meter screen, plain font | 600 | 99.7% | 99.83% | 99.7% |
-| **All** | 3600 | **99.4%** | | **99.4%** |
+| Purity meter, LCD | 600 | 100.0% | 100.00% | 100.0% |
+| LED display | 600 | 99.7% | 99.93% | 99.7% |
+| Raseed printout | 600 | 100.0% | 100.00% | 100.0% |
+| Printout with a pen edit (reads what the pen made) | 600 | 97.8% | 99.40% | 98.0% |
+| Meter screen, plain font | 600 | 100.0% | 100.00% | 100.0% |
+| **All** | 3600 | **99.6%** | | **99.6%** |
+| Framed in its instrument, often with moire | 600 | 99.7% | 99.89% | 99.5% |
 
-- Model on the phone: 1.6 MB (8-bit; 6.2 MB at full precision), 1,553,132 parameters, trained for 12,000 steps (42 minutes on a laptop).
-- Speed, laptop CPU, one thread (MacBook, Apple silicon (arm64), onnxruntime 1.32.0, batch 1): median 0.9 ms per display at full precision, 1.11 ms at 8-bit. The dashboard's Display reader page times it again in whatever browser opens it, so you can check a phone.
-- In a browser (onnxruntime-web, WebAssembly, one thread) on the same laptop: 48 of 48 displays drawn in the browser read correctly by the 8-bit model, about 10 ms each including preprocessing.
+- Model on the phone: 1.6 MB (8-bit; 6.2 MB at full precision), 1,553,132 parameters, trained for 12,000 steps (42 minutes on a laptop), then fine-tuned for 4,000 more (21 minutes).
+- Version 2 (1 Dec 2026): the phone-at-a-laptop test (model/screen_test.py) found the screen's edge read as a leading 1. It was fine-tuned from version 1 for 4,000 steps with displays framed inside their instrument and moire in about a third of display images. At 8-bit, framed displays went from 93.8% to 99.5% and the six sets above from 99.4% to 99.6%.
+- Speed, laptop CPU, one thread (Darwin arm64 (arm), onnxruntime 1.32.0, batch 1): median 0.89 ms per display at full precision, 1.11 ms at 8-bit. The dashboard's Display reader page times it again in whatever browser opens it, so you can check a phone.
+- In a browser (onnxruntime-web, WebAssembly, one thread) on the same laptop: 48 of 48 displays drawn in the browser read correctly by the 8-bit model, about 19 ms each including preprocessing.
 
-**Catching a changed digit.** The verifier's whole pipeline (QR corners, homography, crops, the 8-bit reader, comparison with the signed record), run in the browser on printouts of the 34 signed demo receipts. Two in three printouts got one random pen stroke that turns a digit into another (1 into 7, 3 into 9 and so on). The photos are simulated in the browser; no physical print or camera was involved.
+**Catching a changed digit.** The checker's whole pipeline (QR corners, homography, crops, the 8-bit reader, comparison with the signed record), run in the browser by `raseed/ui/shared/bench.js` on printouts of the demo shop's signed receipts. Two in three printouts got one random pen stroke that turns a digit into another (1 into 7, 3 into 9 and so on). The photos are simulated in the browser; no physical print or camera was involved.
 
 | Photo conditions | Edited printouts caught | Asked for a retake | Missed | Clean printouts Valid | False alarms | QR not found |
 |---|---:|---:|---:|---:|---:|---:|
-| Jury-test default (fixed tilt, light blur) | 98 of 100 | 2 | 0 | 50 of 50 | 0 | 0 of 150 |
-| Moderate: random angle, scale, blur, JPEG | 99 of 100 | 1 | 0 | 50 of 50 | 0 | 0 of 150 |
-| Harsh: steeper angle, half size, heavy blur, JPEG 40 | 53 of 53 | 0 | 0 | 25 of 25 | 0 | 72 of 150 |
+| Jury-test default (fixed tilt, light blur) | 100 of 100 | 0 | 0 | 50 of 50 | 0 | 0 of 150 |
+| Moderate: random angle, scale, blur, JPEG | 99 of 99 | 0 | 0 | 50 of 50 | 0 | 1 of 150 |
+| Harsh: steeper angle, half size, heavy blur, JPEG 40 | 48 of 48 | 0 | 0 | 30 of 30 | 0 | 72 of 150 |
 
-No missed edits and no false alarms in 450 trials. When the photo is too poor, the verifier can't find the QR and asks for a retake rather than giving a verdict. Details are in `results/tamper_check.json`.
+No missed edits and no false alarms in 450 trials. When the photo is too poor, the checker can't find the QR and asks for a retake rather than giving a verdict. Version 1 of the reader gave exactly the same counts on the same photos. Details are in `results/tamper_check.json`.
 
-**Finding the display in a gallery photo.** On 48 test photos with the display anywhere (synthetic, drawn in the browser with clutter and a price tag), a fixed centre crop read 0. The app's search over 176 boxes reads 30, declines 18 (the app asks for a retake) and got none wrong. A plain vote across the boxes would have got 12 wrong, so the app takes a clear winner only. Details are in `results/gallery_search.json`.
+**Finding the display in a gallery photo.** On 48 test photos with the display anywhere (synthetic, drawn in the browser with clutter and a price tag), a fixed centre crop read 8. The app's search over 176 boxes, taking a clear winner only, reads 48, declines 0 (the app asks for a retake) and gets none wrong; a plain vote across the boxes gets none wrong. Version 1 of the reader, on the same photos: 35 read, 12 declined, 1 wrong with the clear-winner rule, and 5 wrong with a plain vote. Details are in `results/gallery_search.json`.
 
 **Pointing a phone at the test display on a laptop.** The jury's likeliest test, simulated: 1,800 phone-camera photos of the `/instrument/` page on a laptop screen, with the screen's RGB pixel grid and the moire it makes, tilt, defocus, exposure, white balance, reflections, glare, noise and JPEG (`model/screen_test.py`). Each try gets up to 3 seconds of frames, read live the way the counter app reads, and both rules see the same photos.
 
 | Live lock rule | Locked within 3 s | Right | Wrong | Median time to lock |
 |---|---:|---:|---:|---:|
-| Three identical confident reads | 96.6% | 1,728 | 10 | 0.6 s |
-| **Then 27 nudged boxes must clearly agree (in use)** | **95.9%** | **1,721** | **5** | 0.6 s |
+| Three identical confident reads | 97.9% | 1,754 | 9 | 0.6 s |
+| **Then 27 nudged boxes must clearly agree (in use)** | **97.4%** | **1,752** | **1** | 0.6 s |
+| Version 1 of the reader, the rule in use | 95.9% | 1,721 | 5 | 0.6 s |
 
-Wrong locks were a misread digit, a digit lost or gained at the edge of the guide, or the screen's edge read as a leading 1. The vote is the same clear-winner rule the gallery search uses; it halves them at little cost. The counter still sees each locked value next to its photo, and the family hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.
+Wrong locks are a misread digit or a digit lost at the edge of the guide. The vote is the same clear-winner rule the gallery search uses; here it takes them from 9 to 1. The counter still sees each locked value next to its photo, and the family hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.
+
+On a second set of 1,800 photos (seed 99), looked at only after the retraining was done, the rule in use locked a wrong value 2 times with version 1 and 2 with version 2, and version 2 locked more often (95.2% to 96.4% within 3 s; 1,712 to 1,734 right). Across both sets, under three reads alone, version 1 added a phantom leading 1 from the screen's edge in 11 of its 27 wrong locks; version 2 in 0 of 17.
 
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
 - Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`.
@@ -183,8 +188,9 @@ checks the receipt on the server side, and the other way round.
 | `raseed/ui/shared/core.js` | Canonical form, keys and signatures, receipt codes, the printed verify block, homography, the reader |
 | `raseed/ui/verify/`, `dashboard/`, `instrument/`, `landing/` | The other pages |
 | `raseed/server.py`, `store.py`, `receipts.py`, `rates.py`, `seed.py` | API, ledger and checks, signatures (Python side), IBJA rate, demo shop |
-| `model/synth.py`, `train.py`, `quantize.py`, `bench.py`, `report.py` | Synthetic displays, training, the 8-bit version, the real-photo test, and the script that writes the Measured section |
-| `results/` | `model_metrics.json` and `tamper_check.json`: every number in the Measured section |
+| `model/synth.py`, `train.py`, `quantize.py`, `bench.py`, `screen_test.py`, `report.py` | Synthetic displays, training, the 8-bit version, the real-photo test, the phone-at-a-laptop test, and the script that writes the Measured section |
+| `raseed/ui/shared/bench.js` | The browser measurements: reading displays, catching pen edits on printouts, gallery search |
+| `results/` | Every number in the Measured section |
 | `tests/` | Ledger checks, phone/server parity, the read-aloud in every language |
 
 ## Run it
@@ -203,12 +209,22 @@ Tests (the phone-side ones need Node 20 or later):
 .venv/bin/pip install pytest && .venv/bin/python -m pytest -q
 ```
 
-Retrain the display reader (about 40 minutes on a laptop):
+Retrain the display reader (about 40 minutes on a laptop), or fine-tune it into `model/out/candidate/` without touching
+the shipped model:
 
 ```bash
 .venv/bin/pip install -r requirements-model.txt
 .venv/bin/python model/train.py --steps 12000 && .venv/bin/python model/quantize.py && .venv/bin/python model/report.py
 ```
+
+```bash
+.venv/bin/python model/train.py --candidate --init model/out/reader.pt --steps 4000 --max-lr 1e-3 --screens 0.35
+.venv/bin/python model/quantize.py --candidate
+.venv/bin/python model/screen_test.py --model model/out/candidate/reader_int8.onnx --no-save
+```
+
+The browser measurements run in the page: open `/verify/`, then in the console
+`const B = await import("/shared/bench.js"); await B.tamperCheck({ variant: "moderate" })` (see the file's header).
 
 Test it on real photos: photograph scale or meter displays, name each file by what the display shows (`20.40.jpg`,
 `20.40_2.jpg`), put them in `data/real/` (never used for training), then:

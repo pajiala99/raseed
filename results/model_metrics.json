@@ -13,32 +13,44 @@
     },
     "meter_lcd": {
       "n": 600,
-      "exact": 0.9983,
-      "char_acc": 0.9986
+      "exact": 1.0,
+      "char_acc": 1.0
     },
     "led": {
       "n": 600,
-      "exact": 0.9933,
-      "char_acc": 0.9986
+      "exact": 0.9967,
+      "char_acc": 0.9993
     },
     "receipt_print": {
       "n": 600,
-      "exact": 0.9983,
-      "char_acc": 0.9996
+      "exact": 1.0,
+      "char_acc": 1.0
     },
     "receipt_pen_edit": {
       "n": 600,
       "exact": 0.9783,
-      "char_acc": 0.9944
+      "char_acc": 0.994
     },
     "meter_screen_font": {
       "n": 600,
-      "exact": 0.9967,
-      "char_acc": 0.9983
+      "exact": 1.0,
+      "char_acc": 1.0
     }
   },
-  "synthetic_validation_overall_exact": 0.9939,
+  "synthetic_validation_overall_exact": 0.9956,
+  "screen_photo_validation": {
+    "n": 600,
+    "exact": 0.9967,
+    "char_acc": 0.9989
+  },
   "note": "Measured on synthetic display images, made with fixed seeds, that training never saw. No photos of real shop instruments have been tested yet.",
+  "fine_tuned_from": {
+    "weights": "version 1",
+    "steps": 4000,
+    "max_lr": 0.001,
+    "screens": 0.35,
+    "minutes": 21.0
+  },
   "int8": {
     "onnx_bytes": 1594708,
     "synthetic_validation": {
@@ -49,58 +61,72 @@
       },
       "meter_lcd": {
         "n": 600,
-        "exact": 0.9983,
-        "char_acc": 0.9986
+        "exact": 1.0,
+        "char_acc": 1.0
       },
       "led": {
         "n": 600,
-        "exact": 0.995,
-        "char_acc": 0.9989
+        "exact": 0.9967,
+        "char_acc": 0.9993
       },
       "receipt_print": {
         "n": 600,
-        "exact": 0.9983,
-        "char_acc": 0.9996
+        "exact": 1.0,
+        "char_acc": 1.0
       },
       "receipt_pen_edit": {
         "n": 600,
-        "exact": 0.9783,
+        "exact": 0.98,
         "char_acc": 0.9944
       },
       "meter_screen_font": {
         "n": 600,
-        "exact": 0.9967,
-        "char_acc": 0.9983
+        "exact": 1.0,
+        "char_acc": 1.0
       }
     },
-    "synthetic_validation_overall_exact": 0.9941,
-    "fp32_overall_exact_same_sets_onnxruntime": 0.9939,
+    "synthetic_validation_overall_exact": 0.9958,
+    "fp32_overall_exact_same_sets_onnxruntime": 0.9956,
+    "screen_photo_validation": {
+      "n": 600,
+      "exact": 0.995,
+      "char_acc": 0.9986
+    },
     "ship": "int8"
   },
   "latency_cpu_1_thread": {
-    "machine": "MacBook, Apple silicon (arm64), onnxruntime 1.32.0, batch 1",
+    "machine": "Darwin arm64 (arm), onnxruntime 1.32.0, batch 1",
     "fp32": {
-      "median_ms": 0.9,
-      "p90_ms": 0.91
+      "median_ms": 0.89,
+      "p90_ms": 0.9
     },
     "int8": {
       "median_ms": 1.11,
-      "p90_ms": 1.13
+      "p90_ms": 1.12
     },
     "note": "A laptop CPU with one thread. Phones are slower; the dashboard's Display reader page times the model in whatever browser opens it."
   },
+  "version": 2,
+  "previous": {
+    "version": 1,
+    "replaced": "1 Dec 2026",
+    "why": "the phone-at-a-laptop test (model/screen_test.py) found the screen's edge read as a leading 1",
+    "synthetic_validation_overall_exact": 0.9939,
+    "synthetic_validation_overall_exact_int8": 0.9941,
+    "screen_photo_exact_int8": 0.9383
+  },
   "browser_check": {
-    "what": "48 displays drawn in the browser (scale LCD, meter LCD, LED, printout; 12 values each), read with onnxruntime-web 1.20.1 (WebAssembly, one thread), including preprocessing",
+    "what": "48 displays drawn in the browser (scale LCD, meter LCD, LED, printout; 12 values each) by raseed/ui/shared/bench.js browserCheck, read with onnxruntime-web 1.20.1 (WebAssembly, one thread), including preprocessing",
     "fp32": {
       "correct": 48,
       "n": 48,
-      "mean_ms": 9.6
+      "mean_ms": 21.6
     },
     "int8": {
       "correct": 48,
       "n": 48,
-      "mean_ms": 10.4
+      "mean_ms": 19.0
     },
-    "machine": "same MacBook, Chromium"
+    "machine": "same MacBook, Chrome 158"
   }
 }

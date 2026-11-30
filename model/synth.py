@@ -252,6 +252,69 @@ def degrade(rng: random.Random, img: np.ndarray) -> np.ndarray:
     return img
 
 
+# ---------------------------------------------------------------- photographing a screen or an instrument
+BODIES = [(42, 40, 38), (18, 18, 18), (34, 40, 43), (60, 58, 55), (205, 205, 200), (120, 115, 110), (90, 20, 20)]
+LABELS = ["SIMULATED SCALE", "DIGITAL SCALE", "0.01 g", "GOLD TESTER", "XRF", "TARE", "ON/OFF", "Au %", "MODE"]
+
+
+def in_device(rng: random.Random, img: np.ndarray) -> np.ndarray:
+    """The display inside its instrument, framed by hand. The digits stay whole, but the frame may catch the edge of
+    the display window, the bezel and what lies beyond, on either side and often as a thin sliver. A sliver of bezel
+    at the edge of a crop is how a reader adds a leading 1 (model/screen_test.py found it); this teaches it not to."""
+    h, w = img.shape[:2]
+    border = np.concatenate([img[0], img[-1], img[:, 0], img[:, -1]])
+    screen = tuple(int(v) for v in np.median(border, axis=0))
+    ml, mr, mv = rng.randint(0, h), rng.randint(0, h), rng.randint(0, h // 3)
+    win = cv2.copyMakeBorder(img, mv, mv, ml, mr, cv2.BORDER_CONSTANT, value=screen)   # more of the display window
+    wh, ww = win.shape[:2]
+    bz, body = rng.randint(max(6, h // 8), max(8, h)), rng.choice(BODIES)
+    dev = Image.new("RGB", (ww + 2 * bz, wh + 2 * bz), body)
+    mask = Image.new("L", (ww, wh), 0)
+    radius = min(rng.randint(0, max(1, min(ww, wh) // 6)), min(ml, mr, mv) + 6)   # corners clip only the padding
+    ImageDraw.Draw(mask).rounded_rectangle([0, 0, ww - 1, wh - 1], radius, fill=255)
+    dev.paste(Image.fromarray(win), (bz, bz), mask)
+    if FONT_FILES and rng.random() < 0.4:   # a printed label on the body
+        size = max(8, int(bz * rng.uniform(0.35, 0.6)))
+        ink = (225, 225, 220) if sum(body) < 380 else (40, 40, 40)
+        ImageDraw.Draw(dev).text((bz + rng.randint(0, max(1, ww // 3)), max(0, (bz - size) // 2)), rng.choice(LABELS),
+                                 fill=ink, font=ImageFont.truetype(rng.choice(FONT_FILES), size))
+    out = rng.randint(0, h)
+    beyond = rng.choice([(21, 19, 17), (240, 240, 240), (128, 110, 90), (60, 60, 70), (180, 170, 150)])
+    full = cv2.copyMakeBorder(np.asarray(dev), out, out, out, out, cv2.BORDER_CONSTANT, value=beyond)
+    fh, fw = full.shape[:2]
+    dx, dy = out + bz + ml, out + bz + mv           # where the original display sits in `full`
+
+    def side(near: int, limit: int) -> int:
+        """How far the crop reaches past the display on one side: often just into the window edge or bezel."""
+        zone = rng.random()
+        if zone < 0.35:
+            return rng.randint(0, near)                                       # inside the display window only
+        if zone < 0.75:
+            return min(limit, near + rng.randint(1, max(2, bz // 2)))         # a sliver of the bezel
+        return rng.randint(0, limit)                                          # anywhere, up to the far background
+
+    left, right = side(ml, dx), side(mr, fw - dx - w)
+    x0, x1 = dx - left, dx + w + right
+    cw = x1 - x0
+    ch = min(fh, max(h, int(cw / rng.uniform(2.8, 4.4))))                    # about the guide's 3.6:1
+    lo, hi = max(0, dy + h - ch), min(dy, fh - ch)                           # rows that keep the display whole
+    y0 = rng.randint(lo, hi)
+    return np.ascontiguousarray(full[y0:y0 + ch, x0:x1])
+
+
+def moire(rng: random.Random, img: np.ndarray) -> np.ndarray:
+    """The beat pattern a camera makes with a screen's pixel grid: bands a few to tens of pixels apart, with colour
+    fringes because the red, green and blue stripes beat at slightly different phases."""
+    h, w = img.shape[:2]
+    yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    ang, period, amp = rng.uniform(0, math.pi), rng.uniform(3, 30), rng.uniform(0.05, 0.25)
+    phase = (xx * math.cos(ang) + yy * math.sin(ang)) * (2 * math.pi / period) + rng.uniform(0, 2 * math.pi)
+    shift, f = rng.uniform(0.3, 2.0), img.astype(np.float32)
+    for c in range(3):
+        f[..., c] *= 1 + amp * np.sin(phase + c * shift)
+    return np.clip(f, 0, 255).astype(np.uint8)
+
+
 # ---------------------------------------------------------------- shared preprocessing (mirrored in app.js)
 def preprocess(rgb: np.ndarray) -> np.ndarray:
     """RGB crop -> 1x32x160 float32, standardised. The app's reader.js does exactly the same."""
@@ -267,8 +330,9 @@ def preprocess(rgb: np.ndarray) -> np.ndarray:
     return ((canvas - canvas.mean()) / (canvas.std() + 1e-6))[None].astype(np.float32)
 
 
-def sample(rng: random.Random):
-    """One training example: (1x32x160 float32, label string)."""
+def sample(rng: random.Random, screens: float = 0.0):
+    """One training example: (1x32x160 float32, label string). With `screens` > 0, that share of instrument displays
+    (not printouts) is framed inside its instrument (in_device) and given moire about two times in three."""
     r = rng.random()
     if r < 0.30:
         img, lab = draw_7seg(rng, random_label(rng, "weight"), "lcd")
@@ -280,6 +344,10 @@ def sample(rng: random.Random):
         img, lab = draw_7seg(rng, random_label(rng, "purity"), "lcd")
     else:
         img, lab = draw_font(rng, random_label(rng, rng.choice(["purity", "purity", "weight"])))
+    if screens and not 0.45 <= r < 0.62 and rng.random() < screens:
+        img = in_device(rng, img)
+        if rng.random() < 0.65:
+            img = moire(rng, img)
     return preprocess(degrade(rng, img)), lab
 
 

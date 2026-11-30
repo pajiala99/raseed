@@ -243,6 +243,7 @@ export function rectify(img, H, [u0, v0, u1, v1], outW = 360, outH = 54) {
 
 // ------------------------------------------------------------------ the display reader (onnxruntime-web)
 let session = null;
+export function resetReader() { session = null; }   // the next read loads a model again (shared/bench.js compares two)
 export async function loadReader(url = "/app/model/reader_int8.onnx") {   // 8-bit: 1.6 MB, same accuracy (model/quantize.py)
   if (session) return session;
   const ort = globalThis.ort;
@@ -337,11 +338,38 @@ export async function readBest(src, rects, valid, { chunk = 48, margin = 2, minV
     });
   }
   const [best, second] = [...tally.values()].sort((a, b) => b.score - a.score);
-  // A clear winner only: at least three boxes agree and the reading scores twice its nearest rival. On 48 test photos
-  // with the display anywhere, this read 30, declined 18 (the app asks for a retake) and got none wrong; a plain vote
-  // got 12 wrong (results/gallery_search.json).
+  // A clear winner only: at least three boxes agree and the reading scores twice its nearest rival, because a plain
+  // vote can crown a wrong reading. On 48 test photos with the display anywhere, reader version 2 with this rule read
+  // all 48; version 1 read 35, declined 12 and got 1 wrong, and its plain vote got 5 wrong (results/gallery_search.json).
   if (!best || best.votes < minVotes || (second && best.score < margin * second.score)) return null;
   return { ...best, n: rects.length, ms, runnerUp: second ? { text: second.text, score: second.score, votes: second.votes } : null };
+}
+
+// ------------------------------------------------------------------ reading a printout back (the checker)
+// digits a single pen stroke can turn into another digit: digit -> [[new digit, the segments the pen adds]]
+export const PEN_EDITS = { 0: [["8", "g"]], 1: [["7", "a"], ["4", "fg"]], 2: [["8", "cf"]], 3: [["9", "f"], ["8", "ef"]], 4: [["9", "ad"], ["8", "ade"]], 5: [["6", "e"], ["9", "b"]], 6: [["8", "b"]], 7: [["3", "gd"], ["9", "fgd"]], 9: [["8", "e"]] };
+// a photo of a printout (ImageData) -> its signed record and the four printed figures as the reader sees them
+export async function readPrintout(img, fetchPayload) {
+  const qr = globalThis.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+  if (!qr) return { error: "No Raseed QR found. Get the whole receipt in the photo, flat and in focus.", noQR: true };
+  const signed = await unpackQR(qr.data, fetchPayload);
+  if (!signed) return { error: "That QR is not a Raseed receipt." };
+  if (signed.missing) return { error: `Receipt ${signed.id} is not on the server yet. If it was made offline, check again after the shop syncs.` };
+  const L = qr.location;
+  const H = homography([[0, 0], [1, 0], [1, 1], [0, 1]],
+    [[L.topLeftCorner.x, L.topLeftCorner.y], [L.topRightCorner.x, L.topRightCorner.y], [L.bottomRightCorner.x, L.bottomRightCorner.y], [L.bottomLeftCorner.x, L.bottomLeftCorner.y]]);
+  const crops = LINES.map((ln) => rectify(img, H, ln.digits, 300, 68));
+  return { signed, crops, reads: await readCrops(crops) };
+}
+// each printed figure against the signed one. A figure read with low confidence is unclear (ask for a retake), never
+// "changed": the checker only says Altered about a figure it read clearly.
+export function compareFigures(payload, reads) {
+  const rows = printedFigures(payload).map((f, i) => {
+    const r = reads[i];
+    return { ...f, printed: r.text, conf: r.conf, same: r.text === f.text, unsure: r.conf < 0.5 || !r.text };
+  });
+  const changed = rows.filter((r) => !r.same && !r.unsure), unclear = rows.filter((r) => r.unsure && !r.same);
+  return { rows, changed, unclear, verdict: changed.length ? "altered" : unclear.length ? "unclear" : "valid" };
 }
 
 // ------------------------------------------------------------------ tiny IndexedDB store

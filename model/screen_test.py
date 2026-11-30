@@ -15,7 +15,7 @@ Each trial:
 4. reads it the way the app does: cropCanvas to 320 wide, then the same preprocessing as the app, the shipped int8
    model and greedy CTC decoding. Live reading locks a value after three identical reads in a row with confidence of
    at least 0.75 (app.js startLive), and then only if 27 boxes nudged around the guide clearly agree (core.js
-   jitterRects and readBest). Both rules run on the same photos. Each trial gets up to 15 frames (3 seconds at the
+   jitterRects and readBest). Both rules run on the same photos, in one pass. Each trial gets up to 15 frames (3 s at the
    app's 5 reads a second) with a little hand shake and fresh noise between frames.
 
 Reported: single-frame exact reads, how often a value locks within 3 seconds, and how often a locked value is
@@ -53,6 +53,7 @@ STYLES = {
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc",
        "8": "abcdefg", "9": "abcdfg"}
 LOCK_RUN, LOCK_CONF, FRAMES = 3, 0.75, 15
+RULES = ("three_reads", "three_reads_then_vote")
 WEIGHT, PURITY = re.compile(r"^\d{1,4}\.\d{1,3}$"), re.compile(r"^\d{2}\.\d{1,2}$")
 
 
@@ -246,8 +247,9 @@ def random_pose(rng: random.Random) -> dict:
     }
 
 
-def trial(seed: int, i: int, sess, confirm: bool, keep: list | None = None) -> dict:
-    """Trial i. Its display, pose and frames come from its own random stream, so both lock rules see the same photos."""
+def trial(seed: int, i: int, sess, keep: list | None = None) -> dict:
+    """Trial i under both lock rules at once. Its display, pose and frames come from its own random stream, so the
+    rules see exactly the same photos; each rule keeps its own state and stops at its own lock."""
     rng = random.Random(f"{seed}:{i}")
     mode = ("scale", "led", "meter")[i % 3]
     text = reading(rng, mode)
@@ -255,29 +257,37 @@ def trial(seed: int, i: int, sess, confirm: bool, keep: list | None = None) -> d
     dpr = rng.choice([1, 2])
     pose = random_pose(rng)
     soft = lens(on_screen(canvas, dpr), box, pose)
-    run, last, reads, locked, vetoed = 0, None, [], None, 0
+    rules = {name: {"run": 0, "last": None, "locked": None, "frames": FRAMES, "vetoed": 0} for name in RULES}
+    reads = []
     for f in range(FRAMES):
         frame, guide = photograph(soft, box, pose, random.Random(f"{seed}:{i}:{f}"))
         crop = crop_canvas(frame, guide)
         got, conf = read(sess, crop)
-        reads.append((got, round(conf, 3)))
+        reads.append(got)
         if keep is not None and f == 0:
             keep.append((crop, text, got))
         confident = conf >= LOCK_CONF and valid(mode, got)   # app.js startLive: validReading && conf >= 0.75
-        run = run + 1 if confident and got == last else (1 if confident else 0)
-        last = got if confident else None
-        if run >= LOCK_RUN:
-            if confirm:   # app.js startLive: the nudged boxes must clearly agree before the value locks
-                agreed = read_best(sess, frame, jitter_rects(guide, frame.shape[1], frame.shape[0]), lambda t: valid(mode, t))
+        agreed = None
+        for name, st in rules.items():
+            if st["locked"] is not None:
+                continue
+            st["run"] = st["run"] + 1 if confident and got == st["last"] else (1 if confident else 0)
+            st["last"] = got if confident else None
+            if st["run"] < LOCK_RUN:
+                continue
+            if name == "three_reads_then_vote":   # app.js startLive: the nudged boxes must clearly agree first
+                if agreed is None:
+                    agreed = read_best(sess, frame, jitter_rects(guide, frame.shape[1], frame.shape[0]), lambda t: valid(mode, t)) or ""
                 if not same(agreed, got):
-                    vetoed += 1
-                    run, last = 0, None
+                    st["vetoed"] += 1
+                    st["run"], st["last"] = 0, None
                     continue
-            locked = got
+            st["locked"], st["frames"] = got, f + 1
+        if all(st["locked"] is not None for st in rules.values()):
             break
-    return {"mode": mode, "dpr": dpr, "truth": text, "first": reads[0][0], "frames": len(reads),
-            "frame_exact": sum(same(g, text) for g, _ in reads) / len(reads), "locked": locked,
-            "first_frame_exact": same(reads[0][0], text), "vetoed": vetoed}
+    return {name: {"mode": mode, "dpr": dpr, "truth": text, "first": reads[0], "frames": st["frames"],
+                   "frame_exact": sum(same(g, text) for g in reads[:st["frames"]]) / st["frames"], "locked": st["locked"],
+                   "first_frame_exact": same(reads[0], text), "vetoed": st["vetoed"]} for name, st in rules.items()}
 
 
 def summary(rows: list[dict]) -> dict:
@@ -298,25 +308,28 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--show", help="write a contact sheet of first frames to this path")
     ap.add_argument("--no-save", action="store_true", help="print only; leave results/ alone")
+    ap.add_argument("--model", default=str(MODEL), help="ONNX model to test (default: the shipped 8-bit reader)")
+    ap.add_argument("--out", default=str(ROOT / "results/screen_test.json"))
     args = ap.parse_args()
-    sess = ort.InferenceSession(str(MODEL), providers=["CPUExecutionProvider"])
+    sess = ort.InferenceSession(args.model, providers=["CPUExecutionProvider"])
     keep = [] if args.show else None
+    trials = [trial(args.seed, i, sess, keep) for i in range(args.n)]
     rules = {}
-    for name, confirm in (("three_reads", False), ("three_reads_then_vote", True)):
-        rows = [trial(args.seed, i, sess, confirm, keep if confirm else None) for i in range(args.n)]
+    for name in RULES:
+        rows = [t[name] for t in trials]
         rules[name] = {"overall": summary(rows), "by_display": {m: summary([r for r in rows if r["mode"] == m]) for m in STYLES},
                        "wrong_locks": [{k: r[k] for k in ("mode", "truth", "locked", "dpr")} for r in rows
                                        if r["locked"] is not None and not same(r["locked"], r["truth"])]}
     out = {"what": "Simulated phone-camera photos of the /instrument/ test display on a laptop screen (RGB subpixels, "
                    "moire, tilt, defocus, exposure, white balance, reflections, glare, noise, JPEG), read by the shipped "
                    "int8 model the way the counter app reads live. Not real photos.",
-           "date": date.today().isoformat(), "seed": args.seed, "model": MODEL.name, "frames_per_trial": FRAMES,
+           "date": date.today().isoformat(), "seed": args.seed, "model": Path(args.model).name, "frames_per_trial": FRAMES,
            "rules": {"three_reads": f"lock after {LOCK_RUN} identical valid reads in a row, each at confidence >= {LOCK_CONF}",
                      "three_reads_then_vote": "the same, then 27 boxes nudged around the guide must clearly agree "
                                               "(core.js readBest); the counter app uses this one"},
            "shipped": "three_reads_then_vote", **rules}
     if not args.no_save:
-        (ROOT / "results/screen_test.json").write_text(json.dumps(out, indent=2) + "\n")
+        Path(args.out).write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({k: {"overall": v["overall"], "wrong_locks": v["wrong_locks"][:12]} for k, v in rules.items()}, indent=1))
     if args.show and keep:
         tiles = []

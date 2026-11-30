@@ -128,8 +128,9 @@ def _pin(body: dict):
 # ------------------------------------------------------------------ pages
 class CacheRules:
     """Without a Cache-Control header browsers guess, and kept an old core.js for hours under a new page after a deploy.
-    Pages, scripts and styles are checked with the server on every load (a 304 when unchanged); the 11 MB runtime and
-    the model, which change only with a new version, are kept for a day. Plain ASGI, so large files still stream."""
+    Pages, scripts, styles and the model are checked with the server on every load (a 304 when unchanged), so a
+    retrained model reaches phones at once; only the 11 MB runtime, which changes with its version, is kept for a day.
+    Plain ASGI, so large files still stream."""
 
     def __init__(self, app):
         self.app = app
@@ -137,7 +138,7 @@ class CacheRules:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http" or scope["path"].startswith("/api/"):
             return await self.app(scope, receive, send)
-        rule = b"public, max-age=86400" if scope["path"].startswith(("/vendor/", "/app/model/")) else b"no-cache"
+        rule = b"public, max-age=86400" if scope["path"].startswith("/vendor/") else b"no-cache"
 
         async def send_with_rule(message):
             if message["type"] == "http.response.start":

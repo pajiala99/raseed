@@ -37,10 +37,24 @@ def section() -> list[str]:
     ship = q and q["ship"] == "int8"
     size = (f"{q['onnx_bytes'] / 1e6:.1f} MB (8-bit; {m['onnx_bytes'] / 1e6:.1f} MB at full precision)" if ship
             else f"{m['onnx_bytes'] / 1e6:.1f} MB")
+    sp, qsp = m.get("screen_photo_validation"), (q or {}).get("screen_photo_validation")
+    if sp:
+        rows.append(f"| Framed in its instrument, often with moire | {sp['n']} | {pc(sp['exact'])} | {sp['char_acc'] * 100:.2f}% |"
+                    + (f" {pc(qsp['exact'])} |" if q else ""))
     text = [f"The display reader, on {n_all:,} synthetic display images it never saw in training (fixed seeds, "
-            "`model/train.py`). Exact means every digit and the decimal point right.", "", *rows, "",
+            "`model/train.py`), plus a set of displays framed inside their instrument, the frame catching the bezel or "
+            "the window's edge (`screen_val_set`). Exact means every digit and the decimal point right.", "", *rows, "",
             f"- Model on the phone: {size}, {m['params']:,} parameters, trained for {m['train_steps']:,} steps "
-            f"({m.get('train_minutes', 0):.0f} minutes on a laptop)."]
+            f"({m.get('train_minutes', 0):.0f} minutes on a laptop)" + (
+                f", then fine-tuned for {m['fine_tuned_from']['steps']:,} more ({m['fine_tuned_from']['minutes']:.0f} minutes)."
+                if m.get("fine_tuned_from") else ".")]
+    pv = m.get("previous")
+    if pv:
+        text.append(f"- Version {m.get('version', 2)} ({pv['replaced']}): {pv['why']}. It was fine-tuned from version "
+                    f"{pv['version']} for {m['fine_tuned_from']['steps']:,} steps with displays framed inside their instrument "
+                    f"and moire in about a third of display images. At 8-bit, framed displays went from "
+                    f"{pc(pv['screen_photo_exact_int8'])} to {pc(qsp['exact'])} and the six sets above from "
+                    f"{pc(pv['synthetic_validation_overall_exact_int8'])} to {pc(q['synthetic_validation_overall_exact'])}.")
     if lat:
         text.append(f"- Speed, laptop CPU, one thread ({lat['machine']}): median {lat['fp32']['median_ms']} ms per display "
                     f"at full precision, {lat['int8']['median_ms']} ms at 8-bit. The dashboard's Display reader page times "
@@ -53,10 +67,11 @@ def section() -> list[str]:
     tc = ROOT / "results/tamper_check.json"
     if tc.exists():
         t = json.loads(tc.read_text())
-        text += ["", "**Catching a changed digit.** The verifier's whole pipeline (QR corners, homography, crops, the 8-bit "
-                 "reader, comparison with the signed record), run in the browser on printouts of the 34 signed demo "
-                 "receipts. Two in three printouts got one random pen stroke that turns a digit into another (1 into 7, "
-                 "3 into 9 and so on). The photos are simulated in the browser; no physical print or camera was involved.",
+        text += ["", "**Catching a changed digit.** The checker's whole pipeline (QR corners, homography, crops, the 8-bit "
+                 "reader, comparison with the signed record), run in the browser by `raseed/ui/shared/bench.js` on printouts "
+                 "of the demo shop's signed receipts. Two in three printouts got one random pen stroke that turns a digit "
+                 "into another (1 into 7, 3 into 9 and so on). The photos are simulated in the browser; no physical print or "
+                 "camera was involved.",
                  "", "| Photo conditions | Edited printouts caught | Asked for a retake | Missed | Clean printouts Valid "
                  "| False alarms | QR not found |", "|---|---:|---:|---:|---:|---:|---:|"]
         for i, r in enumerate(t["runs"]):
@@ -66,20 +81,31 @@ def section() -> list[str]:
         missed = sum(r["missed"] for r in t["runs"])
         alarms = sum(r["clean_false_alarm"] for r in t["runs"])
         trials = sum(r["trials"] for r in t["runs"])
+        same_as_before = t.get("previous") and all(
+            all(a[k] == b[k] for k in ("caught", "edited", "missed", "clean_valid", "clean_false_alarm", "qr_not_found"))
+            for a, b in zip(t["runs"], t["previous"]["runs"]))
         text += ["", f"{'No' if not missed else missed} missed edits and {'no' if not alarms else alarms} false alarms in "
-                 f"{trials} trials. When the photo is too poor, the verifier can't find the QR and asks for a retake "
-                 "rather than giving a verdict. Details are in `results/tamper_check.json`.", ""]
+                 f"{trials} trials. When the photo is too poor, the checker can't find the QR and asks for a retake "
+                 "rather than giving a verdict." + (" Version 1 of the reader gave exactly the same counts on the same "
+                                                    "photos." if same_as_before else "")
+                 + " Details are in `results/tamper_check.json`.", ""]
     gs = ROOT / "results/gallery_search.json"
     if gs.exists():
         g = json.loads(gs.read_text())
         rule, plain = g["search_176_boxes"]["clear_winner_rule"], g["search_176_boxes"]["plain_vote"]
         n = g["old_fixed_centre_crop"]["n"]
+        pv = g.get("previous")
         text += ["**Finding the display in a gallery photo.** On {n} test photos with the display anywhere (synthetic, drawn in "
-                 "the browser with clutter and a price tag), a fixed centre crop read {old}. The app's search over 176 boxes "
-                 "reads {c}, declines {d} (the app asks for a retake) and got {w} wrong. A plain vote across the boxes would "
-                 "have got {pw} wrong, so the app takes a clear winner only. Details are in `results/gallery_search.json`."
-                 .format(n=n, old=g["old_fixed_centre_crop"]["correct"], c=rule["correct"], d=rule["declined"],
-                         w="none" if not rule["wrong"] else rule["wrong"], pw=plain["wrong"]), ""]
+                 "the browser with clutter and a price tag), a fixed centre crop read {old}. The app's search over 176 boxes, "
+                 "taking a clear winner only, reads {c}, declines {d} (the app asks for a retake) and gets {w} wrong; a plain "
+                 "vote across the boxes gets {pw} wrong.".format(
+                     n=n, old=g["old_fixed_centre_crop"]["correct"], c=rule["correct"], d=rule["declined"],
+                     w="none" if not rule["wrong"] else rule["wrong"], pw="none" if not plain["wrong"] else plain["wrong"])
+                 + (" Version {v} of the reader, on the same photos: {c} read, {d} declined, {w} wrong with the clear-winner "
+                    "rule, and {pw} wrong with a plain vote.".format(
+                        v=pv["version"], c=pv["clear_winner_rule"]["correct"], d=pv["clear_winner_rule"]["declined"],
+                        w=pv["clear_winner_rule"]["wrong"], pw=pv["plain_vote"]["wrong"]) if pv else "")
+                 + " Details are in `results/gallery_search.json`.", ""]
     st = ROOT / "results/screen_test.json"
     if st.exists():
         sc = json.loads(st.read_text())
@@ -93,13 +119,30 @@ def section() -> list[str]:
                  f"| Three identical confident reads | {pc(a3['locked_within_3s'])} | {a3['locked_right']:,} | {a3['locked_wrong']} | "
                  f"{a3['median_frames_to_lock'] * 0.2:.1f} s |",
                  f"| **Then 27 nudged boxes must clearly agree (in use)** | **{pc(av['locked_within_3s'])}** | **{av['locked_right']:,}** "
-                 f"| **{av['locked_wrong']}** | {av['median_frames_to_lock'] * 0.2:.1f} s |", "",
-                 "Wrong locks were a misread digit, a digit lost or gained at the edge of the guide, or the screen's edge "
-                 "read as a leading 1. The vote is the same clear-winner rule the gallery search uses; it halves them at "
-                 "little cost. The counter still sees each locked value next to its photo, and the family hears it read "
-                 "aloud. When nothing locks, the counter captures a still or types the "
+                 f"| **{av['locked_wrong']}** | {av['median_frames_to_lock'] * 0.2:.1f} s |",
+                 *([f"| Version {sc['previous']['version']} of the reader, the rule in use | "
+                    f"{pc(sc['previous']['three_reads_then_vote']['locked_within_3s'])} | "
+                    f"{sc['previous']['three_reads_then_vote']['locked_right']:,} | {sc['previous']['three_reads_then_vote']['locked_wrong']} | "
+                    f"{sc['previous']['three_reads_then_vote']['median_frames_to_lock'] * 0.2:.1f} s |"] if sc.get("previous") else []), "",
+                 f"Wrong locks are a misread digit or a digit lost at the edge of the guide. The vote is the same "
+                 f"clear-winner rule the gallery search uses; here it takes them from {a3['locked_wrong']} to "
+                 f"{av['locked_wrong']}. The counter still sees each locked value next to its photo, and the family hears it "
+                 "read aloud. When nothing locks, the counter captures a still or types the "
                  "reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in "
                  "`results/screen_test.json`.", ""]
+        fc, pv = sc.get("fresh_seed_check"), sc.get("previous")
+        if fc and pv:
+            def phantom(locks):   # a 1 added in front of the true reading: the screen's edge read as a digit
+                return sum(w["locked"].startswith("1") and w["locked"][1:] == w["truth"] for w in locks)
+            v1_locks = pv["three_reads_wrong_locks"] + fc["version_1_three_reads_wrong_locks"]
+            v2_locks = sc["three_reads"]["wrong_locks"] + fc["version_2_three_reads_wrong_locks"]
+            text[-1:-1] = ["", f"On a second set of {fc['trials']:,} photos (seed {fc['seed']}), looked at only after the "
+                           f"retraining was done, the rule in use locked a wrong value {fc['version_1_wrong']} times with "
+                           f"version 1 and {fc['version_2_wrong']} with version 2, and version 2 locked more often "
+                           f"({pc(fc['version_1_locked'])} to {pc(fc['version_2_locked'])} within 3 s; {fc['version_1_right']:,} "
+                           f"to {fc['version_2_right']:,} right). Across both sets, under three reads alone, version 1 added a "
+                           f"phantom leading 1 from the screen's edge in {phantom(v1_locks)} of its {len(v1_locks)} wrong locks; "
+                           f"version 2 in {phantom(v2_locks)} of {len(v2_locks)}."]
     rp = m.get("real_photos")
     if rp:
         text.append(f"- Real photos of shop displays ({rp['n']}, `model/bench.py`): {pc(rp['exact'])} read exactly at the "

@@ -1,11 +1,111 @@
 {
-  "what": "The verifier's full pipeline (jsQR corners, homography, crops, the 8-bit reader, comparison with the signed record) run in the browser on printouts drawn by the app's own code from the 34 signed demo receipts. Two in three printouts got one random pen stroke that turns a digit into another digit (for example 1 to 7, 3 to 9); one in three was left clean. The 'photo' is simulated in the browser: shear, scale, blur and JPEG. No physical print or camera was involved.",
-  "verdicts": "caught = the edited figure read as changed (confidence >= 0.5); unclear = the verifier asks for a retake; missed = read as unchanged; false alarm = a clean printout read as changed",
+  "what": "The checker's whole pipeline (core.js readPrintout: jsQR corners, homography, crops, the 8-bit reader; then compareFigures), run in the browser by raseed/ui/shared/bench.js on printouts drawn with the checker's own code from the demo shop's 29 signed receipts. Two in three printouts got one pen stroke that turns a digit into another (1 into 7, 3 into 9 and so on); one in three was left clean. The photos are simulated in the browser (bench.js PHOTO); no physical print or camera was involved.",
+  "verdicts": "caught = the edited figure read as changed (confidence >= 0.5); unclear = the checker asks for a retake; missed = read as unchanged; false alarm = a clean printout read as changed",
+  "model": "reader_int8.onnx, version 2",
+  "harness": "shared/bench.js tamperCheck, seed 3, 150 trials per condition",
   "runs": [
-    {"variant": "jury test default (fixed tilt, 0.8 px blur)", "trials": 150, "clean": 50, "clean_valid": 50, "clean_false_alarm": 0, "edited": 100, "caught": 98, "caught_read_exactly": 98, "unclear": 2, "missed": 0, "qr_not_found": 0},
-    {"variant": "moderate (random shear up to 8%, scale 0.75-1.0, blur 0.6-1.4 px, JPEG quality 60)", "trials": 150, "clean": 50, "clean_valid": 50, "clean_false_alarm": 0, "edited": 100, "caught": 99, "caught_read_exactly": 99, "unclear": 1, "missed": 0, "qr_not_found": 0},
-    {"variant": "harsh (random shear up to 12%, scale 0.5-0.7, blur 1.2-2.2 px, JPEG quality 40)", "trials": 150, "clean": 25, "clean_valid": 25, "clean_false_alarm": 0, "edited": 53, "caught": 53, "caught_read_exactly": 53, "unclear": 0, "missed": 0, "qr_not_found": 72}
+    {
+      "variant": "jury test default (the checker's own tilt and 0.8 px blur)",
+      "trials": 150,
+      "clean": 50,
+      "clean_valid": 50,
+      "clean_unclear": 0,
+      "clean_false_alarm": 0,
+      "edited": 100,
+      "caught": 100,
+      "caught_read_exactly": 100,
+      "unclear": 0,
+      "missed": 0,
+      "qr_not_found": 0,
+      "missed_cases": [],
+      "false_alarm_cases": []
+    },
+    {
+      "variant": "moderate: random angle, 60-100% size, 0.5-1.5 px blur, JPEG 60-90",
+      "trials": 150,
+      "clean": 50,
+      "clean_valid": 50,
+      "clean_unclear": 0,
+      "clean_false_alarm": 0,
+      "edited": 99,
+      "caught": 99,
+      "caught_read_exactly": 99,
+      "unclear": 0,
+      "missed": 0,
+      "qr_not_found": 1,
+      "missed_cases": [],
+      "false_alarm_cases": []
+    },
+    {
+      "variant": "harsh: 45-60% size, steeper angle, 1.0-1.6 px blur, JPEG 40",
+      "trials": 150,
+      "clean": 30,
+      "clean_valid": 30,
+      "clean_unclear": 0,
+      "clean_false_alarm": 0,
+      "edited": 48,
+      "caught": 48,
+      "caught_read_exactly": 48,
+      "unclear": 0,
+      "missed": 0,
+      "qr_not_found": 72,
+      "missed_cases": [],
+      "false_alarm_cases": []
+    }
   ],
-  "summary": "Across 450 trials: no missed edits and no false alarms. Under harsh conditions the QR is often not found, so the verifier asks for a retake instead of giving a verdict.",
-  "date": "2026-11-30"
+  "summary": "Across 450 trials: no missed edits and no false alarms. When the photo is too poor the checker can't find the QR and asks for a retake instead of giving a verdict.",
+  "previous": {
+    "version": 1,
+    "runs": [
+      {
+        "variant": "jury test default (the checker's own tilt and 0.8 px blur)",
+        "trials": 150,
+        "clean": 50,
+        "clean_valid": 50,
+        "clean_unclear": 0,
+        "clean_false_alarm": 0,
+        "edited": 100,
+        "caught": 100,
+        "caught_read_exactly": 100,
+        "unclear": 0,
+        "missed": 0,
+        "qr_not_found": 0,
+        "missed_cases": [],
+        "false_alarm_cases": []
+      },
+      {
+        "variant": "moderate: random angle, 60-100% size, 0.5-1.5 px blur, JPEG 60-90",
+        "trials": 150,
+        "clean": 50,
+        "clean_valid": 50,
+        "clean_unclear": 0,
+        "clean_false_alarm": 0,
+        "edited": 99,
+        "caught": 99,
+        "caught_read_exactly": 99,
+        "unclear": 0,
+        "missed": 0,
+        "qr_not_found": 1,
+        "missed_cases": [],
+        "false_alarm_cases": []
+      },
+      {
+        "variant": "harsh: 45-60% size, steeper angle, 1.0-1.6 px blur, JPEG 40",
+        "trials": 150,
+        "clean": 30,
+        "clean_valid": 30,
+        "clean_unclear": 0,
+        "clean_false_alarm": 0,
+        "edited": 48,
+        "caught": 48,
+        "caught_read_exactly": 48,
+        "unclear": 0,
+        "missed": 0,
+        "qr_not_found": 72,
+        "missed_cases": [],
+        "false_alarm_cases": []
+      }
+    ]
+  },
+  "date": "2026-12-01"
 }

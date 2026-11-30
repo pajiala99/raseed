@@ -61,14 +61,14 @@ class Reader(nn.Module):
 
 
 class Synthetic(IterableDataset):
-    def __init__(self, seed):
-        self.seed = seed
+    def __init__(self, seed, screens=0.0):
+        self.seed, self.screens = seed, screens
 
     def __iter__(self):
         info = torch.utils.data.get_worker_info()
         rng = random.Random(self.seed * 1000 + (info.id if info else 0) + int(time.time() * 1000) % 100000)
         while True:
-            x, lab = synth.sample(rng)
+            x, lab = synth.sample(rng, self.screens)
             yield torch.from_numpy(x), lab
 
 
@@ -115,6 +115,21 @@ def val_sets(n_each=600):
     return sets
 
 
+def screen_val_set(n=600):
+    """Displays framed inside their instrument, half with moire (synth.in_device, synth.moire): the frame catching a
+    sliver of bezel or the window's edge. Fixed seed; reported on its own, so the six sets above stay comparable."""
+    rng = random.Random(9100)
+    xs, labs = [], []
+    for _ in range(n):
+        img, lab = synth.draw_7seg(rng, synth.random_label(rng, rng.choice(["weight", "purity"])), rng.choice(["lcd", "led"]))
+        img = synth.in_device(rng, img)
+        if rng.random() < 0.5:
+            img = synth.moire(rng, img)
+        xs.append(synth.preprocess(synth.degrade(rng, img)))
+        labs.append(lab)
+    return {"screen_photo": (torch.from_numpy(np.stack(xs)), labs)}
+
+
 @torch.no_grad()
 def evaluate(model, sets, device):
     model.eval()
@@ -145,19 +160,26 @@ def main():
     ap.add_argument("--steps", type=int, default=12000)
     ap.add_argument("--batch", type=int, default=128)
     ap.add_argument("--workers", type=int, default=8)
+    ap.add_argument("--init", help="start from these weights (fine-tuning) instead of from scratch")
+    ap.add_argument("--max-lr", type=float, default=3e-3)
+    ap.add_argument("--screens", type=float, default=0.0, help="share of displays framed in their instrument (synth.sample)")
+    ap.add_argument("--candidate", action="store_true",
+                    help="write to model/out/candidate/ and leave the shipped model and results/ alone")
     args = ap.parse_args()
     device = torch.device("mps" if torch.backends.mps.is_available() else "cpu")
     model = Reader().to(device)
+    if args.init:
+        model.load_state_dict(torch.load(args.init, map_location=device))
     params = sum(p.numel() for p in model.parameters())
-    print(f"params {params:,} on {device}", flush=True)
-    opt = torch.optim.AdamW(model.parameters(), lr=3e-3, weight_decay=1e-4)
-    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=3e-3, total_steps=args.steps, pct_start=0.1)
+    print(f"params {params:,} on {device}" + (f", from {args.init}" if args.init else ""), flush=True)
+    opt = torch.optim.AdamW(model.parameters(), lr=args.max_lr, weight_decay=1e-4)
+    sched = torch.optim.lr_scheduler.OneCycleLR(opt, max_lr=args.max_lr, total_steps=args.steps, pct_start=0.1)
     ctc = nn.CTCLoss(blank=0, zero_infinity=True)
-    loader = DataLoader(Synthetic(1), batch_size=args.batch, num_workers=args.workers, collate_fn=collate,
+    loader = DataLoader(Synthetic(1, args.screens), batch_size=args.batch, num_workers=args.workers, collate_fn=collate,
                         persistent_workers=True, prefetch_factor=4)
     print("building validation sets...", flush=True)
-    sets = val_sets()
-    out_dir = ROOT / "model" / "out"
+    sets, screen_set = val_sets(), screen_val_set()
+    out_dir = ROOT / "model" / "out" / ("candidate" if args.candidate else "")
     out_dir.mkdir(parents=True, exist_ok=True)
     best, t0, step = -1.0, time.time(), 0
     for x, targets, lengths, _ in loader:
@@ -176,25 +198,34 @@ def main():
             print(f"step {step} loss {loss.item():.4f} lr {sched.get_last_lr()[0]:.5f} {time.time() - t0:.0f}s", flush=True)
         if step % 1000 == 0 or step == args.steps:
             res, allx = evaluate(model, sets, device)
-            print(f"  val exact {allx:.4f} " + " ".join(f"{k}={v['exact']:.3f}" for k, v in res.items()), flush=True)
-            if allx > best:
-                best = allx
+            scr, _ = evaluate(model, screen_set, device)
+            score = allx + (scr["screen_photo"]["exact"] if args.screens else 0)   # both held out, equal weight
+            print(f"  val exact {allx:.4f} screen_photo {scr['screen_photo']['exact']:.4f} " +
+                  " ".join(f"{k}={v['exact']:.3f}" for k, v in res.items()), flush=True)
+            if score > best:
+                best = score
                 torch.save(model.state_dict(), out_dir / "reader.pt")
         if step >= args.steps:
             break
     model.load_state_dict(torch.load(out_dir / "reader.pt", map_location=device))
     res, allx = evaluate(model, sets, device)
-    onnx_path = ROOT / "raseed" / "ui" / "app" / "model" / "reader.onnx"
+    scr, _ = evaluate(model, screen_set, device)
+    onnx_path = out_dir / "reader.onnx" if args.candidate else ROOT / "raseed" / "ui" / "app" / "model" / "reader.onnx"
     size = export_onnx(model, onnx_path)
     metrics = {
         "model": "convolutional CTC reader, 1x32x160 input, 40 steps, charset '0123456789.'",
         "params": params, "onnx_bytes": size, "train_steps": args.steps, "batch": args.batch,
         "train_minutes": round((time.time() - t0) / 60, 1),
         "synthetic_validation": res, "synthetic_validation_overall_exact": round(allx, 4),
+        "screen_photo_validation": scr["screen_photo"],
         "note": "Measured on synthetic display images, made with fixed seeds, that training never saw. No photos of real shop instruments have been tested yet.",
     }
-    (ROOT / "results").mkdir(exist_ok=True)
-    (ROOT / "results" / "model_metrics.json").write_text(json.dumps(metrics, indent=2))
+    if args.init:
+        metrics["fine_tuned_from"] = {"weights": Path(args.init).name, "steps": args.steps, "max_lr": args.max_lr,
+                                      "screens": args.screens}
+    metrics_path = out_dir / "model_metrics.json" if args.candidate else ROOT / "results" / "model_metrics.json"
+    metrics_path.parent.mkdir(exist_ok=True)
+    metrics_path.write_text(json.dumps(metrics, indent=2))
     print(json.dumps(metrics, indent=2), flush=True)
 
 

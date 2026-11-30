@@ -94,7 +94,7 @@ def _get(path: str):
 
 
 def test_pages_and_scripts_are_rechecked_so_a_deploy_never_mixes_versions():
-    for path in ("/shared/core.js", "/dashboard/", "/verify/", "/app/app.js"):
+    for path in ("/shared/core.js", "/dashboard/", "/verify/", "/app/app.js", "/app/model/reader_int8.onnx"):
         status, headers = _get(path)
         assert status == 200 and headers["cache-control"] == "no-cache", path
     status, headers = _get("/vendor/qrcode.js")
