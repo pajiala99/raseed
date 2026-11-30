@@ -69,7 +69,7 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 <section id="t-code" hidden>
   <div class="panel"><div class="card-h"><h2>Receipt code</h2><span class="aside">for families without the printout</span></div><div class="card-b">
     <p style="margin-top:0" class="muted">Families get an 8-character code by SMS. Type it here.</p>
-    <div class="row"><input class="inp mono" id="code" placeholder="ABCD-EFGH" maxlength="9" style="max-width:220px;min-width:0;text-transform:uppercase" aria-label="Receipt code"><button class="btn primary" id="lookup">Check</button></div></div></div>
+    <div class="row"><input class="inp mono" id="code" placeholder="ABCD-EFGH" maxlength="12" autocomplete="off" spellcheck="false" style="max-width:220px;min-width:0;text-transform:uppercase" aria-label="Receipt code"><button class="btn primary" id="lookup">Check</button></div></div></div>
 </section>
 
 <div class="verdict" id="verdict" aria-live="polite"></div>
@@ -252,15 +252,17 @@ $("#scanPaper").onclick = async () => {
   await judge(await readPrintout(c));
 };
 
+$("#code").onkeydown = (e) => { if (e.key === "Enter") $("#lookup").click(); };
 $("#lookup").onclick = async () => {
   const code = $("#code").value.trim().toUpperCase(), v = $("#verdict");
+  if (!code) { v.className = "verdict show info"; v.innerHTML = `<h2>Type the receipt code</h2><p>It's the 8 letters and numbers on the SMS or under the QR, like FYB6-9FCR.</p>`; $("#code").focus(); return; }
   const r = await fetch("/api/receipt/" + encodeURIComponent(code));
   if (!r.ok) { v.className = "verdict show info"; v.innerHTML = `<h2>Not found yet</h2><p>${esc((await r.json()).detail)}</p>`; return; }
   const d = await r.json(), p = d.payload, s = await checkSigned(p, d.sig);
   v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
   v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
     <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %"],
-      ["Rate (24K)", "Rs " + K.ratePerG(p.rate.g24_paise) + "/g, " + p.rate.src], ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)], ["Family receives", "Rs " + K.rupees(p.payout_paise)],
+      ["Rate (24K)", "Rs " + K.ratePerG(p.rate.g24_paise) + "/g, " + p.rate.src], ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)], ...(p.buy ? [["Old gold credited", "Rs " + K.rupees(p.payout_paise)], ["New piece", `${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)} %, Rs ${K.rupees(p.buy.total_paise)}`]] : []), [K.settlement(p).label, "Rs " + K.rupees(K.settlement(p).paise)],
       ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", K.when(p.ts)]]
       .map(([a, b]) => `<tr><td>${a}</td><td class="m">${esc(b)}</td></tr>`).join("")}</table>
     <p class="small faint">Compare these with the paper the family was given. Phone numbers are masked; photos are never shown here.</p>${s.ok ? hearBlock(p) : ""}`;

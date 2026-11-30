@@ -96,11 +96,31 @@ def shops() -> list[dict]:
     return [shop(r["id"]) for r in db().execute("select id from shop order by id")]
 
 
+# what a posted policy may say: (lowest, highest, name, unit); "bp" values are hundredths of a percent
+POLICY_LIMITS = {"melting_loss_bp": (0, 1000, "Melting loss", "bp"),
+                 "owner_approval_above_bp": (0, 1000, "Owner approval threshold", "bp"),
+                 "staff_alert_margin_bp": (0, 500, "Staff alert margin", "bp"),
+                 "rate_stale_hours": (1, 48, "Rate freshness", "hours"),
+                 "purity_agree_bp": (0, 200, "Purity agreement", "bp")}
+
+
 def set_policy(shop_id: str, policy: dict) -> dict:
+    """Raises ValueError, with a message for the owner, on a value outside POLICY_LIMITS."""
     s = shop(shop_id)
     if not s:
         raise KeyError(shop_id)
-    merged = {**s["policy"], **{k: int(v) for k, v in policy.items() if k in DEFAULT_POLICY}}
+    clean = {}
+    for k, v in policy.items():
+        if k not in DEFAULT_POLICY:
+            continue
+        lo, hi, name, unit = POLICY_LIMITS[k]
+        show = (lambda n: f"{n / 100:g}%") if unit == "bp" else (lambda n: f"{n} hours")
+        if isinstance(v, bool) or not isinstance(v, (int, float)) or v != v:
+            raise ValueError(f"{name} must be a number")
+        if not lo <= v <= hi:
+            raise ValueError(f"{name} must be between {show(lo)} and {show(hi)}")
+        clean[k] = int(v)
+    merged = {**s["policy"], **clean}
     with _lock:
         db().execute("update shop set policy=? where id=?", (json.dumps(merged), shop_id))
         db().commit()
@@ -277,8 +297,11 @@ def receipts(shop_id: str | None = None, limit: int = 200) -> list[dict]:
 
 
 def receipt(ref: str) -> dict | None:
+    """By receipt id, or by its 8-character code typed any way a family might: "fyb6 9fcr", "FYB69FCR", "FYB6-9FCR"."""
     ref = ref.strip().upper()
-    r = db().execute("select * from receipts where upper(id)=? or code=?", (ref, ref)).fetchone()
+    compact = "".join(ch for ch in ref if ch.isalnum())
+    code = f"{compact[:4]}-{compact[4:]}" if len(compact) == 8 else ref
+    r = db().execute("select * from receipts where upper(id)=? or code=?", (ref, code)).fetchone()
     if not r:
         return None
     d = _row(r)

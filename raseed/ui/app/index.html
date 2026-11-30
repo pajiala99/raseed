@@ -83,7 +83,9 @@ main > .sec:first-child h1{font-size:28px}
     <button class="btn gold" id="camShot">Capture</button>
   </div>
 </div>
-<div class="toast" id="toast"></div>
+<div class="scrim" id="dlg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p>
+  <div id="dlgIn"></div><div class="acts"><button class="btn primary" id="dlgOk"></button><button class="btn" id="dlgNo">Cancel</button></div></div></div>
+<div class="toast" id="toast" role="status"></div>
 <script src="/vendor/ort.wasm.min.js"></script>
 <script src="/vendor/qrcode.js"></script>
 <script type="module" src="/app/app.js"></script>

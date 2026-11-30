@@ -285,7 +285,12 @@ def resolve(alert_id: int, body: dict = Body(...)):
 @app.post("/api/policy")
 def policy(body: dict = Body(...)):
     _pin(body)
-    return store.set_policy(body.get("shop", seed.SHOP), body)
+    try:
+        return store.set_policy(body.get("shop", seed.SHOP), body)
+    except KeyError:
+        raise HTTPException(404, "no such shop")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.get("/api/metrics")

@@ -9,6 +9,21 @@ const IST = () => { const d = new Date(Date.now() + 5.5 * 3600e3); return d.toIS
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 function toast(t, ms = 2600) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms); }
 
+// a small dialog in place of prompt() and confirm(), which look foreign and which some in-app browsers block.
+// Resolves to the typed text (input given), true (no input), or null when cancelled.
+function ask({ title, text = "", input = "", value = "", mode = "decimal", secret = false, ok = "OK", danger = false }) {
+  return new Promise((done) => {
+    $("#dlgT").textContent = title; $("#dlgP").textContent = text;
+    $("#dlgIn").innerHTML = input ? `<label class="f" for="dlgV">${esc(input)}</label><input class="t mono" id="dlgV" inputmode="${mode}" autocomplete="off" value="${esc(value)}"${secret ? ' type="password"' : ""}>` : "";
+    const okb = $("#dlgOk"); okb.textContent = ok; okb.className = "btn " + (danger ? "danger" : "primary");
+    $("#dlg").classList.add("on"); const field = $("#dlgV"); (field || okb).focus(); field?.select();
+    const close = (v) => { $("#dlg").classList.remove("on"); okb.onclick = $("#dlgNo").onclick = null; document.removeEventListener("keydown", key); done(v); };
+    const key = (e) => { if (e.key === "Escape") close(null); else if (e.key === "Enter" && field) { e.preventDefault(); okb.click(); } };
+    document.addEventListener("keydown", key);
+    okb.onclick = () => close(field ? field.value.trim() : true); $("#dlgNo").onclick = () => close(null);
+  });
+}
+
 const ITEMS = ["Chain", "Bangle", "Ring", "Earrings", "Necklace", "Mangalsutra", "Coin", "Other"];
 const HALLMARKS = [["22K916", "22K 916"], ["18K750", "18K 750"], ["24K999", "24K 999"], ["14K585", "14K 585"], ["", "No hallmark"]];
 let cfg = null, dev = null, keys = null, S = null, step = "home";
@@ -171,8 +186,10 @@ function capture() {
     go("itemise");
   };
 }
-function manual(kind) {
-  const v = prompt(kind === "w" ? "Gross weight in grams (e.g. 20.40)" : "Purity in % (e.g. 91.40)");
+async function manual(kind) {
+  const v = await ask(kind === "w"
+    ? { title: "Type the weight", text: "The gross weight in grams, as the scale shows it. A typed reading is marked as typed on the receipt.", input: "Grams, for example 20.40", ok: "Use this weight" }
+    : { title: "Type the purity", text: "The purity in %, as the meter shows it. A typed reading is marked as typed on the receipt.", input: "Percent, for example 91.40", ok: "Use this purity" });
   if (!v) return;
   const ok = kind === "w" ? /^\d{1,4}(\.\d{1,3})?$/.test(v) : /^\d{2}(\.\d{1,2})?$/.test(v) && +v >= 30 && +v < 100;
   if (!ok) return toast("That doesn't look like a " + (kind === "w" ? "weight" : "purity"));
@@ -352,19 +369,20 @@ async function itemise() {
       onfail: (msg) => { reset(); toast(msg, 3500); },
     });
   };
-  $("#cut").onchange = (e) => {
+  $("#cut").onchange = async (e) => {
     const bp = K.toBp(e.target.value);
     if (!(bp >= 0 && bp <= 1000)) return toast("Enter a percentage between 0 and 10");
     if (bp > pol.owner_approval_above_bp) {
-      const pin = prompt(`Above the posted ${K.pct(pol.owner_approval_above_bp)}%: owner PIN to approve (demo PIN ${cfg?.demo_pin || "2468"})`);
+      const pin = await ask({ title: "Owner approval", text: `${K.pct(bp)}% is above the posted ${K.pct(pol.owner_approval_above_bp)}%. The owner types the PIN to approve it (demo PIN ${cfg?.demo_pin || "2468"}).`, input: "Owner PIN", mode: "numeric", secret: true, ok: "Approve" });
       if (pin !== (cfg?.demo_pin || "2468")) { toast("Not approved; keeping the posted rate"); return render(); }
       S.approved = "owner PIN";
     } else S.approved = null;
     S.cut_bp = bp; render();
   };
-  $("#buyBtn").onclick = () => {
-    const w = prompt("New piece: net gold weight in grams", S.buy ? K.grams(S.buy.net_mg) : "10.00"); if (!w) return;
-    const m = prompt("Making charge %", S.buy ? K.pct(S.buy.making_bp) : "12.00"); if (!m) return;
+  $("#buyBtn").onclick = async () => {
+    const w = await ask({ title: "The new piece", text: "Net gold weight of the piece the family is buying.", input: "Grams", value: S.buy ? K.grams(S.buy.net_mg) : "10.00", ok: "Next" }); if (!w) return;
+    const m = await ask({ title: "Making charge", text: "The making charge on the new piece, in %.", input: "Percent", value: S.buy ? K.pct(S.buy.making_bp) : "12.00", ok: "Add the new piece" }); if (!m) return;
+    if (!(K.toMg(w) > 0) || !(K.toBp(m) >= 0)) return toast("Check the weight and the making charge");
     S.buy = { desc: "jewellery", net_mg: K.toMg(w), fine_bp: 9160, making_bp: K.toBp(m) }; render();
   };
   bar.innerHTML = `<button class="btn" id="back">Back</button><button class="btn primary" id="next">Family confirms</button>`;
@@ -374,7 +392,7 @@ async function itemise() {
 async function confirm() {
   const { p } = await quote();
   view.innerHTML = `${stepsBar(3)}
-    <div class="card sec"><h2>Family receives Rs ${K.rupees(p.payout_paise)}</h2>
+    <div class="card sec"><h2>${K.settlement(p).label} Rs ${K.rupees(K.settlement(p).paise)}</h2>${p.buy ? `<p class="small">Old gold Rs ${K.rupees(p.payout_paise)}, set against the new piece at Rs ${K.rupees(p.buy.total_paise)}.</p>` : ""}
       <p class="muted small">Nothing is signed until the family agrees. They can also disagree and ask for a re-test.</p>
       <label class="f">Family's mobile number (for the OTP and the receipt code)</label>
       <div class="row"><span class="mono">+91</span><input class="t mono" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
@@ -393,17 +411,16 @@ async function confirm() {
   $("#sendOtp").onclick = () => {
     if (!/^\d{10}$/.test(S.phone)) return toast("Enter the family's 10-digit number");
     S.otp = String(Math.floor(100000 + Math.random() * 900000));
-    const body = `Raseed OTP ${S.otp} to confirm your old-gold exchange at ${cfg?.shop.name || "the shop"}: you receive Rs ${K.rupees(p.payout_paise)}. Share it only if you agree.`;
+    const body = `Raseed OTP ${S.otp} to confirm your old-gold exchange at ${cfg?.shop.name || "the shop"}: ${p.buy ? `old gold Rs ${K.rupees(p.payout_paise)} against the new piece Rs ${K.rupees(p.buy.total_paise)}, so you ${K.settlement(p).pays ? "pay" : "receive"} Rs ${K.rupees(K.settlement(p).paise)}` : `you receive Rs ${K.rupees(p.payout_paise)}`}. Share it only if you agree.`;
     location.href = `sms:+91${S.phone}?body=${encodeURIComponent(body)}`;
     setTimeout(render, 400);
   };
   if (S.otp) $("#otpIn").oninput = async (e) => { if (e.target.value === S.otp) { S.by = "otp"; S.status = "confirmed"; await finish(); } };
   $("#inPerson").onclick = async () => { S.by = "in_person"; S.status = "confirmed"; await finish(); };
-  $("#dispute").onclick = async () => { if (!confirm2("Sign this receipt as disputed and hold the piece for a re-test?")) return; S.by = S.otp ? "otp" : "in_person"; S.status = "disputed"; await finish(); };
+  $("#dispute").onclick = async () => { if (!(await ask({ title: "Hold for a re-test?", text: "The receipt is signed as disputed, and the piece stays unmelted until a BIS-recognised centre re-tests it.", ok: "Sign as disputed", danger: true }))) return; S.by = S.otp ? "otp" : "in_person"; S.status = "disputed"; await finish(); };
   bar.innerHTML = `<button class="btn" id="back">Back</button>`;
   $("#back").onclick = () => go("itemise");
 }
-const confirm2 = (t) => window.confirm(t);
 
 // ------------------------------------------------------------------ sign, store, receipt
 async function finish() {
@@ -431,11 +448,11 @@ async function receipt() {
   $("#print").onclick = () => window.print();
   $("#sms").onclick = () => {
     const ph = rec.phone || "";   // the full number stays on this phone only; the signed receipt holds a masked one
-    location.href = `sms:${ph ? "+91" + ph : ""}?body=${encodeURIComponent(`Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}: Rs ${K.rupees(p.payout_paise)} for ${K.grams(p.w.net_mg)} g. Check it any time at ${location.origin}/verify/ with this code.`)}`;
+    location.href = `sms:${ph ? "+91" + ph : ""}?body=${encodeURIComponent(`Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}: Rs ${K.rupees(p.payout_paise)} for ${K.grams(p.w.net_mg)} g${p.buy ? `, set against your new piece: you ${K.settlement(p).pays ? "paid" : "received"} Rs ${K.rupees(K.settlement(p).paise)}` : ""}. Check it any time at ${location.origin}/verify/ with this code.`)}`;
   };
 }
 export async function drawReceipt(c, rec) {
-  c.height = 1260;   // 9 bill lines + the verify block + footer
+  c.height = rec.payload.buy ? 1360 : 1260;   // 9 bill lines (11 with a new piece) + the verify block + footer
   const p = rec.payload, x = c.getContext("2d"), W = c.width;
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height); x.fillStyle = "#111"; x.textBaseline = "top";
   x.font = "600 54px Newsreader, Georgia, serif"; x.fillText(cfg?.shop.name || "Demo Jewellers", 60, 50);
@@ -447,7 +464,8 @@ export async function drawReceipt(c, rec) {
     ["Gross weight", `${K.grams(p.w.gross_mg)} g  ${p.w.src === "ai" ? "AI-read" : "typed"}`], ["Stones (declared)", `-${K.grams(p.w.stones_mg)} g`],
     ["Purity used", `${K.pct(p.p.used_bp)} %  (meter ${K.pct(p.p.meter_bp)})`], ["Rate 24K", `Rs ${K.ratePerG(p.rate.g24_paise)}/g  ${p.rate.src.split(" (")[0]}`],
     ["Gold value", `Rs ${K.rupees(p.value_paise)}`], [`Melting loss ${K.pct(p.cuts[0].bp)}% (policy ${K.pct(p.cuts[0].policy_bp)}%)`, `-Rs ${K.rupees(p.cuts[0].amt)}`],
-    ["Family receives", `Rs ${K.rupees(p.payout_paise)}`],
+    ...(p.buy ? [["Old gold credited", `Rs ${K.rupees(p.payout_paise)}`], [`New piece ${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)}%`, `-Rs ${K.rupees(p.buy.total_paise)}`],
+      [K.settlement(p).label, `Rs ${K.rupees(K.settlement(p).paise)}`]] : [["Family receives", `Rs ${K.rupees(p.payout_paise)}`]]),
     ["Confirmed", p.status === "disputed" ? "DISPUTED: re-test before melting" : p.conf.by === "otp" ? `by OTP ${p.conf.phone ? "to ..." + p.conf.phone.slice(-2) : ""}` : "in person, after read-aloud"],
   ];
   let y = 230;

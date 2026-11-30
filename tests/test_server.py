@@ -101,3 +101,27 @@ def test_pages_and_scripts_are_rechecked_so_a_deploy_never_mixes_versions():
     assert status == 200 and headers["cache-control"] == "public, max-age=86400"
     status, headers = _get("/api/health")
     assert status == 200 and "cache-control" not in headers
+
+
+def test_a_posted_policy_must_be_a_sensible_percentage():
+    import pytest
+
+    from raseed import seed, store
+
+    store.upsert_shop(seed.SHOP, "Demo Jewellers", "Mandya")
+    for bad in (-400, 5000, "2.5", None, float("nan"), True):
+        with pytest.raises(ValueError):
+            store.set_policy(seed.SHOP, {"melting_loss_bp": bad})
+    assert store.set_policy(seed.SHOP, {"melting_loss_bp": 250})["melting_loss_bp"] == 250
+    assert store.set_policy(seed.SHOP, {"melting_loss_bp": 200, "unknown": -1})["melting_loss_bp"] == 200
+
+
+def test_a_receipt_code_is_found_however_the_family_types_it():
+    from raseed import seed, store
+
+    seed.seed(reset=True)
+    r = store.receipts(seed.SHOP, limit=1)[0]
+    code = r["code"]
+    for typed in (code, code.lower(), code.replace("-", ""), f" {code[:4]} {code[5:]} ", r["id"].lower()):
+        assert store.receipt(typed)["id"] == r["id"], typed
+    assert store.receipt("ZZZZ-ZZZZ") is None

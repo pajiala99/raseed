@@ -277,7 +277,7 @@ async function receipt(id) {
     <div class="bc"><a href="#/receipts">Receipts</a> / <span class="mono">${esc(p.id)}</span></div>
     <div class="pagehead" style="margin-bottom:8px"><div><h1>${esc(p.item.desc)}, ${K.grams(p.w.net_mg)} g</h1>
       <div class="facts"><div><small>Receipt code</small><b class="mono">${esc(r.code)}</b></div><div><small>Counter</small><b>${esc(p.staff)}</b></div>
-        <div><small>Signed</small><b class="mono">${when(p.ts)}</b></div><div><small>Family receives</small><b class="mono">${rs(p.payout_paise)}</b></div>
+        <div><small>Signed</small><b class="mono">${when(p.ts)}</b></div><div><small>${K.settlement(p).label}</small><b class="mono">${rs(K.settlement(p).paise)}</b></div>
         <div><small>Status</small>${stat(r)}</div></div></div></div>
     <div class="stepper">${steps.map((s, i) => `<div class="${disputed && i === 4 ? "stop" : "done"}"><span class="dot"></span>${s}</div>`).join("")}</div>
     <div class="cgrid" style="margin-top:24px"><div>
@@ -290,7 +290,8 @@ async function receipt(id) {
           <dt>Day's rate, 24K<small>${esc(p.rate.src)} · ${when(p.rate.at)}</small></dt><dd>Rs ${(p.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/g</dd>
           <dt>Gold value<small>net × purity × rate</small></dt><dd>${rs(p.value_paise)}</dd>
           <dt>Melting loss ${K.pct(c.bp)}%<small>posted policy ${K.pct(c.policy_bp)}%${c.approved ? ", approved by the owner" : ""}</small></dt><dd>- ${rs(c.amt)}</dd>
-          <dt class="total">Family receives</dt><dd class="total">${rs(p.payout_paise)}</dd></dl></div></div>
+          ${p.buy ? `<dt>Old gold credited</dt><dd>${rs(p.payout_paise)}</dd><dt>New piece<small>${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}%, making ${K.pct(p.buy.making_bp)}%</small></dt><dd>- ${rs(p.buy.total_paise)}</dd>` : ""}
+          <dt class="total">${K.settlement(p).label}</dt><dd class="total">${rs(K.settlement(p).paise)}</dd></dl></div></div>
       <div class="panel side-card"><div class="card-h"><h2>Display photos</h2><span class="aside">kept as evidence</span></div>
         <div class="card-b">${photos.length ? `<div class="photos">${photos.map(([k, v]) => `<figure><img src="${v}" alt="${esc(k)} display"><figcaption>${esc(k)}</figcaption></figure>`).join("")}</div>`
           : `<p class="muted" style="margin:0">No photos: this receipt is part of the seeded week of history. Receipts made on a phone carry their display photos.</p>`}</div></div>
@@ -340,9 +341,9 @@ function policy() {
   const p = D.shop.policy;
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Posted policy</h1><p>What the shop has promised. Every receipt prints the policy next to the cut it applied, and anything above it needs the owner's PIN at the counter.</p></div></div>
     <div class="two"><div class="panel"><div class="card-h"><h2>Cuts</h2></div><div class="card-b">
-      <label class="f" for="ml">Melting loss, %</label><input class="t mono" id="ml" value="${K.pct(p.melting_loss_bp)}" inputmode="decimal">
-      <label class="f" for="oa">Owner approval needed above, %</label><input class="t mono" id="oa" value="${K.pct(p.owner_approval_above_bp)}" inputmode="decimal">
-      <label class="f" for="sm">Alert when a counter's weekly average is above policy by, %</label><input class="t mono" id="sm" value="${K.pct(p.staff_alert_margin_bp)}" inputmode="decimal">
+      <label class="f" for="ml">Melting loss, %</label><input class="t mono" id="ml" type="number" min="0" max="10" step="0.01" value="${K.pct(p.melting_loss_bp)}" inputmode="decimal">
+      <label class="f" for="oa">Owner approval needed above, %</label><input class="t mono" id="oa" type="number" min="0" max="10" step="0.01" value="${K.pct(p.owner_approval_above_bp)}" inputmode="decimal">
+      <label class="f" for="sm">Alert when a counter's weekly average is above policy by, %</label><input class="t mono" id="sm" type="number" min="0" max="5" step="0.01" value="${K.pct(p.staff_alert_margin_bp)}" inputmode="decimal">
       <div class="row" style="margin-top:18px"><button class="btn primary" id="save">Save the policy</button></div></div></div>
     <div><div class="panel side-card"><div class="card-h"><h2>Set by the app</h2></div><div class="card-b"><dl class="kv">
       <dt>Hallmark grade is used when the meter agrees within</dt><dd>${K.pct(p.purity_agree_bp)}%</dd>
@@ -351,7 +352,7 @@ function policy() {
         <button class="btn danger" id="reset">Reset the demo shop</button></div></div></div></div>`;
   $("#save").onclick = async () => {
     const r = await post("/api/policy", { melting_loss_bp: K.toBp($("#ml").value), owner_approval_above_bp: K.toBp($("#oa").value), staff_alert_margin_bp: K.toBp($("#sm").value) });
-    if (r.ok) { toast("Policy saved"); load(); } else toast("Couldn't save: check the numbers");
+    if (r.ok) { toast("Policy saved"); load(); } else toast(`Couldn't save. ${(await r.json().catch(() => ({}))).detail || "Check the numbers."}`);
   };
   $("#reset").onclick = async () => {
     if (!(await ask({ title: "Reset the demo shop?", text: "This replaces the week of simulated receipts and clears the alerts.", ok: "Reset", danger: true }))) return;

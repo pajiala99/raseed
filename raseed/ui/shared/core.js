@@ -98,6 +98,13 @@ export function rupees(paise) {
 export const grams = (mg) => (mg / 1000).toFixed(2);
 export const pct = (bp) => (bp / 100).toFixed(2);
 export const ratePerG = (paise) => (paise / 100).toFixed(2);
+/** What changes hands. Without a new purchase the family receives the payout. With one, the payout is credited
+ *  against the new piece and only the balance moves, one way or the other. */
+export function settlement(p) {
+  if (!p.buy) return { label: "Family receives", paise: p.payout_paise, net: false, pays: false };
+  const bal = p.balance_paise ?? p.buy.total_paise - p.payout_paise;
+  return { label: bal > 0 ? "Family pays" : "Family receives", paise: Math.abs(bal), net: true, pays: bal > 0 };
+}
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-11-30T19:56:00+05:30" -> "30 Nov 2026, 19:56", the time as the record states it (IST), never shifted. */
 export const when = (ts, year = true) => !ts ? "" :
