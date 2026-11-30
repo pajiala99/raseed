@@ -6,5 +6,4 @@ services:
     healthCheckPath: /api/config
     envVars:
       - key: RASEED_PIN
-        generateValue: false
         value: "2468"
