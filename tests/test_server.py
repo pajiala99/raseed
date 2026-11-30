@@ -40,3 +40,28 @@ def test_health_reports_uptime_and_that_stay_awake_is_off_here():
     r = asyncio.run(start_and_ask())
     assert r["ok"] is True and r["up_for_s"] >= 0 and r["up_since"] > 0
     assert r["stay_awake"] == {"on": False, "until": None}
+
+
+def test_demo_shop_keeps_trading_without_breaking_its_chains():
+    from datetime import datetime, timedelta
+
+    from raseed import receipts as R
+    from raseed import seed, store
+
+    seed.seed(reset=True)
+    alarms = lambda: {a["ref"] for a in store.alerts(seed.SHOP) if a["kind"] in ("numbering_gap", "chain_break")}  # noqa: E731
+    before = alarms()
+    later = datetime.now(store.IST).replace(hour=20, minute=0, second=0, microsecond=0) + timedelta(days=3)
+    assert seed.top_up(now=later) >= 4 * 3          # at least four exchanges on each of the three days that passed
+    assert seed.top_up(now=later) == 0              # asking again makes nothing twice
+    assert alarms() == before                       # numbering and chains continue cleanly
+    for d in store.devices(seed.SHOP):
+        rows = store.db().execute("select seq, prev, hash from receipts where kid=? order by seq", (d["kid"],)).fetchall()
+        assert all(b["prev"] == a["hash"] for a, b in zip(rows, rows[1:]))
+    newest = store.receipts(seed.SHOP, limit=1)[0]
+    assert 10 <= R.parse_ts(newest["ts"]).hour <= 19   # in shop hours
+
+    counter2 = next(d for d in store.devices(seed.SHOP) if d["staff"] == "Counter 2")
+    store.revoke(counter2["kid"])
+    assert seed.top_up(now=later + timedelta(days=2)) > 0
+    assert store.receipts(seed.SHOP, limit=1)[0]["staff"] == "Counter 1"   # a revoked phone signs nothing

@@ -87,6 +87,19 @@ async def _stay_awake(url: str, until: date):
     log.info("stay-awake ended on %s; the free instance may sleep again", until)
 
 
+async def _keep_shop_trading():
+    """Before the server stayed up for weeks, every wake reseeded a fresh week of demo history. Now the demo shop's
+    counters keep making simulated exchanges in shop hours instead, so its figures stay current and nothing is wiped."""
+    while True:
+        try:
+            made = await asyncio.to_thread(seed.top_up)
+            if made:
+                log.info("demo shop: %s new simulated exchanges", made)
+        except Exception as e:
+            log.warning("demo shop top-up failed: %s", e)
+        await asyncio.sleep(600)
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     store.db()
@@ -94,11 +107,12 @@ async def lifespan(app: FastAPI):
         seed.seed(reset=False)
     url, until = stay_awake_plan()
     app.state.stay_awake = {"on": bool(url), "until": until.isoformat() if until else None}
-    task = asyncio.create_task(_stay_awake(url, until)) if url else None
-    if task:
+    tasks = [asyncio.create_task(_keep_shop_trading())]
+    if url:
+        tasks.append(asyncio.create_task(_stay_awake(url, until)))
         log.info("stay-awake on: visiting %s every %ss until %s", url, STAY_AWAKE_EVERY_S, until)
     yield
-    if task:
+    for task in tasks:
         task.cancel()
 
 

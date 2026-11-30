@@ -116,6 +116,22 @@ the Android Keystore.
 | Cut above posted policy without owner approval | Flagged on the receipt. |
 | A staff member's 7-day average cut above policy plus 0.50% | Alert to the owner. |
 
+## For shops
+
+Raseed runs on the counter's own phone, beside the scale and purity meter the shop already owns. The shop pays a
+monthly subscription; the family never pays to check a receipt.
+
+- **Rs 999 a month per shop**, a pilot price still to be tested.
+- **Rs 249 crore a year at most**: 2.08 lakh jewellers (Millennium Post) × Rs 999 × 12. An upper bound; the market we
+  can actually serve gets sized in the pilot districts.
+- **First goal: 100 retained shops**, about Rs 12 lakh a year.
+- **A pilot passes if** at least 90% of display photos are usable, an exchange takes under 90 seconds, at least 70% of
+  families can explain the cuts afterwards, and dispute-related revisits fall by 20% per 100 exchanges against a
+  four-week baseline.
+- Lenders are a later, consent-only option, outside the revenue plan.
+
+These figures come from our round-1 plan and stay untested until the pilot.
+
 ## How it fits together
 
 ```mermaid

@@ -131,5 +131,58 @@ def seed(reset: bool = True):
     return {"shop": SHOP, "receipts": len(plan), "devices": {s: d[0] for s, d in devs.items()}}
 
 
+def shop_day(day) -> list[datetime]:
+    """When the demo shop's counters make exchanges on `day`, in shop hours. Fixed for each date, so asking twice never
+    makes the same exchange twice."""
+    rng = random.Random(f"{SHOP}:{day.isoformat()}")
+    return sorted(datetime(day.year, day.month, day.day, rng.randint(10, 19), rng.randint(0, 59), tzinfo=store.IST)
+                  for _ in range(rng.randint(4, 7)))
+
+
+def top_up(now: datetime | None = None, max_days: int = 7) -> int:
+    """Keep the demo shop trading while the server stays up for weeks. Signs the exchanges its counter phones made
+    since the last demo receipt (at most `max_days` back), continuing each phone's numbering and chain, so "today" and
+    the 7-day figures never go stale. Nothing is deleted, so receipts made by visitors stay. A revoked demo phone signs
+    nothing. Returns how many receipts it added."""
+    now = (now or datetime.now(store.IST)).replace(microsecond=0)
+    devs = {}
+    for staff, key in demo_keys().items():
+        d = store.device(R.key_id(R.jwk_of(key)))
+        if d and d["shop"] == SHOP and not d["revoked_at"]:
+            devs[staff] = (d["kid"], key)
+    if not devs:
+        return 0
+    kids = [kid for kid, _ in devs.values()]
+    last = store.db().execute(f"select max(ts) from receipts where kid in ({','.join('?' * len(kids))})",
+                              kids).fetchone()[0]
+    start = max(R.parse_ts(last) if last else now - timedelta(days=max_days), now - timedelta(days=max_days))
+    policy = (store.shop(SHOP) or {}).get("policy", store.DEFAULT_POLICY)["melting_loss_bp"]
+    made, day = 0, start.date()
+    while day <= now.date():
+        for t in shop_day(day):
+            if not start < t <= now:
+                continue
+            rng = random.Random(f"{SHOP}:{t.isoformat()}")
+            staff = "Counter 2" if rng.random() < 0.45 and "Counter 2" in devs else min(devs)
+            kid, key = devs[staff]
+            dev = store.device(kid)
+            desc, hall_bp, hallmark = rng.choice(ITEMS)
+            cut = policy + rng.choice([100, 150, 180, 200, 100]) if staff == "Counter 2" else policy
+            payload = build_payload(
+                kid=kid, shop=SHOP, seq=int(dev["last_seq"] or 0) + 1, prev=dev["last_hash"] or R.ZERO, ts=t.isoformat(),
+                staff=staff, desc=desc, huid=huid(rng), hallmark=hallmark, hallmark_bp=hall_bp,
+                gross_mg=rng.choice([rng.randint(3000, 9000), rng.randint(9000, 25000), rng.randint(25000, 48000)]),
+                stones_mg=rng.choice([0, 0, 0, rng.randint(100, 600)]), meter_bp=hall_bp + rng.randint(-35, 25),
+                rate_paise=1250000 + rng.randint(-9000, 9000), rate_src="IBJA 999 AM",
+                rate_at=t.replace(hour=11, minute=30).isoformat(), cut_bp=cut, policy_bp=policy,
+                approved="owner PIN" if cut > policy and rng.random() < 0.2 else None,
+                conf_by="in_person" if rng.random() < 0.2 else "otp", phone=f"+91******{rng.randint(10, 99)}")
+            synced = min(now, t + timedelta(minutes=rng.randint(1, 30)))
+            if store.ingest(payload, R.sign(payload, key), synced_at=synced.isoformat())["ok"]:
+                made += 1
+        day += timedelta(days=1)
+    return made
+
+
 if __name__ == "__main__":
     print(seed())
