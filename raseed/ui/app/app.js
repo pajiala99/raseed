@@ -31,7 +31,13 @@ async function refresh() {
   try {
     const r = await fetch("/api/config", { cache: "no-store" });
     if (r.ok) { cfg = await r.json(); await K.kv.set("config", cfg); await K.kv.set("rate", cfg.rate); }
-    const k = await fetch("/api/keys"); if (k.ok) { keys = await k.json(); await K.kv.set("keys", keys); }
+    const k = await fetch("/api/keys");
+    if (k.ok) {
+      keys = await k.json(); await K.kv.set("keys", keys);
+      if (dev && !keys.keys.some((x) => x.kid === dev.kid)) {   // the server forgot this phone (demo server restarted)
+        await reEnrol(); toast("The demo server had restarted: this phone re-enrolled and is re-sending its receipts", 3500);
+      }
+    }
   } catch { keys = await K.kv.get("keys"); }
   if (cfg) $("#shopName").textContent = `${cfg.shop.name}, ${cfg.shop.town}`;
   rateLine();
@@ -67,8 +73,8 @@ function setup() {
     <div class="card sec"><label class="f">Who uses this phone</label>
       <div class="chips" id="staff">${staff.map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}">${esc(s)}</button>`).join("")}</div>
       <label class="f">Shop</label><div>${esc(cfg ? `${cfg.shop.name}, ${cfg.shop.town}` : "Demo Jewellers (connect once to enrol)")}</div>
-      <p class="note" style="margin-top:12px">Prototype: on the Android build the key lives in Android Keystore; in this browser
-      build it lives in the browser's own key store (WebCrypto, non-extractable). Every reading in this demo is simulated.</p>
+      <p class="note" style="margin-top:12px">Prototype: this browser build keeps the key in the browser's own key store
+      (WebCrypto, non-extractable); an Android build would keep it in Android Keystore. Every reading in this demo is simulated.</p>
     </div>`;
   chips("#staff");
   bar.innerHTML = `<button class="btn primary big" id="enrol">Make key and enrol</button>`;
@@ -408,29 +414,45 @@ export async function drawReceipt(c, rec) {
 
 // ------------------------------------------------------------------ sync
 let syncing = false;
+// The free demo server forgets everything when it sleeps. If it no longer knows this phone's key, enrol the same key
+// again and re-send every receipt from this phone (the server keeps one copy of each), so nothing signed here is lost.
+async function reEnrol() {
+  const jwk = await K.publicJwk(dev.pair);
+  const r = await fetch("/api/devices", { method: "POST", headers: { "content-type": "application/json" },
+    body: JSON.stringify({ shop: dev.shop, label: dev.label, staff: dev.staff, jwk }) });
+  if (!r.ok) throw new Error(await r.text());
+  for (const rec of (await K.local.all()) || []) { rec.synced = false; await K.local.put(rec); }
+}
 async function syncNow(quiet) {
   if (syncing || !dev) return; syncing = true;
   try {
-    const all = (await K.local.all()) || [], q = all.filter((r) => !r.synced);
-    if (!q.length) { if (!quiet) toast("Nothing to sync"); return; }
-    const r = await fetch("/api/sync", { method: "POST", headers: { "content-type": "application/json" },
-      body: JSON.stringify({ receipts: q.map((x) => ({ payload: x.payload, sig: x.sig, photos: x.photos })) }) });
-    const out = await r.json();
-    for (const res of out.results) {
-      const rec = q.find((x) => x.payload.id === res.id); if (!rec) continue;
-      rec.synced = !!res.ok; rec.flags = res.flags || res.errors || []; await K.local.put(rec);
-    }
-    if (out.keys) await K.kv.set("keys", { keys: out.keys }); if (out.rate) await K.kv.set("rate", out.rate);
-    if (!quiet) toast(`Synced ${out.results.filter((x) => x.ok).length} receipt(s)`);
-    if (step === "home") render();
-    if (step === "receipt" && S?.done) {
-      const res = out.results.find((x) => x.id === S.done.payload.id);
-      if (res) {
-        S.done.synced = !!res.ok; S.done.flags = res.flags || res.errors || [];
-        const pill = view.querySelector("h2 .pill");
-        if (pill) { pill.className = `pill ${S.done.synced ? "ok" : "bad"}`; pill.textContent = S.done.synced ? "synced" : "refused"; }
-        $("#rflags").innerHTML = S.done.flags.map((f) => `<p class="note">${esc(f)}</p>`).join("");
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const all = (await K.local.all()) || [], q = all.filter((r) => !r.synced).sort((a, b) => a.payload.seq - b.payload.seq);
+      if (!q.length) { if (!quiet) toast("Nothing to sync"); return; }
+      const r = await fetch("/api/sync", { method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ receipts: q.map((x) => ({ payload: x.payload, sig: x.sig, photos: x.photos })) }) });
+      const out = await r.json();
+      if (attempt === 0 && out.results.some((x) => (x.errors || []).some((e) => /unknown key/.test(e)))) {
+        await reEnrol(); toast("The server had restarted: this phone re-enrolled and is sending its receipts again", 3500);
+        continue;
       }
+      for (const res of out.results) {
+        const rec = q.find((x) => x.payload.id === res.id); if (!rec) continue;
+        rec.synced = !!res.ok; rec.flags = res.flags || res.errors || []; await K.local.put(rec);
+      }
+      if (out.keys) await K.kv.set("keys", { keys: out.keys }); if (out.rate) await K.kv.set("rate", out.rate);
+      if (!quiet) toast(`Synced ${out.results.filter((x) => x.ok).length} receipt(s)`);
+      if (step === "home") render();
+      if (step === "receipt" && S?.done) {
+        const res = out.results.find((x) => x.id === S.done.payload.id);
+        if (res) {
+          S.done.synced = !!res.ok; S.done.flags = res.flags || res.errors || [];
+          const pill = view.querySelector("h2 .pill");
+          if (pill) { pill.className = `pill ${S.done.synced ? "ok" : "bad"}`; pill.textContent = S.done.synced ? "synced" : "refused"; }
+          $("#rflags").innerHTML = S.done.flags.map((f) => `<p class="note">${esc(f)}</p>`).join("");
+        }
+      }
+      return;
     }
   } catch { if (!quiet) toast("Offline: receipts stay queued on this phone"); }
   finally { syncing = false; queueLine(); rateLine(); }
