@@ -130,7 +130,10 @@ The rules allow simulated integrations if they are disclosed. Here is the list.
 | Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested only on synthetic held-out images, not yet on photos of real scales and meters. |
 
 This prototype is a web app, so the signing key is a non-extractable WebCrypto key held by the browser, not a key in
-the Android Keystore.
+the Android Keystore. The owner's PIN is one shared demo PIN (`2468`), shown on screen so anyone can try the owner's
+view: the counter app checks it on the phone, and the owner's pages read the shop's data without a login (the server
+asks for the PIN only before a change). A shop would need an owner login, and an approval signed on the owner's own
+phone.
 
 ## Checks on every synced receipt
 
