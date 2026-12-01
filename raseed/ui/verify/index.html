@@ -25,8 +25,13 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 .verdict.ok h2{color:var(--ok)} .verdict.bad h2{color:var(--bad)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px} .cmp td,.cmp th{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle}
 .cmp th{font-weight:500;color:var(--ink3);font-size:13px;background:#FBF9F6} .cmp td.m{font-family:var(--mono)}
-.crops img{height:34px;border:1px solid var(--border);border-radius:4px;background:#fff}
+.crops img{height:34px;max-width:100%;border:1px solid var(--border);border-radius:4px;background:#fff}
+/* on a phone the four-column comparison keeps every column on screen: smaller crops, tighter cells */
+@media (max-width:600px){.cmp td,.cmp th{padding:8px 4px}.cmp{font-size:13px}.crops img{height:24px}.cmp th{font-size:12px}}
 #paper{width:100%;background:#fff;border:1px solid var(--border);border-radius:8px;cursor:crosshair;touch-action:manipulation;display:block;margin:4px 0 0}
+.paperwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:8px}
+/* on a phone the printout is drawn twice as large, so each digit is big enough to tap; it opens on the figures */
+@media (max-width:600px){#paper{width:200%;max-width:none}}
 .hear{margin-top:16px;padding-top:14px;border-top:1px solid var(--border)}
 .hear .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .hear .chip{border:1px solid var(--border-strong);background:var(--surface);border-radius:var(--r-ctl);padding:5px 11px;font-size:14px;cursor:pointer}
@@ -60,7 +65,7 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 <section id="t-test" hidden>
   <div class="panel"><div class="card-h"><h2>Jury test</h2><span class="aside">a real signed receipt from the demo shop</span></div><div class="card-b">
     <p style="margin-top:0" class="muted">Tap any digit of the four large figures to add a pen stroke (a 0 becomes 8, a 1 becomes 7), then scan the printout. Tap again for another stroke, or to remove it.</p>
-    <canvas id="paper" width="1400" height="560"></canvas>
+    <div class="paperwrap" id="paperWrap"><canvas id="paper" width="1400" height="560" aria-label="A Raseed printout: tap a digit to add a pen stroke"></canvas></div>
     <div class="row" style="margin-top:12px"><button class="btn" id="undo">Remove pen strokes</button>
       <label class="check"><input type="checkbox" id="tilt" checked> photograph at an angle, with blur</label>
       <button class="btn primary" id="scanPaper" style="margin-left:auto">Scan this printout</button></div>
@@ -147,7 +152,7 @@ async function judge(res) {
   else if (unclear.length) { cls = "info"; title = "Signature valid; some figures were unclear"; lead = "Retake the photo closer and flatter to compare every figure."; }
   v.className = `verdict show ${cls}`;
   v.innerHTML = `<h2>${title}</h2><p>${lead}</p>
-    <table class="cmp"><tr><th>Figure</th><th>On the paper (read by the model)</th><th>Signed</th><th>Result</th></tr>
+    <table class="cmp"><tr><th>Figure</th><th>On the paper <span class="faint">(read by the model)</span></th><th>Signed</th><th>Result</th></tr>
     ${rows.map((r) => `<tr><td>${r.label}</td><td class="m"><span class="crops"><img src="${r.crop}" alt=""></span><br>${esc(r.printed || "?")} <span class="faint small">${Math.round(r.conf * 100)}%</span></td>
       <td class="m">${r.text}</td><td>${r.same ? `<span class="pill ok">same</span>` : r.unsure ? `<span class="pill gold">unclear</span>` : `<span class="pill bad">changed</span>`}</td></tr>`).join("")}</table>
     <p class="small muted" style="margin-top:10px">Receipt ${esc(payload.id)} · ${esc(payload.item.desc)} ${esc(payload.item.hallmark)} · family
@@ -203,7 +208,13 @@ $("#file").onchange = async (e) => {
 // the jury test: a real signed receipt you can draw on
 const EDITS = K.PEN_EDITS;
 let SAMPLE = null, pen = {}, boxes = [];
-async function loadPaper() { if (!SAMPLE) SAMPLE = await (await fetch("/api/sample")).json(); drawPaper(); }
+async function loadPaper() {
+  const first = !SAMPLE;
+  if (!SAMPLE) SAMPLE = await (await fetch("/api/sample")).json();
+  await drawPaper();
+  const w = $("#paperWrap");
+  if (first && w.scrollWidth > w.clientWidth) w.scrollLeft = w.scrollWidth * 0.42;   // the four figures, not the QR
+}
 async function drawPaper() {
   const c = $("#paper"), x = c.getContext("2d"), p = SAMPLE.payload;
   x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
