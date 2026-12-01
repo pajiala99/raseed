@@ -85,8 +85,8 @@ function setup() {
     <div class="sec"><h1 style="font-size:26px">Set up this counter phone</h1>
     <p class="muted">Raseed makes a signing key on this phone. It can sign receipts but can never be copied out. The server
     keeps only the public half, so anyone can check a receipt later.</p></div>
-    <div class="card sec"><label class="f">Who uses this phone</label>
-      <div class="chips" id="staff">${staff.map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}">${esc(s)}</button>`).join("")}</div>
+    <div class="card sec"><label class="f" id="staffLbl">Who uses this phone</label>
+      <div class="chips" id="staff" role="group" aria-labelledby="staffLbl">${staff.map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}">${esc(s)}</button>`).join("")}</div>
       <label class="f">Shop</label><div>${esc(cfg ? `${cfg.shop.name}, ${cfg.shop.town}` : "Demo Jewellers (connect once to enrol)")}</div>
       <p class="note" style="margin-top:12px">Prototype: this browser build keeps the key in the browser's own key store
       (WebCrypto, non-extractable); an Android build would keep it in Android Keystore. Every reading in this demo is simulated.</p>
@@ -108,9 +108,12 @@ function setup() {
     } catch (e) { toast("Enrolment needs a connection once: " + e.message, 4000); }
   };
 }
-function chips(sel, onPick) {
-  document.querySelectorAll(`${sel} .chip`).forEach((b) => b.onclick = () => {
-    document.querySelectorAll(`${sel} .chip`).forEach((x) => x.classList.remove("on")); b.classList.add("on"); onPick && onPick(b);
+function chips(sel, onPick) {   // one choice per group; aria-pressed tells a screen reader which one
+  const all = document.querySelectorAll(`${sel} .chip`);
+  all.forEach((b) => b.setAttribute("aria-pressed", b.classList.contains("on")));
+  all.forEach((b) => b.onclick = () => {
+    all.forEach((x) => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); });
+    b.classList.add("on"); b.setAttribute("aria-pressed", "true"); onPick && onPick(b);
   });
 }
 
@@ -152,17 +155,17 @@ function capture() {
       <span class="pill sim">SIMULATED</span></div></div></div>` : "";
   view.innerHTML = `${stepsBar(1)}
     <div class="card sec"><h2>The piece</h2>
-      <div class="chips" id="items">${ITEMS.map((i) => `<button class="chip ${S.desc === i ? "on" : ""}">${i}</button>`).join("")}</div>
-      <label class="f">Hallmark on the piece</label>
-      <div class="chips" id="hall">${HALLMARKS.map(([v, t]) => `<button class="chip ${S.hallmark === v ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
-      <label class="f">HUID (6 characters, from the hallmark photo)</label>
+      <div class="chips" id="items" role="group" aria-label="The piece">${ITEMS.map((i) => `<button class="chip ${S.desc === i ? "on" : ""}">${i}</button>`).join("")}</div>
+      <label class="f" id="hallLbl">Hallmark on the piece</label>
+      <div class="chips" id="hall" role="group" aria-labelledby="hallLbl">${HALLMARKS.map(([v, t]) => `<button class="chip ${S.hallmark === v ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
+      <label class="f" for="huid">HUID (6 characters, from the hallmark photo)</label>
       <div class="row"><input class="t mono" id="huid" maxlength="6" placeholder="AB12C3" value="${esc(S.huid)}" style="flex:1;text-transform:uppercase">
       <button class="btn" id="hallPhoto">${S.photos.hallmark ? "Retake" : "Photo"}</button></div>
       <div class="tags"><span class="pill gold">HUID typed: labelled manual</span>${S.photos.hallmark ? `<span class="pill ok">hallmark photo kept</span>` : ""}</div>
     </div>
     <div class="card sec"><h2>Scale display <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. The model on this phone reads the digits.</p>`}
-      <label class="f">Stones and non-gold parts (declared, grams)</label><input class="t mono" id="stones" inputmode="decimal" value="${esc(S.stones)}">
+      <label class="f" for="stones">Stones and non-gold parts (declared, grams)</label><input class="t mono" id="stones" inputmode="decimal" value="${esc(S.stones)}">
     </div>
     <div class="card sec"><h2>Purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
       ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen (XRF or karatmeter). No meter? Type the jeweller's touchstone estimate and it is labelled so.</p>`}
@@ -362,11 +365,11 @@ async function itemise() {
       ${p.buy ? `<tr><td>New ${esc(p.buy.desc)}<span class="sub">${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}% + making ${K.pct(p.buy.making_bp)}% (Rs ${K.rupees(p.buy.making_paise)})</span></td><td>Rs ${K.rupees(p.buy.total_paise)}</td></tr>` : ""}
       <tr class="total"><td>${p.buy ? (p.balance_paise > 0 ? "Family pays" : "Family receives") : "Family receives"}</td><td>Rs ${K.rupees(p.buy ? Math.abs(p.balance_paise) : p.payout_paise)}</td></tr>
     </table>
-    <div class="row" style="margin-top:10px"><label class="small muted">Melting loss %</label>
+    <div class="row" style="margin-top:10px"><label class="small muted" for="cut">Melting loss %</label>
       <input class="t mono" id="cut" style="width:90px" value="${K.pct(S.cut_bp)}" inputmode="decimal"><button class="btn small" id="buyBtn">${S.buy ? "Edit new purchase" : "Also buying new jewellery"}</button></div>
     </div>
     <div class="card sec"><h2>Explain it aloud</h2>
-      <div class="chips" id="lang">${V.ORDER.map((l) => `<button class="chip ${S.lang === l ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
+      <div class="chips" id="lang" role="group" aria-label="Language to read aloud in">${V.ORDER.map((l) => `<button class="chip ${S.lang === l ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="speak">Read the breakdown aloud</button>${V.canListen ? `<button class="btn" id="ask">Ask by voice</button>` : ""}<button class="btn ghost" id="stop">Stop</button></div>
       <div class="qa">${V.questions(S.lang).map((q, i) => `<button class="chip" data-q="${i}" lang="${V.LANGS[S.lang].tag}">${esc(q)}</button>`).join("")}</div>
       <div class="caption" id="caption" aria-live="polite" lang="${V.LANGS[S.lang].tag}" hidden></div>
@@ -414,10 +417,10 @@ async function confirm() {
   view.innerHTML = `${stepsBar(3)}
     <div class="card sec"><h2>${K.settlement(p).label} Rs ${K.rupees(K.settlement(p).paise)}</h2>${p.buy ? `<p class="small">Old gold Rs ${K.rupees(p.payout_paise)}, set against the new piece at Rs ${K.rupees(p.buy.total_paise)}.</p>` : ""}
       <p class="muted small">Nothing is signed until the family agrees. They can also disagree and ask for a re-test.</p>
-      <label class="f">Family's mobile number (for the OTP and the receipt code)</label>
+      <label class="f" for="phone">Family's mobile number (for the OTP and the receipt code)</label>
       <div class="row"><span class="mono">+91</span><input class="t mono" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="sendOtp">${S.otp ? "Send OTP again" : "Send OTP by SMS"}</button></div>
-      ${S.otp ? `<label class="f">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6">
+      ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6">
         <p class="small faint">Prototype: the OTP is ${S.otp} (shown here because the demo has no SMS gateway; the SMS opens from this phone's own messages app).</p>` : ""}
     </div>
     <div class="card sec"><h2>No phone with the family?</h2>
