@@ -30,7 +30,13 @@ let cfg = null, dev = null, keys = null, S = null, step = "home";
 
 // ------------------------------------------------------------------ boot
 async function boot() {
-  if ("serviceWorker" in navigator) navigator.serviceWorker.register("/app/sw.js").catch(() => {});
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/app/sw.js").catch(() => {});
+    // After a deploy this page still runs the old code; when the new version takes over, reload into it at once if
+    // no exchange is open, or when the counter next returns home. (No reload on a first visit: nothing to replace.)
+    const hadOne = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("controllerchange", () => { if (hadOne) newVersion = true; reloadIfIdle(); });
+  }
   dev = await K.kv.get("device");
   cfg = await K.kv.get("config");
   await refresh();
@@ -77,7 +83,9 @@ async function queueLine() {
   $("#queueText").textContent = q ? `${q} to sync` : (all.length ? "all synced" : "");
 }
 
-function go(s) { step = s; render(); window.scrollTo(0, 0); }
+let newVersion = false;
+function reloadIfIdle() { if (newVersion && (step === "home" || step === "setup")) { newVersion = false; location.reload(); } }
+function go(s) { step = s; render(); window.scrollTo(0, 0); reloadIfIdle(); }
 function render() { ({ setup, home, capture, itemise, confirm, receipt }[step])(); }
 const stepsBar = (n) => `<div class="steps">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
 
