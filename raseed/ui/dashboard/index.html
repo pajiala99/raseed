@@ -239,11 +239,33 @@ function receipts() {
       <div class="panel trycard"><div><h3>Check one like a customer</h3><p>Scan a printout or type its SMS code, as a family would.</p></div><a class="btn primary" href="/verify/" target="_blank" rel="noopener">Open the checker</a></div></div>
     <div class="filterbar"><div class="seg" role="group" aria-label="Show">${[["all", "All"], ["flagged", "Flagged"], ["held", "Re-test holds"]].map(([k, l]) => `<button data-show="${k}" aria-pressed="${RF.show === k}">${l}</button>`).join("")}</div>
       <select class="sel" id="fstaff" aria-label="Counter"><option value="">Every counter</option>${staffs.map((s) => `<option ${RF.staff === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
-      <input class="inp grow" id="fq" placeholder="Search piece, HUID, receipt code or number" value="${esc(RF.q)}" aria-label="Search receipts"></div>
+      <input class="inp grow" id="fq" placeholder="Search piece, HUID, receipt code or number" value="${esc(RF.q)}" aria-label="Search receipts">
+      <button class="btn" id="csv">${ico("receipt")}Download CSV</button></div>
     <p class="qcount" id="qcount"></p><div class="qtable" id="qt"></div>`;
-  const draw = () => {
-    const q = RF.q.toLowerCase(), rows = all.filter((r) => (RF.show === "all" || (RF.show === "flagged" ? r.flags.length && r.status !== "disputed" : r.status === "disputed"))
+  const shown = () => {
+    const q = RF.q.toLowerCase();
+    return all.filter((r) => (RF.show === "all" || (RF.show === "flagged" ? r.flags.length && r.status !== "disputed" : r.status === "disputed"))
       && (!RF.staff || r.staff === RF.staff) && (!q || `${r.item} ${r.huid} ${r.code} ${r.id}`.toLowerCase().includes(q)));
+  };
+  // the receipts on screen as a spreadsheet, for the shop's own books; amounts in rupees, times as signed (IST)
+  $("#csv").onclick = () => {
+    const cell = (v) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    const head = ["Receipt", "Code", "Signed (IST)", "Counter", "Piece", "Hallmark", "HUID", "Net g", "Purity used %", "Rate 24K Rs/g",
+      "Gold value Rs", "Melting loss %", "Melting loss Rs", "New piece Rs", "Family receives Rs", "Family pays Rs", "Confirmed", "Status", "Flags"];
+    const lines = shown().map((r) => {
+      const p = r.payload, c = p.cuts[0], st = K.settlement(p);
+      return [r.id, r.code, p.ts.slice(0, 16).replace("T", " "), r.staff, p.item.desc, p.item.hallmark, p.item.huid, K.grams(p.w.net_mg),
+        K.pct(p.p.used_bp), K.ratePerG(p.rate.g24_paise), (p.value_paise / 100).toFixed(2), K.pct(c.bp), (c.amt / 100).toFixed(2),
+        p.buy ? (p.buy.total_paise / 100).toFixed(2) : "", st.pays ? "" : (st.paise / 100).toFixed(2), st.pays ? (st.paise / 100).toFixed(2) : "",
+        p.conf.by === "otp" ? "OTP" : "in person", r.status, r.flags.join("; ")].map(cell).join(",");
+    });
+    const blob = new Blob(["\ufeff" + [head.join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = `raseed-receipts-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); URL.revokeObjectURL(a.href);
+    toast(`Downloaded ${lines.length} receipt${lines.length === 1 ? "" : "s"}`);
+  };
+  const draw = () => {
+    const rows = shown();
     $("#qcount").textContent = `Showing ${rows.length} of ${all.length}`;
     $("#qt").innerHTML = `<div class="qrow head rq"><span>Status</span><span>Piece</span><span class="num">Net</span><span class="num">Purity</span><span class="num">Cut</span><span class="num">Paid</span><span>Counter</span><span>Signed</span></div>
       ${rows.map((r) => `<a class="qrow rq" href="#/receipts/${encodeURIComponent(r.id)}"><span class="cell">${stat(r)}</span>
