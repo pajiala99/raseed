@@ -127,7 +127,7 @@ def test_a_receipt_code_is_found_however_the_family_types_it():
     assert store.receipt("ZZZZ-ZZZZ") is None
 
 
-def _post(path: str, body: bytes, declared: int | None = None):
+def _post(path: str, body: bytes, declared: int | None = None, forwarded_for: str | None = None):
     """One POST straight through the ASGI app: returns the status."""
     async def run():
         sent, asked = [], []
@@ -143,6 +143,8 @@ def _post(path: str, body: bytes, declared: int | None = None):
 
         headers = [(b"host", b"test"), (b"content-type", b"application/json"),
                    (b"content-length", str(len(body) if declared is None else declared).encode())]
+        if forwarded_for:
+            headers.append((b"x-forwarded-for", forwarded_for.encode()))
         scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "POST", "scheme": "http",
                  "path": path, "raw_path": path.encode(), "query_string": b"", "headers": headers,
                  "server": ("test", 80), "client": ("127.0.0.1", 1), "root_path": ""}
@@ -154,3 +156,12 @@ def _post(path: str, body: bytes, declared: int | None = None):
 def test_a_huge_request_is_refused_before_it_is_read():
     assert _post("/api/sync", b'{"receipts": []}', declared=30_000_000) == 413
     assert _post("/api/devices", b"{}") == 400   # read and refused for what it says (no key), not for its size
+
+
+def test_one_address_cannot_flood_the_demo_with_writes():
+    limiter = next(m for m in app.user_middleware if m.cls.__name__ == "WriteLimit")
+    assert limiter.kwargs == {} and limiter.cls.__init__.__defaults__ == (60,)
+    statuses = [_post("/api/devices", b"{}", forwarded_for="203.0.113.9, 10.0.0.1") for _ in range(61)]
+    assert statuses[:60] == [400] * 60   # read and refused for what they say (no key)
+    assert statuses[60] == 429            # the 61st write in a minute is turned away
+    assert _post("/api/devices", b"{}", forwarded_for="203.0.113.10") == 400   # another address is unaffected

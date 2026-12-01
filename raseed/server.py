@@ -182,6 +182,36 @@ class BodyLimit:
 app.add_middleware(BodyLimit)
 
 
+class WriteLimit:
+    """At most 60 writes (POST) a minute from one address, so a script can't fill the free instance's disk with
+    enrolments or receipts. A counter phone syncs in one request and an owner clicks a few buttons; neither comes close.
+    Behind Render's proxy the address is the first X-Forwarded-For entry."""
+
+    def __init__(self, app, per_minute: int = 60):
+        self.app, self.per_minute, self.seen = app, per_minute, {}
+
+    def _who(self, scope) -> str:
+        fwd = dict(scope.get("headers") or []).get(b"x-forwarded-for", b"").decode().split(",")[0].strip()
+        return fwd or (scope.get("client") or ("?",))[0]
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http" or scope["method"] != "POST":
+            return await self.app(scope, receive, send)
+        now, who = time.monotonic(), self._who(scope)
+        recent = [t for t in self.seen.get(who, []) if now - t < 60]
+        if len(recent) >= self.per_minute:
+            self.seen[who] = recent
+            return await JSONResponse({"detail": "too many requests: wait a minute"}, status_code=429,
+                                      headers={"Retry-After": "60"})(scope, receive, send)
+        self.seen[who] = recent + [now]
+        if len(self.seen) > 10_000:   # forget quiet addresses so the table stays small
+            self.seen = {k: v for k, v in self.seen.items() if v and now - v[-1] < 60}
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(WriteLimit)
+
+
 # slim Linux images may lack these, and the browser refuses a module or WebAssembly file sent with the wrong type
 for _type, _ext in (("application/wasm", ".wasm"), ("text/javascript", ".mjs"), ("application/manifest+json", ".webmanifest")):
     mimetypes.add_type(_type, _ext)
