@@ -232,7 +232,7 @@ function guideRect(full) {   // the on-screen guide (80% of the width, centred) 
 // works at any time.
 function startLive() {
   if (camKind === "hallmark") return;
-  stopLive(); live = { seen: [], busy: false, timer: 0 };
+  stopLive(); live = { seen: [], busy: false, timer: 0, misses: 0, hint: "" };
   const el = $("#camLive");
   const tick = async () => {
     if (!live) return;
@@ -257,8 +257,14 @@ function startLive() {
           locked = !!best && sameReading(kind, best.text, res.text);
           if (!locked) live.seen = [];
         }
+        if (ok) { live.misses = 0; live.hint = ""; }
+        else if (++live.misses % 3 === 0) {   // too close? a slightly larger frame reads what the guide cuts off
+          const kind = camKind, [wide] = await K.readCrops([K.cropCanvas(full, K.nudgeRects(guideRect(full), full.width, full.height)[7])]);
+          if (!live) return;
+          live.hint = validReading(kind, wide.text) && wide.conf >= 0.75 ? "Move back a little: the digits are cut off" : "";
+        }
         el.textContent = ok ? `${res.text} ${unit} · ${Math.round(res.conf * 100)}% · ${locked ? "locked" : "hold steady"}`
-          : "Looking for the digits...";
+          : live.hint || "Looking for the digits...";
         if (locked) { navigator.vibrate?.(40); const kind = camKind; closeCam(); useReading(kind, crop, res, "live"); return; }
       } catch { /* the model may still be loading; try again on the next tick */ }
       finally { if (live) live.busy = false; }
