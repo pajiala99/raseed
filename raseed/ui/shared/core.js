@@ -244,7 +244,9 @@ export function rectify(img, H, [u0, v0, u1, v1], outW = 360, outH = 54) {
 // ------------------------------------------------------------------ the display reader (onnxruntime-web)
 let session = null;
 export function resetReader() { session = null; }   // the next read loads a model again (shared/bench.js compares two)
-export async function loadReader(url = "/app/model/reader_int8.onnx") {   // 8-bit: 1.6 MB, same accuracy (model/quantize.py)
+// The model's version is in its URL, so no browser can keep using an older model it saved (version 2: 1 Dec 2026).
+export const MODEL_URL = "/app/model/reader_int8.onnx?v=2";
+export async function loadReader(url = MODEL_URL) {   // 8-bit: 1.6 MB, same accuracy (model/quantize.py)
   if (session) return session;
   const ort = globalThis.ort;
   ort.env.wasm.wasmPaths = "/vendor/"; ort.env.wasm.numThreads = 1;

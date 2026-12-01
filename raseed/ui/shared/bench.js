@@ -2,7 +2,7 @@
 // and onnxruntime-web), then in the browser console:
 //
 //   const B = await import("/shared/bench.js");
-//   await B.useModel("/app/model/reader_int8.onnx");      // or another model, to compare
+//   await B.useModel();                                    // the shipped model, or pass another model's URL
 //   await B.browserCheck();                                // 48 displays drawn in the browser
 //   await B.tamperCheck({ variant: "default" });           // 150 printouts, two in three with a pen edit
 //   await B.gallerySearch({ from: 0, count: 12 });         // gallery photos with the display anywhere (48 in all)
@@ -31,7 +31,7 @@ async function jpeg(src, quality) {
   c.getContext("2d").drawImage(bmp, 0, 0);
   return c;
 }
-export async function useModel(url = "/app/model/reader_int8.onnx") { K.resetReader(); await K.loadReader(url); return url; }
+export async function useModel(url = K.MODEL_URL) { K.resetReader(); await K.loadReader(url); return url; }
 
 // ------------------------------------------------------------------ 1. displays drawn in the browser
 const LOOKS = {
@@ -151,6 +151,16 @@ async function galleryPhoto(i, seed) {
   x.fillStyle = "#fff"; x.fillRect(-120, -48, 240, 96); x.fillStyle = "#111"; x.font = "600 40px Inter, sans-serif";
   x.fillText("Rs " + Math.floor(between(r, 500, 90000)).toLocaleString("en-IN"), -100, 14); x.restore();
   return { photo: await jpeg(c, 0.8), text, W, H };
+}
+// every search box's reading for each gallery photo, in the app's box order, so search rules can be compared offline
+export async function galleryReads({ n = 48, seed = 11, from = 0, count = n } = {}) {
+  const out = [];
+  for (let i = from; i < Math.min(n, from + count); i++) {
+    const { photo: ph, text, W, H } = await galleryPhoto(i, seed), rects = K.searchRects(W, H), reads = [];
+    for (let j = 0; j < rects.length; j += 48) reads.push(...(await K.readCrops(rects.slice(j, j + 48).map((r) => K.cropCanvas(ph, r)))).map((r) => [r.text, +r.conf.toFixed(4)]));
+    out.push({ i, text, reads });
+  }
+  return out;
 }
 export async function gallerySearch({ n = 48, seed = 11, from = 0, count = n } = {}) {
   const valid = (t) => /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0;
