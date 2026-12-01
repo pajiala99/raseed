@@ -53,12 +53,18 @@ STYLES = {
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc",
        "8": "abcdefg", "9": "abcdfg"}
 LOCK_RUN, LOCK_CONF, FRAMES = 3, 0.75, 15
-RULES = ("three_reads", "three_reads_then_vote", "three_reads_then_vote9v")
-SHIPPED = "three_reads_then_vote9v"   # app.js startLive with core.js nudgeRects
+RULES = ("three_reads", "three_reads_then_vote", "three_reads_then_vote9v", "three_reads_then_vote9v_dp")
+SHIPPED = "three_reads_then_vote9v_dp"   # app.js startLive: core.js nudgeRects, and liveValid's decimals check
 # Subsets of jitter_rects (index = size*9 + sideways*3 + vertical). Tried on seeds 7 and 99 (3,600 photos): all 27 boxes
 # 3 wrong locks; 3 sizes x 3 heights (vote9v) 4 wrong, same share locked, a third of the work, so the app uses it;
 # 3 sizes x 3 sideways shifts 7 wrong; the 18 boxes off the middle height 3 wrong but 1.6 points fewer locked.
 SUBSETS = {"vote9v": [3, 4, 5, 12, 13, 14, 21, 22, 23]}   # 3 sizes x 3 heights, no sideways shift
+# _dp: reads must also show the instrument's number of decimals, which the app learns from two confirmed receipts. The
+# test display always shows two. Seeds 7 and 99: wrong locks 2 -> 1 and 2 -> 2, right locks 1,750 -> 1,751 and
+# 1,735 -> 1,738; it only ever removes a cut-off last digit (39.51 locked as 39.5). With reader version 1 (seed 7) it
+# took wrong locks from 5 to 3, a dropped and an extra last digit. Dropping the smaller size (6 boxes) gave 2 more right
+# locks on each seed with version 2 and the same wrong ones, but with version 1 it let a phantom leading 1 through
+# (36.12 locked as 136.12): the smaller boxes stay, in case real displays bring that failure back.
 WEIGHT, PURITY = re.compile(r"^\d{1,4}\.\d{1,3}$"), re.compile(r"^\d{2}\.\d{1,2}$")
 
 
@@ -67,6 +73,12 @@ def valid(mode: str, t: str) -> bool:
     if mode == "meter":
         return bool(PURITY.match(t)) and 30 <= float(t) < 100
     return bool(WEIGHT.match(t)) and float(t) > 0
+
+
+def valid_dp(mode: str, t: str, dp: int = 2) -> bool:
+    """valid, and with as many decimals as this instrument showed on the last signed receipts (the test display
+    always shows two)."""
+    return valid(mode, t) and len(t.split(".")[1]) == dp
 
 
 def same(a: str | None, b: str) -> bool:
@@ -285,11 +297,12 @@ def trial(seed: int, i: int, sess, keep: list | None = None) -> dict:
         reads.append(got)
         if keep is not None and f == 0:
             keep.append((crop, text, got))
-        confident = conf >= LOCK_CONF and valid(mode, got)   # app.js startLive: validReading && conf >= 0.75
         jitter = None   # the 27 nudged boxes' reads for this frame, read once whichever vote needs them
         for name, st in rules.items():
             if st["locked"] is not None:
                 continue
+            ok = valid_dp if name.endswith("_dp") else valid
+            confident = conf >= LOCK_CONF and ok(mode, got)   # app.js startLive: validReading && conf >= 0.75
             st["run"] = st["run"] + 1 if confident and got == st["last"] else (1 if confident else 0)
             st["last"] = got if confident else None
             if st["run"] < LOCK_RUN:
@@ -297,9 +310,9 @@ def trial(seed: int, i: int, sess, keep: list | None = None) -> dict:
             if name != "three_reads":   # app.js startLive: the nudged boxes must clearly agree first
                 if jitter is None:
                     jitter = [read(sess, crop_canvas(frame, r)) for r in jitter_rects(guide, frame.shape[1], frame.shape[0])]
-                sub = SUBSETS.get(name.split("_then_")[-1])
+                sub = SUBSETS.get(name.split("_then_")[-1].removesuffix("_dp"))
                 reads_used = [jitter[k] for k in sub] if sub and len(jitter) == 27 else jitter
-                agreed = clear_winner(reads_used, lambda t: valid(mode, t)) or ""
+                agreed = clear_winner(reads_used, lambda t: ok(mode, t)) or ""
                 if not same(agreed, got):
                     st["vetoed"] += 1
                     st["run"], st["last"] = 0, None
@@ -350,7 +363,10 @@ def main():
                      "three_reads_then_vote": "the same, then 27 boxes nudged around the guide (3 sizes, 3 sideways shifts, "
                                               "3 heights) must clearly agree (core.js readBest)",
                      "three_reads_then_vote9v": "the same, then the guide at 3 sizes and 3 heights (9 boxes, core.js "
-                                                "nudgeRects) must clearly agree; the counter app uses this one"},
+                                                "nudgeRects) must clearly agree",
+                     "three_reads_then_vote9v_dp": "the same, and every read must show the instrument's number of "
+                                                   "decimals, which the app learns from two confirmed receipts (the test "
+                                                   "display always shows two); the counter app uses this one"},
            "shipped": SHIPPED, **rules}
     if not args.no_save:
         Path(args.out).write_text(json.dumps(out, indent=2) + "\n")

@@ -207,6 +207,12 @@ let camKind = null, stream = null, live = null;
 // one value however it is written: 37.8 and 37.80 are the same weight
 const sameReading = (kind, a, b) => kind === "w" ? K.toMg(a) === K.toMg(b) : K.toBp(a) === K.toBp(b);
 const validReading = (kind, t) => kind === "w" ? /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0 : /^\d{2}\.\d{1,2}$/.test(t) && +t >= 30 && +t < 100;
+// An instrument always shows the same number of decimals. Once this phone's last two signed receipts agree on it
+// (camera readings only), a live reading with a different count can't lock: that is a guide cutting off the last
+// digit, 39.51 read as 39.5. Photograph and Gallery still take any valid reading, so a new scale is never locked out,
+// and each signed receipt updates the memory.
+const knownDp = (kind) => K.knownDecimals(dev?.dp?.[kind]);
+const liveValid = (kind, t) => validReading(kind, t) && (knownDp(kind) === null || K.decimals(t) === knownDp(kind));
 async function camera(kind) {
   camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
   $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : "Fit the display's digits inside the frame. It reads live and locks when steady.";
@@ -220,6 +226,7 @@ function closeCam() { stopLive(); $("#cam").classList.remove("show"); stream?.ge
 $("#camCancel").onclick = closeCam;
 function frameNow() {   // the current camera (or simulated) frame as a canvas
   const v = $("#video"), sim = $("#simCanvas");
+  if (!sim.hidden) sim.redraw?.();
   const src = !sim.hidden ? sim : v, w = src.videoWidth || src.width, h = src.videoHeight || src.height;
   if (!w || !h) return null;
   const full = document.createElement("canvas"); full.width = w; full.height = h; full.getContext("2d").drawImage(src, 0, 0, w, h);
@@ -236,47 +243,52 @@ function guideRect(full) {   // the on-screen guide (80% of the width, centred) 
 // works at any time.
 function startLive() {
   if (camKind === "hallmark") return;
-  stopLive(); live = { seen: [], busy: false, timer: 0, misses: 0, hint: "" };
-  const el = $("#camLive");
+  stopLive();
+  const kind = camKind, me = live = { seen: [], busy: false, timer: 0, misses: 0, hint: "" }, el = $("#camLive");
+  const gone = () => live !== me;   // this camera was closed (or reopened): stop, even mid-read, and leave the next one alone
   const tick = async () => {
-    if (!live) return;
-    const full = live.busy ? null : frameNow();
+    if (gone()) return;
+    const full = me.busy ? null : frameNow();
     if (full) {
-      live.busy = true;
+      me.busy = true;
       try {
         if (!K.readerReady()) { el.hidden = false; el.textContent = "Getting the reader ready (a one-time download)..."; }
         const crop = K.cropCanvas(full, guideRect(full)), [res] = await K.readCrops([crop]);
-        if (!live) return;
-        const ok = validReading(camKind, res.text) && res.conf >= 0.75, unit = camKind === "w" ? "g" : "%";
-        live.seen = ok ? [...live.seen, res.text].slice(-3) : [];
+        if (gone()) return;
+        const sure = validReading(kind, res.text) && res.conf >= 0.75, ok = sure && liveValid(kind, res.text), unit = kind === "w" ? "g" : "%";
+        me.seen = ok ? [...me.seen, res.text].slice(-3) : [];
         let locked = false;
         el.hidden = false; el.classList.toggle("ok", ok);
-        if (live.seen.length === 3 && live.seen.every((t) => t === res.text)) {
+        if (me.seen.length === 3 && me.seen.every((t) => t === res.text)) {
           // Before a value locks, the guide at three sizes and three heights must clearly agree with it (the gallery's
           // clear-winner rule on 9 boxes). With reader version 2, on two sets of 1,800 simulated photos of the test
           // display on a laptop screen, it takes wrong locks from 9 to 2 and from 8 to 2, as well as 27 boxes did at a
-          // third of the work (model/screen_test.py, results/screen_test.json).
+          // third of the work; knowing the instrument's decimals (liveValid) takes them to 1 and 2 (model/screen_test.py,
+          // results/screen_test.json).
           el.textContent = `${res.text} ${unit} · checking`;
-          const kind = camKind, best = await K.readBest(full, K.nudgeRects(guideRect(full), full.width, full.height), (x) => validReading(kind, x));
-          if (!live) return;
+          const best = await K.readBest(full, K.nudgeRects(guideRect(full), full.width, full.height), (x) => liveValid(kind, x));
+          if (gone()) return;
           locked = !!best && sameReading(kind, best.text, res.text);
-          if (!locked) live.seen = [];
+          if (!locked) me.seen = [];
         }
-        if (ok) { live.misses = 0; live.hint = ""; }
-        else if (++live.misses % 3 === 0) {   // too close? a slightly larger frame reads what the guide cuts off
-          const kind = camKind, [wide] = await K.readCrops([K.cropCanvas(full, K.nudgeRects(guideRect(full), full.width, full.height)[7])]);
-          if (!live) return;
-          live.hint = validReading(kind, wide.text) && wide.conf >= 0.75 ? "Move back a little: the digits are cut off" : "";
+        if (ok) { me.misses = 0; me.hint = ""; }
+        else if (++me.misses % 3 === 0) {   // too close? a slightly larger frame reads what the guide cuts off
+          const [wide] = await K.readCrops([K.cropCanvas(full, K.nudgeRects(guideRect(full), full.width, full.height)[7])]);
+          if (gone()) return;
+          me.hint = liveValid(kind, wide.text) && wide.conf >= 0.75 ? "Move back a little: the digits are cut off" : "";
         }
+        const dp = knownDp(kind), shows = `this ${kind === "w" ? "scale" : "meter"} shows ${dp} decimal${dp === 1 ? "" : "s"}`;
+        const other = !sure || ok ? ""   // read clearly, but not with this instrument's decimals: usually a cut-off digit
+          : K.decimals(res.text) < dp ? `Move back a little: ${shows}` : `${res.text} ${unit}? ${shows[0].toUpperCase() + shows.slice(1)}: centre the digits`;
         el.textContent = ok ? `${res.text} ${unit} · ${Math.round(res.conf * 100)}% · ${locked ? "locked" : "hold steady"}`
-          : live.hint || "Looking for the digits...";
-        if (locked) { navigator.vibrate?.(40); const kind = camKind; closeCam(); useReading(kind, crop, res, "live"); return; }
+          : me.hint || other || "Looking for the digits...";
+        if (locked) { navigator.vibrate?.(40); closeCam(); useReading(kind, crop, res, "live"); return; }
       } catch { /* the model may still be loading; try again on the next tick */ }
-      finally { if (live) live.busy = false; }
+      finally { me.busy = false; }
     }
-    if (live) live.timer = setTimeout(tick, 200);
+    if (!gone()) me.timer = setTimeout(tick, 200);
   };
-  live.timer = setTimeout(tick, 300);
+  me.timer = setTimeout(tick, 300);
 }
 function stopLive() { if (live) clearTimeout(live.timer); live = null; const el = $("#camLive"); if (el) { el.hidden = true; el.textContent = ""; } }
 $("#camShot").onclick = async () => {
@@ -314,20 +326,27 @@ $("#camFile").onchange = (e) => {   // a photo from the gallery has no guide fra
 };
 $("#camSim").onclick = () => {   // a simulated instrument display, drawn here, read by the same model
   const c = $("#simCanvas"); c.hidden = false; $("#video").hidden = true; c.width = 1080; c.height = 1920;
-  const x = c.getContext("2d"); x.fillStyle = "#3a3633"; x.fillRect(0, 0, c.width, c.height);
-  const text = camKind === "w" ? (Math.random() * 45 + 3).toFixed(2) : (91.6 + (Math.random() - 0.6) * 0.8).toFixed(2);
-  const bw = 864, bh = 240, bx = 108, by = 840;
-  x.fillStyle = camKind === "w" ? "#B9C4A8" : "#0d1512"; x.fillRect(bx, by, bw, bh);
-  const g = camKind === "w" ? "#a7b296" : "#16241e", col = camKind === "w" ? "#262a22" : "#6CF0A8";
-  K.drawSeg(x, text, bx + 70, by + 45, 150, { color: col, ghost: g });
-  x.fillStyle = "#fff"; x.font = "34px Inter, sans-serif"; x.fillText(camKind === "w" ? "SIMULATED SCALE  ·  g" : "SIMULATED METER  ·  Au %", bx, by - 24);
+  const kind = camKind, text = kind === "w" ? (Math.random() * 45 + 3).toFixed(2) : (91.6 + (Math.random() - 0.6) * 0.8).toFixed(2);
+  const g = kind === "w" ? "#a7b296" : "#16241e", col = kind === "w" ? "#262a22" : "#6CF0A8", h = 170;
+  const tw = K.drawSeg(document.createElement("canvas").getContext("2d"), text, 0, 0, h).width;
+  // Redrawn for every frame the reader takes, a few pixels off each time, as a hand-held phone sees a real display.
+  // Held perfectly still, a few values stayed just under the lock's 0.75 confidence (212 of 225 locked on five
+  // screen sizes); moving like this, all 225 locked within 3 seconds, none wrong.
+  c.redraw = (shake = 5) => {
+    const x = c.getContext("2d"), bw = 864, bh = 240, bx = 108 + (Math.random() - 0.5) * 2 * shake, by = 840 + (Math.random() - 0.5) * 2 * shake;
+    x.fillStyle = "#3a3633"; x.fillRect(0, 0, c.width, c.height);
+    x.fillStyle = kind === "w" ? "#B9C4A8" : "#0d1512"; x.fillRect(bx, by, bw, bh);
+    K.drawSeg(x, text, bx + (bw - tw) / 2, by + (bh - h) / 2, h, { color: col, ghost: g });   // centred, as on /instrument/
+    x.fillStyle = "#fff"; x.font = "34px Inter, sans-serif"; x.fillText(kind === "w" ? "SIMULATED SCALE  ·  g" : "SIMULATED METER  ·  Au %", bx, by - 24);
+  };
+  c.redraw(0);
   $("#camHint").textContent = "Simulated display: the reader is reading it live";
   startLive();
 };
 function useReading(kind, crop, res, how) {
   if (!validReading(kind, res.text) || res.conf < 0.6) { toast(`Not sure ("${res.text || "nothing"}"). Retake closer, or type it.`, 3500); return render(); }
   const thumb = shrink(crop, 360);
-  S[kind] = { text: kind === "w" && /\.\d{3}$/.test(res.text) ? res.text : (+res.text).toFixed(2), conf: res.conf, src: "ai", crop: thumb, ms: Math.round(res.ms) };
+  S[kind] = { text: kind === "w" && /\.\d{3}$/.test(res.text) ? res.text : (+res.text).toFixed(2), conf: res.conf, src: "ai", crop: thumb, ms: Math.round(res.ms), dp: K.decimals(res.text) };
   S.photos[kind === "w" ? "scale" : "meter"] = thumb;
   toast(how === "live" ? `Locked ${res.text}: three matching reads` : how === "gallery" ? `Read ${res.text}: ${res.votes} of ${res.n} crops agree`
     : `Read ${res.text} in ${Math.round(res.ms)} ms`);
@@ -454,7 +473,10 @@ async function finish() {
   const code = await K.receiptCode(p, sig);
   const rec = { payload: p, sig, code, photos: S.photos, synced: false, flags: [], phone: S.phone };
   await K.local.put(rec);
-  dev.seq = p.seq; dev.prev = await K.digest(p); await K.kv.set("device", dev);
+  dev.seq = p.seq; dev.prev = await K.digest(p);
+  dev.dp = { ...dev.dp };   // the decimals each instrument showed, from camera readings the family has now confirmed
+  for (const k of ["w", "p"]) if (p.status === "confirmed" && S[k]?.src === "ai" && S[k].dp) dev.dp[k] = [...(dev.dp[k] || []), S[k].dp].slice(-5);
+  await K.kv.set("device", dev);
   S = { done: rec };
   toast(p.status === "disputed" ? "Signed as disputed: hold the piece" : "Signed on this phone");
   go("receipt"); syncNow(true);

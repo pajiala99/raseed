@@ -68,7 +68,12 @@ check("the live lock's 9 boxes are the 27 without a sideways shift (as model/scr
 check("rate for people", C.rateText(1240060) === "12,400.60" && C.rateText(99900) === "999.00", C.rateText(1240060));
 check("rate on the printed figure", C.printedFigures(plain).find((f) => f.key === "rate").text === (plain.rate.g24_paise / 100).toFixed(2));
 
-// 7. a signed payload holds whole numbers only, so JavaScript and Python write the same bytes
+// 7. an instrument's decimals, remembered from confirmed camera readings, for the live lock
+check("decimals of a reading", C.decimals("39.51") === 2 && C.decimals("39.5") === 1 && C.decimals("20.405") === 3 && C.decimals("20") === 0);
+check("decimals known once the last two agree", C.knownDecimals([2, 2]) === 2 && C.knownDecimals([1, 2, 2]) === 2 && C.knownDecimals([3, 3]) === 3);
+check("decimals unknown until two agree", [[], [2], [2, 3], [2, 2, 3], undefined].every((h) => C.knownDecimals(h) === null));
+
+// 8. a signed payload holds whole numbers only, so JavaScript and Python write the same bytes
 const numbers = [];
 const walk = (v) => { if (typeof v === "number") numbers.push(v); else if (v && typeof v === "object") Object.values(v).forEach(walk); };
 walk(dear);

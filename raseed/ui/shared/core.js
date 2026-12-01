@@ -98,6 +98,10 @@ export function rupees(paise) {
 export const grams = (mg) => (mg / 1000).toFixed(2);
 export const pct = (bp) => (bp / 100).toFixed(2);
 export const ratePerG = (paise) => (paise / 100).toFixed(2);   // printed figure: digits and a point only, for the reader
+/** How many decimals a display reading shows: "39.51" has 2. */
+export const decimals = (t) => (String(t).split(".")[1] || "").length;
+/** The decimals an instrument shows, once its last two confirmed camera readings agree; null until then. */
+export const knownDecimals = (history) => (history?.length >= 2 && history.at(-1) === history.at(-2) ? history.at(-1) : null);
 /** The rate for people to read, grouped the Indian way: 12,400.60. */
 export const rateText = (paise) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** What changes hands. Without a new purchase the family receives the payout. With one, the payout is credited
@@ -244,17 +248,21 @@ export function rectify(img, H, [u0, v0, u1, v1], outW = 360, outH = 54) {
 }
 
 // ------------------------------------------------------------------ the display reader (onnxruntime-web)
-let session = null;
-export function resetReader() { session = null; }
+let session = null, loading = null, generation = 0;
+export function resetReader() { session = null; loading = null; generation++; }
 export const readerReady = () => !!session;   // the next read loads a model again (shared/bench.js compares two)
 // The model's version is in its URL, so no browser can keep using an older model it saved (version 2: 1 Dec 2026).
 export const MODEL_URL = "/app/model/reader_int8.onnx?v=2";
 export async function loadReader(url = MODEL_URL) {   // 8-bit: 1.6 MB, same accuracy (model/quantize.py)
   if (session) return session;
-  const ort = globalThis.ort;
-  ort.env.wasm.wasmPaths = "/vendor/"; ort.env.wasm.numThreads = 1;
-  session = await ort.InferenceSession.create(url, { executionProviders: ["wasm"] });
-  return session;
+  if (!loading) {   // callers that arrive while the model loads wait for the same load
+    const mine = generation, ort = globalThis.ort;
+    ort.env.wasm.wasmPaths = "/vendor/"; ort.env.wasm.numThreads = 1;
+    loading = ort.InferenceSession.create(url, { executionProviders: ["wasm"] }).then(
+      (s) => { if (mine === generation) session = s; return s; },
+      (e) => { if (mine === generation) loading = null; throw e; });
+  }
+  return loading;
 }
 export function preprocess(srcCanvas) {   // exactly as model/synth.py preprocess()
   const sw = srcCanvas.width, sh = srcCanvas.height, scale = Math.min(IH / sh, IW / sw);
@@ -276,13 +284,19 @@ export function preprocess(srcCanvas) {   // exactly as model/synth.py preproces
   for (let i = 0; i < out.length; i++) out[i] = (out[i] - m) / s;
   return out;
 }
+// One model run at a time. Two runs overlapping on one onnxruntime-web session never finish and freeze the page
+// (seen when a camera was closed mid-read and another opened), so every caller queues here.
+let lastRun = Promise.resolve();
 export async function readCrops(canvases) {   // -> [{text, conf 0..1 (least certain character), ms}]
   const sess = await loadReader(), n = canvases.length, ort = globalThis.ort;
   const data = new Float32Array(n * IH * IW);
   canvases.forEach((c, i) => data.set(preprocess(c), i * IH * IW));
-  const t0 = performance.now();
-  const res = await sess.run({ image: new ort.Tensor("float32", data, [n, 1, IH, IW]) });
-  const ms = performance.now() - t0, L = res.logits, T = L.dims[1], C = L.dims[2], v = L.data, out = [];
+  const run = lastRun.then(async () => {
+    const t0 = performance.now(), r = await sess.run({ image: new ort.Tensor("float32", data, [n, 1, IH, IW]) });
+    return [r, performance.now() - t0];
+  });
+  lastRun = run.catch(() => {});
+  const [res, ms] = await run, L = res.logits, T = L.dims[1], C = L.dims[2], v = L.data, out = [];
   for (let b = 0; b < n; b++) {
     let text = "", prev = 0, conf = 1;
     for (let t = 0; t < T; t++) {

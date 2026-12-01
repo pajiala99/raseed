@@ -34,7 +34,7 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 
 | Page | What to do there |
 |---|---|
-| `/app/` | The counter app. Enrol the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, print the receipt. |
+| `/app/` | The counter app. Enrol the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, then print the receipt or share it to WhatsApp. |
 | `/verify/` | Anyone checks a receipt. In the **Jury test**, tap a printed digit to add a pen stroke, then scan: Valid turns into Altered. |
 | `/dashboard/` | The owner's view: receipts (and a CSV for the shop's books), each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, phone keys. Demo PIN `2468`. |
 | `/instrument/` | A simulated scale or meter screen for a laptop, to photograph with the counter app on a real phone. |
@@ -44,7 +44,8 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 1. **Capture.** The piece, its hallmark grade and HUID, and photos of the hallmark, the scale display and the meter screen.
 2. **AI reads.** The display reader runs on the phone (ONNX Runtime Web, WebAssembly). Pointed at the scale, it reads
    the guide frame about five times a second, shows the reading live and locks it when three reads in a row agree
-   and the frame at three sizes and three heights clearly agrees too, the way a person waits for a scale to settle. A photo from the gallery is searched for the display (176 boxes,
+   and the frame at three sizes and three heights clearly agrees too, the way a person waits for a scale to settle.
+   Once the phone has seen how many decimals an instrument shows, a live reading with a different number can't lock. A photo from the gallery is searched for the display (176 boxes,
    clear winner only). Below 0.6 confidence it asks for a retake. A reading typed by hand is marked "typed by hand" on
    the bill and in the signed record.
 3. **Itemise.** Net weight; the purity used (the hallmark grade only if the meter agrees within 0.50%, otherwise the
@@ -105,12 +106,13 @@ No missed edits and no false alarms in 450 trials. When the photo is too poor, t
 |---|---:|---:|---:|---:|
 | Three identical confident reads | 97.9% | 1,754 | 9 | 0.6 s |
 | Then 27 nudged boxes must clearly agree | 97.4% | 1,752 | 1 | 0.6 s |
-| **Then the guide at 3 sizes and 3 heights (9 boxes) must clearly agree (in use)** | **97.3%** | **1,750** | **2** | 0.6 s |
+| Then the guide at 3 sizes and 3 heights (9 boxes) must clearly agree | 97.3% | 1,750 | 2 | 0.6 s |
+| **And every read shows the instrument's usual number of decimals (in use)** | **97.3%** | **1,751** | **1** | 0.6 s |
 | Version 1 of the reader, the rule then in use (27 boxes) | 95.9% | 1,721 | 5 | 0.6 s |
 
-Wrong locks are a misread digit or a digit lost at the edge of the guide. The check before a value locks is the clear-winner rule the gallery search uses; here it takes them from 9 to 2. Nine boxes catch as much as 27 within one lock in 3,600 photos, at a third of the work, so the app uses nine. The counter still sees each locked value next to its photo, and the family hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.
+Wrong locks are a misread digit or a digit lost at the edge of the guide. The check before a value locks is the clear-winner rule the gallery search uses; here it takes them from 9 to 2. Nine boxes catch as much as 27 within one lock in 3,600 photos, at a third of the work, so the app uses nine. Once a phone has two confirmed receipts with camera readings from an instrument, it knows how many decimals that instrument shows, and a live read with another number can't lock. That stops a last digit cut off by the guide (39.51 read as 39.5): 2 wrong locks to 1 here. The test display always shows two decimals. The counter still sees each locked value next to its photo, and the family hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.
 
-On a second set of 1,800 photos (seed 99), looked at only after the retraining was done, the rule in use locked a wrong value 2 times with version 1 (27 boxes) and 2 with version 2 (9 boxes), and version 2 locked more often (95.2% to 96.5% within 3 s; 1,712 to 1,735 right). Across both sets, under three reads alone, version 1 added a phantom leading 1 from the screen's edge in 11 of its 27 wrong locks; version 2 in 0 of 17.
+On a second set of 1,800 photos (seed 99), looked at only after the retraining was done, the nudged-box check locked a wrong value 2 times with version 1 (27 boxes) and 2 with version 2 (9 boxes), and version 2 locked more often (95.2% to 96.5% within 3 s; 1,712 to 1,735 right). Across both sets, under three reads alone, version 1 added a phantom leading 1 from the screen's edge in 11 of its 27 wrong locks; version 2 in 0 of 17. With the decimals check as well, that set had 2 wrong locks and 1,738 right (96.7% locked).
 
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
 - Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`. The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.

@@ -121,9 +121,11 @@ def section() -> list[str]:
         sc = json.loads(st.read_text())
         shipped = sc.get("shipped", "three_reads_then_vote")
         a3, av = sc["three_reads"]["overall"], sc[shipped]["overall"]
+        a9 = sc.get("three_reads_then_vote9v", {}).get("overall", av)
         labels = {"three_reads": "Three identical confident reads",
                   "three_reads_then_vote": "Then 27 nudged boxes must clearly agree",
-                  "three_reads_then_vote9v": "Then the guide at 3 sizes and 3 heights (9 boxes) must clearly agree"}
+                  "three_reads_then_vote9v": "Then the guide at 3 sizes and 3 heights (9 boxes) must clearly agree",
+                  "three_reads_then_vote9v_dp": "And every read shows the instrument's usual number of decimals"}
 
         def row(name, o, bold=False):
             b = "**" if bold else ""
@@ -143,8 +145,13 @@ def section() -> list[str]:
                     f"{sc['previous']['three_reads_then_vote']['median_frames_to_lock'] * 0.2:.1f} s |"] if sc.get("previous") else []), "",
                  f"Wrong locks are a misread digit or a digit lost at the edge of the guide. The check before a value locks "
                  f"is the clear-winner rule the gallery search uses; here it takes them from {a3['locked_wrong']} to "
-                 f"{av['locked_wrong']}. Nine boxes catch as much as 27 within one lock in 3,600 photos, at a third of the "
-                 "work, so the app uses nine. The counter still sees each locked value next to its photo, and the family "
+                 f"{a9['locked_wrong']}. Nine boxes catch as much as 27 within one lock in 3,600 photos, at a third of the "
+                 "work, so the app uses nine."
+                 + (f" Once a phone has two confirmed receipts with camera readings from an instrument, it knows how many "
+                    f"decimals that instrument shows, and a live read with another number can't lock. That stops a last "
+                    f"digit cut off by the guide (39.51 read as 39.5): {a9['locked_wrong']} wrong locks to "
+                    f"{av['locked_wrong']} here. The test display always shows two decimals." if shipped.endswith("_dp") else "")
+                 + " The counter still sees each locked value next to its photo, and the family "
                  "hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the "
                  "receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.", ""]
         fc, pv = sc.get("fresh_seed_check"), sc.get("previous")
@@ -154,12 +161,15 @@ def section() -> list[str]:
             v1_locks = pv["three_reads_wrong_locks"] + fc["version_1_three_reads_wrong_locks"]
             v2_locks = sc["three_reads"]["wrong_locks"] + fc["version_2_three_reads_wrong_locks"]
             text[-1:-1] = ["", f"On a second set of {fc['trials']:,} photos (seed {fc['seed']}), looked at only after the "
-                           f"retraining was done, the rule in use locked a wrong value {fc['version_1_wrong']} times with "
+                           f"retraining was done, the nudged-box check locked a wrong value {fc['version_1_wrong']} times with "
                            f"version 1 (27 boxes) and {fc['version_2_wrong']} with version 2 (9 boxes), and version 2 locked more often "
                            f"({pc(fc['version_1_locked'])} to {pc(fc['version_2_locked'])} within 3 s; {fc['version_1_right']:,} "
                            f"to {fc['version_2_right']:,} right). Across both sets, under three reads alone, version 1 added a "
                            f"phantom leading 1 from the screen's edge in {phantom(v1_locks)} of its {len(v1_locks)} wrong locks; "
-                           f"version 2 in {phantom(v2_locks)} of {len(v2_locks)}."]
+                           f"version 2 in {phantom(v2_locks)} of {len(v2_locks)}."
+                           + (f" With the decimals check as well, that set had {fc['decimals_check']['version_2_wrong']} "
+                              f"wrong locks and {fc['decimals_check']['version_2_right']:,} right "
+                              f"({pc(fc['decimals_check']['version_2_locked'])} locked)." if fc.get("decimals_check") else "")]
     rp = m.get("real_photos")
     if rp:
         text.append(f"- Real photos of shop displays ({rp['n']}, `model/bench.py`): {pc(rp['exact'])} read exactly at the "

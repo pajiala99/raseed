@@ -326,8 +326,14 @@ async function receipt(id) {
         ${checks.map(([n, [lab, cls], d]) => `<li><span class="cn">${n}</span><span class="status ${cls}">${lab}</span><span class="cd">${d}</span></li>`).join("")}</ul></div>
       <div class="panel side-card"><div class="card-h"><h2>Next step</h2></div><div class="card-b">
         <p class="muted" style="margin:0 0 12px;font-size:14px">${disputed ? "The family asked for a re-test. Keep the piece unmelted and take it, with this receipt, to a BIS-recognised Assaying & Hallmarking Centre." : r.flags.length ? "Look at what was flagged with the counter staff. The family's copy already shows every figure." : "Nothing to do. The family can check this receipt any time with the code or the QR."}</p>
-        <a class="btn primary" style="width:100%" href="${esc(verifyUrl)}" target="_blank" rel="noopener">Check it like a customer</a></div></div>
+        <a class="btn primary" style="width:100%" href="${esc(verifyUrl)}" target="_blank" rel="noopener">Check it like a customer</a>
+        <button class="btn" style="width:100%;margin-top:8px" id="copyLink">Copy the family's link</button></div></div>
     </div></div>`;
+  $("#copyLink").onclick = async () => {   // to send again a receipt a family has lost: the link opens the check
+    const link = `${location.origin}/verify/#c=${r.code}`;
+    try { await navigator.clipboard.writeText(link); toast("Link copied: send it to the family by SMS or WhatsApp"); }
+    catch { toast(link); }
+  };
 }
 
 // ---------------------------------------------------------------- alerts, HUIDs, phones, policy
@@ -403,7 +409,7 @@ async function results() {
       ${t.runs.map((r, i) => `<div class="qrow tq"><span>${["Jury-test default", "Moderate: angle, scale, blur, JPEG", "Harsh: steep, small, heavy blur"][i] || esc(r.variant)}</span><span class="num">${r.caught} of ${r.edited}</span><span class="num">${r.unclear}</span><span class="num">${r.missed}</span><span class="num">${r.clean_valid} of ${r.clean}</span><span class="num">${r.clean_false_alarm}</span><span class="num">${r.qr_not_found} of ${r.trials}</span></div>`).join("")}</div>` : ""}
     ${sc ? `<div class="panel side-card"><div class="card-h"><h2>Pointing a phone at a laptop screen</h2><span class="aside">${sc.three_reads.overall.trials.toLocaleString("en-IN")} simulated photos of the test display</span></div>
       <div class="qrow head sq" style="border-radius:0"><span>Live lock rule</span><span class="num">Locked in 3 s</span><span class="num">Right</span><span class="num">Wrong</span><span class="num">Median time</span></div>
-      ${[...Object.keys(sc.rules || {}).filter((k) => sc[k]).map((k) => [({ three_reads: "Three identical confident reads", three_reads_then_vote: "Then 27 nudged boxes must agree", three_reads_then_vote9v: "Then 3 sizes x 3 heights (9 boxes) must agree" }[k] || k) + (k === (sc.shipped || "three_reads_then_vote") ? " (in use)" : ""), sc[k].overall]), ...(sc.previous ? [[`Reader version ${sc.previous.version}, the rule then in use`, sc.previous.three_reads_then_vote]] : [])].map(([label, o]) => `<div class="qrow sq"><span>${label}</span><span class="num">${pc(o.locked_within_3s)}</span><span class="num">${o.locked_right.toLocaleString("en-IN")}</span><span class="num">${o.locked_wrong}</span><span class="num">${(o.median_frames_to_lock * 0.2).toFixed(1)} s</span></div>`).join("")}
+      ${[...Object.keys(sc.rules || {}).filter((k) => sc[k]).map((k) => [({ three_reads: "Three identical confident reads", three_reads_then_vote: "Then 27 nudged boxes must agree", three_reads_then_vote9v: "Then 3 sizes x 3 heights (9 boxes) must agree", three_reads_then_vote9v_dp: "And the instrument's usual decimals" }[k] || k) + (k === (sc.shipped || "three_reads_then_vote") ? " (in use)" : ""), sc[k].overall]), ...(sc.previous ? [[`Reader version ${sc.previous.version}, the rule then in use`, sc.previous.three_reads_then_vote]] : [])].map(([label, o]) => `<div class="qrow sq"><span>${label}</span><span class="num">${pc(o.locked_within_3s)}</span><span class="num">${o.locked_right.toLocaleString("en-IN")}</span><span class="num">${o.locked_wrong}</span><span class="num">${(o.median_frames_to_lock * 0.2).toFixed(1)} s</span></div>`).join("")}
       <div class="card-b"><p class="muted" style="margin:0;font-size:14px">The screen's pixel grid and the moire it makes, tilt, defocus, exposure, reflections, glare, noise and JPEG, read live the way the counter app reads. When nothing locks, the counter captures a still or types the reading. Simulated, not real photos.</p></div></div>` : ""}
     <div class="note">Every number on this page is in the repository's <span class="mono">results/</span> folder. ${esc(m.note || "")}</div>`;
   try {

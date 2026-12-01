@@ -2,14 +2,15 @@
   "what": "Simulated phone-camera photos of the /instrument/ test display on a laptop screen (RGB subpixels, moire, tilt, defocus, exposure, white balance, reflections, glare, noise, JPEG), read by the shipped int8 model the way the counter app reads live. Not real photos.",
   "date": "2026-12-01",
   "seed": 7,
-  "model": "reader_int8.onnx, version 2",
+  "model": "reader_int8.onnx",
   "frames_per_trial": 15,
   "rules": {
     "three_reads": "lock after 3 identical valid reads in a row, each at confidence >= 0.75",
     "three_reads_then_vote": "the same, then 27 boxes nudged around the guide (3 sizes, 3 sideways shifts, 3 heights) must clearly agree (core.js readBest)",
-    "three_reads_then_vote9v": "the same, then the guide at 3 sizes and 3 heights (9 boxes, core.js nudgeRects) must clearly agree; the counter app uses this one"
+    "three_reads_then_vote9v": "the same, then the guide at 3 sizes and 3 heights (9 boxes, core.js nudgeRects) must clearly agree",
+    "three_reads_then_vote9v_dp": "the same, and every read must show the instrument's number of decimals, which the app learns from two confirmed receipts (the test display always shows two); the counter app uses this one"
   },
-  "shipped": "three_reads_then_vote9v",
+  "shipped": "three_reads_then_vote9v_dp",
   "three_reads": {
     "overall": {
       "trials": 1800,
@@ -220,6 +221,58 @@
       }
     ]
   },
+  "three_reads_then_vote9v_dp": {
+    "overall": {
+      "trials": 1800,
+      "first_frame_exact": 0.9761,
+      "all_frames_exact": 0.939,
+      "locked_within_3s": 0.9733,
+      "locked_right": 1751,
+      "locked_wrong": 1,
+      "median_frames_to_lock": 3,
+      "locks_vetoed": 27
+    },
+    "by_display": {
+      "scale": {
+        "trials": 600,
+        "first_frame_exact": 0.9767,
+        "all_frames_exact": 0.9362,
+        "locked_within_3s": 0.975,
+        "locked_right": 584,
+        "locked_wrong": 1,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 6
+      },
+      "led": {
+        "trials": 600,
+        "first_frame_exact": 0.9817,
+        "all_frames_exact": 0.9627,
+        "locked_within_3s": 0.98,
+        "locked_right": 588,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 4
+      },
+      "meter": {
+        "trials": 600,
+        "first_frame_exact": 0.97,
+        "all_frames_exact": 0.9197,
+        "locked_within_3s": 0.965,
+        "locked_right": 579,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 17
+      }
+    },
+    "wrong_locks": [
+      {
+        "mode": "scale",
+        "truth": "16.16",
+        "locked": "16.76",
+        "dpr": 1
+      }
+    ]
+  },
   "previous": {
     "version": 1,
     "three_reads": {
@@ -335,7 +388,80 @@
         "locked": "39.12",
         "dpr": 1
       }
-    ]
+    ],
+    "three_reads_then_vote9v": {
+      "trials": 1800,
+      "first_frame_exact": 0.9617,
+      "all_frames_exact": 0.8978,
+      "locked_within_3s": 0.9572,
+      "locked_right": 1718,
+      "locked_wrong": 5,
+      "median_frames_to_lock": 3,
+      "locks_vetoed": 45
+    },
+    "three_reads_then_vote9v_wrong_locks": [
+      {
+        "mode": "scale",
+        "truth": "19.93",
+        "locked": "119.93",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "16.16",
+        "locked": "16.76",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "39.51",
+        "locked": "39.5",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "13.47",
+        "locked": "13.473",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "35.12",
+        "locked": "39.12",
+        "dpr": 1
+      }
+    ],
+    "three_reads_then_vote9v_dp": {
+      "trials": 1800,
+      "first_frame_exact": 0.9617,
+      "all_frames_exact": 0.8953,
+      "locked_within_3s": 0.9567,
+      "locked_right": 1719,
+      "locked_wrong": 3,
+      "median_frames_to_lock": 3,
+      "locks_vetoed": 33
+    },
+    "three_reads_then_vote9v_dp_wrong_locks": [
+      {
+        "mode": "scale",
+        "truth": "19.93",
+        "locked": "119.93",
+        "dpr": 2
+      },
+      {
+        "mode": "scale",
+        "truth": "16.16",
+        "locked": "16.76",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "35.12",
+        "locked": "39.12",
+        "dpr": 1
+      }
+    ],
+    "rerun": "three_reads_then_vote9v and _dp measured for version 1 on 1 Dec 2026 with the same seed and photos; the rules measured before came out the same."
   },
   "fresh_seed_check": {
     "seed": 99,
@@ -502,6 +628,26 @@
         "locked": "1.52",
         "dpr": 2
       }
-    ]
+    ],
+    "decimals_check": {
+      "rule": "three_reads_then_vote9v_dp",
+      "version_2_locked": 0.9667,
+      "version_2_right": 1738,
+      "version_2_wrong": 2,
+      "wrong_locks": [
+        {
+          "mode": "scale",
+          "truth": "7.16",
+          "locked": "7.76",
+          "dpr": 1
+        },
+        {
+          "mode": "led",
+          "truth": "7.52",
+          "locked": "1.52",
+          "dpr": 2
+        }
+      ]
+    }
   }
 }

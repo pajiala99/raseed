@@ -91,7 +91,7 @@ document.getElementById("show").onclick = () => {
   const el = document.getElementById("val"), v = el.value.trim();
   const ok = mode === "meter" ? /^\d{2}(\.\d{1,2})?$/.test(v) && +v >= 30 && +v < 100 : /^\d{1,4}(\.\d{1,3})?$/.test(v) && +v > 0;
   if (!ok) { el.setCustomValidity(mode === "meter" ? "A purity like 91.60" : "A weight like 20.40"); el.reportValidity(); return; }
-  set(mode === "meter" ? (+v).toFixed(2) : v.includes(".") ? v : (+v).toFixed(2));
+  set(mode === "meter" || !/\.\d{3}$/.test(v) ? (+v).toFixed(2) : v);   // like a real display: 20.4 shows as 20.40
 };
 document.getElementById("val").oninput = (e) => e.target.setCustomValidity("");
 document.getElementById("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());

@@ -170,28 +170,29 @@ $("#liveBtn").onclick = async () => {
   catch { $("#scanStatus").textContent = "No camera available here: take or choose a photo instead."; return; }
   $("#liveBox").hidden = false; $("#lv").srcObject = stream; $("#verdict").className = "verdict";
   $("#liveHint").textContent = "Point at the receipt: the QR and the four large figures.";
-  lv = { stream, prev: "", timer: 0, busy: false, cache: new Map() };
+  const me = lv = { stream, prev: "", timer: 0, busy: false, cache: new Map() };
+  const gone = () => lv !== me;   // stopped (or stopped and started again): this loop ends, even mid-read
   const tick = async () => {
-    if (!lv) return;
+    if (gone()) return;
     const v = $("#lv");
-    if (!lv.busy && v.videoWidth) {
-      lv.busy = true;
+    if (!me.busy && v.videoWidth) {
+      me.busy = true;
       try {
         const sc = Math.min(1, 1280 / v.videoWidth), c = document.createElement("canvas");
         c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
         c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-        const res = await readPrintout(c, lv.cache, { scales: [1] });   // a live frame: the next frame is the retry
-        if (!lv) return;
-        if (res.error) { $("#liveHint").textContent = res.error.startsWith("No Raseed QR") ? "Looking for the receipt's QR code..." : res.error; lv.prev = ""; }
+        const res = await readPrintout(c, me.cache, { scales: [1] });   // a live frame: the next frame is the retry
+        if (gone()) return;
+        if (res.error) { $("#liveHint").textContent = res.error.startsWith("No Raseed QR") ? "Looking for the receipt's QR code..." : res.error; me.prev = ""; }
         else {
           const key = res.signed.id + "|" + res.reads.map((r) => r.text).join(",");
-          if (key === lv.prev) { stopLiveScan(); await judge(res); return; }
-          lv.prev = key; $("#liveHint").textContent = "Found the receipt. Hold still...";
+          if (key === me.prev) { stopLiveScan(); await judge(res); return; }
+          me.prev = key; $("#liveHint").textContent = "Found the receipt. Hold still...";
         }
       } catch { /* a dropped frame; keep going */ }
-      finally { if (lv) lv.busy = false; }
+      finally { me.busy = false; }
     }
-    if (lv) lv.timer = setTimeout(tick, 250);
+    if (!gone()) me.timer = setTimeout(tick, 250);
   };
   tick();
 };

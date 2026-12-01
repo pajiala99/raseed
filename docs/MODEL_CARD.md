@@ -68,10 +68,15 @@ Both are quantised to 8-bit with static per-channel QDQ, calibrated on 400 synth
 |---|---|---|
 | 3,600 held-out synthetic displays, six styles, fixed seeds | 99.6% exact | 99.4% |
 | 600 displays framed in their instrument, often with moire | 99.5% | 93.8% |
-| Phone at the test display on a laptop, 1,800 simulated photos (seed 7): rule in use | 97.3% locked within 3 s, 1,750 right, 2 wrong | 95.9%, 1,721 right, 5 wrong |
-| The same on a second set, looked at only after retraining (seed 99) | 96.5%, 1,735 right, 2 wrong | 95.2%, 1,712 right, 2 wrong |
+| Phone at the test display on a laptop, 1,800 simulated photos (seed 7): rule in use | 97.3% locked within 3 s, 1,751 right, 1 wrong | 95.9%, 1,721 right, 5 wrong |
+| The same on a second set, looked at only after retraining (seed 99) | 96.7%, 1,738 right, 2 wrong | 95.2%, 1,712 right, 2 wrong |
 | Finding the display in a gallery photo, two sets of 48 | 48 and 41 read, 0 and 6 declined, 0 and 1 wrong | 35 and 38, 12 and 8, 1 and 2 |
 | Checker, 450 simulated photos of printouts | 199 of 200 pen edits caught at normal and moderate angles (one asked for a retake); all 72 caught in harsh photos where the QR was found; no false alarms | no misses and no false alarms (measured before the checker retried unreadable QR codes) |
+
+Version 1's column is the rule it shipped with (27 boxes). The rule in use now also needs every live read to show
+the instrument's usual number of decimals, which a phone learns from two confirmed receipts. On the same photos that
+moved version 2 from 1,750 right and 2 wrong to 1,751 and 1 (seed 7), and from 1,735 and 2 to 1,738 and 2 (seed 99).
+With version 1 it took wrong locks from 5 to 3.
 
 The phone-at-a-laptop test (`model/screen_test.py`) draws the `/instrument/` page and puts it on a simulated laptop
 panel with RGB subpixels, so the camera's sampling makes moire. It then photographs it with:
@@ -91,16 +96,18 @@ These come from the wrong locks above:
   top bar.
 - **A 9 read as a 5** on the green meter display, when the upper-right segment fades. Under the plain rule this was
   the most common error; the check before locking catches nearly all of them.
-- **A last digit dropped** when the guide frame cuts it, for example 39.51 read as 39.5.
+- **A last digit dropped** when the guide frame cuts it, for example 39.51 read as 39.5. A live lock now refuses a
+  reading with a different number of decimals from the instrument's usual one.
 - **Version 1 only: a phantom leading 1** when the frame caught the screen's edge. This was 11 of version 1's 27 wrong
   locks under the plain rule (three identical reads, no check); version 2 had none in 17. This is why version 2 was
   trained.
 
 ## What stops a misread becoming a receipt
 
-- **A live value locks only when two checks pass.** Three reads in a row must agree, each valid and at confidence 0.75
-  or more. Then the guide, read at three sizes and three heights, must clearly agree: at least three boxes, and twice
-  the runner-up's score.
+- **A live value locks only when two checks pass.** Three reads in a row must agree, each valid, at confidence 0.75
+  or more and, once the phone has two confirmed receipts from that instrument, with its usual number of decimals.
+  Then the guide, read at three sizes and three heights, must clearly agree: at least three boxes, and twice the
+  runner-up's score.
 - **A gallery photo needs a clear winner** across up to 176 boxes, or the app asks for a retake.
 - **When the frame cuts the digits** but a slightly larger box reads them, the counter is told to move back.
 - **People check every value.** The counter sees each locked value next to its photo. The family hears every figure
