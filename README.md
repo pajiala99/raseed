@@ -131,6 +131,8 @@ the Android Keystore.
 
 | Check | What happens |
 |---|---|
+| Not something a counter phone could make | Refused, with the reasons: an id that doesn't match its key and number, a weight, purity, rate or amount that isn't a whole number in range, text over 200 characters, or a receipt over 8 KB. The demo is public, so anyone can enrol a key; these limits keep handmade receipts out. |
+| A display photo that isn't a plain JPEG, PNG or WebP | Dropped; the receipt itself is kept. |
 | Unknown key | Refused: the phone isn't enrolled. |
 | Key revoked before the receipt's time | Refused. Receipts signed before the revocation stay valid. |
 | Signature doesn't match | Refused: the receipt was changed, or another key signed it. |
