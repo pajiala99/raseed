@@ -129,6 +129,15 @@ Wrong locks are a misread digit or a digit lost at the edge of the guide. The ch
 
 On a second set of 1,800 photos (seed 99), looked at only after the retraining was done, the nudged-box check locked a wrong value 2 times with version 1 (27 boxes) and 2 with version 2 (9 boxes), and version 2 locked more often (95.2% to 96.5% within 3 s; 1,712 to 1,735 right). Across both sets, under three reads alone, version 1 added a phantom leading 1 from the screen's edge in 11 of its 27 wrong locks; version 2 in 0 of 17. With the decimals check as well, that set had 2 wrong locks and 1,738 right (96.7% locked).
 
+**Pressing Capture.** One press reads one photo. On the same simulated photos (3,600 a set: two moments of each try, a quick press and one after a second and a half; seeds 7 and 99, `model/capture_test.py`):
+
+| Capture rule, seeds 7 / 99 | Right | Wrong | Asked for a retake |
+|---|---:|---:|---:|
+| Take a confident first read as it is (until 1 Dec 2026) | 3,549 / 3,550 | 46 / 42 | 5 / 8 |
+| **Take it only if the 9 boxes of the live lock agree, else the 27 boxes decide (in use)** | 3,556 / 3,554 | 2 / 7 | 42 / 39 |
+
+A retake costs the counter a second photo; a wrong reading could reach the bill, so the app now asks. Details are in `results/capture_test.json`.
+
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
 - Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`. The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.
 

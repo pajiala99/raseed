@@ -309,9 +309,15 @@ $("#camShot").onclick = async () => {
   toast("Reading on this phone...");
   try {
     let [res] = await K.readCrops([crop]), used = crop;
-    if (!validReading(kind, res.text) || res.conf < 0.6) {   // nudge the frame a little before asking for a retake
+    // A confident read is taken only if the guide at 3 sizes and 3 heights agrees, as before a live lock; otherwise
+    // the 27 nudged boxes decide, or the app asks for a retake rather than guess. On 7,200 simulated photos of the test
+    // display on a laptop screen, wrong readings went from 88 to 9 and retakes from 13 to 81 (model/capture_test.py).
+    const sure = validReading(kind, res.text) && res.conf >= 0.6;
+    const nine = sure ? await K.readBest(full, K.nudgeRects(rect, full.width, full.height), (x) => validReading(kind, x)) : null;
+    if (!(nine && sameReading(kind, nine.text, res.text))) {
       const best = await K.readBest(full, K.jitterRects(rect, full.width, full.height), (x) => validReading(kind, x));
       if (best) { res = best; used = K.cropCanvas(full, best.rect, 480); }
+      else res = { ...res, conf: 0 };   // no clear agreement anywhere
     }
     useReading(kind, used, res, "capture");
   } catch (e) { toast("Reader failed: " + e.message); }

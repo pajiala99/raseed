@@ -1,0 +1,250 @@
+{
+  "what": "One press of Capture on simulated phone photos of the /instrument/ test display on a laptop screen (screen_test.py's photos, frames 0 and 7 of each trial). Not real photos.",
+  "date": "2026-12-01",
+  "seeds": [
+    7,
+    99
+  ],
+  "model": "reader_int8.onnx",
+  "shipped": "confirm9",
+  "rules": {
+    "plain": "a valid reading at confidence 0.6 or more is taken; otherwise a clear winner of the 27 nudged boxes, or a retake (app.js camShot until 1 Dec 2026)",
+    "confirm9": "the same, but a confident first read is taken only if the 9 boxes of the live lock agree; otherwise the 27 boxes decide"
+  },
+  "by_seed": {
+    "7": {
+      "plain": {
+        "photos": 3600,
+        "right": 3549,
+        "wrong": 46,
+        "retake": 5,
+        "wrong_cases": [
+          {
+            "mode": "scale",
+            "truth": "30.08",
+            "read": "30.00",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "30.08",
+            "read": "30.00",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "17.18",
+            "read": "17.16",
+            "frame": 7
+          },
+          {
+            "mode": "led",
+            "truth": "25.68",
+            "read": "65.68",
+            "frame": 0
+          },
+          {
+            "mode": "led",
+            "truth": "25.68",
+            "read": "5.68",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "16.16",
+            "read": "16.76",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "16.16",
+            "read": "16.76",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "8.51",
+            "read": "6.51",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "8.51",
+            "read": "6.51",
+            "frame": 7
+          },
+          {
+            "mode": "meter",
+            "truth": "77.75",
+            "read": "71.75",
+            "frame": 0
+          },
+          {
+            "mode": "meter",
+            "truth": "91.56",
+            "read": "51.56",
+            "frame": 0
+          },
+          {
+            "mode": "meter",
+            "truth": "91.56",
+            "read": "51.56",
+            "frame": 7
+          }
+        ]
+      },
+      "confirm9": {
+        "photos": 3600,
+        "right": 3556,
+        "wrong": 2,
+        "retake": 42,
+        "wrong_cases": [
+          {
+            "mode": "scale",
+            "truth": "16.16",
+            "read": "16.76",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "39.51",
+            "read": "39.5",
+            "frame": 0
+          }
+        ]
+      }
+    },
+    "99": {
+      "plain": {
+        "photos": 3600,
+        "right": 3550,
+        "wrong": 42,
+        "retake": 8,
+        "wrong_cases": [
+          {
+            "mode": "scale",
+            "truth": "18.03",
+            "read": "8.03",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "18.03",
+            "read": "9.03",
+            "frame": 7
+          },
+          {
+            "mode": "led",
+            "truth": "42.57",
+            "read": "72.57",
+            "frame": 7
+          },
+          {
+            "mode": "led",
+            "truth": "10.80",
+            "read": "10.87",
+            "frame": 0
+          },
+          {
+            "mode": "led",
+            "truth": "10.80",
+            "read": "10.87",
+            "frame": 7
+          },
+          {
+            "mode": "meter",
+            "truth": "87.24",
+            "read": "97.24",
+            "frame": 7
+          },
+          {
+            "mode": "led",
+            "truth": "20.66",
+            "read": "0.66",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "27.85",
+            "read": "61.85",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "3.15",
+            "read": "3.16",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "26.97",
+            "read": "26.91",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "2.11",
+            "read": "6.11",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "7.16",
+            "read": "7.76",
+            "frame": 0
+          }
+        ]
+      },
+      "confirm9": {
+        "photos": 3600,
+        "right": 3554,
+        "wrong": 7,
+        "retake": 39,
+        "wrong_cases": [
+          {
+            "mode": "scale",
+            "truth": "18.03",
+            "read": "8.03",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "18.03",
+            "read": "9.03",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "3.15",
+            "read": "3.16",
+            "frame": 7
+          },
+          {
+            "mode": "scale",
+            "truth": "7.16",
+            "read": "7.76",
+            "frame": 0
+          },
+          {
+            "mode": "scale",
+            "truth": "7.16",
+            "read": "7.76",
+            "frame": 7
+          },
+          {
+            "mode": "led",
+            "truth": "7.52",
+            "read": "1.52",
+            "frame": 0
+          },
+          {
+            "mode": "led",
+            "truth": "7.52",
+            "read": "1.52",
+            "frame": 7
+          }
+        ]
+      }
+    }
+  }
+}

@@ -199,6 +199,24 @@ def section() -> list[str]:
                            + (f" With the decimals check as well, that set had {fc['decimals_check']['version_2_wrong']} "
                               f"wrong locks and {fc['decimals_check']['version_2_right']:,} right "
                               f"({pc(fc['decimals_check']['version_2_locked'])} locked)." if fc.get("decimals_check") else "")]
+    ct = ROOT / "results/capture_test.json"
+    if ct.exists():
+        c = json.loads(ct.read_text())
+        seeds = [str(x) for x in c["seeds"]]
+        names = {"plain": "Take a confident first read as it is (until 1 Dec 2026)",
+                 "confirm9": "Take it only if the 9 boxes of the live lock agree, else the 27 boxes decide"}
+
+        def cell(rule, key):
+            return " / ".join(f"{c['by_seed'][sd][rule][key]:,}" for sd in seeds)
+        crow = [f"| {'**' if r == c['shipped'] else ''}{names.get(r, r)}{' (in use)**' if r == c['shipped'] else ''} | "
+                f"{cell(r, 'right')} | {cell(r, 'wrong')} | {cell(r, 'retake')} |" for r in c["rules"]]
+        n = c["by_seed"][seeds[0]][c["shipped"]]["photos"]
+        text += [f"**Pressing Capture.** One press reads one photo. On the same simulated photos ({n:,} a set: two moments "
+                 f"of each try, a quick press and one after a second and a half; seeds {' and '.join(seeds)}, "
+                 "`model/capture_test.py`):", "",
+                 f"| Capture rule, seeds {' / '.join(seeds)} | Right | Wrong | Asked for a retake |", "|---|---:|---:|---:|", *crow, "",
+                 "A retake costs the counter a second photo; a wrong reading could reach the bill, so the app now asks. "
+                 "Details are in `results/capture_test.json`.", ""]
     rp = m.get("real_photos")
     if rp:
         text.append(f"- Real photos of shop displays ({rp['n']}, `model/bench.py`): {pc(rp['exact'])} read exactly at the "

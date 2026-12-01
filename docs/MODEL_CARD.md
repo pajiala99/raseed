@@ -129,6 +129,9 @@ These come from the wrong locks above:
   or more and, once the phone has two confirmed receipts from that instrument, with its usual number of decimals.
   Then the guide, read at three sizes and three heights, must clearly agree: at least three boxes, and twice the
   runner-up's score.
+- **A photographed reading (Capture) needs the same 9 boxes to agree** before a confident read is taken; otherwise the
+  27 nudged boxes decide, or the app asks for a retake. On 7,200 simulated photos of the test display on a laptop
+  screen this took wrong readings from 88 to 9, for 68 more retakes (`model/capture_test.py`).
 - **A gallery photo needs a clear winner** across up to 176 boxes, or the app asks for a retake.
 - **When the frame cuts the digits** but a slightly larger box reads them, the counter is told to move back.
 - **People check every value.** The counter sees each locked value next to its photo. The family hears every figure
