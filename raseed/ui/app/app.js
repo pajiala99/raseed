@@ -35,6 +35,7 @@ async function boot() {
   cfg = await K.kv.get("config");
   await refresh();
   window.addEventListener("online", () => { netState(); syncNow(true); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(true); });
   window.addEventListener("offline", netState);
   netState();
   // start the reader's one-time download (runtime and model, about 4 MB compressed) now, even before enrolment
@@ -556,14 +557,24 @@ async function reEnrol() {
   if (!r.ok) throw new Error(await r.text());
   for (const rec of (await K.local.all()) || []) { rec.synced = false; await K.local.put(rec); }
 }
+// A sync that fails (no signal, a busy or restarting server) tries again by itself while the app is open: after 20 s,
+// then 40 s, 80 s ... up to 5 minutes. A connection that comes back without dropping out fires no "online" event.
+let retryTimer = 0, retryDelay = 20e3;
+function retrySoon() { clearTimeout(retryTimer); retryTimer = setTimeout(() => syncNow(true), retryDelay); retryDelay = Math.min(retryDelay * 2, 300e3); }
 async function syncNow(quiet) {
   if (syncing || !dev) return; syncing = true;
+  let failed = false;
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
       const all = (await K.local.all()) || [], q = all.filter((r) => !r.synced).sort((a, b) => a.payload.seq - b.payload.seq);
       if (!q.length) { if (!quiet) toast("Nothing to sync"); return; }
       const r = await fetch("/api/sync", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ receipts: q.map((x) => ({ payload: x.payload, sig: x.sig, photos: x.photos })) }) });
+      if (!r.ok) {   // 429 when the demo server is busy, 5xx while it restarts: keep everything queued and retry
+        failed = true;
+        if (!quiet) toast(r.status === 429 ? "The server is busy: receipts stay queued and go again in a minute" : "The server didn't answer properly: receipts stay queued and go again soon", 3500);
+        return;
+      }
       const out = await r.json();
       if (attempt === 0 && out.results.some((x) => (x.errors || []).some((e) => /unknown key/.test(e)))) {
         await reEnrol(); toast("The server had restarted: this phone re-enrolled and is sending its receipts again", 3500);
@@ -587,8 +598,11 @@ async function syncNow(quiet) {
       }
       return;
     }
-  } catch { if (!quiet) toast("Offline: receipts stay queued on this phone"); }
-  finally { syncing = false; queueLine(); rateLine(); }
+  } catch { failed = true; if (!quiet) toast("Offline: receipts stay queued on this phone and go when it can"); }
+  finally {
+    syncing = false; queueLine(); rateLine();
+    if (failed) retrySoon(); else { clearTimeout(retryTimer); retryDelay = 20e3; }
+  }
 }
 
 boot();
