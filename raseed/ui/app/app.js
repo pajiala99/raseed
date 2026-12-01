@@ -360,7 +360,10 @@ $("#camSim").onclick = () => {   // a simulated instrument display, drawn here, 
   startLive();
 };
 function useReading(kind, crop, res, how) {
-  if (!validReading(kind, res.text) || res.conf < 0.6) { toast(`Not sure ("${res.text || "nothing"}"). Retake closer, or type it.`, 3500); return render(); }
+  if (!validReading(kind, res.text) || res.conf < 0.6) {   // often a digit cut at the frame's edge, or too small to read
+    toast(`Not sure ("${res.text || "nothing"}"). ${how === "gallery" ? "Try a sharp photo with the display large in it" : "Fit every digit inside the frame and retake"}, or type it.`, 4000);
+    return render();
+  }
   const thumb = shrink(crop, 360);
   S[kind] = { text: kind === "w" && /\.\d{3}$/.test(res.text) ? res.text : (+res.text).toFixed(2), conf: res.conf, src: "ai", crop: thumb, ms: Math.round(res.ms), dp: K.decimals(res.text) };
   S.photos[kind === "w" ? "scale" : "meter"] = thumb;
