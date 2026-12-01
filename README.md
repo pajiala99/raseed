@@ -112,7 +112,7 @@ Wrong locks are a misread digit or a digit lost at the edge of the guide. The ch
 On a second set of 1,800 photos (seed 99), looked at only after the retraining was done, the rule in use locked a wrong value 2 times with version 1 (27 boxes) and 2 with version 2 (9 boxes), and version 2 locked more often (95.2% to 96.5% within 3 s; 1,712 to 1,735 right). Across both sets, under three reads alone, version 1 added a phantom leading 1 from the screen's edge in 11 of its 27 wrong locks; version 2 in 0 of 17.
 
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
-- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`.
+- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`. The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.
 
 ## What is real and what is simulated
 
@@ -195,6 +195,7 @@ checks the receipt on the server side, and the other way round.
 | `raseed/server.py`, `store.py`, `receipts.py`, `rates.py`, `seed.py` | API, ledger and checks, signatures (Python side), IBJA rate, demo shop |
 | `model/synth.py`, `train.py`, `quantize.py`, `bench.py`, `screen_test.py`, `report.py` | Synthetic displays, training, the 8-bit version, the real-photo test, the phone-at-a-laptop test, and the script that writes the Measured section |
 | `raseed/ui/shared/bench.js` | The browser measurements: reading displays, catching pen edits on printouts, gallery search |
+| `docs/MODEL_CARD.md` | The display reader in one page: what it reads, training, results, where it goes wrong, and the safeguards |
 | `results/` | Every number in the Measured section |
 | `tests/` | Ledger checks, phone/server parity, the read-aloud in every language |
 

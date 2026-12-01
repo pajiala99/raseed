@@ -171,7 +171,8 @@ def section() -> list[str]:
     else:
         text.append("- Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.")
     text.append("- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, "
-                "`screen_test.json`" + (", `real_photos.json`." if rp else "."))
+                "`screen_test.json`" + (", `real_photos.json`." if rp else ".")
+                + " The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.")
     return text
 
 
