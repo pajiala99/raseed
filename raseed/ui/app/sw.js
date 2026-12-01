@@ -1,5 +1,5 @@
 // Raseed service worker: the app, its model and libraries work with no data connection once loaded.
-const CACHE = "raseed-v22";
+const CACHE = "raseed-v23";
 const SHELL = ["/app/", "/app/app.js", "/app/voice.js", "/app/manifest.webmanifest", "/app/icon.svg", "/app/icon-192.png", "/shared/core.js",
   "/shared/raseed.css", "/vendor/ort.wasm.min.js", "/vendor/ort-wasm-simd-threaded.wasm", "/vendor/ort-wasm-simd-threaded.mjs",
   "/vendor/qrcode.js", "/app/model/reader_int8.onnx"];

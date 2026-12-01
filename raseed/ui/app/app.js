@@ -44,15 +44,16 @@ async function boot() {
   syncNow(true);
 }
 async function refresh() {
+  // Both at once, and at most 6 s each: on a connection that is up but barely working the app goes on with what this
+  // phone already has (it works offline) instead of waiting on a blank screen.
+  const get = (url, opts = {}) => fetch(url, { ...opts, signal: AbortSignal.timeout?.(6000) });
+  const [r, k] = await Promise.allSettled([get("/api/config", { cache: "no-store" }), get("/api/keys")]);
+  try { if (r.value?.ok) { cfg = await r.value.json(); await K.kv.set("config", cfg); await K.kv.set("rate", cfg.rate); } } catch { /* keep the saved config */ }
   try {
-    const r = await fetch("/api/config", { cache: "no-store" });
-    if (r.ok) { cfg = await r.json(); await K.kv.set("config", cfg); await K.kv.set("rate", cfg.rate); }
-    const k = await fetch("/api/keys");
-    if (k.ok) {
-      keys = await k.json(); await K.kv.set("keys", keys);
-      if (dev && !keys.keys.some((x) => x.kid === dev.kid)) {   // the server forgot this phone (demo server restarted)
-        await reEnrol(); toast("The demo server had restarted: this phone re-enrolled and is re-sending its receipts", 3500);
-      }
+    if (!k.value?.ok) throw new Error("keys");
+    keys = await k.value.json(); await K.kv.set("keys", keys);
+    if (dev && !keys.keys.some((x) => x.kid === dev.kid)) {   // the server forgot this phone (demo server restarted)
+      await reEnrol(); toast("The demo server had restarted: this phone re-enrolled and is re-sending its receipts", 3500);
     }
   } catch { keys = await K.kv.get("keys"); }
   if (cfg) $("#shopName").textContent = `${cfg.shop.name}, ${cfg.shop.town}`;
