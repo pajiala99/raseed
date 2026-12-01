@@ -103,6 +103,7 @@ async def _keep_shop_trading():
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     store.db()
+    rates.warm()
     if not store.shops():
         seed.seed(reset=False)
     url, until = stay_awake_plan()

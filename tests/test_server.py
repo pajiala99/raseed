@@ -222,3 +222,35 @@ def test_many_phones_at_once_never_break_the_database():
         t.join()
     assert errors == []
 
+
+def test_the_rate_never_waits_on_ibja_and_a_failed_refresh_keeps_the_last_real_rate(monkeypatch):
+    from raseed import rates
+
+    clock, calls, ibja_up = [1_000_000.0], [], [False]
+    live = {"g24_paise": 1240060, "src": "IBJA 999 AM (ibjarates.com)", "at": "2026-12-01T12:00:00+05:30", "live": True}
+
+    def fetch():
+        calls.append(clock[0])
+        if not ibja_up[0]:
+            raise OSError("ibjarates.com unreachable")
+        return dict(live)
+
+    monkeypatch.setattr(rates, "_cache", {"t": 0.0, "rate": None, "failed_t": 0.0})
+    monkeypatch.setattr(rates, "fetch_ibja", fetch)
+    monkeypatch.setattr(rates, "_clock", lambda: clock[0])
+    monkeypatch.setattr(rates, "_spawn", lambda fn: fn())   # the background refresh, run inline here
+
+    assert rates.current() == rates.SAMPLE and len(calls) == 1          # never reached IBJA: the labelled sample
+    assert rates.current() == rates.SAMPLE and len(calls) == 1          # and no hammering it within 2 minutes
+    clock[0] += 121
+    ibja_up[0] = True
+    assert rates.current() == live and len(calls) == 2                  # IBJA back: the real rate replaces the sample
+    clock[0] += 600
+    assert rates.current() == live and len(calls) == 2                  # fresh for 30 minutes: no fetch at all
+    clock[0] += 1800
+    ibja_up[0] = False
+    assert rates.current() == live and len(calls) == 3                  # a failed refresh keeps the last real rate
+    assert rates.current() == live and len(calls) == 3                  # and waits 2 minutes before trying again
+    clock[0] += 121
+    assert rates.current() == live and len(calls) == 4
+
