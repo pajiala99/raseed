@@ -37,9 +37,10 @@ async function boot() {
   window.addEventListener("online", () => { netState(); syncNow(true); });
   window.addEventListener("offline", netState);
   netState();
+  // start the reader's one-time download (runtime and model, about 4 MB compressed) now, even before enrolment
+  K.loadReader().catch(() => toast("The reader model could not load; readings can be typed"));
   if (!dev) return go("setup");
   go("home");
-  K.loadReader().catch(() => toast("The reader model could not load; readings can be typed"));
   syncNow(true);
 }
 async function refresh() {
@@ -243,6 +244,7 @@ function startLive() {
     if (full) {
       live.busy = true;
       try {
+        if (!K.readerReady()) { el.hidden = false; el.textContent = "Getting the reader ready (a one-time download)..."; }
         const crop = K.cropCanvas(full, guideRect(full)), [res] = await K.readCrops([crop]);
         if (!live) return;
         const ok = validReading(camKind, res.text) && res.conf >= 0.75, unit = camKind === "w" ? "g" : "%";
