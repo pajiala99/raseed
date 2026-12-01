@@ -28,8 +28,8 @@
     },
     "receipt_pen_edit": {
       "n": 600,
-      "exact": 0.9783,
-      "char_acc": 0.994
+      "exact": 0.9917,
+      "char_acc": 0.9968
     },
     "meter_screen_font": {
       "n": 600,
@@ -37,7 +37,7 @@
       "char_acc": 1.0
     }
   },
-  "synthetic_validation_overall_exact": 0.9956,
+  "synthetic_validation_overall_exact": 0.9978,
   "screen_photo_validation": {
     "n": 600,
     "exact": 0.9967,
@@ -76,8 +76,8 @@
       },
       "receipt_pen_edit": {
         "n": 600,
-        "exact": 0.98,
-        "char_acc": 0.9944
+        "exact": 0.9933,
+        "char_acc": 0.9972
       },
       "meter_screen_font": {
         "n": 600,
@@ -85,8 +85,8 @@
         "char_acc": 1.0
       }
     },
-    "synthetic_validation_overall_exact": 0.9958,
-    "fp32_overall_exact_same_sets_onnxruntime": 0.9956,
+    "synthetic_validation_overall_exact": 0.998,
+    "fp32_overall_exact_same_sets_onnxruntime": 0.9978,
     "screen_photo_validation": {
       "n": 600,
       "exact": 0.995,
@@ -111,9 +111,10 @@
     "version": 1,
     "replaced": "1 Dec 2026",
     "why": "the phone-at-a-laptop test (model/screen_test.py) found the screen's edge read as a leading 1",
-    "synthetic_validation_overall_exact": 0.9939,
-    "synthetic_validation_overall_exact_int8": 0.9941,
-    "screen_photo_exact_int8": 0.9383
+    "synthetic_validation_overall_exact": 0.9958,
+    "synthetic_validation_overall_exact_int8": 0.9961,
+    "screen_photo_exact_int8": 0.9383,
+    "remeasured": "1 Dec 2026, on the corrected pen-edit labels, with the same version 1 files"
   },
   "browser_check": {
     "what": "48 displays drawn in the browser (scale LCD, meter LCD, LED, printout; 12 values each) by raseed/ui/shared/bench.js browserCheck, read with onnxruntime-web 1.20.1 (WebAssembly, one thread), including preprocessing",
@@ -128,5 +129,6 @@
       "mean_ms": 19.0
     },
     "machine": "same MacBook, Chrome 158"
-  }
+  },
+  "remeasured": "1 Dec 2026, with onnxruntime, after correcting the pen-edit validation labels (8 of 600 named a digit the pen strokes didn't make); the model files are unchanged"
 }

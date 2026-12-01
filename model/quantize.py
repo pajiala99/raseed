@@ -2,6 +2,7 @@
 
     python model/quantize.py              # after model/train.py has written raseed/ui/app/model/reader.onnx
     python model/quantize.py --candidate  # the same for model/out/candidate (train.py --candidate)
+    python model/quantize.py --evaluate [--dir D]   # re-measure the existing files only: no new 8-bit model
 
 Writes raseed/ui/app/model/reader_int8.onnx and adds, to results/model_metrics.json, the int8 accuracy per display
 style next to the fp32 numbers and the single-thread CPU latency of both. The phone uses whichever file the metrics
@@ -79,11 +80,34 @@ def latency(sess, runs=300):
     return {"median_ms": round(statistics.median(ms), 2), "p90_ms": round(ms[int(0.9 * len(ms))], 2)}
 
 
+def evaluate_only():
+    """Re-measure the fp32 and 8-bit files already shipped (or in --dir) on today's validation sets, without
+    quantising again. Used on 1 Dec 2026 after 8 of the 600 pen-edit images were found labelled with a digit their
+    strokes didn't make (synth.pen_targets)."""
+    sets, scr = train.val_sets(), train.screen_val_set()
+    fp_sess, q_sess = session(FP32), session(INT8)
+    fp_res, fp_all = accuracy(fp_sess, sets)
+    q_res, q_all = accuracy(q_sess, sets)
+    m = json.loads(METRICS.read_text())
+    m["synthetic_validation"], m["synthetic_validation_overall_exact"] = fp_res, fp_all
+    m["screen_photo_validation"] = accuracy(fp_sess, scr)[0]["screen_photo"]
+    m["int8"].update({"synthetic_validation": q_res, "synthetic_validation_overall_exact": q_all,
+                      "fp32_overall_exact_same_sets_onnxruntime": fp_all,
+                      "screen_photo_validation": accuracy(q_sess, scr)[0]["screen_photo"]})
+    m["remeasured"] = ("1 Dec 2026, with onnxruntime, after correcting the pen-edit validation labels (8 of 600 named a "
+                       "digit the pen strokes didn't make); the model files are unchanged")
+    METRICS.write_text(json.dumps(m, indent=2))
+    print(json.dumps({"fp32": fp_all, "int8": q_all, "pen_edit_int8": q_res["receipt_pen_edit"],
+                      "screen_int8": m["int8"]["screen_photo_validation"]}, indent=1))
+
+
 def main():
     global FP32, INT8, METRICS
     if "--candidate" in sys.argv or "--dir" in sys.argv:
         d = Path(sys.argv[sys.argv.index("--dir") + 1]) if "--dir" in sys.argv else CANDIDATE
         FP32, INT8, METRICS = d / "reader.onnx", d / "reader_int8.onnx", d / "model_metrics.json"
+    if "--evaluate" in sys.argv:
+        return evaluate_only()
     pre = INT8.with_name("reader_pre.onnx")
     quant_pre_process(str(FP32), str(pre))
     quantize_static(str(pre), str(INT8), Calib(), quant_format=QuantFormat.QDQ, per_channel=True,

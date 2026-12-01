@@ -1,0 +1,549 @@
+{
+  "what": "How often a wrong reading gets past the app's confidence gates (0.6 to accept a photographed reading, 0.75 to lock a live one and for the checker's printed figures). Confidence alone; the app's format checks and the live lock's nudged boxes stop more. Synthetic images, not real photos.",
+  "date": "2026-12-01",
+  "model": "reader_int8.onnx",
+  "gates": [
+    0.6,
+    0.75
+  ],
+  "held_out": {
+    "all": {
+      "n": 4200,
+      "exact": 0.9976,
+      "wrong": 10,
+      "gate_0.6": {
+        "accepted": 0.975,
+        "wrong_accepted": 5,
+        "right_accepted": 0.9738,
+        "wrong_stopped": 0.5
+      },
+      "gate_0.75": {
+        "accepted": 0.9088,
+        "wrong_accepted": 2,
+        "right_accepted": 0.9083,
+        "wrong_stopped": 0.8
+      },
+      "wrong_accepted_examples": [
+        {
+          "truth": "74.90",
+          "read": "74.901",
+          "conf": 0.996
+        },
+        {
+          "truth": "1.71",
+          "read": "171",
+          "conf": 0.952
+        }
+      ]
+    },
+    "sets": {
+      "scale_lcd": {
+        "n": 600,
+        "exact": 0.9983,
+        "wrong": 1,
+        "gate_0.6": {
+          "accepted": 0.9733,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9733,
+          "wrong_stopped": 1.0
+        },
+        "gate_0.75": {
+          "accepted": 0.9117,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9117,
+          "wrong_stopped": 1.0
+        },
+        "wrong_accepted_examples": []
+      },
+      "meter_lcd": {
+        "n": 600,
+        "exact": 1.0,
+        "wrong": 0,
+        "gate_0.6": {
+          "accepted": 0.9783,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9783,
+          "wrong_stopped": null
+        },
+        "gate_0.75": {
+          "accepted": 0.915,
+          "wrong_accepted": 0,
+          "right_accepted": 0.915,
+          "wrong_stopped": null
+        },
+        "wrong_accepted_examples": []
+      },
+      "led": {
+        "n": 600,
+        "exact": 0.9967,
+        "wrong": 2,
+        "gate_0.6": {
+          "accepted": 0.9767,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9767,
+          "wrong_stopped": 1.0
+        },
+        "gate_0.75": {
+          "accepted": 0.9133,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9133,
+          "wrong_stopped": 1.0
+        },
+        "wrong_accepted_examples": []
+      },
+      "receipt_print": {
+        "n": 600,
+        "exact": 1.0,
+        "wrong": 0,
+        "gate_0.6": {
+          "accepted": 0.9817,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9817,
+          "wrong_stopped": null
+        },
+        "gate_0.75": {
+          "accepted": 0.9183,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9183,
+          "wrong_stopped": null
+        },
+        "wrong_accepted_examples": []
+      },
+      "receipt_pen_edit": {
+        "n": 600,
+        "exact": 0.9933,
+        "wrong": 4,
+        "gate_0.6": {
+          "accepted": 0.97,
+          "wrong_accepted": 3,
+          "right_accepted": 0.965,
+          "wrong_stopped": 0.25
+        },
+        "gate_0.75": {
+          "accepted": 0.8983,
+          "wrong_accepted": 0,
+          "right_accepted": 0.8983,
+          "wrong_stopped": 1.0
+        },
+        "wrong_accepted_examples": []
+      },
+      "meter_screen_font": {
+        "n": 600,
+        "exact": 1.0,
+        "wrong": 0,
+        "gate_0.6": {
+          "accepted": 0.9683,
+          "wrong_accepted": 0,
+          "right_accepted": 0.9683,
+          "wrong_stopped": null
+        },
+        "gate_0.75": {
+          "accepted": 0.875,
+          "wrong_accepted": 0,
+          "right_accepted": 0.875,
+          "wrong_stopped": null
+        },
+        "wrong_accepted_examples": []
+      },
+      "screen_photo": {
+        "n": 600,
+        "exact": 0.995,
+        "wrong": 3,
+        "gate_0.6": {
+          "accepted": 0.9767,
+          "wrong_accepted": 2,
+          "right_accepted": 0.9733,
+          "wrong_stopped": 0.3333
+        },
+        "gate_0.75": {
+          "accepted": 0.93,
+          "wrong_accepted": 2,
+          "right_accepted": 0.9267,
+          "wrong_stopped": 0.3333
+        },
+        "wrong_accepted_examples": [
+          {
+            "truth": "74.90",
+            "read": "74.901",
+            "conf": 0.996
+          },
+          {
+            "truth": "1.71",
+            "read": "171",
+            "conf": 0.952
+          }
+        ]
+      }
+    },
+    "app_instrument_displays": {
+      "n": 2777,
+      "wrong": 5,
+      "wrong_passing_capture": 1,
+      "wrong_passing_live": 0,
+      "examples_passing_live": []
+    }
+  },
+  "stress": {
+    "heavy_blur": {
+      "what": "Heavy blur",
+      "n": 600,
+      "exact": 0.9933,
+      "wrong": 4,
+      "gate_0.6": {
+        "accepted": 0.9717,
+        "wrong_accepted": 3,
+        "right_accepted": 0.9667,
+        "wrong_stopped": 0.25
+      },
+      "gate_0.75": {
+        "accepted": 0.895,
+        "wrong_accepted": 2,
+        "right_accepted": 0.8917,
+        "wrong_stopped": 0.5
+      },
+      "wrong_accepted_examples": [
+        {
+          "truth": "779.09",
+          "read": "779.04",
+          "conf": 0.92
+        },
+        {
+          "truth": "42.2",
+          "read": "2.2",
+          "conf": 0.977
+        }
+      ],
+      "app": {
+        "n": 561,
+        "wrong": 4,
+        "wrong_passing_capture": 2,
+        "wrong_passing_live": 1,
+        "examples_passing_live": [
+          {
+            "truth": "779.09",
+            "read": "779.04",
+            "conf": 0.92
+          }
+        ]
+      }
+    },
+    "very_low_res": {
+      "what": "Very low resolution",
+      "n": 600,
+      "exact": 0.9817,
+      "wrong": 11,
+      "gate_0.6": {
+        "accepted": 0.9683,
+        "wrong_accepted": 7,
+        "right_accepted": 0.9567,
+        "wrong_stopped": 0.3636
+      },
+      "gate_0.75": {
+        "accepted": 0.885,
+        "wrong_accepted": 5,
+        "right_accepted": 0.8767,
+        "wrong_stopped": 0.5455
+      },
+      "wrong_accepted_examples": [
+        {
+          "truth": "84.32",
+          "read": "81.32",
+          "conf": 0.898
+        },
+        {
+          "truth": "92.97",
+          "read": "97.97",
+          "conf": 0.978
+        },
+        {
+          "truth": "89.66",
+          "read": "89.665",
+          "conf": 0.964
+        },
+        {
+          "truth": "86.95",
+          "read": "86.956",
+          "conf": 0.948
+        },
+        {
+          "truth": "74.23",
+          "read": "7123",
+          "conf": 0.97
+        }
+      ],
+      "app": {
+        "n": 547,
+        "wrong": 11,
+        "wrong_passing_capture": 3,
+        "wrong_passing_live": 2,
+        "examples_passing_live": [
+          {
+            "truth": "84.32",
+            "read": "81.32",
+            "conf": 0.898
+          },
+          {
+            "truth": "92.97",
+            "read": "97.97",
+            "conf": 0.978
+          }
+        ]
+      }
+    },
+    "steep_angle": {
+      "what": "Steep angle",
+      "n": 600,
+      "exact": 0.8717,
+      "wrong": 77,
+      "gate_0.6": {
+        "accepted": 0.9083,
+        "wrong_accepted": 50,
+        "right_accepted": 0.825,
+        "wrong_stopped": 0.3506
+      },
+      "gate_0.75": {
+        "accepted": 0.7883,
+        "wrong_accepted": 23,
+        "right_accepted": 0.75,
+        "wrong_stopped": 0.7013
+      },
+      "wrong_accepted_examples": [
+        {
+          "truth": "39.78",
+          "read": "39.789",
+          "conf": 0.836
+        },
+        {
+          "truth": "81.21",
+          "read": "81.2",
+          "conf": 0.854
+        },
+        {
+          "truth": "85.88",
+          "read": "8",
+          "conf": 0.964
+        },
+        {
+          "truth": "471.472",
+          "read": "744472",
+          "conf": 0.803
+        },
+        {
+          "truth": "75.62",
+          "read": "5.62",
+          "conf": 0.993
+        },
+        {
+          "truth": "91.19",
+          "read": "91.79",
+          "conf": 0.889
+        },
+        {
+          "truth": "87.19",
+          "read": "9",
+          "conf": 0.864
+        },
+        {
+          "truth": "41.34",
+          "read": "47.3",
+          "conf": 0.796
+        }
+      ],
+      "app": {
+        "n": 550,
+        "wrong": 74,
+        "wrong_passing_capture": 26,
+        "wrong_passing_live": 8,
+        "examples_passing_live": [
+          {
+            "truth": "91.19",
+            "read": "91.79",
+            "conf": 0.889
+          },
+          {
+            "truth": "85.03",
+            "read": "5.03",
+            "conf": 0.785
+          },
+          {
+            "truth": "129.8",
+            "read": "129.6",
+            "conf": 0.786
+          },
+          {
+            "truth": "741.55",
+            "read": "1.55",
+            "conf": 0.796
+          },
+          {
+            "truth": "75.72",
+            "read": "75.07",
+            "conf": 0.938
+          },
+          {
+            "truth": "91.47",
+            "read": "31.47",
+            "conf": 0.999
+          },
+          {
+            "truth": "92.98",
+            "read": "2.98",
+            "conf": 0.959
+          },
+          {
+            "truth": "99.48",
+            "read": "99.40",
+            "conf": 0.824
+          }
+        ]
+      }
+    },
+    "heavy_jpeg": {
+      "what": "Heavy JPEG",
+      "n": 600,
+      "exact": 0.9967,
+      "wrong": 2,
+      "gate_0.6": {
+        "accepted": 0.98,
+        "wrong_accepted": 1,
+        "right_accepted": 0.9783,
+        "wrong_stopped": 0.5
+      },
+      "gate_0.75": {
+        "accepted": 0.9117,
+        "wrong_accepted": 0,
+        "right_accepted": 0.9117,
+        "wrong_stopped": 1.0
+      },
+      "wrong_accepted_examples": [],
+      "app": {
+        "n": 550,
+        "wrong": 2,
+        "wrong_passing_capture": 1,
+        "wrong_passing_live": 0,
+        "examples_passing_live": []
+      }
+    },
+    "strong_noise": {
+      "what": "Strong sensor noise",
+      "n": 600,
+      "exact": 0.9983,
+      "wrong": 1,
+      "gate_0.6": {
+        "accepted": 0.975,
+        "wrong_accepted": 1,
+        "right_accepted": 0.9733,
+        "wrong_stopped": 0.0
+      },
+      "gate_0.75": {
+        "accepted": 0.8983,
+        "wrong_accepted": 1,
+        "right_accepted": 0.8967,
+        "wrong_stopped": 0.0
+      },
+      "wrong_accepted_examples": [
+        {
+          "truth": "88.52",
+          "read": "86.52",
+          "conf": 0.94
+        }
+      ],
+      "app": {
+        "n": 547,
+        "wrong": 1,
+        "wrong_passing_capture": 1,
+        "wrong_passing_live": 1,
+        "examples_passing_live": [
+          {
+            "truth": "88.52",
+            "read": "86.52",
+            "conf": 0.94
+          }
+        ]
+      }
+    },
+    "dim_light": {
+      "what": "Dim light",
+      "n": 600,
+      "exact": 0.9983,
+      "wrong": 1,
+      "gate_0.6": {
+        "accepted": 0.9767,
+        "wrong_accepted": 1,
+        "right_accepted": 0.975,
+        "wrong_stopped": 0.0
+      },
+      "gate_0.75": {
+        "accepted": 0.9033,
+        "wrong_accepted": 1,
+        "right_accepted": 0.9017,
+        "wrong_stopped": 0.0
+      },
+      "wrong_accepted_examples": [
+        {
+          "truth": "82.06",
+          "read": "92.06",
+          "conf": 0.983
+        }
+      ],
+      "app": {
+        "n": 554,
+        "wrong": 1,
+        "wrong_passing_capture": 1,
+        "wrong_passing_live": 1,
+        "examples_passing_live": [
+          {
+            "truth": "82.06",
+            "read": "92.06",
+            "conf": 0.983
+          }
+        ]
+      }
+    }
+  },
+  "stress_note": "Each stress set: 600 instrument displays (LCD, LED, meter screen font) with the usual photo damage plus one kind of damage beyond anything in training (seeds 9300 and up).",
+  "reliability_held_out": [
+    {
+      "conf_from": 0.0,
+      "conf_to": 0.5,
+      "n": 14,
+      "right": 10,
+      "exact": 0.7143
+    },
+    {
+      "conf_from": 0.5,
+      "conf_to": 0.6,
+      "n": 91,
+      "right": 90,
+      "exact": 0.989
+    },
+    {
+      "conf_from": 0.6,
+      "conf_to": 0.75,
+      "n": 278,
+      "right": 275,
+      "exact": 0.9892
+    },
+    {
+      "conf_from": 0.75,
+      "conf_to": 0.9,
+      "n": 328,
+      "right": 328,
+      "exact": 1.0
+    },
+    {
+      "conf_from": 0.9,
+      "conf_to": 0.99,
+      "n": 681,
+      "right": 680,
+      "exact": 0.9985
+    },
+    {
+      "conf_from": 0.99,
+      "conf_to": 1.0,
+      "n": 2808,
+      "right": 2807,
+      "exact": 0.9996
+    }
+  ]
+}

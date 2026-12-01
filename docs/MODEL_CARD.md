@@ -60,20 +60,25 @@ Real photos are kept for testing only (`model/bench.py`). None have been tested 
 | Checkpoint kept | best on the six held-out sets | best on the six sets plus the framed-display set |
 
 Both are quantised to 8-bit with static per-channel QDQ, calibrated on 400 synthetic images; this costs no accuracy
-(99.58% at 8-bit, 99.56% at full precision).
+(99.80% at 8-bit, 99.78% at full precision).
 
 ## How well it reads
 
 | Test | Version 2 | Version 1 |
 |---|---|---|
-| 3,600 held-out synthetic displays, six styles, fixed seeds | 99.6% exact | 99.4% |
+| 3,600 held-out synthetic displays, six styles, fixed seeds | 99.8% exact | 99.6% |
 | 600 displays framed in their instrument, often with moire | 99.5% | 93.8% |
 | Phone at the test display on a laptop, 1,800 simulated photos (seed 7): rule in use | 97.3% locked within 3 s, 1,751 right, 1 wrong | 95.9%, 1,721 right, 5 wrong |
 | The same on a second set, looked at only after retraining (seed 99) | 96.7%, 1,738 right, 2 wrong | 95.2%, 1,712 right, 2 wrong |
 | Finding the display in a gallery photo, two sets of 48 | 48 and 41 read, 0 and 6 declined, 0 and 1 wrong | 35 and 38, 12 and 8, 1 and 2 |
 | Checker, 450 simulated photos of printouts | 199 of 200 pen edits caught at normal and moderate angles (one asked for a retake); all 72 caught in harsh photos where the QR was found; no false alarms | no misses and no false alarms (measured before the checker retried unreadable QR codes) |
 
-Version 1's column is the rule it shipped with (27 boxes). The rule in use now also needs every live read to show
+Pen-edited printouts are 600 of the 3,600. On 1 Dec 2026, 8 of them turned out to be labelled with a digit their
+strokes didn't make: a 7 printed with a serif, plus the strokes that turn a plain 7 into a 3, shows a 9. The generator
+now checks strokes against the segments actually printed (`synth.pen_targets`), and both versions were measured again
+with the same model files (they had been reported at 99.6% and 99.4%).
+
+Version 1's column for the screen test is the rule it shipped with (27 boxes). The rule in use now also needs every live read to show
 the instrument's usual number of decimals, which a phone learns from two confirmed receipts. On the same photos that
 moved version 2 from 1,750 right and 2 wrong to 1,751 and 1 (seed 7), and from 1,735 and 2 to 1,738 and 2 (seed 99).
 With version 1 it took wrong locks from 5 to 3.
@@ -88,10 +93,26 @@ panel with RGB subpixels, so the camera's sampling makes moire. It then photogra
 Each try gets up to three seconds of frames, read the way the counter app reads live. The checker and gallery
 numbers come from the browser, with the app's own code (`raseed/ui/shared/bench.js`).
 
+## Confidence, and the checks after it
+
+The app uses a reading only above a confidence (0.6 for a photograph, 0.75 for a live lock and for the checker's
+printed figures) and only if it is a valid weight or purity; a live lock also needs the instrument's usual number of
+decimals. `model/confidence.py` counts how many wrong reads get past those checks, on the 4,200 held-out images and on
+six stress sets with damage beyond anything in training (`results/confidence.json`):
+
+- Held out: 10 of 4,200 reads wrong. Confidence 0.75 alone stops 8 of them; reads at 0.75 or more were 99.95% right
+  (3,815 of 3,817). With the app's checks, 1 wrong reading of 2,777 instrument displays would pass as a photograph and
+  none as a single live frame.
+- Heavy blur, very low resolution, heavy JPEG, strong noise and dim light: 98.2% to 99.8% exact.
+- Steep angles are the weak spot: 87.2% exact; of 550 displays the app could accept, 26 wrong reads would pass as a
+  photograph and 8 as a single live frame. A live value still needs three matching frames and the nudged boxes before
+  it locks.
+
 ## Where it goes wrong
 
 These come from the wrong locks above:
 
+- **A steep angle.** The stress set above: digits lost at the edge, or a 1 and a 7 confused.
 - **A 1 read as a 7, or the reverse.** An LCD's faint top segment looks lit under strong contrast, or blur loses the
   top bar.
 - **A 9 read as a 5** on the green meter display, when the upper-right segment fades. Under the plain rule this was
@@ -128,6 +149,8 @@ synthetic or simulated images.
 .venv/bin/python model/train.py --candidate --init model/out/reader.pt --steps 4000 --max-lr 1e-3 --screens 0.35
 .venv/bin/python model/quantize.py --candidate
 .venv/bin/python model/screen_test.py --model model/out/candidate/reader_int8.onnx --seed 7 --no-save
+.venv/bin/python model/quantize.py --evaluate        # measure the shipped files again, no new 8-bit model
+.venv/bin/python model/confidence.py                  # wrong reads past the confidence and format checks
 .venv/bin/python model/report.py
 ```
 

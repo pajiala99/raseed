@@ -47,3 +47,14 @@ def test_moire_keeps_the_image_size_and_range():
     img, _ = synth.draw_7seg(random.Random(2), "20.40", "lcd")
     out = synth.moire(random.Random(3), img)
     assert out.shape == img.shape and out.dtype == np.uint8 and not np.array_equal(out, img)
+
+
+def test_a_pen_edit_shows_the_digit_its_label_says():
+    """Printed segments plus pen strokes must make exactly the labelled digit, for every way a digit is drawn."""
+    for c, usual in synth.SEG.items():
+        for drawn in synth.VARIANTS.get(c, [usual]):
+            for target in synth.pen_targets(c, drawn):
+                pen = "".join(s for s in synth.SEG[target] if s not in drawn)
+                assert pen and set(drawn) | set(pen) == set(synth.SEG[target]), (c, drawn, target)
+    assert "3" not in synth.pen_targets("7", "abcf") and "3" in synth.pen_targets("7", "abc")
+

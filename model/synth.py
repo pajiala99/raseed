@@ -32,6 +32,13 @@ VARIANTS = {"7": ["abc", "abcf"], "9": ["abcdfg", "abcfg"], "6": ["afgedc", "fge
 # digits a pen can turn into another digit by adding segments: (from, to)
 PEN_EDITS = [(a, b) for a in SEG for b in SEG if a != b and set(SEG[a]) < set(SEG[b])]
 
+
+def pen_targets(c: str, segs_now: str) -> list[str]:
+    """Digits a pen can turn printed digit `c`, drawn with segments `segs_now`, into by adding strokes. Uses the drawn
+    segments, not the digit's usual ones: a 7 printed with its upper-left serif (abcf) plus g and d is a 9, not a 3.
+    Until 1 Dec 2026 the 7-with-serif case was labelled 3 (8 of 600 images in the pen-edit validation set)."""
+    return [b for b in SEG if b != c and set(segs_now) < set(SEG[b])]
+
 FONT_FILES = [
     "/System/Library/Fonts/Menlo.ttc", "/System/Library/Fonts/Supplemental/Courier New.ttf",
     "/System/Library/Fonts/Supplemental/Courier New Bold.ttf", "/System/Library/Fonts/Supplemental/Andale Mono.ttf",
@@ -138,9 +145,9 @@ def draw_7seg(rng: random.Random, label: str, style: str, pen: bool | None = Non
         pen_segs = ""
         shown_c = c
         if di == pen_slot:
-            edits = [(a, b) for a, b in PEN_EDITS if a == c]
-            if edits:
-                _, target = rng.choice(edits)
+            targets = pen_targets(c, segs_now)
+            if targets:
+                target = rng.choice(targets)
                 pen_segs = "".join(s for s in SEG[target] if s not in segs_now)
                 shown_c = target
         polys = seg_polys(x, pad_y, dw, dh, t, gap, pointed)

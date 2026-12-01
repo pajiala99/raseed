@@ -55,6 +55,12 @@ def section() -> list[str]:
                     f"and moire in about a third of display images. At 8-bit, framed displays went from "
                     f"{pc(pv['screen_photo_exact_int8'])} to {pc(qsp['exact'])} and the six sets above from "
                     f"{pc(pv['synthetic_validation_overall_exact_int8'])} to {pc(q['synthetic_validation_overall_exact'])}.")
+    if m.get("remeasured"):
+        text.append("- Corrected on 1 Dec 2026: 8 of the 600 pen-edit images were labelled with a digit their strokes "
+                    "didn't make (a 7 printed with a serif, plus the strokes that turn a 7 into a 3, shows a 9). The "
+                    "generator now checks the strokes against the segments actually printed (`synth.pen_targets`), and "
+                    "both versions were measured again with the same model files: version 2 had been reported at 99.6% "
+                    "on the six sets, version 1 at 99.4%.")
     if lat:
         text.append(f"- Speed, laptop CPU, one thread ({lat['machine']}): median {lat['fp32']['median_ms']} ms per display "
                     f"at full precision, {lat['int8']['median_ms']} ms at 8-bit. The dashboard's Display reader page times "
@@ -64,6 +70,29 @@ def section() -> list[str]:
         text.append(f"- In a browser (onnxruntime-web, WebAssembly, one thread) on the same laptop: {b['int8']['correct']} "
                     f"of {b['int8']['n']} displays drawn in the browser read correctly by the 8-bit model, about "
                     f"{b['int8']['mean_ms']:.0f} ms each including preprocessing.")
+    cf = ROOT / "results/confidence.json"
+    if cf.exists():
+        c = json.loads(cf.read_text())
+        h, ha = c["held_out"]["all"], c["held_out"]["app_instrument_displays"]
+        crow = [f"| Held out: the {h['n']:,} images above | {pc(h['exact'])} | {h['wrong']} | {h['gate_0.75']['wrong_accepted']} | "
+                f"{ha['wrong_passing_capture']} and {ha['wrong_passing_live']}, of {ha['n']:,} |"]
+        for st in c["stress"].values():
+            a = st["app"]
+            crow.append(f"| {st['what']}, {st['n']} images | {pc(st['exact'])} | {st['wrong']} | {st['gate_0.75']['wrong_accepted']} | "
+                        f"{a['wrong_passing_capture']} and {a['wrong_passing_live']}, of {a['n']} |")
+        gate = [r for r in c["reliability_held_out"] if r["conf_from"] >= 0.75]
+        n_hi = sum(r["n"] for r in gate)
+        right_hi = sum(r["right"] for r in gate)
+        text += ["", "**When the reader is wrong, does a check stop it?** The counter app takes a photographed reading at "
+                 "confidence 0.6 or more and a live one at 0.75, and only if it is a valid weight or purity (a live lock also "
+                 "needs the instrument's usual number of decimals). Six stress sets add damage beyond anything in training "
+                 "(`model/confidence.py`); the last column counts only displays whose true reading the app could accept.", "",
+                 "| Images | Exact | Wrong | Wrong at confidence 0.75 or more | Wrong past the app's checks: photo and live frame |",
+                 "|---|---:|---:|---:|---:|", *crow, "",
+                 f"On the held-out images, reads at confidence 0.75 or more were {right_hi / n_hi * 100:.2f}% right "
+                 f"({right_hi:,} of {n_hi:,}). Steep angles are the weak spot. A live value also needs three matching frames "
+                 "and the nudged boxes before it locks (the screen test below), and the counter and the family check every "
+                 "value. Synthetic images, not real photos. Details are in `results/confidence.json`."]
     tc = ROOT / "results/tamper_check.json"
     if tc.exists():
         t = json.loads(tc.read_text())
