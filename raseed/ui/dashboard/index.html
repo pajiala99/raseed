@@ -42,6 +42,7 @@ aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sag
 .mq{grid-template-columns:minmax(180px,1.6fr) 80px 90px 120px 100px}
 .tq{grid-template-columns:minmax(200px,1.8fr) 110px 90px 70px 110px 90px 110px}
 .sq{grid-template-columns:minmax(220px,2fr) 120px 90px 80px 110px}
+.cq{grid-template-columns:minmax(200px,2fr) 80px 70px 90px 170px}
 .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
 /* receipt detail */
 .bill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;margin:0}
@@ -392,7 +393,7 @@ function policy() {
 // ---------------------------------------------------------------- how well it works
 async function results() {
   M ||= await (await fetch("/api/metrics")).json();
-  const m = M, v = m.synthetic_validation || {}, q = m.int8, t = m.tamper_check, sc = m.screen_test, sp = m.screen_photo_validation, pv = m.previous, pc = (x) => (x * 100).toFixed(1) + "%";
+  const m = M, v = m.synthetic_validation || {}, q = m.int8, t = m.tamper_check, sc = m.screen_test, cf = m.confidence, sp = m.screen_photo_validation, pv = m.previous, pc = (x) => (x * 100).toFixed(1) + "%";
   const names = { scale_lcd: "Scale, LCD", meter_lcd: "Purity meter, LCD", led: "LED display", receipt_print: "Raseed printout", receipt_pen_edit: "Printout with a pen edit", meter_screen_font: "Meter screen, plain font" };
   $("#view").innerHTML = `<div class="pagehead"><div><h1>How well it works</h1><p>The display reader runs on the counter phone, offline. These numbers come from images it never saw in training. Real photos of shop instruments haven't been tested yet.</p></div></div>
     <div class="kpis"><div class="kpi"><div class="l">Exact reads, all display styles</div><div class="n">${m.synthetic_validation_overall_exact ? pc(m.synthetic_validation_overall_exact) : "-"}</div><div class="s">every digit and the point right</div></div>
@@ -411,6 +412,10 @@ async function results() {
       <div class="qrow head sq" style="border-radius:0"><span>Live lock rule</span><span class="num">Locked in 3 s</span><span class="num">Right</span><span class="num">Wrong</span><span class="num">Median time</span></div>
       ${[...Object.keys(sc.rules || {}).filter((k) => sc[k]).map((k) => [({ three_reads: "Three identical confident reads", three_reads_then_vote: "Then 27 nudged boxes must agree", three_reads_then_vote9v: "Then 3 sizes x 3 heights (9 boxes) must agree", three_reads_then_vote9v_dp: "And the instrument's usual decimals" }[k] || k) + (k === (sc.shipped || "three_reads_then_vote") ? " (in use)" : ""), sc[k].overall]), ...(sc.previous ? [[`Reader version ${sc.previous.version}, the rule then in use`, sc.previous.three_reads_then_vote]] : [])].map(([label, o]) => `<div class="qrow sq"><span>${label}</span><span class="num">${pc(o.locked_within_3s)}</span><span class="num">${o.locked_right.toLocaleString("en-IN")}</span><span class="num">${o.locked_wrong}</span><span class="num">${(o.median_frames_to_lock * 0.2).toFixed(1)} s</span></div>`).join("")}
       <div class="card-b"><p class="muted" style="margin:0;font-size:14px">The screen's pixel grid and the moire it makes, tilt, defocus, exposure, reflections, glare, noise and JPEG, read live the way the counter app reads. When nothing locks, the counter captures a still or types the reading. Simulated, not real photos.</p></div></div>` : ""}
+    ${cf ? `<div class="panel side-card"><div class="card-h"><h2>When the reader is wrong</h2><span class="aside">what still gets past the app's checks</span></div>
+      <div class="qrow head cq" style="border-radius:0"><span>Images</span><span class="num">Exact</span><span class="num">Wrong</span><span class="num">Past 0.75</span><span class="num">Past the app: photo, live</span></div>
+      ${[["Held out, " + cf.held_out.all.n.toLocaleString("en-IN") + " images", cf.held_out.all, cf.held_out.app_instrument_displays], ...Object.values(cf.stress).map((st) => [st.what, st, st.app])].map(([label, o, a]) => `<div class="qrow cq"><span>${esc(label)}</span><span class="num">${pc(o.exact)}</span><span class="num">${o.wrong}</span><span class="num">${o["gate_0.75"].wrong_accepted}</span><span class="num">${a.wrong_passing_capture}, ${a.wrong_passing_live} of ${a.n.toLocaleString("en-IN")}</span></div>`).join("")}
+      <div class="card-b"><p class="muted" style="margin:0;font-size:14px">A photographed reading needs confidence 0.6 and a valid weight or purity; a live frame 0.75 and the instrument's usual decimals, then three matching frames and the nudged boxes. The stress sets add damage beyond anything in training. Synthetic images, not real photos.</p></div></div>` : ""}
     <div class="note">Every number on this page is in the repository's <span class="mono">results/</span> folder. ${esc(m.note || "")}</div>`;
   try {
     const c = document.createElement("canvas"); c.width = 360; c.height = 100; const x = c.getContext("2d"); x.fillStyle = "#B9C4A8"; x.fillRect(0, 0, 360, 100); K.drawSeg(x, "20.40", 30, 18, 64, { color: "#262a22" });
