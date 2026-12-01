@@ -182,3 +182,43 @@ def test_one_address_cannot_flood_the_demo_with_writes():
     assert statuses[:60] == [400] * 60   # read and refused for what they say (no key)
     assert statuses[60] == 429            # the 61st write in a minute is turned away
     assert _post("/api/devices", b"{}", forwarded_for="203.0.113.10") == 400   # another address is unaffected
+
+
+def test_many_phones_at_once_never_break_the_database():
+    """The server's worker threads share one SQLite connection. With reads unlocked beside writes, 20 phones syncing
+    while 10 readers loaded the dashboard got 129 errors in 170 requests (sqlite3.InterfaceError, garbled rows)."""
+    import threading
+
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    from raseed import receipts as R
+    from raseed import seed, store
+
+    store.upsert_shop(seed.SHOP, "Demo Jewellers", "Mandya")
+    errors = []
+
+    def phone(n):
+        try:
+            key = ec.generate_private_key(ec.SECP256R1())
+            kid = store.enrol(seed.SHOP, f"Thread phone {n}", "Counter 1", R.jwk_of(key))["kid"]
+            prev = R.ZERO
+            for seq in range(1, 6):
+                p = seed.build_payload(kid=kid, shop=seed.SHOP, seq=seq, prev=prev, ts=f"2026-12-01T1{seq}:0{n % 10}:00+05:30",
+                                       staff="Counter 1", desc="Chain", huid="", hallmark="22K916", hallmark_bp=9160,
+                                       gross_mg=10000 + n * 10 + seq, stones_mg=0, meter_bp=9150, rate_paise=1240060,
+                                       rate_src="IBJA 999 AM", rate_at="2026-12-01T11:30:00+05:30", cut_bp=200)
+                out = store.ingest(p, R.sign(p, key))
+                assert out["ok"], out
+                prev = R.digest(p)
+                store.devices(seed.SHOP), store.public_keys(), store.receipts(seed.SHOP, limit=50), store.summary(seed.SHOP)
+                assert store.receipt(out["code"])["id"] == p["id"]
+        except Exception as e:   # noqa: BLE001 - every failure in a thread is collected and reported below
+            errors.append(repr(e))
+
+    threads = [threading.Thread(target=phone, args=(n,)) for n in range(12)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+

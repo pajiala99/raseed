@@ -11,6 +11,7 @@ Times are ISO-8601 strings in IST (+05:30). Money is paise, weight milligrams, p
 """
 from __future__ import annotations
 
+import functools
 import json
 import os
 import sqlite3
@@ -24,6 +25,17 @@ IST = timezone(timedelta(hours=5, minutes=30))
 ROOT = Path(__file__).resolve().parent.parent
 DB_PATH = Path(os.environ.get("RASEED_DB", ROOT / "out" / "raseed.db"))
 _lock = threading.RLock()
+
+
+def _locked(fn):
+    """The server's worker threads share one SQLite connection, so every use of it, reads included, holds the lock.
+    Unlocked reads beside writes failed under load: 20 phones syncing while 10 readers loaded the dashboard got 129
+    errors (sqlite3.InterfaceError, garbled rows) in 170 requests."""
+    @functools.wraps(fn)
+    def run(*args, **kwargs):
+        with _lock:
+            return fn(*args, **kwargs)
+    return run
 
 SCHEMA = """
 create table if not exists shop(id text primary key, name text, town text, policy text);
@@ -60,8 +72,11 @@ _db = None
 def db() -> sqlite3.Connection:
     global _db
     if _db is None:
-        _db = conn()
-        _db.executescript(SCHEMA)
+        with _lock:
+            if _db is None:
+                c = conn()
+                c.executescript(SCHEMA)
+                _db = c
     return _db
 
 
@@ -85,6 +100,7 @@ def upsert_shop(shop_id: str, name: str, town: str, policy: dict | None = None):
         db().commit()
 
 
+@_locked
 def shop(shop_id: str) -> dict | None:
     r = db().execute("select * from shop where id=?", (shop_id,)).fetchone()
     if not r:
@@ -92,6 +108,7 @@ def shop(shop_id: str) -> dict | None:
     return {"id": r["id"], "name": r["name"], "town": r["town"], "policy": {**DEFAULT_POLICY, **json.loads(r["policy"])}}
 
 
+@_locked
 def shops() -> list[dict]:
     return [shop(r["id"]) for r in db().execute("select id from shop order by id")]
 
@@ -140,6 +157,7 @@ def enrol(shop_id: str, label: str, staff: str, jwk: dict) -> dict:
     return device(kid)
 
 
+@_locked
 def device(kid: str) -> dict | None:
     r = db().execute("select * from devices where kid=?", (kid,)).fetchone()
     if not r:
@@ -149,6 +167,7 @@ def device(kid: str) -> dict | None:
     return d
 
 
+@_locked
 def devices(shop_id: str | None = None) -> list[dict]:
     q = "select kid from devices" + (" where shop=?" if shop_id else "") + " order by enrolled_at"
     return [device(r["kid"]) for r in db().execute(q, (shop_id,) if shop_id else ())]
@@ -165,6 +184,7 @@ def revoke(kid: str) -> dict:
     return d
 
 
+@_locked
 def public_keys() -> list[dict]:
     """The registry the verifier and every counter app cache: who may sign, and since/until when."""
     return [{"kid": d["kid"], "shop": d["shop"], "label": d["label"], "jwk": d["jwk"],
@@ -181,6 +201,7 @@ def add_alert(kind: str, shop_id: str, ref: str, title: str, detail: str):
             db().commit()
 
 
+@_locked
 def alerts(shop_id: str | None = None, status: str = "open") -> list[dict]:
     q = "select * from alerts where status=?" + (" and shop=?" if shop_id else "") + " order by id desc"
     return [dict(r) for r in db().execute(q, (status, shop_id) if shop_id else (status,))]
@@ -270,6 +291,7 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
     return {"ok": True, "id": payload["id"], "code": code, "flags": flags, "errors": errors}
 
 
+@_locked
 def staff_check(shop_id: str, staff: str, days: int = 7):
     """Rule-based staff alert: a staff member's average melting-loss cut this week above the posted policy."""
     if not staff:
@@ -287,6 +309,14 @@ def staff_check(shop_id: str, staff: str, days: int = 7):
 
 
 # ------------------------------------------------------------------ reading
+@_locked
+def last_ts(kids: list[str]) -> str | None:
+    """The newest receipt time from any of these phones."""
+    if not kids:
+        return None
+    return db().execute(f"select max(ts) from receipts where kid in ({','.join('?' * len(kids))})", kids).fetchone()[0]
+
+
 def _row(r) -> dict:
     d = dict(r)
     d["payload"] = json.loads(d["payload"])
@@ -294,11 +324,13 @@ def _row(r) -> dict:
     return d
 
 
+@_locked
 def receipts(shop_id: str | None = None, limit: int = 200) -> list[dict]:
     q = "select * from receipts" + (" where shop=?" if shop_id else "") + " order by ts desc limit ?"
     return [_row(r) for r in db().execute(q, (shop_id, limit) if shop_id else (limit,))]
 
 
+@_locked
 def receipt(ref: str) -> dict | None:
     """By receipt id, or by its 8-character code typed any way a family might: "fyb6 9fcr", "FYB69FCR", "FYB6-9FCR"."""
     ref = ref.strip().upper()
@@ -312,6 +344,7 @@ def receipt(ref: str) -> dict | None:
     return d
 
 
+@_locked
 def huid_register(shop_id: str) -> list[dict]:
     out = []
     for r in db().execute("select id, ts, huid, item, net_mg, status, payload from receipts where shop=? and huid != '' "
@@ -323,6 +356,7 @@ def huid_register(shop_id: str) -> list[dict]:
     return out
 
 
+@_locked
 def summary(shop_id: str) -> dict:
     today = datetime.now(IST).date().isoformat()
     since7 = (datetime.now(IST) - timedelta(days=7)).isoformat(timespec="seconds")

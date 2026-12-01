@@ -152,8 +152,7 @@ def top_up(now: datetime | None = None, max_days: int = 7) -> int:
     if not devs:
         return 0
     kids = [kid for kid, _ in devs.values()]
-    last = store.db().execute(f"select max(ts) from receipts where kid in ({','.join('?' * len(kids))})",
-                              kids).fetchone()[0]
+    last = store.last_ts(kids)
     start = max(R.parse_ts(last) if last else now - timedelta(days=max_days), now - timedelta(days=max_days))
     policy = (store.shop(SHOP) or {}).get("policy", store.DEFAULT_POLICY)["melting_loss_bp"]
     made, day = 0, start.date()
