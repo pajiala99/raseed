@@ -35,7 +35,7 @@ aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sag
 .qhead{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:32px;align-items:end;margin-bottom:28px}
 .qhead h1{font-size:34px}
 .trycard{display:flex;align-items:center;gap:16px;padding:16px 20px}
-.trycard h3{font-size:15px}.trycard p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.trycard h2{font:600 15px var(--sans);margin:0}.trycard p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
 .rq{grid-template-columns:118px minmax(150px,1.4fr) 80px 74px 62px 112px minmax(84px,.8fr) 112px}
 .hq{grid-template-columns:110px minmax(120px,1.2fr) 90px 84px 120px minmax(120px,1fr) 96px}
 .pq{grid-template-columns:minmax(170px,1.4fr) 110px 110px 90px 110px 100px 92px}
@@ -236,7 +236,7 @@ function receipts() {
   $("#view").innerHTML = `
     <div class="qhead"><div><h1>Receipts</h1><p class="muted" style="margin:6px 0 0;font-size:16px">${all.length} signed receipts. ${flagged} flagged, ${held} held for re-test.</p>
       <p class="faint" style="margin:4px 0 0;font-size:14px">Each one was confirmed by the family and signed on a counter phone. Readings in the demo shop are simulated.</p></div>
-      <div class="panel trycard"><div><h3>Check one like a customer</h3><p>Scan a printout or type its SMS code, as a family would.</p></div><a class="btn primary" href="/verify/" target="_blank" rel="noopener">Open the checker</a></div></div>
+      <div class="panel trycard"><div><h2>Check one like a customer</h2><p>Scan a printout or type its SMS code, as a family would.</p></div><a class="btn primary" href="/verify/" target="_blank" rel="noopener">Open the checker</a></div></div>
     <div class="filterbar"><div class="seg" role="group" aria-label="Show">${[["all", "All"], ["flagged", "Flagged"], ["held", "Re-test holds"]].map(([k, l]) => `<button data-show="${k}" aria-pressed="${RF.show === k}">${l}</button>`).join("")}</div>
       <select class="sel" id="fstaff" aria-label="Counter"><option value="">Every counter</option>${staffs.map((s) => `<option ${RF.staff === s ? "selected" : ""}>${esc(s)}</option>`).join("")}</select>
       <input class="inp grow" id="fq" placeholder="Search piece, HUID, receipt code or number" value="${esc(RF.q)}" aria-label="Search receipts">

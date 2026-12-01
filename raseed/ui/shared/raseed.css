@@ -78,7 +78,7 @@ label.check input{accent-color:var(--brand);width:16px;height:16px}
 .pagehead .acts{margin-left:auto;display:flex;gap:10px;flex-wrap:wrap}
 .label{font-size:13px;font-weight:500;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
 .bc{font-size:14px;color:var(--ink3);margin-bottom:10px}
-.bc a{color:var(--ink2);text-decoration:none}.bc a:hover{text-decoration:underline}
+.bc a{color:var(--ink2);text-decoration:underline;text-decoration-color:var(--border-strong);text-underline-offset:3px}.bc a:hover{text-decoration-color:currentColor}
 .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 hr.s{border:0;border-top:1px solid var(--border);margin:16px 0}

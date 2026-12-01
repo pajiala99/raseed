@@ -147,7 +147,7 @@ async function judge(res) {
   else if (unclear.length) { cls = "info"; title = "Signature valid; some figures were unclear"; lead = "Retake the photo closer and flatter to compare every figure."; }
   v.className = `verdict show ${cls}`;
   v.innerHTML = `<h2>${title}</h2><p>${lead}</p>
-    <table class="cmp"><tr><th>Figure</th><th>On the paper (read by the model)</th><th>Signed</th><th></th></tr>
+    <table class="cmp"><tr><th>Figure</th><th>On the paper (read by the model)</th><th>Signed</th><th>Result</th></tr>
     ${rows.map((r) => `<tr><td>${r.label}</td><td class="m"><span class="crops"><img src="${r.crop}" alt=""></span><br>${esc(r.printed || "?")} <span class="faint small">${Math.round(r.conf * 100)}%</span></td>
       <td class="m">${r.text}</td><td>${r.same ? `<span class="pill ok">same</span>` : r.unsure ? `<span class="pill gold">unclear</span>` : `<span class="pill bad">changed</span>`}</td></tr>`).join("")}</table>
     <p class="small muted" style="margin-top:10px">Receipt ${esc(payload.id)} · ${esc(payload.item.desc)} ${esc(payload.item.hallmark)} · family
