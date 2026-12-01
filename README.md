@@ -58,11 +58,12 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 6. **Sign.** ECDSA P-256 with a key the phone generated and cannot export. Receipts are numbered per phone and each one
    carries the hash of the one before, so a deleted or swapped receipt shows up.
 7. **Print.** A QR code (receipt id and signature) and, beside it, the four figures that matter (net grams, purity,
-   rate, payout) in seven-segment type at fixed positions. Families without the printout get an 8-character SMS code.
+   rate, payout) in seven-segment type at fixed positions. The family also gets the receipt by SMS or WhatsApp: an
+   8-character code and a link that opens the check.
 8. **Verify.** Point a phone at the printout (or upload a photo). The verifier finds the QR's corners, maps where each
    printed figure must be, reads it with the same model and compares it with the signed record. When two camera frames
    agree it shows Valid or Altered, and it names the figure that changed.
-   At home, a family can open the QR or SMS code on any phone, see the signed figures and hear them again in the
+   At home, a family can open the QR or the link on any phone, see the signed figures and hear them again in the
    language they chose at the counter.
 9. **Sync.** When the phone is online it sends its receipts. The server checks each one (below), and the owner sees the alerts.
 
