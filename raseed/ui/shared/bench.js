@@ -1,5 +1,5 @@
-// Raseed's in-browser measurements, kept here so anyone can run them again. Open /verify/ (it loads jsQR, the QR maker
-// and onnxruntime-web), then in the browser console:
+// Raseed's in-browser measurements, kept here so anyone can run them again. Open /verify/ (it loads the QR maker and
+// onnxruntime-web; jsQR loads on first use), then in the browser console:
 //
 //   const B = await import("/shared/bench.js");
 //   await B.useModel();                                    // the shipped model, or pass another model's URL

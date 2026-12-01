@@ -394,10 +394,21 @@ function scaleImage(img, s) {
   x.drawImage(a, 0, 0, b.width, b.height);
   return x.getImageData(0, 0, b.width, b.height);
 }
+// The QR decoder (250 KB) loads on first use: a family opening a code link never needs it.
+let jsqrLoading = null;
+export function loadJsQR() {
+  if (globalThis.jsQR) return Promise.resolve();
+  return (jsqrLoading ??= new Promise((ok, fail) => {
+    const s = document.createElement("script"); s.src = "/vendor/jsQR.js"; s.onload = ok;
+    s.onerror = () => { jsqrLoading = null; fail(new Error("The QR reader could not load; check the connection and try again.")); };
+    document.head.append(s);
+  }));
+}
 // A photo of a printout (ImageData) -> its signed record and the four printed figures as the reader sees them.
 // A small or soft QR often decodes at another size, so a still photo is tried at 1x, 1.5x, 1.25x and 2x: on 150 harsh
 // test photos this found the QR in 112 instead of 76. Live camera frames try 1x only; the next frame is the retry.
 export async function readPrintout(img, fetchPayload, { scales = [1, 1.5, 1.25, 2] } = {}) {
+  await loadJsQR();
   let qr = null, f = 1;
   for (const s of scales) {
     const d = s === 1 ? img : scaleImage(img, s);

@@ -9,6 +9,11 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/raseed.css">
+<link rel="modulepreload" href="/shared/core.js"><link rel="modulepreload" href="/app/voice.js"><link rel="prefetch" href="/vendor/jsQR.js">
+<script>   // opened from the family's message: ask for the receipt while the rest of the page loads
+(() => { const m = /^#c=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/.exec(location.hash); if (!m) return;
+  const code = m[1].toUpperCase(); window.earlyReceipt = { code, res: fetch("/api/receipt/" + encodeURIComponent(code)).catch(() => null) }; })();
+</script>
 <style>
 .wrap{max-width:880px;margin:0 auto;padding:0 24px}
 nav.top{position:sticky;top:0;z-index:10;background:rgba(250,248,245,.96);border-bottom:1px solid var(--border)}
@@ -84,7 +89,6 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 
 <script src="/vendor/ort.wasm.min.js"></script>
 <script src="/vendor/qrcode.js"></script>
-<script src="/vendor/jsQR.js"></script>
 <script type="module">
 import * as K from "/shared/core.js";
 import * as V from "/app/voice.js";
@@ -257,7 +261,8 @@ $("#code").onkeydown = (e) => { if (e.key === "Enter") $("#lookup").click(); };
 $("#lookup").onclick = async () => {
   const code = $("#code").value.trim().toUpperCase(), v = $("#verdict");
   if (!code) { v.className = "verdict show info"; v.innerHTML = `<h2>Type the receipt code</h2><p>It's the 8 letters and numbers on the SMS or under the QR, like FYB6-9FCR.</p>`; $("#code").focus(); return; }
-  const r = await fetch("/api/receipt/" + encodeURIComponent(code));
+  const early = window.earlyReceipt; window.earlyReceipt = null;   // a link's receipt may already be on its way
+  const r = (early?.code === code && await early.res) || await fetch("/api/receipt/" + encodeURIComponent(code));
   if (!r.ok) { v.className = "verdict show info"; v.innerHTML = `<h2>Not found yet</h2><p>${esc((await r.json()).detail)}</p>`; return; }
   const d = await r.json(), p = d.payload, s = await checkSigned(p, d.sig);
   v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
