@@ -41,8 +41,8 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 
 1. **Capture.** The piece, its hallmark grade and HUID, and photos of the hallmark, the scale display and the meter screen.
 2. **AI reads.** The display reader runs on the phone (ONNX Runtime Web, WebAssembly). Pointed at the scale, it reads
-   the guide frame about five times a second, shows the reading live and locks it when three reads in a row agree,
-   the way a person waits for a scale to settle. A photo from the gallery is searched for the display (176 boxes,
+   the guide frame about five times a second, shows the reading live and locks it when three reads in a row agree
+   and 27 boxes nudged around the frame clearly agree too, the way a person waits for a scale to settle. A photo from the gallery is searched for the display (176 boxes,
    clear winner only). Below 0.6 confidence it asks for a retake. A reading typed by hand is marked "typed by hand" on
    the bill and in the signed record.
 3. **Itemise.** Net weight; the purity used (the hallmark grade only if the meter agrees within 0.50%, otherwise the
