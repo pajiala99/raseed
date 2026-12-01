@@ -55,6 +55,8 @@ section.block.alt{background:var(--surface);border-top:1px solid var(--border);b
 .cols3 p{margin:0;color:var(--ink2)}
 .cols3 b{display:block;color:var(--ink);font-weight:600;margin-bottom:4px}
 .nums{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;margin-top:40px}
+.nums.four{grid-template-columns:repeat(4,1fr)}
+@media (max-width:1100px){.nums.four{grid-template-columns:repeat(2,1fr)}}
 .nums .num b{display:block;font:600 52px/1 var(--serif);letter-spacing:-.02em}
 .nums .num span{display:block;margin-top:10px;color:var(--ink2)}
 .src{margin-top:24px;font-size:14px;color:var(--ink3);max-width:80ch}
@@ -83,7 +85,7 @@ footer p{margin:0 0 8px}
 .reveal{transition:opacity .45s ease-out,transform .45s ease-out}
 .reveal.pre{opacity:0;transform:translateY(8px)}
 @media (max-width:1080px){.hero .wrap{grid-template-columns:1fr}.hero h1{font-size:46px}.story{grid-template-columns:1fr}.frame{border-right:0;border-bottom:1px solid var(--border)}}
-@media (max-width:760px){.wrap{padding:0 16px}nav.top .links{display:none}nav.top .btn{margin-left:auto}.hero h1{font-size:38px}.frags,.cols3,.nums,.roles,.compare{grid-template-columns:1fr}.block h2{font-size:30px}section.block{padding:56px 0}}
+@media (max-width:760px){.wrap{padding:0 16px}nav.top .links{display:none}nav.top .btn{margin-left:auto}.hero h1{font-size:38px}.frags,.cols3,.nums,.nums.four,.roles,.compare{grid-template-columns:1fr}.block h2{font-size:30px}section.block{padding:56px 0}}
 @media (prefers-reduced-motion:reduce){.reveal,.reveal.pre{transition:none;opacity:1;transform:none}html{scroll-behavior:auto}}
 </style>
 </head>
@@ -172,7 +174,7 @@ footer p{margin:0 0 8px}
 <section class="block" id="measured"><div class="wrap reveal">
   <div class="kicker">Measured</div>
   <h2>The model, on images it never saw.</h2>
-  <div class="nums" id="nums">
+  <div class="nums four" id="nums">
     <div class="num"><b>...</b><span>exact display reads</span></div>
   </div>
   <p class="src" id="numsrc">Every number here comes from the results folder in the repository. Photos of real shop instruments haven't been tested yet.</p>
@@ -218,6 +220,7 @@ fetch("/api/metrics").then((r) => r.json()).then((m) => {
   document.getElementById("nums").innerHTML = [
     [(m.synthetic_validation_overall_exact * 100).toFixed(1) + "%", `exact reads on ${n.toLocaleString("en-IN")} synthetic display images it never saw in training`],
     t ? [`${caught} of ${edited}`, "pen-edited printouts caught by the checker, with no false alarms (simulated photos)"] : null,
+    m.screen_test ? ((o) => [(o.locked_within_3s * 100).toFixed(1) + "%", `of simulated tries pointing a phone at the test display on a laptop lock a reading within 3 seconds; ${o.locked_wrong} wrong in ${o.trials.toLocaleString("en-IN")}`])(m.screen_test.three_reads_then_vote.overall) : null,
     [(q && q.ship === "int8" ? q.onnx_bytes : m.onnx_bytes) / 1e6 >= 1 ? ((q && q.ship === "int8" ? q.onnx_bytes : m.onnx_bytes) / 1e6).toFixed(1) + " MB" : "-", "the whole model on the phone, so it reads with no connection"],
   ].filter(Boolean).map(([b, s]) => `<div class="num"><b>${b}</b><span>${s}</span></div>`).join("");
 }).catch(() => {});
