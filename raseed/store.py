@@ -197,6 +197,9 @@ def resolve_alert(alert_id: int, note: str = ""):
 def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str | None = None) -> dict:
     """Check one signed receipt from a phone and store it. Returns {ok, id, code, flags, errors}."""
     errors, flags = [], []
+    bad = R.problems(payload)
+    if bad:
+        return {"ok": False, "id": payload.get("id") if isinstance(payload, dict) else None, "errors": bad}
     kid = payload.get("kid")
     dev = device(kid) if kid else None
     if not dev:
@@ -259,8 +262,8 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
              int(payload.get("payout_paise", 0)), json.dumps(flags)))
         if seq > last_seq:
             db().execute("update devices set last_seq=?, last_hash=?, last_sync=? where kid=?", (seq, h, now(), kid))
-        for kind, data_url in (photos or {}).items():
-            if isinstance(data_url, str) and data_url.startswith("data:image/") and len(data_url) < 400_000:
+        for kind, data_url in (photos or {}).items() if isinstance(photos, dict) else ():
+            if R.photo_ok(kind, data_url):
                 db().execute("insert into photos(receipt_id, kind, data_url) values(?,?,?)", (payload["id"], kind, data_url))
         db().commit()
     staff_check(dev["shop"], payload.get("staff", ""))

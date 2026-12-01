@@ -12,6 +12,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import re
 from datetime import datetime
 
 from cryptography.exceptions import InvalidSignature
@@ -113,3 +114,56 @@ def masked(payload: dict) -> dict:
     out = {k: v for k, v in payload.items() if k != "conf"}
     out["conf"] = conf
     return out
+
+
+# ------------------------------------------------------------------ what a synced receipt may contain
+# The demo is public: anyone can enrol a key and sync a receipt they wrote by hand. These limits refuse anything a
+# counter phone would never send, before it reaches the ledger or the owner's screen. They are generous on purpose.
+MAX_PAYLOAD_BYTES, MAX_TEXT = 8_000, 200
+ID_RE = re.compile(r"^RS-[A-Z2-9]{8}-\d{6}$")
+PHOTO_RE = re.compile(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$")
+INTS = {("w", "gross_mg"): 10_000_000, ("w", "stones_mg"): 10_000_000, ("w", "net_mg"): 10_000_000,
+        ("p", "meter_bp"): 10_000, ("p", "used_bp"): 10_000, ("rate", "g24_paise"): 100_000_000,
+        ("", "value_paise"): 10**12, ("", "payout_paise"): 10**12, ("", "seq"): 10**6}
+
+
+def problems(payload) -> list[str]:
+    """Why a synced payload is not a receipt a counter phone could have made (empty when it is fine)."""
+    if not isinstance(payload, dict):
+        return ["the receipt is not a JSON object"]
+    out = []
+    if len(canonical(payload)) > MAX_PAYLOAD_BYTES:
+        out.append(f"the receipt is larger than {MAX_PAYLOAD_BYTES} bytes")
+
+    def texts(v):
+        if isinstance(v, str):
+            yield v
+        elif isinstance(v, dict):
+            for x in v.values():
+                yield from texts(x)
+        elif isinstance(v, list):
+            for x in v:
+                yield from texts(x)
+    if any(len(t) > MAX_TEXT for t in texts(payload)):
+        out.append(f"a text field is longer than {MAX_TEXT} characters")
+    rid, kid, seq = payload.get("id"), payload.get("kid"), payload.get("seq")
+    if not isinstance(rid, str) or not ID_RE.match(rid):
+        out.append("the receipt id is not RS-<key>-<6-digit number>")
+    elif not (isinstance(seq, int) and rid == f"RS-{kid}-{seq:06d}"):
+        out.append("the receipt id does not match its key and number")
+    for (part, field), hi in INTS.items():
+        v = (payload.get(part) or {}).get(field) if part else payload.get(field)
+        if not isinstance(v, int) or isinstance(v, bool) or not 0 <= v <= hi:
+            out.append(f"{(part + '.' if part else '') + field} must be a whole number from 0 to {hi}")
+    for c in payload.get("cuts") or []:
+        if not isinstance(c, dict) or not all(isinstance(c.get(k), int) and not isinstance(c.get(k), bool)
+                                              and 0 <= c.get(k) <= 10**12 for k in ("bp", "amt")):
+            out.append("each cut needs whole-number bp and amt")
+            break
+    return out
+
+
+def photo_ok(kind, data_url) -> bool:
+    """A display photo the phone took: a short kind and a plain base64 JPEG, PNG or WebP under 400 KB."""
+    return (isinstance(kind, str) and kind.isalnum() and len(kind) <= 12 and isinstance(data_url, str)
+            and len(data_url) < 400_000 and bool(PHOTO_RE.match(data_url)))

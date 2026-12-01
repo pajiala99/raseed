@@ -294,7 +294,7 @@ async function receipt(id) {
           ${p.buy ? `<dt>Old gold credited</dt><dd>${rs(p.payout_paise)}</dd><dt>New piece<small>${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}%, making ${K.pct(p.buy.making_bp)}%</small></dt><dd>- ${rs(p.buy.total_paise)}</dd>` : ""}
           <dt class="total">${K.settlement(p).label}</dt><dd class="total">${rs(K.settlement(p).paise)}</dd></dl></div></div>
       <div class="panel side-card"><div class="card-h"><h2>Display photos</h2><span class="aside">kept as evidence</span></div>
-        <div class="card-b">${photos.length ? `<div class="photos">${photos.map(([k, v]) => `<figure><img src="${v}" alt="${esc(k)} display"><figcaption>${esc(k)}</figcaption></figure>`).join("")}</div>`
+        <div class="card-b">${photos.length ? `<div class="photos">${photos.map(([k, v]) => `<figure><img src="${esc(v)}" alt="${esc(k)} display"><figcaption>${esc(k)}</figcaption></figure>`).join("")}</div>`
           : `<p class="muted" style="margin:0">No photos: this receipt is part of the seeded week of history. Receipts made on a phone carry their display photos.</p>`}</div></div>
       <div class="panel side-card"><div class="card-h"><h2>Signed record</h2><span class="aside">what the phone signed</span></div>
         <div class="card-b"><details><summary>Show the signed JSON</summary><pre class="code">${esc(K.canonical(p))}</pre>

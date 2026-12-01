@@ -83,3 +83,29 @@ def test_canonical_form_ignores_key_order_and_refuses_nothing_but_integers():
     p, _ = make(key, kid, 1, R.ZERO)
     assert R.canonical(p) == R.canonical(dict(reversed(list(p.items()))))
     assert not any(isinstance(v, float) for v in (p["value_paise"], p["payout_paise"], p["w"]["net_mg"], p["p"]["used_bp"]))
+
+
+def test_a_handmade_receipt_with_markup_or_odd_fields_is_refused():
+    key, kid = enrolled()
+    good, _ = make(key, kid, 1, R.ZERO)
+    assert R.problems(good) == []
+    cases = [
+        {**good, "item": {**good["item"], "desc": "<img src=x onerror=alert(1)>" + "x" * 300}},
+        {**good, "id": "RS-<script>-000001"},
+        {**good, "id": f"RS-{kid}-000009"},                       # id and number disagree
+        {**good, "w": {**good["w"], "gross_mg": "20400"}},        # a string where a number belongs
+        {**good, "p": {**good["p"], "meter_bp": 25000}},          # purity above 100%
+        {**good, "cuts": [{"k": "melting_loss", "bp": "2%", "amt": 1}]},
+    ]
+    for bad in cases:
+        res = store.ingest(bad, R.sign(bad, key))
+        assert not res["ok"] and res["errors"], bad
+
+
+def test_a_photo_that_could_break_the_page_is_dropped_but_the_receipt_kept():
+    key, kid = enrolled()
+    p, sig = make(key, kid, 1, R.ZERO)
+    photos = {"w": 'data:image/jpeg;base64,AAAA" onerror="alert(1)', "p": "data:image/png;base64,iVBORw0KGgo=",
+              "<b>": "data:image/png;base64,iVBORw0KGgo="}
+    assert store.ingest(p, sig, photos)["ok"]
+    assert store.receipt(p["id"])["photos"] == {"p": "data:image/png;base64,iVBORw0KGgo="}

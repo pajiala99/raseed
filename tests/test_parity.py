@@ -41,6 +41,7 @@ def test_phone_signed_receipt_checks_out_on_the_server(over):
     assert R.receipt_code(p, sig) == out["code"]
     assert R.canonical(p) == R.canonical(seed.build_payload(kid=out["kid"], **{**ARGS, **over}))
     assert not R.verify({**p, "payout_paise": p["payout_paise"] - 100}, sig, jwk)
+    assert R.problems(p) == []   # a receipt the phone builds always passes the server's limits
 
 
 def test_server_signed_receipt_checks_out_on_the_phone():
