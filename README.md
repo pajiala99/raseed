@@ -264,7 +264,8 @@ The browser measurements run in the page: open `/verify/`, then in the console
 `const B = await import("/shared/bench.js"); await B.tamperCheck({ variant: "moderate" })` (see the file's header).
 
 Test it on real photos: photograph scale or meter displays, name each file by what the display shows (`20.40.jpg`,
-`20.40_2.jpg`), put them in `data/real/` (never used for training), then:
+`20.40_2.jpg`), put them in `data/real/` (never used for training), then run the lines below. `/collect/` on a phone
+does the naming: take a photo, type what the display shows, and it saves the photo under that name.
 
 ```bash
 .venv/bin/python model/bench.py && .venv/bin/python model/report.py

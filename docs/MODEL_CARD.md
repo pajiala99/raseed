@@ -145,7 +145,8 @@ These come from the wrong locks above:
 ## Not yet measured
 
 Photos of real shop instruments. `model/bench.py` is ready for them: name each photo by what the display shows (for
-example `20.40.jpg`), put it in `data/real/`, and run the script. Until then, every number here comes from
+example `20.40.jpg`; the live demo's `/collect/` page names them on the phone), put it in `data/real/`, and run the
+script. Until then, every number here comes from
 synthetic or simulated images.
 
 ## Reproduce

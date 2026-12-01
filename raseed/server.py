@@ -216,7 +216,7 @@ app.add_middleware(WriteLimit)
 # slim Linux images may lack these, and the browser refuses a module or WebAssembly file sent with the wrong type
 for _type, _ext in (("application/wasm", ".wasm"), ("text/javascript", ".mjs"), ("application/manifest+json", ".webmanifest")):
     mimetypes.add_type(_type, _ext)
-for name in ("app", "verify", "dashboard", "instrument", "shared", "vendor", "landing"):
+for name in ("app", "verify", "dashboard", "instrument", "collect", "shared", "vendor", "landing"):
     (UI / name).mkdir(parents=True, exist_ok=True)
     app.mount(f"/{name}", StaticFiles(directory=UI / name, html=True), name=name)
 
