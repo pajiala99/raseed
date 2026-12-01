@@ -103,16 +103,18 @@ six stress sets with damage beyond anything in training (`results/confidence.jso
 - Held out: 10 of 4,200 reads wrong. Confidence 0.75 alone stops 8 of them; reads at 0.75 or more were 99.95% right
   (3,815 of 3,817). With the app's checks, 1 wrong reading of 2,777 instrument displays would pass as a photograph and
   none as a single live frame.
-- Heavy blur, very low resolution, heavy JPEG, strong noise and dim light: 98.2% to 99.8% exact.
-- Steep angles are the weak spot: 87.2% exact; of 550 displays the app could accept, 26 wrong reads would pass as a
-  photograph and 8 as a single live frame. A live value still needs three matching frames and the nudged boxes before
-  it locks.
+- Heavy blur, very low resolution, steep angles, heavy JPEG, strong noise and dim light: 96.7% to 99.8% exact; steep
+  angles are the hardest (96.7%; 5 wrong reads of 550 would pass as a photograph, 3 as a single live frame).
+- A display cut at the frame's edge is the real danger: the reader reads what is left, confidently. 97.0% exact, but
+  14 of the 17 wrong reads would pass as a photograph and 11 as a single live frame, because a clipped leading digit
+  keeps the decimals. The nudged boxes catch these: a photograph now needs the 9 boxes to agree, and a live value three
+  matching frames and the 9 boxes (the screen and capture tests).
 
 ## Where it goes wrong
 
 These come from the wrong locks above:
 
-- **A steep angle.** The stress set above: digits lost at the edge, or a 1 and a 7 confused.
+- **A digit cut by the frame's edge**, read as what is left (25.68 as 5.68). This is the commonest confident error.
 - **A 1 read as a 7, or the reverse.** An LCD's faint top segment looks lit under strong contrast, or blur loses the
   top bar.
 - **A 9 read as a 5** on the green meter display, when the upper-right segment fades. Under the plain rule this was

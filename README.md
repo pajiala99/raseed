@@ -89,19 +89,20 @@ The display reader, on 3,600 synthetic display images it never saw in training (
 - Speed, laptop CPU, one thread (Darwin arm64 (arm), onnxruntime 1.32.0, batch 1): median 0.89 ms per display at full precision, 1.11 ms at 8-bit. The dashboard's Display reader page times it again in whatever browser opens it, so you can check a phone.
 - In a browser (onnxruntime-web, WebAssembly, one thread) on the same laptop: 48 of 48 displays drawn in the browser read correctly by the 8-bit model, about 19 ms each including preprocessing.
 
-**When the reader is wrong, does a check stop it?** The counter app takes a photographed reading at confidence 0.6 or more and a live one at 0.75, and only if it is a valid weight or purity (a live lock also needs the instrument's usual number of decimals). Six stress sets add damage beyond anything in training (`model/confidence.py`); the last column counts only displays whose true reading the app could accept.
+**When the reader is wrong, does a check stop it?** The counter app takes a photographed reading at confidence 0.6 or more and a live one at 0.75, and only if it is a valid weight or purity (a live lock also needs the instrument's usual number of decimals). Seven stress sets add damage beyond anything in training (`model/confidence.py`); the last column counts only displays whose true reading the app could accept.
 
 | Images | Exact | Wrong | Wrong at confidence 0.75 or more | Wrong past the app's checks: photo and live frame |
 |---|---:|---:|---:|---:|
 | Held out: the 4,200 images above | 99.8% | 10 | 2 | 1 and 0, of 2,777 |
 | Heavy blur, 600 images | 99.3% | 4 | 2 | 2 and 1, of 561 |
 | Very low resolution, 600 images | 98.2% | 11 | 5 | 3 and 2, of 547 |
-| Steep angle, 600 images | 87.2% | 77 | 23 | 26 and 8, of 550 |
+| Steep angle, 600 images | 96.7% | 20 | 9 | 5 and 3, of 550 |
 | Heavy JPEG, 600 images | 99.7% | 2 | 0 | 1 and 0, of 550 |
 | Strong sensor noise, 600 images | 99.8% | 1 | 1 | 1 and 1, of 547 |
 | Dim light, 600 images | 99.8% | 1 | 1 | 1 and 1, of 554 |
+| Display cut at the frame's edge, 600 images | 97.0% | 18 | 14 | 14 and 11, of 547 |
 
-On the held-out images, reads at confidence 0.75 or more were 99.95% right (3,815 of 3,817). Steep angles are the weak spot. A live value also needs three matching frames and the nudged boxes before it locks (the screen test below), and the counter and the family check every value. Synthetic images, not real photos. Details are in `results/confidence.json`.
+On the held-out images, reads at confidence 0.75 or more were 99.95% right (3,815 of 3,817). The danger is a display cut at the frame's edge: the reader reads what is left, confidently, and a clipped leading digit keeps its decimals. The nudged boxes catch these: a photograph needs 9 of them to agree, and a live value three matching frames and the 9 boxes (the screen and capture tests below), and the counter and the family check every value. Synthetic images, not real photos. Details are in `results/confidence.json`.
 
 **Catching a changed digit.** The checker's whole pipeline (QR corners, homography, crops, the 8-bit reader, comparison with the signed record), run in the browser by `raseed/ui/shared/bench.js` on printouts of the demo shop's signed receipts. Two in three printouts got one random pen stroke that turns a digit into another (1 into 7, 3 into 9 and so on). The photos are simulated in the browser; no physical print or camera was involved.
 

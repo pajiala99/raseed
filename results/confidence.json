@@ -293,107 +293,82 @@
     "steep_angle": {
       "what": "Steep angle",
       "n": 600,
-      "exact": 0.8717,
-      "wrong": 77,
+      "exact": 0.9667,
+      "wrong": 20,
       "gate_0.6": {
-        "accepted": 0.9083,
-        "wrong_accepted": 50,
-        "right_accepted": 0.825,
-        "wrong_stopped": 0.3506
+        "accepted": 0.95,
+        "wrong_accepted": 10,
+        "right_accepted": 0.9333,
+        "wrong_stopped": 0.5
       },
       "gate_0.75": {
-        "accepted": 0.7883,
-        "wrong_accepted": 23,
-        "right_accepted": 0.75,
-        "wrong_stopped": 0.7013
+        "accepted": 0.88,
+        "wrong_accepted": 9,
+        "right_accepted": 0.865,
+        "wrong_stopped": 0.55
       },
       "wrong_accepted_examples": [
         {
-          "truth": "39.78",
-          "read": "39.789",
+          "truth": "471.472",
+          "read": "471.473",
+          "conf": 0.896
+        },
+        {
+          "truth": "62.678",
+          "read": "62.67",
+          "conf": 0.936
+        },
+        {
+          "truth": "91.75",
+          "read": "9175",
+          "conf": 0.998
+        },
+        {
+          "truth": "4.37",
+          "read": "437",
           "conf": 0.836
         },
         {
-          "truth": "81.21",
-          "read": "81.2",
-          "conf": 0.854
+          "truth": "100.42",
+          "read": "00.42",
+          "conf": 0.938
         },
         {
-          "truth": "85.88",
-          "read": "8",
-          "conf": 0.964
+          "truth": "782.74",
+          "read": "78274",
+          "conf": 1.0
         },
         {
-          "truth": "471.472",
-          "read": "744472",
-          "conf": 0.803
+          "truth": "188.6",
+          "read": "188.5",
+          "conf": 0.917
         },
         {
-          "truth": "75.62",
-          "read": "5.62",
-          "conf": 0.993
-        },
-        {
-          "truth": "91.19",
-          "read": "91.79",
-          "conf": 0.889
-        },
-        {
-          "truth": "87.19",
-          "read": "9",
-          "conf": 0.864
-        },
-        {
-          "truth": "41.34",
-          "read": "47.3",
-          "conf": 0.796
+          "truth": "99.604",
+          "read": "99.60",
+          "conf": 0.786
         }
       ],
       "app": {
         "n": 550,
-        "wrong": 74,
-        "wrong_passing_capture": 26,
-        "wrong_passing_live": 8,
+        "wrong": 19,
+        "wrong_passing_capture": 5,
+        "wrong_passing_live": 3,
         "examples_passing_live": [
           {
-            "truth": "91.19",
-            "read": "91.79",
-            "conf": 0.889
+            "truth": "471.472",
+            "read": "471.473",
+            "conf": 0.896
           },
           {
-            "truth": "85.03",
-            "read": "5.03",
-            "conf": 0.785
+            "truth": "188.6",
+            "read": "188.5",
+            "conf": 0.917
           },
           {
-            "truth": "129.8",
-            "read": "129.6",
-            "conf": 0.786
-          },
-          {
-            "truth": "741.55",
-            "read": "1.55",
-            "conf": 0.796
-          },
-          {
-            "truth": "75.72",
-            "read": "75.07",
-            "conf": 0.938
-          },
-          {
-            "truth": "91.47",
-            "read": "31.47",
-            "conf": 0.999
-          },
-          {
-            "truth": "92.98",
-            "read": "2.98",
-            "conf": 0.959
-          },
-          {
-            "truth": "99.48",
-            "read": "99.40",
-            "conf": 0.824
+            "truth": "82.92",
+            "read": "82.97",
+            "conf": 0.848
           }
         ]
       }
@@ -499,9 +474,117 @@
           }
         ]
       }
+    },
+    "cut_edge": {
+      "what": "Display cut at the frame's edge",
+      "n": 600,
+      "exact": 0.97,
+      "wrong": 18,
+      "gate_0.6": {
+        "accepted": 0.97,
+        "wrong_accepted": 17,
+        "right_accepted": 0.9417,
+        "wrong_stopped": 0.0556
+      },
+      "gate_0.75": {
+        "accepted": 0.9033,
+        "wrong_accepted": 14,
+        "right_accepted": 0.88,
+        "wrong_stopped": 0.2222
+      },
+      "wrong_accepted_examples": [
+        {
+          "truth": "92.10",
+          "read": "32.10",
+          "conf": 0.87
+        },
+        {
+          "truth": "100.62",
+          "read": "00.62",
+          "conf": 0.992
+        },
+        {
+          "truth": "91.19",
+          "read": "31.19",
+          "conf": 0.989
+        },
+        {
+          "truth": "81.10",
+          "read": "1.10",
+          "conf": 1.0
+        },
+        {
+          "truth": "0.08",
+          "read": "3.08",
+          "conf": 0.83
+        },
+        {
+          "truth": "82.7",
+          "read": "32.7",
+          "conf": 1.0
+        },
+        {
+          "truth": "97.82",
+          "read": "37.82",
+          "conf": 1.0
+        },
+        {
+          "truth": "87.31",
+          "read": "97.31",
+          "conf": 0.827
+        }
+      ],
+      "app": {
+        "n": 547,
+        "wrong": 17,
+        "wrong_passing_capture": 14,
+        "wrong_passing_live": 11,
+        "examples_passing_live": [
+          {
+            "truth": "92.10",
+            "read": "32.10",
+            "conf": 0.87
+          },
+          {
+            "truth": "91.19",
+            "read": "31.19",
+            "conf": 0.989
+          },
+          {
+            "truth": "0.08",
+            "read": "3.08",
+            "conf": 0.83
+          },
+          {
+            "truth": "82.7",
+            "read": "32.7",
+            "conf": 1.0
+          },
+          {
+            "truth": "97.82",
+            "read": "37.82",
+            "conf": 1.0
+          },
+          {
+            "truth": "87.31",
+            "read": "97.31",
+            "conf": 0.827
+          },
+          {
+            "truth": "99.94",
+            "read": "39.94",
+            "conf": 0.976
+          },
+          {
+            "truth": "99.43",
+            "read": "39.43",
+            "conf": 0.898
+          }
+        ]
+      }
     }
   },
-  "stress_note": "Each stress set: 600 instrument displays (LCD, LED, meter screen font) with the usual photo damage plus one kind of damage beyond anything in training (seeds 9300 and up).",
+  "stress_note": "Each stress set: 600 instrument displays (LCD, LED, meter screen font) with the usual photo damage plus one kind of damage beyond anything in training (seeds 9300 and up). Steep angles move the corners inward only, so no digit leaves the picture; the cut-edge set clips the display on one side and keeps the whole reading as the label.",
   "reliability_held_out": [
     {
       "conf_from": 0.0,

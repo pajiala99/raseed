@@ -42,9 +42,13 @@ GATES = (0.6, 0.75)
 
 
 def warp(rng: random.Random, img: np.ndarray, jit: float, turn: float) -> np.ndarray:
+    """A steep angle: every corner moves toward the middle, so the digits stay in the picture. (A first version also
+    moved corners outward, which cut digits off and counted that as the angle's fault: 87.2% exact instead of 96.7%.
+    Cut-off digits have their own set below.)"""
     h, w = img.shape[:2]
     src = np.float32([[0, 0], [w, 0], [w, h], [0, h]])
-    dst = src + np.float32([[rng.uniform(-jit, jit) * w, rng.uniform(-jit, jit) * h] for _ in range(4)])
+    inward = np.float32([[1, 1], [-1, 1], [-1, -1], [1, -1]])
+    dst = src + inward * np.float32([[rng.uniform(0, jit) * w, rng.uniform(0, jit) * h] for _ in range(4)])
     img = cv2.warpPerspective(img, cv2.getPerspectiveTransform(src, dst), (w, h), borderMode=cv2.BORDER_REPLICATE)
     return cv2.warpAffine(img, cv2.getRotationMatrix2D((w / 2, h / 2), rng.uniform(-turn, turn), 1.0), (w, h),
                           borderMode=cv2.BORDER_REPLICATE)
@@ -59,6 +63,14 @@ def jpeg(img: np.ndarray, quality: int) -> np.ndarray:
     return cv2.imdecode(cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, quality])[1], cv2.IMREAD_COLOR)
 
 
+def cut_edge(rng: random.Random, img: np.ndarray) -> np.ndarray:
+    """The frame cuts into the display on one side (3 to 12% of its width): the first or last digit may be clipped.
+    The label stays the whole reading, as the instrument shows it."""
+    w = img.shape[1]
+    k = max(1, int(w * rng.uniform(0.03, 0.12)))
+    return img[:, k:] if rng.random() < 0.5 else img[:, :w - k]
+
+
 def low_res(img: np.ndarray, s: float) -> np.ndarray:
     h, w = img.shape[:2]
     small = cv2.resize(img, (max(6, int(w * s)), max(6, int(h * s))), interpolation=cv2.INTER_AREA)
@@ -66,7 +78,7 @@ def low_res(img: np.ndarray, s: float) -> np.ndarray:
 
 
 # Each beyond training's own range: blur sigma up to 2.8, scale down to 0.25, corners moved up to 7%, rotation up to 4
-# degrees, JPEG quality down to 25, noise sigma up to 14, brightness down to 0.7.
+# degrees, JPEG quality down to 25, noise sigma up to 14, brightness down to 0.7. The cut edge is new altogether.
 STRESS = {
     "heavy_blur": lambda rng, img: cv2.GaussianBlur(img, (0, 0), sigmaX=rng.uniform(3.0, 5.0)),
     "very_low_res": lambda rng, img: low_res(img, rng.uniform(0.10, 0.22)),
@@ -74,9 +86,11 @@ STRESS = {
     "heavy_jpeg": lambda rng, img: jpeg(img, rng.randint(5, 15)),
     "strong_noise": lambda rng, img: noisy(rng, img, 22, 40),
     "dim_light": lambda rng, img: noisy(rng, np.clip(img.astype(np.float32) * rng.uniform(0.18, 0.35), 0, 255).astype(np.uint8), 4, 10),
+    "cut_edge": lambda rng, img: cut_edge(rng, img),
 }
 STRESS_NAMES = {"heavy_blur": "Heavy blur", "very_low_res": "Very low resolution", "steep_angle": "Steep angle",
-                "heavy_jpeg": "Heavy JPEG", "strong_noise": "Strong sensor noise", "dim_light": "Dim light"}
+                "heavy_jpeg": "Heavy JPEG", "strong_noise": "Strong sensor noise", "dim_light": "Dim light",
+                "cut_edge": "Display cut at the frame's edge"}
 
 
 def instrument(rng: random.Random):
@@ -207,7 +221,9 @@ def main():
            "held_out": {"all": held_all, "sets": sets, "app_instrument_displays": held_app},
            "stress": stress,
            "stress_note": "Each stress set: 600 instrument displays (LCD, LED, meter screen font) with the usual photo "
-                          "damage plus one kind of damage beyond anything in training (seeds 9300 and up).",
+                          "damage plus one kind of damage beyond anything in training (seeds 9300 and up). Steep angles "
+                          "move the corners inward only, so no digit leaves the picture; the cut-edge set clips the "
+                          "display on one side and keeps the whole reading as the label.",
            "reliability_held_out": reliability(pooled_c, [t == lab for t, lab in zip(pooled_t, pooled_l)])}
     if not args.no_save:
         (ROOT / "results/confidence.json").write_text(json.dumps(out, indent=2) + "\n")

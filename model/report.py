@@ -19,6 +19,9 @@ TAMPER = {0: "Jury-test default (fixed tilt, light blur)", 1: "Moderate: random 
           2: "Harsh: steeper angle, half size, heavy blur, JPEG 40"}
 
 
+WORDS = {5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine"}
+
+
 def pc(x: float) -> str:
     return f"{x * 100:.1f}%"
 
@@ -85,14 +88,16 @@ def section() -> list[str]:
         right_hi = sum(r["right"] for r in gate)
         text += ["", "**When the reader is wrong, does a check stop it?** The counter app takes a photographed reading at "
                  "confidence 0.6 or more and a live one at 0.75, and only if it is a valid weight or purity (a live lock also "
-                 "needs the instrument's usual number of decimals). Six stress sets add damage beyond anything in training "
+                 f"needs the instrument's usual number of decimals). {WORDS.get(len(c['stress']), len(c['stress']))} stress sets add damage beyond anything in training "
                  "(`model/confidence.py`); the last column counts only displays whose true reading the app could accept.", "",
                  "| Images | Exact | Wrong | Wrong at confidence 0.75 or more | Wrong past the app's checks: photo and live frame |",
                  "|---|---:|---:|---:|---:|", *crow, "",
                  f"On the held-out images, reads at confidence 0.75 or more were {right_hi / n_hi * 100:.2f}% right "
-                 f"({right_hi:,} of {n_hi:,}). Steep angles are the weak spot. A live value also needs three matching frames "
-                 "and the nudged boxes before it locks (the screen test below), and the counter and the family check every "
-                 "value. Synthetic images, not real photos. Details are in `results/confidence.json`."]
+                 f"({right_hi:,} of {n_hi:,}). The danger is a display cut at the frame's edge: the reader reads what is left, "
+                 "confidently, and a clipped leading digit keeps its decimals. The nudged boxes catch these: a photograph "
+                 "needs 9 of them to agree, and a live value three matching frames and the 9 boxes (the screen and "
+                 "capture tests below), and the counter and the family check every value. Synthetic images, not real "
+                 "photos. Details are in `results/confidence.json`."]
     tc = ROOT / "results/tamper_check.json"
     if tc.exists():
         t = json.loads(tc.read_text())
