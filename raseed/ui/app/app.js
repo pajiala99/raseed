@@ -468,9 +468,23 @@ async function receipt() {
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
     </div>`;
   await drawReceipt($("#rc"), rec);
-  bar.innerHTML = `<button class="btn" id="home">Done</button><button class="btn" id="sms">SMS code</button><button class="btn primary" id="print">Print</button>`;
+  bar.innerHTML = `<button class="btn" id="home">Done</button><button class="btn" id="sms">SMS code</button><button class="btn" id="share">Share</button><button class="btn primary" id="print">Print</button>`;
   $("#home").onclick = () => go("home");
   $("#print").onclick = () => window.print();
+  // the receipt image through the phone's share sheet (WhatsApp, say), so the family keeps it where they keep their
+  // papers; its QR still checks out from a photo or screenshot. Without a share sheet, the image is saved instead.
+  $("#share").onclick = async () => {
+    const blob = await new Promise((ok) => $("#rc").toBlob(ok, "image/png"));
+    const file = new File([blob], `raseed-${rec.code}.png`, { type: "image/png" });
+    const text = `Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}. Check it any time at ${location.origin}/verify/ with this code.`;
+    if (navigator.canShare?.({ files: [file] })) {
+      try { await navigator.share({ files: [file], text }); } catch { /* the share sheet was closed */ }
+      return;
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    toast("Receipt image saved: send it from the phone's gallery");
+  };
   $("#sms").onclick = () => {
     const ph = rec.phone || "";   // the full number stays on this phone only; the signed receipt holds a masked one
     location.href = `sms:${ph ? "+91" + ph : ""}?body=${encodeURIComponent(`Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}: Rs ${K.rupees(p.payout_paise)} for ${K.grams(p.w.net_mg)} g${p.buy ? `, set against your new piece: you ${K.settlement(p).pays ? "paid" : "received"} Rs ${K.rupees(K.settlement(p).paise)}` : ""}. Check it any time at ${location.origin}/verify/ with this code.`)}`;
