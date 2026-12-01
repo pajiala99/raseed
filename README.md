@@ -121,7 +121,7 @@ The rules allow simulated integrations if they are disclosed. Here is the list.
 | Real | Simulated or not connected |
 |---|---|
 | The display reader: trained here, runs in the phone's browser, offline. | Every instrument reading in the demo shop. The displays are drawn by the app or `/instrument/`, and every seeded receipt carries `sim: true` and prints SIMULATED. |
-| P-256 signatures, the hash chain, per-phone numbering, revocation, and the server's checks. | The 34 demo receipts from two demo phones over seven days. They are signed with real keys, and their four seeded alerts are a dispute, a repeated HUID, a numbering gap and a staff member over policy. |
+| P-256 signatures, the hash chain, per-phone numbering, revocation, and the server's checks. | The demo shop's receipts from two demo phones: a week of history, then a few exchanges a day in shop hours. They are signed with real keys, and their four seeded alerts are a dispute, a repeated HUID, a numbering gap and a staff member over policy. |
 | The day's rate: fetched live from ibjarates.com (IBJA 999, per 10 g). | The OTP: there is no SMS gateway. The phone's own SMS app opens with the OTP filled in, and the prototype also shows the OTP on screen. |
 | Reading printouts: QR corners, homography, the same reader, then a comparison with the signed record. | HUID: typed by staff. Raseed only notices the same HUID on two different pieces in its own ledger. Official HUID checks are in BIS CARE, which is not connected. |
 | Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested only on synthetic held-out images, not yet on photos of real scales and meters. |

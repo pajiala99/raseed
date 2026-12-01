@@ -317,7 +317,7 @@ async function receipt(id) {
           <dt class="total">${K.settlement(p).label}</dt><dd class="total">${rs(K.settlement(p).paise)}</dd></dl></div></div>
       <div class="panel side-card"><div class="card-h"><h2>Display photos</h2><span class="aside">kept as evidence</span></div>
         <div class="card-b">${photos.length ? `<div class="photos">${photos.map(([k, v]) => `<figure><img src="${esc(v)}" alt="${esc(k)} display"><figcaption>${esc(k)}</figcaption></figure>`).join("")}</div>`
-          : `<p class="muted" style="margin:0">No photos: this receipt is part of the seeded week of history. Receipts made on a phone carry their display photos.</p>`}</div></div>
+          : `<p class="muted" style="margin:0">No photos: this receipt is part of the demo shop's simulated history. Receipts made on a phone carry their display photos.</p>`}</div></div>
       <div class="panel side-card"><div class="card-h"><h2>Signed record</h2><span class="aside">what the phone signed</span></div>
         <div class="card-b"><details><summary>Show the signed JSON</summary><pre class="code">${esc(K.canonical(p))}</pre>
           <p class="small faint" style="margin:8px 0 0">ECDSA P-256 signature: <span class="mono">${esc(r.sig.slice(0, 32))}...</span></p></details></div></div>
@@ -421,7 +421,7 @@ function about() {
         <li>The checks behind every alert on this dashboard, and the day's rate, fetched live from IBJA when the server can reach it.</li>
         <li>The checker: it reads the printed figures off a photo and compares them with the signed record.</li></ul>
       <h2>What is simulated</h2><ul><li>Every instrument reading in the demo shop. The scale and meter screens are drawn by the app, and every receipt prints SIMULATED.</li>
-        <li>The week of receipts from two demo phones, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
+        <li>The demo shop's receipts: a week of history from two demo phones, which keep trading a few times a day in shop hours, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
         <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li></ul>
       <h2>Try it</h2><p>Open the <a href="/app/" target="_blank" rel="noopener">counter app</a> on a phone and make an exchange, point it at the <a href="/instrument/" target="_blank" rel="noopener">simulated scale</a> on a laptop, then check the receipt in the <a href="/verify/" target="_blank" rel="noopener">checker</a>. Its jury test lets you add a pen stroke to a printed digit.</p>
       <h2>Team</h2><p>Team Lightfos for Tech4Bharat 2026 (Theme 2 Jeweltech, Problem 2.1): Aahuti Chawla, Hardik Pajiala, Daksh Sharma, Ehsan Fazli. Code and measurements: <a href="https://github.com/pajiala99/raseed">github.com/pajiala99/raseed</a>.</p></div>`;
