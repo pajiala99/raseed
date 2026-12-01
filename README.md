@@ -20,11 +20,13 @@ the purity meter's screen from photos, offline. It does not guess purity from a 
   <img src="docs/screens/receipt.png" width="49%" alt="One receipt in the owner's view: what the family was told, line by line, and the checks on it">
 </p>
 <p>
-  <img src="docs/screens/check.png" width="66%" alt="The jury test: one pen stroke turned 7.42 g into 3.42 g on the printout, and the checker reads the paper and says Altered">
+  <img src="docs/screens/check.png" width="62%" alt="The jury test: one pen stroke turned 7.42 g into 3.42 g on the printout, and the checker reads the paper and says Altered">
+  <img src="docs/screens/counter.png" width="30%" alt="The counter app on a phone: the itemised bill, with the weight read by the on-phone model from the scale photo and the purity from the hallmark because the meter agrees">
 </p>
 
-*Left: the owner's day. Right: one receipt and its checks. Below: the jury test. One pen stroke turned 7.42 g into
-3.42 g, and the checker read the paper with the on-phone model and said Altered.*
+*Top: the owner's day, and one receipt with its checks. Below: the jury test, where one pen stroke turned 7.42 g into
+3.42 g and the checker read the paper with the on-phone model and said Altered; and the counter app's itemised bill on
+a phone, with the weight read by the model from the scale's display.*
 
 ## Try it
 
