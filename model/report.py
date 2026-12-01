@@ -105,6 +105,13 @@ def section() -> list[str]:
                     "rule, and {pw} wrong with a plain vote.".format(
                         v=pv["version"], c=pv["clear_winner_rule"]["correct"], d=pv["clear_winner_rule"]["declined"],
                         w=pv["clear_winner_rule"]["wrong"], pw=pv["plain_vote"]["wrong"]) if pv else "")
+                 + ((" On a second set of {n2} photos (seed {sd}), looked at only after the retraining: version 2 read {c2}, "
+                     "declined {d2} and got {w2} wrong; version 1 read {c1}, declined {d1} and got {w1} wrong. The search "
+                     "stops early once a reading is well clear, so it reads about {br:.0f} of the 176 boxes.").format(
+                        n2=g["second_set"]["n"], sd=g["second_set"]["seed"], c2=g["second_set"]["version_2"]["correct"],
+                        d2=g["second_set"]["version_2"]["declined"], w2=g["second_set"]["version_2"]["wrong"],
+                        c1=g["second_set"]["version_1"]["correct"], d1=g["second_set"]["version_1"]["declined"],
+                        w1=g["second_set"]["version_1"]["wrong"], br=g["boxes_read_mean"]) if g.get("second_set") else "")
                  + " Details are in `results/gallery_search.json`.", ""]
     st = ROOT / "results/screen_test.json"
     if st.exists():

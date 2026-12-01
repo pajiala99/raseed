@@ -1,7 +1,7 @@
 {
   "what": "48 gallery photos (1200x1600, JPEG 80) drawn in the browser by shared/bench.js: the display at a random place and size (42-87% of the width), four colour schemes, things on the counter and a printed price tag. Read with the 8-bit reader in onnxruntime-web. Synthetic, not camera photos.",
   "model": "reader_int8.onnx, version 2",
-  "harness": "shared/bench.js gallerySearch, seed 11",
+  "harness": "shared/bench.js gallerySearch, seeds 11 and 12; the search stops early once a reading is well clear (core.js readBest)",
   "old_fixed_centre_crop": {
     "correct": 8,
     "n": 48
@@ -41,5 +41,35 @@
       "13.22 -> 73.22"
     ]
   },
-  "date": "2026-12-01"
+  "date": "2026-12-01",
+  "boxes_read": {
+    "seed_11": 64.3,
+    "seed_12": 76.3
+  },
+  "boxes_read_mean": 70.3,
+  "second_set": {
+    "seed": 12,
+    "n": 48,
+    "looked_at": "only after the retraining",
+    "version_2": {
+      "correct": 41,
+      "declined": 6,
+      "wrong": 1,
+      "wrong_cases": [
+        "42.57 -> 42.51"
+      ],
+      "plain_vote": {
+        "correct": 45,
+        "declined": 0,
+        "wrong": 3
+      },
+      "centre_crop_correct": 7
+    },
+    "version_1": {
+      "correct": 38,
+      "declined": 8,
+      "wrong": 2,
+      "note": "full 176-box search, as version 1 shipped"
+    }
+  }
 }

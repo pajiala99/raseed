@@ -164,14 +164,15 @@ export async function galleryReads({ n = 48, seed = 11, from = 0, count = n } = 
 }
 export async function gallerySearch({ n = 48, seed = 11, from = 0, count = n } = {}) {
   const valid = (t) => /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0;
-  const out = { n: 0, centre: { correct: 0 }, plain_vote: { correct: 0, declined: 0, wrong: 0 }, clear_winner: { correct: 0, declined: 0, wrong: 0 }, wrong_cases: [] };
+  const out = { n: 0, centre: { correct: 0 }, plain_vote: { correct: 0, declined: 0, wrong: 0 }, clear_winner: { correct: 0, declined: 0, wrong: 0 }, wrong_cases: [], boxes_read: 0 };
   for (let i = from; i < Math.min(n, from + count); i++) {
     const { photo: ph, text, W, H } = await galleryPhoto(i, seed), sw = W * 0.8, sh = sw / 3.6;
     const [centre] = await K.readCrops([K.cropCanvas(ph, [W * 0.1, (H - sh) / 2, sw, sh])]);
     if (centre.text === text) out.centre.correct++;
     const rects = K.searchRects(W, H);
-    for (const [rule, opts] of [["plain_vote", { margin: 0, minVotes: 1 }], ["clear_winner", {}]]) {
+    for (const [rule, opts] of [["plain_vote", { margin: 0, minVotes: 1, earlyVotes: Infinity }], ["clear_winner", { info: {} }]]) {
       const best = await K.readBest(ph, rects, valid, opts);
+      if (rule === "clear_winner") out.boxes_read += opts.info.read;   // the app's own search, early stop included
       if (!best) out[rule].declined++;
       else if (best.text === text) out[rule].correct++;
       else { out[rule].wrong++; if (rule === "clear_winner") out.wrong_cases.push(`${text} -> ${best.text}`); }

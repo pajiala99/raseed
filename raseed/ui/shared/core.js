@@ -326,10 +326,13 @@ export function jitterRects([x, y, w, h], W, H) {
   return out;
 }
 // Read every box (48 at a time); the valid reading the boxes agree on most, weighted by confidence, wins.
-export async function readBest(src, rects, valid, { chunk = 48, margin = 2, minVotes = 3 } = {}) {
-  const tally = new Map(); let ms = 0;
+export async function readBest(src, rects, valid, { chunk = 48, margin = 2, minVotes = 3, earlyVotes = 4, earlyMargin = 3, info = {} } = {}) {
+  const tally = new Map(), ranked = () => [...tally.values()].sort((a, b) => b.score - a.score);
+  let ms = 0;
+  info.read = 0;
   for (let i = 0; i < rects.length; i += chunk) {
     const part = rects.slice(i, i + chunk), reads = await readCrops(part.map((r) => cropCanvas(src, r)));
+    info.read += part.length;
     reads.forEach((r, j) => {
       ms += r.ms;
       if (!r.text || !valid(r.text)) return;
@@ -338,13 +341,18 @@ export async function readBest(src, rects, valid, { chunk = 48, margin = 2, minV
       if (r.conf > t.conf) { t.conf = r.conf; t.rect = part[j]; }
       tally.set(r.text, t);
     });
+    // Stop early once a reading is already well clear: at least 4 boxes and three times its rival's score. On 96
+    // gallery photos this read about 70 boxes instead of 176 with exactly the full search's results (reader version 2).
+    const [lead, next] = ranked();
+    if (i + chunk < rects.length && lead && lead.votes >= earlyVotes && (!next || lead.score >= earlyMargin * next.score)) break;
   }
-  const [best, second] = [...tally.values()].sort((a, b) => b.score - a.score);
+  const [best, second] = ranked();
   // A clear winner only: at least three boxes agree and the reading scores twice its nearest rival, because a plain
-  // vote can crown a wrong reading. On 48 test photos with the display anywhere, reader version 2 with this rule read
-  // all 48; version 1 read 35, declined 12 and got 1 wrong, and its plain vote got 5 wrong (results/gallery_search.json).
+  // vote can crown a wrong reading. On two sets of 48 test photos with the display anywhere, reader version 2 with this
+  // rule read 48 and 41, declined 0 and 6, and got 0 and 1 wrong; version 1 read 35 and 38, declined 12 and 8, and got
+  // 1 and 2 wrong (results/gallery_search.json).
   if (!best || best.votes < minVotes || (second && best.score < margin * second.score)) return null;
-  return { ...best, n: rects.length, ms, runnerUp: second ? { text: second.text, score: second.score, votes: second.votes } : null };
+  return { ...best, n: info.read, ms, runnerUp: second ? { text: second.text, score: second.score, votes: second.votes } : null };
 }
 
 // ------------------------------------------------------------------ reading a printout back (the checker)
