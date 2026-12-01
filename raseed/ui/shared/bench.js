@@ -60,7 +60,7 @@ export async function browserCheck({ seed = 1, each = 12 } = {}) {
 }
 
 // ------------------------------------------------------------------ 2. catching a pen edit on a printout
-async function printout(p, sig, pen = {}) {   // as the checker's jury test draws one (verify/index.html drawPaper)
+export async function printout(p, sig, pen = {}) {   // as the checker's jury test draws one (verify/index.html drawPaper)
   const c = canvas(1400, 560), x = c.getContext("2d");
   x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
   x.fillStyle = "#111"; x.font = "600 34px Newsreader, Georgia, serif"; x.fillText("Demo Jewellers · exchange receipt", 40, 54);
@@ -76,7 +76,7 @@ export const PHOTO = {
   // about half size, steep, blurred and JPEG 40: the QR is found in roughly half of these, as in the first harsh run
   harsh: (r) => ({ s: between(r, 0.45, 0.6), b: between(r, -0.12, 0.12), c: between(r, -0.15, 0.15), d: between(r, 0.85, 1), blur: between(r, 1.0, 1.6), q: 0.4 }),
 };
-async function photo(src, variant, r) {
+export async function photo(src, variant, r) {
   const v = PHOTO[variant](r), c = canvas(1300, 620), x = c.getContext("2d");
   x.fillStyle = "#8d8478"; x.fillRect(0, 0, c.width, c.height);
   x.save(); x.translate(60, 40); x.transform(1, v.b, v.c, v.d, 0, 0); x.filter = `blur(${v.blur}px)`;

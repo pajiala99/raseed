@@ -88,6 +88,9 @@ def section() -> list[str]:
                  f"{trials} trials. When the photo is too poor, the checker can't find the QR and asks for a retake "
                  "rather than giving a verdict." + (" Version 1 of the reader gave exactly the same counts on the same "
                                                     "photos." if same_as_before else "")
+                 + (" A still photo whose QR doesn't decode is now tried again at 1.5x, 1.25x and 2x: the QR was not found "
+                    "in {a} of the harsh photos, down from {b}.".format(a=t["qr_retry"]["qr_not_found_after"][-1],
+                                                                       b=t["qr_retry"]["qr_not_found_before"][-1]) if t.get("qr_retry") else "")
                  + " Details are in `results/tamper_check.json`.", ""]
     gs = ROOT / "results/gallery_search.json"
     if gs.exists():

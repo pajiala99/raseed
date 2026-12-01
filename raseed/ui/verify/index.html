@@ -130,9 +130,9 @@ async function fetchRecord(id) {
   try { const r = await fetch("/api/receipt/" + encodeURIComponent(id)); return r.ok ? (await r.json()).payload : null; }
   catch { return null; }
 }
-async function readPrintout(canvas, cache) {
+async function readPrintout(canvas, cache, opts) {
   const img = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
-  return K.readPrintout(img, cache ? async (id) => { if (!cache.has(id)) cache.set(id, await fetchRecord(id)); return cache.get(id); } : undefined);
+  return K.readPrintout(img, cache ? async (id) => { if (!cache.has(id)) cache.set(id, await fetchRecord(id)); return cache.get(id); } : undefined, opts);
 }
 async function judge(res) {
   const v = $("#verdict");
@@ -175,7 +175,7 @@ $("#liveBtn").onclick = async () => {
         const sc = Math.min(1, 1280 / v.videoWidth), c = document.createElement("canvas");
         c.width = Math.round(v.videoWidth * sc); c.height = Math.round(v.videoHeight * sc);
         c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
-        const res = await readPrintout(c, lv.cache);
+        const res = await readPrintout(c, lv.cache, { scales: [1] });   // a live frame: the next frame is the retry
         if (!lv) return;
         if (res.error) { $("#liveHint").textContent = res.error.startsWith("No Raseed QR") ? "Looking for the receipt's QR code..." : res.error; lv.prev = ""; }
         else {

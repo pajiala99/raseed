@@ -358,16 +358,30 @@ export async function readBest(src, rects, valid, { chunk = 48, margin = 2, minV
 // ------------------------------------------------------------------ reading a printout back (the checker)
 // digits a single pen stroke can turn into another digit: digit -> [[new digit, the segments the pen adds]]
 export const PEN_EDITS = { 0: [["8", "g"]], 1: [["7", "a"], ["4", "fg"]], 2: [["8", "cf"]], 3: [["9", "f"], ["8", "ef"]], 4: [["9", "ad"], ["8", "ade"]], 5: [["6", "e"], ["9", "b"]], 6: [["8", "b"]], 7: [["3", "gd"], ["9", "fgd"]], 9: [["8", "e"]] };
-// a photo of a printout (ImageData) -> its signed record and the four printed figures as the reader sees them
-export async function readPrintout(img, fetchPayload) {
-  const qr = globalThis.jsQR(img.data, img.width, img.height, { inversionAttempts: "dontInvert" });
+function scaleImage(img, s) {
+  const a = document.createElement("canvas"); a.width = img.width; a.height = img.height; a.getContext("2d").putImageData(img, 0, 0);
+  const b = document.createElement("canvas"); b.width = Math.round(img.width * s); b.height = Math.round(img.height * s);
+  const x = b.getContext("2d", { willReadFrequently: true }); x.imageSmoothingEnabled = true; x.imageSmoothingQuality = "high";
+  x.drawImage(a, 0, 0, b.width, b.height);
+  return x.getImageData(0, 0, b.width, b.height);
+}
+// A photo of a printout (ImageData) -> its signed record and the four printed figures as the reader sees them.
+// A small or soft QR often decodes at another size, so a still photo is tried at 1x, 1.5x, 1.25x and 2x: on 150 harsh
+// test photos this found the QR in 112 instead of 76. Live camera frames try 1x only; the next frame is the retry.
+export async function readPrintout(img, fetchPayload, { scales = [1, 1.5, 1.25, 2] } = {}) {
+  let qr = null, f = 1;
+  for (const s of scales) {
+    const d = s === 1 ? img : scaleImage(img, s);
+    qr = globalThis.jsQR(d.data, d.width, d.height, { inversionAttempts: "dontInvert" });
+    if (qr) { f = s; break; }
+  }
   if (!qr) return { error: "No Raseed QR found. Get the whole receipt in the photo, flat and in focus.", noQR: true };
   const signed = await unpackQR(qr.data, fetchPayload);
   if (!signed) return { error: "That QR is not a Raseed receipt." };
   if (signed.missing) return { error: `Receipt ${signed.id} is not on the server yet. If it was made offline, check again after the shop syncs.` };
-  const L = qr.location;
+  const L = qr.location, k = 1 / f;   // corners back in the photo's own pixels
   const H = homography([[0, 0], [1, 0], [1, 1], [0, 1]],
-    [[L.topLeftCorner.x, L.topLeftCorner.y], [L.topRightCorner.x, L.topRightCorner.y], [L.bottomRightCorner.x, L.bottomRightCorner.y], [L.bottomLeftCorner.x, L.bottomLeftCorner.y]]);
+    [[L.topLeftCorner.x * k, L.topLeftCorner.y * k], [L.topRightCorner.x * k, L.topRightCorner.y * k], [L.bottomRightCorner.x * k, L.bottomRightCorner.y * k], [L.bottomLeftCorner.x * k, L.bottomLeftCorner.y * k]]);
   const crops = LINES.map((ln) => rectify(img, H, ln.digits, 300, 68));
   return { signed, crops, reads: await readCrops(crops) };
 }

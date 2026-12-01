@@ -89,10 +89,10 @@ The display reader, on 3,600 synthetic display images it never saw in training (
 | Photo conditions | Edited printouts caught | Asked for a retake | Missed | Clean printouts Valid | False alarms | QR not found |
 |---|---:|---:|---:|---:|---:|---:|
 | Jury-test default (fixed tilt, light blur) | 100 of 100 | 0 | 0 | 50 of 50 | 0 | 0 of 150 |
-| Moderate: random angle, scale, blur, JPEG | 99 of 99 | 0 | 0 | 50 of 50 | 0 | 1 of 150 |
-| Harsh: steeper angle, half size, heavy blur, JPEG 40 | 48 of 48 | 0 | 0 | 30 of 30 | 0 | 72 of 150 |
+| Moderate: random angle, scale, blur, JPEG | 99 of 100 | 1 | 0 | 50 of 50 | 0 | 0 of 150 |
+| Harsh: steeper angle, half size, heavy blur, JPEG 40 | 72 of 72 | 0 | 0 | 40 of 40 | 0 | 38 of 150 |
 
-No missed edits and no false alarms in 450 trials. When the photo is too poor, the checker can't find the QR and asks for a retake rather than giving a verdict. Version 1 of the reader gave exactly the same counts on the same photos. Details are in `results/tamper_check.json`.
+No missed edits and no false alarms in 450 trials. When the photo is too poor, the checker can't find the QR and asks for a retake rather than giving a verdict. A still photo whose QR doesn't decode is now tried again at 1.5x, 1.25x and 2x: the QR was not found in 38 of the harsh photos, down from 72. Details are in `results/tamper_check.json`.
 
 **Finding the display in a gallery photo.** On 48 test photos with the display anywhere (synthetic, drawn in the browser with clutter and a price tag), a fixed centre crop read 8. The app's search over 176 boxes, taking a clear winner only, reads 48, declines 0 (the app asks for a retake) and gets none wrong; a plain vote across the boxes gets none wrong. Version 1 of the reader, on the same photos: 35 read, 12 declined, 1 wrong with the clear-winner rule, and 5 wrong with a plain vote. On a second set of 48 photos (seed 12), looked at only after the retraining: version 2 read 41, declined 6 and got 1 wrong; version 1 read 38, declined 8 and got 2 wrong. The search stops early once a reading is well clear, so it reads about 70 of the 176 boxes. Details are in `results/gallery_search.json`.
 
