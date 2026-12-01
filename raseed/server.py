@@ -37,8 +37,8 @@ from contextlib import asynccontextmanager
 from datetime import date
 from pathlib import Path
 
-from fastapi import Body, FastAPI, HTTPException
-from fastapi.responses import FileResponse, JSONResponse, RedirectResponse
+from fastapi import Body, FastAPI, HTTPException, Request
+from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse, RedirectResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from . import rates, seed, store
@@ -228,6 +228,63 @@ def landing():
 @app.get("/v", include_in_schema=False)
 def short_verify():
     return RedirectResponse("/verify/")
+
+
+# ------------------------------------------------------------------ for crawlers and AI agents
+PAGES = ("/", "/app/", "/verify/", "/dashboard/", "/instrument/")
+LLMS_TXT = """# Raseed
+
+> Signed, family-confirmed receipts for old-gold exchange at small jewellers in India. A small model on the counter
+> phone reads the scale's and the purity meter's displays, offline. It never estimates purity from a picture of the
+> gold. A prototype for Tech4Bharat 2026, problem 2.1, by team Lightfos.
+
+Every instrument reading in the demo shop is simulated and labelled so. Only a re-test at a BIS-recognised assaying
+and hallmarking centre settles purity.
+
+## Pages
+
+- [Landing]({base}/): what Raseed does and what has been measured
+- [Counter app]({base}/app/): enrol a phone, read the scale and meter, itemise, read the bill aloud, sign the receipt
+- [Check a receipt]({base}/verify/): scan a printout or open a receipt code; the jury test adds a pen stroke to a
+  printout and the checker says Altered
+- [Owner's view]({base}/dashboard/): receipts, staff cuts against the posted policy, alerts (demo PIN 2468)
+- [Simulated instruments]({base}/instrument/): a scale or purity-meter screen to photograph with the counter app
+
+## Code and measurements
+
+- [Source and README](https://github.com/pajiala99/raseed): how it works, how to run it, every measured number
+- [Model card](https://github.com/pajiala99/raseed/blob/main/docs/MODEL_CARD.md): the display reader, where it goes
+  wrong and what stops a misread becoming a receipt
+- [Measured results]({base}/api/metrics): the numbers behind the results pages, as JSON
+"""
+
+
+def _public_base(request: Request) -> str:
+    """The site's own address for absolute links: the configured public URL on Render, else this request's host."""
+    return (os.environ.get("RASEED_PUBLIC_URL") or os.environ.get("RENDER_EXTERNAL_URL") or str(request.base_url)).rstrip("/")
+
+
+@app.get("/robots.txt", include_in_schema=False)
+def robots(request: Request):
+    return PlainTextResponse(f"User-agent: *\nAllow: /api/metrics\nDisallow: /api/\n\nSitemap: {_public_base(request)}/sitemap.xml\n")
+
+
+@app.get("/sitemap.xml", include_in_schema=False)
+def sitemap(request: Request):
+    base = _public_base(request)
+    urls = "".join(f"<url><loc>{base}{p}</loc></url>" for p in PAGES)
+    return Response(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+                    f"{urls}</urlset>\n", media_type="application/xml")
+
+
+@app.get("/llms.txt", include_in_schema=False)
+def llms_txt(request: Request):
+    return PlainTextResponse(LLMS_TXT.format(base=_public_base(request)))
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    return RedirectResponse("/app/icon-192.png", status_code=301)
 
 
 @app.get("/app/sw.js", include_in_schema=False)

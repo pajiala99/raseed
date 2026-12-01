@@ -67,8 +67,8 @@ def test_demo_shop_keeps_trading_without_breaking_its_chains():
     assert store.receipts(seed.SHOP, limit=1)[0]["staff"] == "Counter 1"   # a revoked phone signs nothing
 
 
-def _get(path: str):
-    """One GET straight through the ASGI app (no HTTP client needed): returns (status, headers)."""
+def _get(path: str, with_body: bool = False):
+    """One GET straight through the ASGI app (no HTTP client needed): returns (status, headers), and the body if asked."""
     async def run():
         sent, done, asked = [], asyncio.Event(), []
 
@@ -89,8 +89,25 @@ def _get(path: str):
                  "server": ("test", 80), "client": ("127.0.0.1", 1), "root_path": ""}
         await app(scope, receive, send)
         start = next(m for m in sent if m["type"] == "http.response.start")
-        return start["status"], {k.decode().lower(): v.decode() for k, v in start["headers"]}
+        status, headers = start["status"], {k.decode().lower(): v.decode() for k, v in start["headers"]}
+        body = b"".join(m.get("body", b"") for m in sent if m["type"] == "http.response.body")
+        return (status, headers, body) if with_body else (status, headers)
     return asyncio.run(run())
+
+
+def test_crawlers_and_agents_find_the_pages():
+    status, headers, body = _get("/robots.txt", with_body=True)
+    assert status == 200 and headers["content-type"].startswith("text/plain")
+    assert b"Allow: /api/metrics" in body and b"Disallow: /api/" in body and b"/sitemap.xml" in body
+    status, headers, body = _get("/sitemap.xml", with_body=True)
+    assert status == 200 and headers["content-type"].startswith("application/xml")
+    for page in (b"/app/</loc>", b"/verify/</loc>", b"/dashboard/</loc>", b"/instrument/</loc>"):
+        assert page in body
+    status, _, body = _get("/llms.txt", with_body=True)
+    text = body.decode()
+    assert status == 200 and text.startswith("# Raseed\n") and "/verify/)" in text and "{base}" not in text
+    status, headers = _get("/favicon.ico")
+    assert status == 301 and headers["location"] == "/app/icon-192.png"
 
 
 def test_pages_and_scripts_are_rechecked_so_a_deploy_never_mixes_versions():
