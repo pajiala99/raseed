@@ -62,7 +62,7 @@ async function rateLine() {
   const r = await K.kv.get("rate");
   if (!r) { $("#rateText").textContent = "rate: not yet fetched"; return; }
   const ageH = (Date.now() - Date.parse(r.at)) / 3600e3;
-  $("#rateText").textContent = `24K Rs ${K.ratePerG(r.g24_paise)}/g · ${r.live ? "IBJA" : "sample"}${ageH > (cfg?.shop.policy.rate_stale_hours ?? 6) ? " · stale" : ""}`;
+  $("#rateText").textContent = `24K Rs ${K.rateText(r.g24_paise)}/g · ${r.live ? "IBJA" : "sample"}${ageH > (cfg?.shop.policy.rate_stale_hours ?? 6) ? " · stale" : ""}`;
 }
 function netState() {
   const on = navigator.onLine; $("#net").className = "dot " + (on ? "on" : "off");
@@ -361,7 +361,7 @@ async function itemise() {
       <tr><td>Stones and non-gold<span class="sub">declared</span></td><td>- ${K.grams(p.w.stones_mg)} g</td></tr>
       <tr><td>Net gold</td><td>${K.grams(p.w.net_mg)} g</td></tr>
       <tr><td>Purity used<span class="sub">${esc(p.p.basis)}; meter ${K.pct(p.p.meter_bp)}%</span></td><td>${K.pct(p.p.used_bp)}%</td></tr>
-      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)} · ${esc(K.when(rate.at))}${stale ? " · stale: confirm with family" : ""}</span></td><td>Rs ${K.ratePerG(p.rate.g24_paise)}/g</td></tr>
+      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)} · ${esc(K.when(rate.at))}${stale ? " · stale: confirm with family" : ""}</span></td><td>Rs ${K.rateText(p.rate.g24_paise)}/g</td></tr>
       <tr><td>Gold value<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
       <tr><td>Melting loss ${K.pct(cut.bp)}%<span class="sub">posted policy ${K.pct(pol.melting_loss_bp)}%${over ? (S.approved ? " · approved by owner" : " · above policy: owner must approve") : ""}</span></td><td>- Rs ${K.rupees(cut.amt)}</td></tr>
       ${p.buy ? `<tr><td>New ${esc(p.buy.desc)}<span class="sub">${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}% + making ${K.pct(p.buy.making_bp)}% (Rs ${K.rupees(p.buy.making_paise)})</span></td><td>Rs ${K.rupees(p.buy.total_paise)}</td></tr>` : ""}
@@ -473,10 +473,11 @@ async function receipt() {
   $("#print").onclick = () => window.print();
   // the receipt image through the phone's share sheet (WhatsApp, say), so the family keeps it where they keep their
   // papers; its QR still checks out from a photo or screenshot. Without a share sheet, the image is saved instead.
+  const checkLink = `${location.origin}/verify/#c=${rec.code}`;   // opens the checker with the code already looked up
   $("#share").onclick = async () => {
     const blob = await new Promise((ok) => $("#rc").toBlob(ok, "image/png"));
     const file = new File([blob], `raseed-${rec.code}.png`, { type: "image/png" });
-    const text = `Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}. Check it any time at ${location.origin}/verify/ with this code.`;
+    const text = `Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}. Check it any time: ${checkLink}`;
     if (navigator.canShare?.({ files: [file] })) {
       try { await navigator.share({ files: [file], text }); } catch { /* the share sheet was closed */ }
       return;
@@ -487,7 +488,7 @@ async function receipt() {
   };
   $("#sms").onclick = () => {
     const ph = rec.phone || "";   // the full number stays on this phone only; the signed receipt holds a masked one
-    location.href = `sms:${ph ? "+91" + ph : ""}?body=${encodeURIComponent(`Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}: Rs ${K.rupees(p.payout_paise)} for ${K.grams(p.w.net_mg)} g${p.buy ? `, set against your new piece: you ${K.settlement(p).pays ? "paid" : "received"} Rs ${K.rupees(K.settlement(p).paise)}` : ""}. Check it any time at ${location.origin}/verify/ with this code.`)}`;
+    location.href = `sms:${ph ? "+91" + ph : ""}?body=${encodeURIComponent(`Raseed receipt ${rec.code} from ${cfg?.shop.name || "the shop"}: Rs ${K.rupees(p.payout_paise)} for ${K.grams(p.w.net_mg)} g${p.buy ? `, set against your new piece: you ${K.settlement(p).pays ? "paid" : "received"} Rs ${K.rupees(K.settlement(p).paise)}` : ""}. Check it any time: ${checkLink}`)}`;
   };
 }
 export async function drawReceipt(c, rec) {
@@ -501,7 +502,7 @@ export async function drawReceipt(c, rec) {
   const lines = [
     [`${p.item.desc}${p.item.hallmark ? " · " + p.item.hallmark : ""}`, p.item.huid ? `HUID ${p.item.huid} (typed)` : "no HUID"],
     ["Gross weight", `${K.grams(p.w.gross_mg)} g  ${p.w.src === "ai" ? "AI-read" : "typed"}`], ["Stones (declared)", `-${K.grams(p.w.stones_mg)} g`],
-    ["Purity used", `${K.pct(p.p.used_bp)} %  (meter ${K.pct(p.p.meter_bp)})`], ["Rate 24K", `Rs ${K.ratePerG(p.rate.g24_paise)}/g  ${p.rate.src.split(" (")[0]}`],
+    ["Purity used", `${K.pct(p.p.used_bp)} %  (meter ${K.pct(p.p.meter_bp)})`], ["Rate 24K", `Rs ${K.rateText(p.rate.g24_paise)}/g  ${p.rate.src.split(" (")[0]}`],
     ["Gold value", `Rs ${K.rupees(p.value_paise)}`], [`Melting loss ${K.pct(p.cuts[0].bp)}% (policy ${K.pct(p.cuts[0].policy_bp)}%)`, `-Rs ${K.rupees(p.cuts[0].amt)}`],
     ...(p.buy ? [["Old gold credited", `Rs ${K.rupees(p.payout_paise)}`], [`New piece ${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)}%`, `-Rs ${K.rupees(p.buy.total_paise)}`],
       [K.settlement(p).label, `Rs ${K.rupees(K.settlement(p).paise)}`]] : [["Family receives", `Rs ${K.rupees(p.payout_paise)}`]]),

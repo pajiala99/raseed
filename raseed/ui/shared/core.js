@@ -97,7 +97,9 @@ export function rupees(paise) {
 }
 export const grams = (mg) => (mg / 1000).toFixed(2);
 export const pct = (bp) => (bp / 100).toFixed(2);
-export const ratePerG = (paise) => (paise / 100).toFixed(2);
+export const ratePerG = (paise) => (paise / 100).toFixed(2);   // printed figure: digits and a point only, for the reader
+/** The rate for people to read, grouped the Indian way: 12,400.60. */
+export const rateText = (paise) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** What changes hands. Without a new purchase the family receives the payout. With one, the payout is credited
  *  against the new piece and only the balance moves, one way or the other. */
 export function settlement(p) {

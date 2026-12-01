@@ -18,7 +18,7 @@ nav.top .links a{color:var(--ink2);text-decoration:none;font-size:15px;font-weig
 nav.top .links a:hover{color:var(--ink)}
 main.wrap{padding-top:40px;padding-bottom:64px}
 .modes{margin:0 0 20px}
-.verdict{display:none;margin:20px 0;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);padding:20px 24px;animation:rise .2s var(--ease)}
+.verdict{display:none;margin:20px 0;scroll-margin-top:16px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);padding:20px 24px;animation:rise .2s var(--ease)}
 .verdict.show{display:block}
 .verdict.ok{border-left-color:var(--ok)} .verdict.bad{border-left-color:var(--bad)} .verdict.info{border-left-color:var(--warn)}
 .verdict h2{font:600 24px var(--serif);margin-bottom:6px}
@@ -262,7 +262,7 @@ $("#lookup").onclick = async () => {
   v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
   v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
     <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %"],
-      ["Rate (24K)", "Rs " + K.ratePerG(p.rate.g24_paise) + "/g, " + p.rate.src], ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)], ...(p.buy ? [["Old gold credited", "Rs " + K.rupees(p.payout_paise)], ["New piece", `${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)} %, Rs ${K.rupees(p.buy.total_paise)}`]] : []), [K.settlement(p).label, "Rs " + K.rupees(K.settlement(p).paise)],
+      ["Rate (24K)", "Rs " + K.rateText(p.rate.g24_paise) + "/g, " + p.rate.src], ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)], ...(p.buy ? [["Old gold credited", "Rs " + K.rupees(p.payout_paise)], ["New piece", `${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)} %, Rs ${K.rupees(p.buy.total_paise)}`]] : []), [K.settlement(p).label, "Rs " + K.rupees(K.settlement(p).paise)],
       ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", K.when(p.ts)]]
       .map(([a, b]) => `<tr><td>${a}</td><td class="m">${esc(b)}</td></tr>`).join("")}</table>
     <p class="small faint">Compare these with the paper the family was given. Phone numbers are masked; photos are never shown here.</p>${s.ok ? hearBlock(p) : ""}`;
@@ -270,6 +270,11 @@ $("#lookup").onclick = async () => {
 };
 
 if (location.hash === "#test") document.querySelector('.tab[data-t="test"]').click();
+const linked = /^#c=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/.exec(location.hash);   // the link in the family's SMS or WhatsApp message
+if (linked) {
+  document.querySelector('.tab[data-t="code"]').click(); $("#code").value = linked[1].toUpperCase();
+  $("#lookup").onclick().then(() => $("#verdict").scrollIntoView({ block: "start" }));
+}
 (async () => {   // opened from a QR link: check the signature straight away
   if (!location.hash.includes("i=")) return;
   const s = await K.unpackQR(location.hash); if (!s) return;
