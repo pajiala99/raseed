@@ -45,9 +45,11 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 2. **AI reads.** The display reader runs on the phone (ONNX Runtime Web, WebAssembly). Pointed at the scale, it reads
    the guide frame about five times a second, shows the reading live and locks it when three reads in a row agree
    and the frame at three sizes and three heights clearly agrees too, the way a person waits for a scale to settle.
-   Once the phone has seen how many decimals an instrument shows, a live reading with a different number can't lock. A photo from the gallery is searched for the display (176 boxes,
-   clear winner only). Below 0.6 confidence it asks for a retake. A reading typed by hand is marked "typed by hand" on
-   the bill and in the signed record.
+   Once the phone has seen how many decimals an instrument shows, a live reading with a different number can't lock.
+   **Capture** takes a still: a reading at 0.6 confidence or more is used only if the same nine boxes agree, otherwise
+   27 nudged boxes must give a clear winner, or it asks for a retake. A photo from the gallery is searched for the
+   display (176 boxes, clear winner only). A reading typed by hand is marked "typed by hand" on the bill and in the
+   signed record.
 3. **Itemise.** Net weight; the purity used (the hallmark grade only if the meter agrees within 0.50%, otherwise the
    meter's reading); the day's IBJA rate with its source and time; the melting-loss cut against the shop's posted
    policy. A cut above the policy needs the owner's PIN.
