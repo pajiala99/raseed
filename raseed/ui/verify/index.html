@@ -6,14 +6,21 @@
 <meta name="description" content="Check a Raseed old-gold exchange receipt: scan the printout or type its code. The checker reads the printed figures and compares them with the signed original.">
 <title>Check a receipt · Raseed</title>
 <link rel="icon" href="/app/icon.svg">
+<script>   // before the stylesheets, so it runs at once (a script after a stylesheet waits for it to load)
+(() => {
+  const m = /^#c=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/.exec(location.hash);
+  if (m) {   // opened from the family's message: ask for the receipt and the signing keys while the page loads
+    const code = m[1].toUpperCase(), get = (u) => fetch(u).catch(() => null);
+    window.earlyReceipt = { code, res: get("/api/receipt/" + encodeURIComponent(code)) }; window.earlyKeys = get("/api/keys");
+  } else {   // likely to scan: fetch the QR decoder in the background (a code link never needs it)
+    const l = document.createElement("link"); l.rel = "prefetch"; l.href = "/vendor/jsQR.js"; document.head.append(l);
+  }
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/raseed.css">
-<link rel="modulepreload" href="/shared/core.js"><link rel="modulepreload" href="/app/voice.js"><link rel="prefetch" href="/vendor/jsQR.js">
-<script>   // opened from the family's message: ask for the receipt while the rest of the page loads
-(() => { const m = /^#c=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/.exec(location.hash); if (!m) return;
-  const code = m[1].toUpperCase(); window.earlyReceipt = { code, res: fetch("/api/receipt/" + encodeURIComponent(code)).catch(() => null) }; })();
-</script>
+<link rel="modulepreload" href="/shared/core.js"><link rel="modulepreload" href="/app/voice.js">
 <style>
 .wrap{max-width:880px;margin:0 auto;padding:0 24px}
 nav.top{position:sticky;top:0;z-index:10;background:rgba(250,248,245,.96);border-bottom:1px solid var(--border)}
@@ -97,7 +104,8 @@ const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<
 let KEYS = null;
 async function keys() {
   if (KEYS) return KEYS;
-  try { const r = await fetch("/api/keys"); KEYS = (await r.json()).keys; localStorage.setItem("raseed-keys", JSON.stringify(KEYS)); }
+  const early = window.earlyKeys; window.earlyKeys = null;
+  try { const r = (await early) || await fetch("/api/keys"); KEYS = (await r.json()).keys; localStorage.setItem("raseed-keys", JSON.stringify(KEYS)); }
   catch { KEYS = JSON.parse(localStorage.getItem("raseed-keys") || "[]"); }
   return KEYS;
 }
