@@ -6,9 +6,10 @@
   "frames_per_trial": 15,
   "rules": {
     "three_reads": "lock after 3 identical valid reads in a row, each at confidence >= 0.75",
-    "three_reads_then_vote": "the same, then 27 boxes nudged around the guide must clearly agree (core.js readBest); the counter app uses this one"
+    "three_reads_then_vote": "the same, then 27 boxes nudged around the guide (3 sizes, 3 sideways shifts, 3 heights) must clearly agree (core.js readBest)",
+    "three_reads_then_vote9v": "the same, then the guide at 3 sizes and 3 heights (9 boxes, core.js nudgeRects) must clearly agree; the counter app uses this one"
   },
-  "shipped": "three_reads_then_vote",
+  "shipped": "three_reads_then_vote9v",
   "three_reads": {
     "overall": {
       "trials": 1800,
@@ -161,6 +162,64 @@
       }
     ]
   },
+  "three_reads_then_vote9v": {
+    "overall": {
+      "trials": 1800,
+      "first_frame_exact": 0.9761,
+      "all_frames_exact": 0.9392,
+      "locked_within_3s": 0.9733,
+      "locked_right": 1750,
+      "locked_wrong": 2,
+      "median_frames_to_lock": 3,
+      "locks_vetoed": 33
+    },
+    "by_display": {
+      "scale": {
+        "trials": 600,
+        "first_frame_exact": 0.9767,
+        "all_frames_exact": 0.9363,
+        "locked_within_3s": 0.9767,
+        "locked_right": 584,
+        "locked_wrong": 2,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 8
+      },
+      "led": {
+        "trials": 600,
+        "first_frame_exact": 0.9817,
+        "all_frames_exact": 0.9629,
+        "locked_within_3s": 0.9783,
+        "locked_right": 587,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 7
+      },
+      "meter": {
+        "trials": 600,
+        "first_frame_exact": 0.97,
+        "all_frames_exact": 0.9199,
+        "locked_within_3s": 0.965,
+        "locked_right": 579,
+        "locked_wrong": 0,
+        "median_frames_to_lock": 3,
+        "locks_vetoed": 18
+      }
+    },
+    "wrong_locks": [
+      {
+        "mode": "scale",
+        "truth": "16.16",
+        "locked": "16.76",
+        "dpr": 1
+      },
+      {
+        "mode": "scale",
+        "truth": "39.51",
+        "locked": "39.5",
+        "dpr": 2
+      }
+    ]
+  },
   "previous": {
     "version": 1,
     "three_reads": {
@@ -281,13 +340,13 @@
   "fresh_seed_check": {
     "seed": 99,
     "trials": 1800,
-    "rule": "three_reads_then_vote",
+    "rule": "the rule in use: 27 boxes for version 1, 9 (three_reads_then_vote9v) for version 2",
     "version_1_wrong": 2,
     "version_2_wrong": 2,
     "version_1_locked": 0.9522,
-    "version_2_locked": 0.9644,
+    "version_2_locked": 0.965,
     "version_1_right": 1712,
-    "version_2_right": 1734,
+    "version_2_right": 1735,
     "version_1_three_reads_wrong": 17,
     "version_2_three_reads_wrong": 8,
     "version_1_three_reads_wrong_locks": [

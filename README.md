@@ -34,7 +34,7 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 |---|---|
 | `/app/` | The counter app. Enrol the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, print the receipt. |
 | `/verify/` | Anyone checks a receipt. In the **Jury test**, tap a printed digit to add a pen stroke, then scan: Valid turns into Altered. |
-| `/dashboard/` | The owner's view: receipts, each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, phone keys. Demo PIN `2468`. |
+| `/dashboard/` | The owner's view: receipts (and a CSV for the shop's books), each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, phone keys. Demo PIN `2468`. |
 | `/instrument/` | A simulated scale or meter screen for a laptop, to photograph with the counter app on a real phone. |
 
 ## One exchange
@@ -42,7 +42,7 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 1. **Capture.** The piece, its hallmark grade and HUID, and photos of the hallmark, the scale display and the meter screen.
 2. **AI reads.** The display reader runs on the phone (ONNX Runtime Web, WebAssembly). Pointed at the scale, it reads
    the guide frame about five times a second, shows the reading live and locks it when three reads in a row agree
-   and 27 boxes nudged around the frame clearly agree too, the way a person waits for a scale to settle. A photo from the gallery is searched for the display (176 boxes,
+   and the frame at three sizes and three heights clearly agrees too, the way a person waits for a scale to settle. A photo from the gallery is searched for the display (176 boxes,
    clear winner only). Below 0.6 confidence it asks for a retake. A reading typed by hand is marked "typed by hand" on
    the bill and in the signed record.
 3. **Itemise.** Net weight; the purity used (the hallmark grade only if the meter agrees within 0.50%, otherwise the
@@ -96,17 +96,18 @@ No missed edits and no false alarms in 450 trials. When the photo is too poor, t
 
 **Finding the display in a gallery photo.** On 48 test photos with the display anywhere (synthetic, drawn in the browser with clutter and a price tag), a fixed centre crop read 8. The app's search over 176 boxes, taking a clear winner only, reads 48, declines 0 (the app asks for a retake) and gets none wrong; a plain vote across the boxes gets none wrong. Version 1 of the reader, on the same photos: 35 read, 12 declined, 1 wrong with the clear-winner rule, and 5 wrong with a plain vote. On a second set of 48 photos (seed 12), looked at only after the retraining: version 2 read 41, declined 6 and got 1 wrong; version 1 read 38, declined 8 and got 2 wrong. The search stops early once a reading is well clear, so it reads about 70 of the 176 boxes. Details are in `results/gallery_search.json`.
 
-**Pointing a phone at the test display on a laptop.** The jury's likeliest test, simulated: 1,800 phone-camera photos of the `/instrument/` page on a laptop screen, with the screen's RGB pixel grid and the moire it makes, tilt, defocus, exposure, white balance, reflections, glare, noise and JPEG (`model/screen_test.py`). Each try gets up to 3 seconds of frames, read live the way the counter app reads, and both rules see the same photos.
+**Pointing a phone at the test display on a laptop.** The jury's likeliest test, simulated: 1,800 phone-camera photos of the `/instrument/` page on a laptop screen, with the screen's RGB pixel grid and the moire it makes, tilt, defocus, exposure, white balance, reflections, glare, noise and JPEG (`model/screen_test.py`). Each try gets up to 3 seconds of frames, read live the way the counter app reads, and every rule sees the same photos.
 
 | Live lock rule | Locked within 3 s | Right | Wrong | Median time to lock |
 |---|---:|---:|---:|---:|
 | Three identical confident reads | 97.9% | 1,754 | 9 | 0.6 s |
-| **Then 27 nudged boxes must clearly agree (in use)** | **97.4%** | **1,752** | **1** | 0.6 s |
-| Version 1 of the reader, the rule in use | 95.9% | 1,721 | 5 | 0.6 s |
+| Then 27 nudged boxes must clearly agree | 97.4% | 1,752 | 1 | 0.6 s |
+| **Then the guide at 3 sizes and 3 heights (9 boxes) must clearly agree (in use)** | **97.3%** | **1,750** | **2** | 0.6 s |
+| Version 1 of the reader, the rule then in use (27 boxes) | 95.9% | 1,721 | 5 | 0.6 s |
 
-Wrong locks are a misread digit or a digit lost at the edge of the guide. The vote is the same clear-winner rule the gallery search uses; here it takes them from 9 to 1. The counter still sees each locked value next to its photo, and the family hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.
+Wrong locks are a misread digit or a digit lost at the edge of the guide. The check before a value locks is the clear-winner rule the gallery search uses; here it takes them from 9 to 2. Nine boxes catch as much as 27 within one lock in 3,600 photos, at a third of the work, so the app uses nine. The counter still sees each locked value next to its photo, and the family hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.
 
-On a second set of 1,800 photos (seed 99), looked at only after the retraining was done, the rule in use locked a wrong value 2 times with version 1 and 2 with version 2, and version 2 locked more often (95.2% to 96.4% within 3 s; 1,712 to 1,734 right). Across both sets, under three reads alone, version 1 added a phantom leading 1 from the screen's edge in 11 of its 27 wrong locks; version 2 in 0 of 17.
+On a second set of 1,800 photos (seed 99), looked at only after the retraining was done, the rule in use locked a wrong value 2 times with version 1 (27 boxes) and 2 with version 2 (9 boxes), and version 2 locked more often (95.2% to 96.5% within 3 s; 1,712 to 1,735 right). Across both sets, under three reads alone, version 1 added a phantom leading 1 from the screen's edge in 11 of its 27 wrong locks; version 2 in 0 of 17.
 
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
 - Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`.

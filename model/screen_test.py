@@ -53,7 +53,12 @@ STYLES = {
 SEG = {"0": "abcdef", "1": "bc", "2": "abged", "3": "abgcd", "4": "fgbc", "5": "afgcd", "6": "afgedc", "7": "abc",
        "8": "abcdefg", "9": "abcdfg"}
 LOCK_RUN, LOCK_CONF, FRAMES = 3, 0.75, 15
-RULES = ("three_reads", "three_reads_then_vote")
+RULES = ("three_reads", "three_reads_then_vote", "three_reads_then_vote9v")
+SHIPPED = "three_reads_then_vote9v"   # app.js startLive with core.js nudgeRects
+# Subsets of jitter_rects (index = size*9 + sideways*3 + vertical). Tried on seeds 7 and 99 (3,600 photos): all 27 boxes
+# 3 wrong locks; 3 sizes x 3 heights (vote9v) 4 wrong, same share locked, a third of the work, so the app uses it;
+# 3 sizes x 3 sideways shifts 7 wrong; the 18 boxes off the middle height 3 wrong but 1.6 points fewer locked.
+SUBSETS = {"vote9v": [3, 4, 5, 12, 13, 14, 21, 22, 23]}   # 3 sizes x 3 heights, no sideways shift
 WEIGHT, PURITY = re.compile(r"^\d{1,4}\.\d{1,3}$"), re.compile(r"^\d{2}\.\d{1,2}$")
 
 
@@ -211,6 +216,20 @@ def jitter_rects(rect, W: int, H: int) -> list[list[float]]:
     return out
 
 
+def clear_winner(reads, ok, margin=2.0, min_votes=3):
+    """core.js readBest's rule on reads already made: at least three agree, twice the runner-up's score."""
+    tally = {}
+    for text, conf in reads:
+        if text and ok(text):
+            t = tally.setdefault(text, [0.0, 0])
+            t[0] += conf
+            t[1] += 1
+    ranked = sorted(tally.items(), key=lambda kv: -kv[1][0])
+    if not ranked or ranked[0][1][1] < min_votes or (len(ranked) > 1 and ranked[0][1][0] < margin * ranked[1][1][0]):
+        return None
+    return ranked[0][0]
+
+
 def read_best(sess, frame, rects, ok, margin=2.0, min_votes=3):
     """core.js readBest: a clear winner only (at least three boxes agree, twice the score of the runner-up)."""
     tally = {}
@@ -267,7 +286,7 @@ def trial(seed: int, i: int, sess, keep: list | None = None) -> dict:
         if keep is not None and f == 0:
             keep.append((crop, text, got))
         confident = conf >= LOCK_CONF and valid(mode, got)   # app.js startLive: validReading && conf >= 0.75
-        agreed = None
+        jitter = None   # the 27 nudged boxes' reads for this frame, read once whichever vote needs them
         for name, st in rules.items():
             if st["locked"] is not None:
                 continue
@@ -275,9 +294,12 @@ def trial(seed: int, i: int, sess, keep: list | None = None) -> dict:
             st["last"] = got if confident else None
             if st["run"] < LOCK_RUN:
                 continue
-            if name == "three_reads_then_vote":   # app.js startLive: the nudged boxes must clearly agree first
-                if agreed is None:
-                    agreed = read_best(sess, frame, jitter_rects(guide, frame.shape[1], frame.shape[0]), lambda t: valid(mode, t)) or ""
+            if name != "three_reads":   # app.js startLive: the nudged boxes must clearly agree first
+                if jitter is None:
+                    jitter = [read(sess, crop_canvas(frame, r)) for r in jitter_rects(guide, frame.shape[1], frame.shape[0])]
+                sub = SUBSETS.get(name.split("_then_")[-1])
+                reads_used = [jitter[k] for k in sub] if sub and len(jitter) == 27 else jitter
+                agreed = clear_winner(reads_used, lambda t: valid(mode, t)) or ""
                 if not same(agreed, got):
                     st["vetoed"] += 1
                     st["run"], st["last"] = 0, None
@@ -325,9 +347,11 @@ def main():
                    "int8 model the way the counter app reads live. Not real photos.",
            "date": date.today().isoformat(), "seed": args.seed, "model": Path(args.model).name, "frames_per_trial": FRAMES,
            "rules": {"three_reads": f"lock after {LOCK_RUN} identical valid reads in a row, each at confidence >= {LOCK_CONF}",
-                     "three_reads_then_vote": "the same, then 27 boxes nudged around the guide must clearly agree "
-                                              "(core.js readBest); the counter app uses this one"},
-           "shipped": "three_reads_then_vote", **rules}
+                     "three_reads_then_vote": "the same, then 27 boxes nudged around the guide (3 sizes, 3 sideways shifts, "
+                                              "3 heights) must clearly agree (core.js readBest)",
+                     "three_reads_then_vote9v": "the same, then the guide at 3 sizes and 3 heights (9 boxes, core.js "
+                                                "nudgeRects) must clearly agree; the counter app uses this one"},
+           "shipped": SHIPPED, **rules}
     if not args.no_save:
         Path(args.out).write_text(json.dumps(out, indent=2) + "\n")
     print(json.dumps({k: {"overall": v["overall"], "wrong_locks": v["wrong_locks"][:12]} for k, v in rules.items()}, indent=1))

@@ -326,6 +326,18 @@ export function jitterRects([x, y, w, h], W, H) {
   return out;
 }
 // Read every box (48 at a time); the valid reading the boxes agree on most, weighted by confidence, wins.
+// The live reading's check before a value locks: the guide at three sizes and three heights (9 boxes). In 3,600
+// simulated photos of the test display on a laptop screen this caught as much as all 27 nudges (4 wrong locks against
+// 3, the same share locked) at a third of the work (model/screen_test.py, results/screen_test.json).
+export function nudgeRects([x, y, w, h], W, H) {
+  const out = [];
+  for (const s of [0.88, 1, 1.14]) for (const dy of [-0.12, 0, 0.12]) {
+    const nw = w * s, nh = h * s, nx = Math.max(0, x + (w - nw) / 2), ny = Math.max(0, y + (h - nh) / 2 + dy * h);
+    const cw = Math.min(W - nx, nw), ch = Math.min(H - ny, nh);
+    if (cw > 8 && ch > 8) out.push([nx, ny, cw, ch]);
+  }
+  return out;
+}
 export async function readBest(src, rects, valid, { chunk = 48, margin = 2, minVotes = 3, earlyVotes = 4, earlyMargin = 3, info = {} } = {}) {
   const tally = new Map(), ranked = () => [...tally.values()].sort((a, b) => b.score - a.score);
   let ms = 0;

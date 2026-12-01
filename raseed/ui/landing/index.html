@@ -220,7 +220,7 @@ fetch("/api/metrics").then((r) => r.json()).then((m) => {
   document.getElementById("nums").innerHTML = [
     [(m.synthetic_validation_overall_exact * 100).toFixed(1) + "%", `exact reads on ${n.toLocaleString("en-IN")} synthetic display images it never saw in training`],
     t ? [`${caught} of ${edited}`, "pen-edited printouts caught by the checker, with no false alarms (simulated photos)"] : null,
-    m.screen_test ? ((o) => [(o.locked_within_3s * 100).toFixed(1) + "%", `of simulated tries pointing a phone at the test display on a laptop lock a reading within 3 seconds; ${o.locked_wrong} wrong in ${o.trials.toLocaleString("en-IN")}`])(m.screen_test.three_reads_then_vote.overall) : null,
+    m.screen_test ? ((o) => [(o.locked_within_3s * 100).toFixed(1) + "%", `of simulated tries pointing a phone at the test display on a laptop lock a reading within 3 seconds; ${o.locked_wrong} wrong in ${o.trials.toLocaleString("en-IN")}`])(m.screen_test[m.screen_test.shipped || "three_reads_then_vote"].overall) : null,
     [(q && q.ship === "int8" ? q.onnx_bytes : m.onnx_bytes) / 1e6 >= 1 ? ((q && q.ship === "int8" ? q.onnx_bytes : m.onnx_bytes) / 1e6).toFixed(1) + " MB" : "-", "the whole model on the phone, so it reads with no connection"],
   ].filter(Boolean).map(([b, s]) => `<div class="num"><b>${b}</b><span>${s}</span></div>`).join("");
 }).catch(() => {});

@@ -119,27 +119,34 @@ def section() -> list[str]:
     st = ROOT / "results/screen_test.json"
     if st.exists():
         sc = json.loads(st.read_text())
-        a3, av = sc["three_reads"]["overall"], sc["three_reads_then_vote"]["overall"]
+        shipped = sc.get("shipped", "three_reads_then_vote")
+        a3, av = sc["three_reads"]["overall"], sc[shipped]["overall"]
+        labels = {"three_reads": "Three identical confident reads",
+                  "three_reads_then_vote": "Then 27 nudged boxes must clearly agree",
+                  "three_reads_then_vote9v": "Then the guide at 3 sizes and 3 heights (9 boxes) must clearly agree"}
+
+        def row(name, o, bold=False):
+            b = "**" if bold else ""
+            return (f"| {b}{name}{' (in use)' if bold else ''}{b} | {b}{pc(o['locked_within_3s'])}{b} | {b}{o['locked_right']:,}{b} | "
+                    f"{b}{o['locked_wrong']}{b} | {o['median_frames_to_lock'] * 0.2:.1f} s |")
+        rule_rows = [row(labels.get(k, k), sc[k]["overall"], k == shipped) for k in sc.get("rules", {}) if k in sc]
         text += [f"**Pointing a phone at the test display on a laptop.** The jury's likeliest test, simulated: {a3['trials']:,} "
                  "phone-camera photos of the `/instrument/` page on a laptop screen, with the screen's RGB pixel grid and the "
                  "moire it makes, tilt, defocus, exposure, white balance, reflections, glare, noise and JPEG "
                  "(`model/screen_test.py`). Each try gets up to 3 seconds of frames, read live the way the counter app reads, "
-                 "and both rules see the same photos.", "",
+                 "and every rule sees the same photos.", "",
                  "| Live lock rule | Locked within 3 s | Right | Wrong | Median time to lock |", "|---|---:|---:|---:|---:|",
-                 f"| Three identical confident reads | {pc(a3['locked_within_3s'])} | {a3['locked_right']:,} | {a3['locked_wrong']} | "
-                 f"{a3['median_frames_to_lock'] * 0.2:.1f} s |",
-                 f"| **Then 27 nudged boxes must clearly agree (in use)** | **{pc(av['locked_within_3s'])}** | **{av['locked_right']:,}** "
-                 f"| **{av['locked_wrong']}** | {av['median_frames_to_lock'] * 0.2:.1f} s |",
-                 *([f"| Version {sc['previous']['version']} of the reader, the rule in use | "
+                 *rule_rows,
+                 *([f"| Version {sc['previous']['version']} of the reader, the rule then in use (27 boxes) | "
                     f"{pc(sc['previous']['three_reads_then_vote']['locked_within_3s'])} | "
                     f"{sc['previous']['three_reads_then_vote']['locked_right']:,} | {sc['previous']['three_reads_then_vote']['locked_wrong']} | "
                     f"{sc['previous']['three_reads_then_vote']['median_frames_to_lock'] * 0.2:.1f} s |"] if sc.get("previous") else []), "",
-                 f"Wrong locks are a misread digit or a digit lost at the edge of the guide. The vote is the same "
-                 f"clear-winner rule the gallery search uses; here it takes them from {a3['locked_wrong']} to "
-                 f"{av['locked_wrong']}. The counter still sees each locked value next to its photo, and the family hears it "
-                 "read aloud. When nothing locks, the counter captures a still or types the "
-                 "reading, which the receipt marks as typed. Simulated photos, not real ones. Details are in "
-                 "`results/screen_test.json`.", ""]
+                 f"Wrong locks are a misread digit or a digit lost at the edge of the guide. The check before a value locks "
+                 f"is the clear-winner rule the gallery search uses; here it takes them from {a3['locked_wrong']} to "
+                 f"{av['locked_wrong']}. Nine boxes catch as much as 27 within one lock in 3,600 photos, at a third of the "
+                 "work, so the app uses nine. The counter still sees each locked value next to its photo, and the family "
+                 "hears it read aloud. When nothing locks, the counter captures a still or types the reading, which the "
+                 "receipt marks as typed. Simulated photos, not real ones. Details are in `results/screen_test.json`.", ""]
         fc, pv = sc.get("fresh_seed_check"), sc.get("previous")
         if fc and pv:
             def phantom(locks):   # a 1 added in front of the true reading: the screen's edge read as a digit
@@ -148,7 +155,7 @@ def section() -> list[str]:
             v2_locks = sc["three_reads"]["wrong_locks"] + fc["version_2_three_reads_wrong_locks"]
             text[-1:-1] = ["", f"On a second set of {fc['trials']:,} photos (seed {fc['seed']}), looked at only after the "
                            f"retraining was done, the rule in use locked a wrong value {fc['version_1_wrong']} times with "
-                           f"version 1 and {fc['version_2_wrong']} with version 2, and version 2 locked more often "
+                           f"version 1 (27 boxes) and {fc['version_2_wrong']} with version 2 (9 boxes), and version 2 locked more often "
                            f"({pc(fc['version_1_locked'])} to {pc(fc['version_2_locked'])} within 3 s; {fc['version_1_right']:,} "
                            f"to {fc['version_2_right']:,} right). Across both sets, under three reads alone, version 1 added a "
                            f"phantom leading 1 from the screen's edge in {phantom(v1_locks)} of its {len(v1_locks)} wrong locks; "

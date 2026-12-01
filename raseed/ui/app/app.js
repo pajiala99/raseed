@@ -247,11 +247,12 @@ function startLive() {
         let locked = false;
         el.hidden = false; el.classList.toggle("ok", ok);
         if (live.seen.length === 3 && live.seen.every((t) => t === res.text)) {
-          // Before a value locks, 27 boxes nudged around the guide must clearly agree with it (the same vote a gallery
-          // photo gets). With reader version 2, on two sets of 1,800 simulated photos of the test display on a laptop
-          // screen, it takes wrong locks from 9 to 1 and from 8 to 2 (model/screen_test.py, results/screen_test.json).
+          // Before a value locks, the guide at three sizes and three heights must clearly agree with it (the gallery's
+          // clear-winner rule on 9 boxes). With reader version 2, on two sets of 1,800 simulated photos of the test
+          // display on a laptop screen, it takes wrong locks from 9 to 2 and from 8 to 2, as well as 27 boxes did at a
+          // third of the work (model/screen_test.py, results/screen_test.json).
           el.textContent = `${res.text} ${unit} · checking`;
-          const kind = camKind, best = await K.readBest(full, K.jitterRects(guideRect(full), full.width, full.height), (x) => validReading(kind, x));
+          const kind = camKind, best = await K.readBest(full, K.nudgeRects(guideRect(full), full.width, full.height), (x) => validReading(kind, x));
           if (!live) return;
           locked = !!best && sameReading(kind, best.text, res.text);
           if (!locked) live.seen = [];

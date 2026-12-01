@@ -60,6 +60,9 @@ const nudged = C.jitterRects([100, 600, 960, 267], W, H);
 check("27 nudged boxes around a guide", nudged.length === 27, String(nudged.length));
 check("nudged boxes inside the photo", nudged.every(([x, y, w, h]) => x >= 0 && y >= 0 && x + w <= W + 1e-6 && y + h <= H + 1e-6));
 check("nudged boxes near an edge are clipped, not dropped", C.jitterRects([0, 0, 960, 267], W, H).length === 27);
+const nine = C.nudgeRects([100, 600, 960, 267], W, H), noSideways = nudged.filter((_, i) => Math.floor(i / 3) % 3 === 1);
+check("the live lock's 9 boxes are the 27 without a sideways shift (as model/screen_test.py tested)",
+  nine.length === 9 && nine.every((r, i) => r.every((v, j) => Math.abs(v - noSideways[i][j]) < 1e-9)));
 
 // 6. a signed payload holds whole numbers only, so JavaScript and Python write the same bytes
 const numbers = [];
