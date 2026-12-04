@@ -142,12 +142,13 @@ For Hardik and the team (a session can't do these):
    - (b) show paise on screens and say paise aloud: no signing change, but longer numbers everywhere and on paper.
    Recommended: (a), since a jeweller settles in whole rupees. It changes how receipts are signed, so it's the team's
    call before the deadline.
-   Same root, also found 4 Dec and not changed: a scale that shows three decimals (0.001 g).
-   - Typed 20.405 is signed as 20.41 g (`(+v).toFixed(2)` in `manual()`, app.js); the same display photographed is
-     signed as 20.405 g, as read. Typing or photographing one display should not sign two weights.
-   - Either way every screen, the printout and the read-aloud show 20.41 g (`grams()` in core.js). Photographed, the
-     value shown is Rs 2,34,090, but 20.41 g x 91.60% x Rs 12,524.20 is Rs 2,34,147: Rs 57 short of what the shown
-     weight gives, against the family (computed with core.js; typed in the app at 360 px).
+   Same root, also found 4 Dec: a scale that shows three decimals (0.001 g).
+   - Done 4 Dec night (sw v45): typing and photographing one display now sign the same weight. Typed 20.405 was
+     signed as 20.41 g (`(+v).toFixed(2)` in `manual()`, app.js) while the same display photographed was signed as
+     20.405 g, as read; a typed weight now keeps its three decimals too. The choice below still stands, for both.
+   - Still to decide: every screen, the printout and the read-aloud show 20.41 g (`grams()` in core.js).
+     Photographed or typed, the value shown is Rs 2,34,090, but 20.41 g x 91.60% x Rs 12,524.20 is Rs 2,34,147: Rs 57
+     short of what the shown weight gives, against the family (computed with core.js; typed in the app at 360 px).
    - Options: show three decimals wherever the scale gave three (printout too, then re-run the parity, voice and
      tamper checks), or sign every weight at two decimals, rounding the milligrams as integers
      (`Math.round(mg / 10) * 10`). Not with `toFixed`, which rounds 1.005 to 1.00 and 2.675 to 2.67.

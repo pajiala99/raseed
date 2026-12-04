@@ -639,3 +639,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   alert. Checked on 127.0.0.1 over HTTP (sent, sent again, re-signed) and on the Alerts page. README's checks table
   has the row. Test in test_server.py; 108 tests (105 passed, 3 skipped here), 103 on CI. Server change: needs the
   deploy.
+- 4 Dec night, Windows (Claude): HANDOFF decision 7 had the typed 3-decimal weight as part of a team call, not
+  changed. The sw v45 fix above settles only its first point (typed and photographed now sign the same weight, as
+  read), which the team's options keep either way; HANDOFF now says so. Still the team's: whether screens and paper
+  show the third decimal, or every weight is signed at two (Rs 57 against the family at 20.405 g, shown as 20.41 g).
