@@ -308,3 +308,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         the same place), so the reads were right but the counter could not see the display. Fix: .cam .guide resets
         display, background, padding, margin. Checked: the simulated display shows through the frame and reads 6.62 g
         live. tests/test_counter_page.py (fails on the old frame). sw v29. Pushed, NOT deployed.
+      * BUG: after a reading, the counter app's capture page was 383 px wide on a 360 px phone: the display crop (132 px)
+        beside the value and its pill (Read by AI from photo, nowrap, 202 px) could not fit, so Itemise ended past the
+        screen. The earlier clipping scans missed it because phone emulation widens the page to fit its content:
+        scrollWidth - innerWidth stays 0. Measure against screen.width instead. Fix: .reading wraps (value and pills go
+        under the crop on narrow phones). Checked at 360 with both readings (11.01 g, 91.39%): nothing past 360. sw v30.
