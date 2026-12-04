@@ -84,6 +84,19 @@ For Hardik and the team (a session can't do these):
    - Print;
    - the jury test on `/verify/`.
 
+7. Decide (found 4 Dec evening, not changed): the rupee figures shown don't always add up. The signed receipt keeps
+   exact paise (payout = value - cut), but every screen, the printout and the read-aloud round each figure to whole
+   rupees on its own (`rupees()` in `core.js`, mirrored in `receipts.py`). In 11 of the 34 demo receipts the shown
+   figures are 1 rupee off: RS-KTNVW27Z-000001 shows value 3,52,174 - cut 7,043 = payout 3,45,130 (3,45,131 by
+   subtraction). A judge who checks the arithmetic on one receipt has about a one-in-three chance of seeing it.
+   Options:
+   - (a) round the money when the receipt is built: value and cut to whole rupees (`core.js` receipt builder and
+     `seed.py`), so every shown figure is exact. The printed figures keep their format. Re-run the parity and voice
+     tests and the tamper check (`bench.js`) after.
+   - (b) show paise on screens and say paise aloud: no signing change, but longer numbers everywhere and on paper.
+   Recommended: (a), since a jeweller settles in whole rupees. It changes how receipts are signed, so it's the team's
+   call before the deadline.
+
 For a Claude session:
 1. When photos are in `data/real/`:
    - run `.venv/bin/python model/bench.py && .venv/bin/python model/report.py`;

@@ -313,3 +313,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         screen. The earlier clipping scans missed it because phone emulation widens the page to fit its content:
         scrollWidth - innerWidth stays 0. Measure against screen.width instead. Fix: .reading wraps (value and pills go
         under the crop on narrow phones). Checked at 360 with both readings (11.01 g, 91.39%): nothing past 360. sw v30.
+      * Itemise at 360 px: fits; 11.01 g x 91.60% x Rs 12,524.20 = Rs 1,26,308.56, 2% cut Rs 2,526.17, payout
+        Rs 1,23,782.39, all correct in paise. FOUND (not changed, team decision in HANDOFF next steps 7): each shown figure is
+        rounded to rupees on its own, so 1,26,309 - 2,526 shows 1,23,782. On the seeded demo shop (scratch DB, scratchpad
+        script) 11 of 34 receipts show figures 1 rupee off adding up, e.g. RS-KTNVW27Z-000001 3,52,174 - 7,043 = 3,45,130.
