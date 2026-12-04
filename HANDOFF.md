@@ -44,7 +44,8 @@ Claimed now:
   Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
 - Windows laptop (Claude), 4 Dec evening: phone-width fixes in the counter app found by the local smoke test
   (`raseed/ui/app/index.html`, `raseed/ui/app/sw.js` CACHE). First one: on a 375 px screen the camera's Capture
-  button is cut off at the right edge.
+  button is cut off at the right edge. Now also `raseed/ui/shared/raseed.css` (`.seg`, the segmented switcher: the
+  checker's three tabs make the family's link page 369 px wide on a 360 px phone).
 - Mac: (nothing claimed)
 
 ## Next steps, in order
