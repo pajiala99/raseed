@@ -18,6 +18,63 @@ checker says Altered. The problem is judged as an Applied AI System, on measured
   `/instrument/` simulated scale and meter for a laptop, `/collect/` real test photos
 - Timeline from the round-1 notes: prototype round to 15 Dec 2026, finale 27 Dec 2026. Confirm on the HackCulture page.
 
+## Next steps, in order
+
+To start a new Claude session on this: open Claude Code in this folder and say "Read HANDOFF.md, then do the next
+steps in order. Push to GitHub after each one." Keep that session small: one task at a time, and push as you go.
+
+Deadline check first: the prototype round closes 15 Dec 2026 and the finale is 27 Dec, from the round-1 notes.
+Confirm the exact date and the submission format on the HackCulture page; both were still unknown on 4 Dec.
+
+For Hardik and the team (a session can't do these):
+1. Real photos, the biggest gap in the measurements.
+   - On a phone, open <https://raseed-dfym.onrender.com/collect/> next to a real pocket scale, and a purity meter if
+     you can get one.
+   - Take 30 to 50 photos, typing exactly what each display shows.
+   - Copy the saved files into `data/real/` on the laptop.
+2. A native speaker for each of Kannada, Tamil, Telugu, Marathi and Bengali checks the read-aloud lines in
+   `raseed/ui/app/voice.js` and sends corrections.
+3. Re-export the round-2 deck PDF with the right fonts:
+   - open `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` in Keynote or PowerPoint;
+   - export it as PDF over `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf`;
+   - push.
+   The current PDF uses Arial, because Keynote crashed when it was exported by script.
+4. Record the demo video from `submission/demo_video_script.md`.
+5. Fill in the submission form from `submission/SUBMISSION.md`.
+6. Test on a real Android phone. Note anything odd in PLAN.md or tell the next session. The steps:
+   - enrol;
+   - live lock on `/instrument/` shown on a laptop;
+   - Capture;
+   - read-aloud;
+   - OTP;
+   - Share to WhatsApp;
+   - Print;
+   - the jury test on `/verify/`.
+
+For a Claude session:
+1. When photos are in `data/real/`:
+   - run `.venv/bin/python model/bench.py && .venv/bin/python model/report.py`;
+   - update `docs/MODEL_CARD.md` ("Not yet measured");
+   - update deck slide 7 (`deck/round2/build_deck.js`, the "Not yet measured" box), rebuild the deck, re-export the
+     PDF;
+   - update the real-photo line in `submission/SUBMISSION.md`;
+   - push, then deploy (Render: Manual Deploy, "Deploy latest commit").
+   Report the real numbers honestly, whatever they are. If wrong readings get past the app's checks, look at those
+   photos first, then decide whether the reader needs another round of training (see "Ideas not started").
+2. Apply the native speakers' corrections to `raseed/ui/app/voice.js`. Then:
+   - run the tests (`tests/test_voice*`, if present, plus the full suite);
+   - bump `CACHE` in `raseed/ui/app/sw.js`;
+   - push and deploy.
+3. Fix whatever the real-phone test finds. After any change under `raseed/ui/app/` or `raseed/ui/shared/`, bump
+   `CACHE`; check the live site after each deploy (`/app/sw.js` and `/api/health`).
+4. Keep the demo healthy until 27 Dec:
+   - `/api/health` should show a long `up_since`;
+   - the demo shop signs a few new receipts each day by itself;
+   - never put test data on the live demo.
+5. After 27 Dec: delete `.github/workflows/keepalive.yml`. The server's own stay-awake stops by itself on 28 Dec.
+6. Only if there is time, the "Ideas not started" below. Each one needs its measurements re-run and the README,
+   model card and deck updated.
+
 ## Run, test, deploy
 
 ```bash
