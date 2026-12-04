@@ -64,6 +64,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: `problems()` in `raseed/receipts.py` and `ingest` in `raseed/store.py`. A
+  signed receipt with no "item" (anyone can enrol and sign on the public demo) empties the owner's receipts list for
+  everyone; receipts with no conf, no cuts or a time like "garbage" or year 9999 are stored too.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
