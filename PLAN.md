@@ -473,3 +473,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         posted melting loss: the dashboard says 'Couldn't save. Owner approval must start at or above the posted
         melting loss (2.5%)', and nothing changes; 2.5% with approval above 3% saves. Put back to 2% and 2%. New test
         in tests/test_server.py (the one that set 2.5% alone now sets both); 82 tests, 77 on CI. Not deployed.
+
+- 4 Dec, Windows (Claude): HANDOFF team decision 8, the dashboard calls an old-gold credit "paid" (Latest receipts,
+  the receipts table's "Paid" column, the "paid out" KPI) when the exchange has a new piece; options written down,
+  nothing changed. Rewrapped HANDOFF step 4. Windows released its claims: usage limit reached, all work pushed.

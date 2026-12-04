@@ -56,14 +56,7 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop (Claude): checks that change no measured number (docs, submission pack, tests, local smoke tests).
-  Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
-- Windows laptop (Claude), 4 Dec evening: phone-width fixes in the counter app found by the local smoke test
-  (`raseed/ui/app/index.html`, `raseed/ui/app/sw.js` CACHE). First one: on a 375 px screen the camera's Capture
-  button is cut off at the right edge. Now also `raseed/ui/shared/raseed.css` (`.seg`, the segmented switcher: the
-  checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
-  (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
-  160 px box of three lines).
+- Windows laptop (Claude): nothing. Stopped on 4 Dec (usage limit); every change is pushed and logged in PLAN.md.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -135,6 +128,13 @@ For Hardik and the team (a session can't do these):
      (`Math.round(mg / 10) * 10`). Not with `toFixed`, which rounds 1.005 to 1.00 and 2.675 to 2.67.
    The printed check is unaffected: the paper prints `grams()` of the signed weight and the checker compares with the
    same, so the third decimal alone can't make the paper disagree with the record.
+8. Decide (found 4 Dec, not changed): the dashboard calls an old-gold credit "paid". For an exchange with a new piece
+   it shows "Rs 2,23,843 paid" under Latest receipts, the same under "Paid" in the receipts table, and adds it to
+   "Exchanges today ... paid out", though the family received Rs 95,354 (or paid the balance). The receipt's own page,
+   the CSV, the checker, the SMS and the read-aloud say "Old gold credited" and what changed hands. The demo shop's
+   own receipts have no new piece, so only a visitor's exchange shows it. Options: (a) say "credited" on those rows
+   and call the figure "old gold bought" (its value, whatever the settlement); (b) show what changed hands. Either
+   is a small change in `raseed/ui/dashboard/index.html`; it's the team's wording.
 
 For a Claude session:
 1. When photos are in `data/real/`:
@@ -159,8 +159,9 @@ For a Claude session:
    - the owner's PIN is public, so anyone can mark the four built-in alerts reviewed, and the next judge then sees
      none. Anyone can also revoke the demo shop's two phones under "Phones and keys": a revoked demo phone stops
      signing its daily receipts. Before judging, open the dashboard. If "Needs your attention" is empty, or a demo
-     phone shows Revoked, use Posted policy, "Reset the demo shop" (it starts the database again, keys included). Checked locally on 4 Dec: the 4 alerts and 34 receipts come back. A phone enrolled before a reset or a
-     deploy re-enrols by itself and re-sends its receipts.
+     phone shows Revoked, use Posted policy, "Reset the demo shop" (it starts the database again, keys included).
+     Checked locally on 4 Dec: the 4 alerts and 34 receipts come back. A phone enrolled before a reset or a deploy
+     re-enrols by itself and re-sends its receipts.
 5. After 27 Dec: delete `.github/workflows/keepalive.yml`. The server's own stay-awake stops by itself on 28 Dec.
 6. Only if there is time, the "Ideas not started" below. Each one needs its measurements re-run and the README,
    model card and deck updated.
