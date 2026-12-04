@@ -1,0 +1,39 @@
+# Raseed deck
+
+## Round 1 (idea round): keep untouched
+
+Version 6, 7 slides, built with pptxgenjs and exported to PDF through Keynote. The original `.pptx` and `.pdf`, and
+the images (app mockups cut from the team's first PDF, three Wikimedia Commons photos), are no longer on Hardik's
+Mac. `round1/build_deck_v6_recovered.js` is the slide source recovered from a session transcript, a snapshot taken
+after the v6 wording pass; later small fixes rounded font sizes to whole points. Put the submitted v6 `.pptx` and
+`.pdf` in `round1/` as they are, and never edit them.
+
+## Round 2 (prototype): build in `round2/`
+
+Same 7-slide order (problem, evidence, family, trust boundary, jeweller, business, build), updated for what was
+built:
+- real screens from the live demo instead of mockups;
+- the measured results from the README, each with its source file in `results/`;
+- the live demo link;
+- what is simulated, said plainly.
+
+Never overwrite `round1/`.
+
+## The team's style rules
+
+- Follow the SafeTrail pitch: slide 1 carries the problem with a visual on the right half; one slide per side
+  (family, jeweller); a dark closing slide on how it's built.
+- Headlines are short claims.
+- No timelines, roadmaps, footers, page numbers, member names (only "Team Lightfos") or "mockup" / "desk research"
+  labels.
+- No emojis, icon circles, square bullet markers, three-beat slogans or coined product terms.
+- Keep a small sources line under hard numbers, and never invent a number.
+- Head each step of a flow with its concrete output ("20.40 g, locked"), not a step number.
+
+## Keynote's PPTX import (the export path on Hardik's Mac)
+
+- It rounds half-point font sizes down, so use whole points.
+- It drops text highlights, so draw boxes behind the text instead.
+- It blanks native charts, so draw bars as shapes.
+- Export with `open -b com.apple.Keynote`, then AppleScript open, `export ... as PDF`, and close, from a path under
+  `~`.
