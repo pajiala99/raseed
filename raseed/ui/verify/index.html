@@ -270,9 +270,11 @@ $("#lookup").onclick = async () => {
   const code = $("#code").value.trim().toUpperCase(), v = $("#verdict");
   if (!code) { v.className = "verdict show info"; v.innerHTML = `<h2>Type the receipt code</h2><p>It's the 8 letters and numbers on the SMS or under the QR, like FYB6-9FCR.</p>`; $("#code").focus(); return; }
   const early = window.earlyReceipt; window.earlyReceipt = null;   // a link's receipt may already be on its way
+  const asked = () => $("#code").value.trim().toUpperCase() === code;   // false once another code is asked for meanwhile
   const r = (early?.code === code && await early.res) || await fetch("/api/receipt/" + encodeURIComponent(code));
-  if (!r.ok) { v.className = "verdict show info"; v.innerHTML = `<h2>Not found yet</h2><p>${esc((await r.json()).detail)}</p>`; return; }
+  if (!r.ok) { const why = (await r.json()).detail; if (!asked()) return; v.className = "verdict show info"; v.innerHTML = `<h2>Not found yet</h2><p>${esc(why)}</p>`; return; }
   const d = await r.json(), p = d.payload, s = await checkSigned(p, d.sig);
+  if (!asked()) return;
   v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
   v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
     <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %"],
@@ -283,22 +285,30 @@ $("#lookup").onclick = async () => {
   if (s.ok) wireHear(v, p);
 };
 
-if (location.hash === "#test") document.querySelector('.tab[data-t="test"]').click();
-const linked = /^#c=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/.exec(location.hash);   // the link in the family's SMS or WhatsApp message
-if (linked) {
-  document.querySelector('.tab[data-t="code"]').click(); $("#code").value = linked[1].toUpperCase();
-  $("#lookup").onclick().then(() => $("#verdict").scrollIntoView({ block: "start" }));
-}
-(async () => {   // opened from a QR link: check the signature straight away
-  if (!location.hash.includes("i=")) return;
-  const s = await K.unpackQR(location.hash); if (!s) return;
+// What the address asks for: the jury test (#test), the receipt in the family's SMS or WhatsApp message (#c=), or a
+// printout's QR (#i=). Read when the page opens and again whenever only the part after # changes: a second link
+// opened in the same tab doesn't reload the page, and the first receipt's result must not stay under the second's
+// address.
+async function fromLink() {
+  const hash = location.hash;
+  $("#verdict").className = "verdict";
+  if (hash === "#test") document.querySelector('.tab[data-t="test"]').click();
+  const linked = /^#c=([A-Za-z0-9]{4}-?[A-Za-z0-9]{4})$/.exec(hash);
+  if (linked) {
+    document.querySelector('.tab[data-t="code"]').click(); $("#code").value = linked[1].toUpperCase();
+    await $("#lookup").onclick(); if (location.hash === hash) $("#verdict").scrollIntoView({ block: "start" });
+  }
+  if (!hash.includes("i=")) return;   // opened from a QR link: check the signature straight away
+  const s = await K.unpackQR(hash); if (!s || location.hash !== hash) return;
   if (s.missing) { const v = $("#verdict"); v.className = "verdict show info"; v.innerHTML = `<h2>Not synced yet</h2><p>Receipt ${esc(s.id)} appears here after the shop's phone syncs.</p>`; return; }
-  const r = await checkSigned(s.payload, s.sig), v = $("#verdict");
+  const r = await checkSigned(s.payload, s.sig), v = $("#verdict"); if (location.hash !== hash) return;
   v.className = `verdict show ${r.ok ? "ok" : "bad"}`;
   v.innerHTML = `<h2>${r.ok ? "Signature valid" : "Not valid"}</h2><p>${r.ok ? "These are the signed figures. Compare them with the paper, or scan a photo of the printout to compare automatically." : esc(r.why)}</p>
     <table class="cmp">${K.printedFigures(s.payload).map((f) => `<tr><td>${f.label}</td><td class="m">${f.text}</td></tr>`).join("")}</table>${r.ok ? hearBlock(s.payload) : ""}`;
   if (r.ok) wireHear(v, s.payload);
-})();
+}
+fromLink();
+window.addEventListener("hashchange", fromLink);
 </script>
 </body>
 </html>

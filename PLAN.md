@@ -394,3 +394,13 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         names the SMS too). 'Hold for re-test' (after an OTP was sent): danger dialog, signed 99ND-TJDP as disputed,
         synced; the receipt says 'Signed: held for re-test', its printout DISPUTED; the dashboard shows 'Re-test
         requested on RS-KLG9WCSD-000003' on top of the 4 built-in alerts and lists the receipt as 'Re-test hold'.
+      * Offline (fetch failing and navigator.onLine false, in the page): header 'offline: receipts will queue'; a whole
+        exchange typed, read aloud and agreed in person signed W99W-7PG6 as 'queued', '1 to sync'; the only network call
+        was the failed /api/sync. Back online: it synced by itself (pill 'synced', 'all synced', no flags) and the checker
+        says Genuine. The checker's bug, fixed: it read #c= and #i= only on load, so a second family link opened in the
+        same tab (only the part after # changes; Chrome can reuse a tab for links from one app) kept the first receipt's
+        Genuine result and figures under the second code. fromLink() now runs on load and on hashchange, and a slower
+        earlier lookup can't overwrite a later one. Checked: W99W-7PG6 then #c=99ND-TJDP shows 19.91 g (old gold credited
+        Rs 2,23,843, new piece Rs 1,28,488, family receives Rs 95,354, disagreed); an unknown code says 'Not found yet';
+        #test opens the jury test; two codes in a row end on the second. New tests/test_checker_page.py; 62 tests, 57 on
+        CI. Dashboard pages all fit at 360 px (wide tables scroll inside their boxes).
