@@ -13,7 +13,7 @@ pytestmark = pytest.mark.skipif(shutil.which("node") is None, reason="needs Node
 
 
 def test_shared_javascript_helpers():
-    out = subprocess.run(["node", "tests/js_core.mjs"], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    out = subprocess.run(["node", "tests/js_core.mjs"], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", timeout=60)
     assert out.returncode == 0, out.stderr
     result = json.loads(out.stdout)
     assert result["checked"] and result["failures"] == []

@@ -26,7 +26,7 @@ JS_EXTRA = dict(huid_src="manual", w_src="ai", w_conf=97, p_src="ai", p_conf=95,
 
 def js(mode: str, data: dict) -> dict:
     out = subprocess.run(["node", "tests/js_sign.mjs", mode, json.dumps(data)], cwd=ROOT, capture_output=True,
-                         text=True, check=True, timeout=30)
+                         text=True, encoding="utf-8", check=True, timeout=30)
     return json.loads(out.stdout)
 
 

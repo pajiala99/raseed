@@ -26,7 +26,7 @@ SPOKEN = [  # (language, what a family member might say, expected question: 0 cu
 @pytest.fixture(scope="module")
 def out():
     arg = json.dumps([[lang, text] for lang, text, _ in SPOKEN], ensure_ascii=False)
-    res = subprocess.run(["node", "tests/js_voice.mjs", arg], cwd=ROOT, capture_output=True, text=True, check=True, timeout=30)
+    res = subprocess.run(["node", "tests/js_voice.mjs", arg], cwd=ROOT, capture_output=True, text=True, encoding="utf-8", check=True, timeout=30)
     return json.loads(res.stdout)
 
 
