@@ -34,6 +34,9 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
 Claimed now:
 - Windows laptop (Claude): checks that change no measured number (docs, submission pack, tests, local smoke tests).
   Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec evening: phone-width fixes in the counter app found by the local smoke test
+  (`raseed/ui/app/index.html`, `raseed/ui/app/sw.js` CACHE). First one: on a 375 px screen the camera's Capture
+  button is cut off at the right edge.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
