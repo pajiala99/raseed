@@ -655,9 +655,15 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   Nothing to sync with no request. sw v46. Test runs syncNow() under Node against a reset server (fails on the code
   before); 109 tests (106 passed, 3 skipped here), 104 on CI. Not deployed.
 - 4 Dec night, Windows (Claude), end of session: CI run 149 (HANDOFF only) failed in Tests while 148 and the code
-  around it passed; the log needs a sign-in, 15 CI-like runs here all passed. The likeliest flake was mine: a sync
-  test waited a fixed 150 ms for a follow-up sync, and two harnesses exited right after writing to stdout. Both now
-  wait for the work itself. Also checked, no change needed: a fresh boot like the Docker image (above), the server
+  around it passed; the log needs a sign-in, 15 CI-like runs here all passed. I took it for a flake of mine (wrong:
+  the 5 Dec entry below has the cause): a sync test waited a fixed 150 ms for a follow-up sync, and two harnesses
+  exited right after writing to stdout. Both now wait for the work itself, which still stands. Also checked, no change needed: a fresh boot like the Docker image (above), the server
   compiles under Python 3.12 (the image's), the live speed test (12 ms a crop), the receipt-code lookup, the live
   demo read-only (up 69 h, 4 alerts, both demo phones, 44 receipts, still sw v27: deploy pending). Windows claim
   cleared in HANDOFF.
+- 5 Dec, Windows (Claude): CI runs 149 and 150 failed because of a new dependency release, not a flake.
+  opentelemetry-api 1.46.0 (on PyPI 4 Dec, 17:20 UTC), which fastapi needs and `requirements.txt` didn't pin, makes
+  fastapi 0.165.0 fail every request, `/api/health` too, with a TypeError in `get_logger()`. Reproduced here: 7 tests
+  fail with it (every one that goes through the app), all pass with 1.45.3. Pinned `opentelemetry-api==1.45.3`; a
+  fresh install now resolves the same 23 packages as the venv that passes. The Docker image installs the same file,
+  so the next deploy would otherwise have failed Render's health check. HANDOFF's CI note says how to spot this again.

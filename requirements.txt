@@ -2,3 +2,6 @@
 fastapi==0.165.0
 uvicorn==0.55.0
 cryptography==44.0.1
+# With opentelemetry-api 1.46.0 (out 4 Dec 2026), which a fresh install picks, fastapi 0.165.0 fails every request,
+# /api/health too (a TypeError in get_logger()). Keep this pin until fastapi is upgraded and the tests pass without it.
+opentelemetry-api==1.45.3

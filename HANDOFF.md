@@ -208,10 +208,14 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
-- CI run 149 (4 Dec night, a commit that changed only HANDOFF.md) failed in Tests; the runs before and after passed on
-  the same code, and 15 runs here passed. Its log needs a GitHub sign-in. The likeliest flake, a fixed 150 ms wait in
-  a sync test of `tests/test_counter_sync.py`, now waits for the sync itself. If a test fails again with nothing
-  changed, open the run's log signed in and fix that test.
+- CI runs 149 and 150 (4 Dec night) failed for a reason outside the code. fastapi needs opentelemetry-api, and 1.46.0
+  came out on 4 Dec (17:20 UTC). `requirements.txt` didn't pin it, so a fresh install took it, and with it fastapi
+  0.165.0 fails every request, `/api/health` too (a TypeError in `get_logger()`): 7 tests in `test_server.py` fail.
+  `requirements.txt` now pins `opentelemetry-api==1.45.3` (5 Dec). The Docker image installs the same file, so a deploy
+  without the pin would have failed Render's health check (`/api/config`). Drop the pin only when fastapi is upgraded
+  and the tests pass without it (fastapi 0.165.1 is out, not tried here). If CI fails again with no code change,
+  compare a fresh install with the venv that passes:
+  `pip install --dry-run --ignore-installed --report out.json -r requirements.txt pytest`.
 - Deploy: Render's free plan, from `render.yaml` (Docker). There is no auto-deploy. After a push, open the Render
   dashboard, service raseed, Manual Deploy, "Deploy latest commit". Then check:
   - `https://raseed-dfym.onrender.com/app/sw.js` shows the new `CACHE` name;
