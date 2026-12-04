@@ -4,8 +4,8 @@
 
 Version 6, 7 slides, built with pptxgenjs and exported to PDF through Keynote. The original `.pptx` and `.pdf`, and
 the images (app mockups cut from the team's first PDF, three Wikimedia Commons photos), are no longer on Hardik's
-Mac. `round1/build_deck_v6_recovered.js` is the slide source recovered from a session transcript, a snapshot taken
-after the v6 wording pass; later small fixes rounded font sizes to whole points. Put the submitted v6 `.pptx` and
+Mac. `round1/build_deck_v6_recovered.js` holds only the first 175 lines of the slide source (all that a session transcript
+kept, from after the v6 wording pass). Hardik is providing the submitted v6 deck. Put the submitted v6 `.pptx` and
 `.pdf` in `round1/` as they are, and never edit them.
 
 ## Round 2 (prototype): build in `round2/`
