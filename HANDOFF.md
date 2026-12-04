@@ -1,0 +1,136 @@
+# Raseed: handoff
+
+For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
+every measured number) and `docs/MODEL_CARD.md` (the display reader).
+
+State as of 4 Dec 2026. The live demo, this repository and `results/` agree with each other.
+
+## What it is
+
+Raseed is a prototype for Tech4Bharat 2026, Theme 2 Jeweltech, Problem 2.1 ("verifying gold value"), by Team Lightfos.
+At an old-gold exchange the counter phone reads the scale's and the purity meter's displays with a small on-phone
+model, itemises the exchange against the day's IBJA rate and the shop's posted policy, reads it aloud in seven
+languages, and signs a receipt the family confirms. Anyone can check a printout later: change one digit and the
+checker says Altered. The problem is judged as an Applied AI System, on measured performance.
+
+- Live demo: <https://raseed-dfym.onrender.com> (owner's view PIN `2468`)
+- Pages: `/` landing, `/app/` counter app, `/verify/` checker and jury test, `/dashboard/` owner's view,
+  `/instrument/` simulated scale and meter for a laptop, `/collect/` real test photos
+- Timeline from the round-1 notes: prototype round to 15 Dec 2026, finale 27 Dec 2026. Confirm on the HackCulture page.
+
+## Run, test, deploy
+
+```bash
+python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
+.venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
+.venv/bin/python -m pytest -q tests                                  # 49 tests; the JS ones need Node 20+
+```
+
+- The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
+  README.
+- CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
+- Deploy: Render's free plan, from `render.yaml` (Docker). There is no auto-deploy. After a push, open the Render
+  dashboard, service raseed, Manual Deploy, "Deploy latest commit". Then check:
+  - `https://raseed-dfym.onrender.com/app/sw.js` shows the new `CACHE` name;
+  - `/api/health` shows a fresh `up_since`.
+- Every deploy starts a fresh disk. The demo shop reseeds itself, so receipt codes change.
+- Until 28 Dec the server visits its own `/api/health` every 5 minutes so the free instance stays awake
+  (`STAY_AWAKE_UNTIL` in `raseed/server.py`); it stops by itself. `.github/workflows/keepalive.yml` is a backup
+  waker: delete it after the finale.
+
+## Rules this project keeps
+
+- Never invent a number. Every number in the README's Measured section comes from `results/` through
+  `model/report.py`; change a result by re-running its script, then `model/report.py`. Publish both seeds or sets of a
+  test, never only the better one, and say when a number was corrected.
+- Simulated is labelled simulated: demo readings carry `sim: true` and print SIMULATED. Don't add test data to the
+  live demo: try things on a local server.
+- After any change under `raseed/ui/app/` or `raseed/ui/shared/`, bump `CACHE` in `raseed/ui/app/sw.js`. After
+  retraining the reader, also bump `?v=` in `MODEL_URL` (`raseed/ui/shared/core.js`), or phones keep the old model.
+- Every model run goes through `readCrops` in `core.js`, which queues them. Two onnxruntime-web runs overlapping on one
+  session never finish and freeze the page, so never call `session.run` anywhere else.
+- Every database access holds the store's lock: `raseed/store.py` wraps reads in `@_locked`. The server's threads
+  share one SQLite connection; unlocked reads failed under load.
+- Load-test only a local server on another port with its own database:
+  `RASEED_DB=/tmp/x.db uvicorn raseed.server:app --port 8791`.
+- UI: the Maryada design system already in `raseed/ui/shared/raseed.css` (sage sidebar, lilac guide cards, black
+  primary buttons, deep gold accent). No emojis anywhere. Plain, specific wording.
+- Commit messages: plain, no co-author trailers.
+
+## Where things are
+
+| Path | What it holds |
+|---|---|
+| `raseed/server.py`, `store.py`, `receipts.py`, `rates.py`, `seed.py` | FastAPI app, SQLite store and the checks on each synced receipt, receipt signing format, IBJA rate, demo shop |
+| `raseed/ui/app/` | Counter app (PWA): `app.js`, `voice.js` (read-aloud in seven languages), `sw.js` |
+| `raseed/ui/shared/core.js` | Shared by app and checker: canonical JSON, signatures, the reader, the printed verify block, readPrintout |
+| `raseed/ui/shared/bench.js` | Browser measurements (tamper check, gallery search), run from `/verify/`'s console |
+| `raseed/ui/verify/`, `dashboard/`, `landing/`, `instrument/`, `collect/` | The other pages |
+| `model/` | `synth.py` (training images), `train.py`, `quantize.py` (`--evaluate` re-measures without a new model), `report.py`, and the tests below |
+| `results/` | Every measured number, as JSON |
+| `tests/` | pytest, plus `js_core.mjs` run under Node |
+
+The measurement scripts:
+
+- `model/screen_test.py`: the live lock on simulated phone photos of `/instrument/` on a laptop screen.
+- `model/capture_test.py`: the Capture button on the same photos.
+- `model/confidence.py`: wrong reads that still get past the app's checks, on held-out and stress sets.
+- `model/bench.py`: real photos in `data/real/`, named by their reading.
+
+## What the measurements say (details in the README)
+
+- Reader version 2, 8-bit, 1.6 MB: 99.8% exact on 3,600 held-out synthetic displays; 99.5% on 600 displays framed
+  inside their instrument.
+- Live lock, 1,800 simulated photos per seed: 97.3% locked within 3 s with 1 wrong (seed 7); 96.7% with 2 wrong
+  (seed 99).
+- Capture now needs the live lock's 9 boxes to agree: wrong readings went from 88 to 9 on 7,200 photos.
+- Checker: 199 of 200 pen edits caught at normal and moderate angles, no false alarms.
+- The commonest confident error is a display cut at the frame's edge: the reader reads what is left. The multi-box
+  checks are what catch it.
+- Nothing has been measured on real photos yet. That is the biggest gap.
+
+## Open work for the team
+
+1. Real photos (most important). Open `/collect/` on a phone next to a real pocket scale or purity meter. Take 30 to
+   50 photos, typing what each display shows. Then:
+   - copy them into `data/real/`;
+   - run `.venv/bin/python model/bench.py && .venv/bin/python model/report.py`;
+   - commit `results/` and `README.md`.
+   Report whatever comes out.
+2. Native speakers to check the Kannada, Tamil, Telugu, Marathi and Bengali read-aloud lines in
+   `raseed/ui/app/voice.js`.
+3. Record the demo video and fill in the submission form. The answers and the video script are private, outside the
+   repository; ask Hardik.
+4. Test on a real Android phone: enrol, live lock on `/instrument/` shown on a laptop, Capture, read-aloud, OTP, Share
+   to WhatsApp, Print, the jury test on `/verify/`.
+5. After 27 Dec: delete `.github/workflows/keepalive.yml`.
+
+## Ideas not started
+
+- Reader version 3 with a "clipped digit" output, so the model itself flags a digit cut by the frame. It needs a new
+  output class, retraining, and every measurement re-run: screen, capture, confidence, the browser harness and the
+  model card.
+- Fewer 1/7 confusions on LCDs with faint unlit segments (most of the remaining wrong live locks).
+- A Hindi interface for counter staff (the read-aloud is already multilingual); needs native-speaker review.
+- An Android build (Capacitor) instead of the web app.
+
+## Changes on 1-4 Dec 2026
+
+- Receipt sharing: a Share button for WhatsApp. The family's SMS and WhatsApp text links to `/verify/#c=CODE`, which
+  opens the check directly. The owner can copy that link again.
+- Reader freeze fixed: overlapping model runs are queued, and each camera loop ends with its own camera.
+- Live lock: also needs the instrument's usual number of decimals once two confirmed receipts agree on it.
+- Capture: confirmed by the 9 boxes.
+- Simulated display: centred digits that move a little each frame.
+- Database lock on every read: under load, 129 of 170 requests used to fail and genuine receipts could be refused.
+- IBJA rate refreshed in the background. A failed refresh keeps the last real rate instead of showing the sample.
+- Sync retries by itself (20 s, doubling to 5 minutes). The app reloads into a new version when idle.
+- Faster on slow connections: about 7.9 s instead of 11.7 s to the setup screen, and about 6 s instead of 12 s for a
+  family's link, on simulated slow 3G.
+- Measurement fixes:
+  - 8 wrong pen-edit labels in the synthetic data were corrected; the reader's accuracy is 99.8%, not the 99.6%
+    reported before;
+  - the steep-angle stress set had been cutting digits off.
+- New: `/collect/`, robots.txt, sitemap.xml, llms.txt.
+
+`git log` has the full list. Every commit message says what changed and what was measured.

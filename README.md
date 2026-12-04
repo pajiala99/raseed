@@ -234,6 +234,9 @@ checks the receipt on the server side, and the other way round.
 
 ## Run it
 
+Working on Raseed, or picking it up in a new session? Start with [`HANDOFF.md`](HANDOFF.md): the project's rules,
+where everything is, how to deploy, and what is still open.
+
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780
