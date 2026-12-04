@@ -191,6 +191,42 @@ def test_the_jury_test_prints_a_receipt_from_the_demo_shops_own_phones():
     assert R.verify(s["payload"], s["sig"], store.device(s["payload"]["kid"])["jwk"])
 
 
+def test_a_different_receipt_with_a_number_already_kept_is_refused_not_called_synced():
+    """A counter app that signed two receipts with one number (a double tap, sw v42 and before) sent both. The server
+    kept the first and answered the second "ok, already synced" with the second's own code, so the phone marked it
+    synced and showed the family a code the server never kept (4 Dec and before). The same receipt sent again (a
+    retry, a re-enrolled phone) is still ok. Another one with that number, even the same figures signed again, is
+    refused with the code that was kept, and the owner gets an alert."""
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    from raseed import receipts as R
+    from raseed import seed, store
+
+    seed.seed(reset=True)
+    key = ec.generate_private_key(ec.SECP256R1())
+    kid = store.enrol(seed.SHOP, "Double-tap phone", "Counter 1", R.jwk_of(key))["kid"]
+    ts = "2026-12-04T11:00:00+05:30"
+
+    def payload(gross_mg):
+        return seed.build_payload(kid=kid, shop=seed.SHOP, seq=1, prev=R.ZERO, ts=ts, staff="Counter 1", desc="Chain",
+                                  huid="", hallmark="22K916", hallmark_bp=9160, gross_mg=gross_mg, stones_mg=0,
+                                  meter_bp=9150, rate_paise=1240060, rate_src="IBJA 999 AM", rate_at=ts, cut_bp=200)
+
+    first = payload(10000)
+    sig = R.sign(first, key)
+    kept = store.ingest(first, sig)
+    assert kept["ok"] and kept["flags"] == []
+    assert store.ingest(first, sig) == {"ok": True, "id": kept["id"], "code": kept["code"], "flags": ["already synced"]}
+    for p in (first, payload(10010)):   # the same figures signed a second time, and a different weight
+        second = store.ingest(p, R.sign(p, key))
+        assert second["ok"] is False and second["id"] == kept["id"]
+        assert second["errors"] == [f"another receipt numbered {kept['id']} is already on the server (code "
+                                    f"{kept['code']}): this one was not kept"]
+    assert store.receipt(kept["id"])["code"] == kept["code"]   # the first stays
+    titles = [a["title"] for a in store.alerts(seed.SHOP) if a["kind"] == "chain_break" and a["ref"] == kept["id"]]
+    assert titles == [f"Two receipts numbered {kept['id']}"]
+
+
 def _post(path: str, body: bytes, declared: int | None = None, forwarded_for: str | None = None):
     """One POST straight through the ASGI app: returns the status."""
     async def run():

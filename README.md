@@ -172,6 +172,7 @@ phone.
 | Unknown key | Refused: the phone isn't enrolled. |
 | Key revoked before the receipt's time | Refused. Receipts signed before the revocation stay valid. |
 | Signature doesn't match | Refused: the receipt was changed, or another key signed it. |
+| Another receipt with a number already kept | Refused, naming the kept receipt's code, and an alert. The first stays. The same receipt sent again (a retry) is accepted as already synced. |
 | Numbering gap | Alert: receipts were made and not synced, or were deleted. |
 | Chain break | Alert: two different receipts may share a number. |
 | Same HUID on a different piece | Alert: check the piece before accepting it (resale and repair can explain it). |

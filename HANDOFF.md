@@ -68,7 +68,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   - Server: enrolment stores a 1 MB phone label, or a phone for a shop that doesn't exist, and every counter app and
     checker downloads all the labels at each sync; a label sent as an object, or a sync of anything but a list of
     receipts, gives 500. Anyone can enrol a key and sign a receipt by hand: one with no "item" empties the owner's
-    receipts list for everyone until a reset, and one dated 31 Dec 9999 stays at the top of every list.
+    receipts list for everyone until a reset, and one dated 31 Dec 9999 stays at the top of every list. A second,
+    different receipt with a number it already has is answered "ok, already synced" with its own code, so a phone
+    that signed twice (the double tap above) shows the family a code the server never kept.
   - `/collect/`: every phone names its photos the same way from 1 (see team step 1).
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
@@ -76,8 +78,6 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
-- Windows laptop (Claude), 4 Dec night: `ingest()` in `raseed/store.py` and the checks table in README. A second,
-  different receipt with a number the server already has is answered "ok, already synced" with its own code.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -196,13 +196,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 107 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 108 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 104 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 105 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 102 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 103 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

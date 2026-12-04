@@ -287,8 +287,18 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
                                                                   "server's clock: check the phone's date and time"]}
     h = R.digest(payload)
     with _lock:
-        if db().execute("select 1 from receipts where id=?", (payload["id"],)).fetchone():
-            return {"ok": True, "id": payload["id"], "code": R.receipt_code(payload, sig), "flags": ["already synced"]}
+        known = db().execute("select sig, code from receipts where id=?", (payload["id"],)).fetchone()
+        if known and known["sig"] == sig:   # the same receipt again: a retry, or a re-enrolled phone re-sending
+            return {"ok": True, "id": payload["id"], "code": known["code"], "flags": ["already synced"]}
+        if known:
+            # Another receipt with a number already kept (the same figures signed twice have another signature and
+            # code). It was answered "ok, already synced" with its own code, so a phone that signed twice showed the
+            # family a code the server never kept (4 Dec and before).
+            add_alert("chain_break", dev["shop"], payload["id"], f"Two receipts numbered {payload['id']}",
+                      f"{dev['label']} sent a second receipt with a number already kept (code {known['code']}); the "
+                      f"second (code {R.receipt_code(payload, sig)}) was refused. Check which code the family was given.")
+            return {"ok": False, "id": payload["id"], "errors": [f"another receipt numbered {payload['id']} is already "
+                                                                  f"on the server (code {known['code']}): this one was not kept"]}
         seq, last_seq = int(payload.get("seq", 0)), int(dev["last_seq"] or 0)
         if seq > last_seq + 1:
             gap = f"receipt {last_seq + 1}" if seq - 1 == last_seq + 1 else f"receipts {last_seq + 1}-{seq - 1}"

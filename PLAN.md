@@ -630,3 +630,12 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   printout show 20.41 g, two decimals as for camera reads); three taps on Enrol made one POST; offline, the button came
   back with the connection message, and the next tap enrolled. sw v45. Tests in test_counter_sync.py (manual() runs
   under Node and fails on the code before); 107 tests (104 passed, 3 skipped here), 102 on CI. Not deployed.
+- 4 Dec night, Windows (Claude): server, a receipt number already kept. `ingest()` answered any receipt whose number
+  it had with "ok, already synced" and that receipt's own code, without checking it was the same receipt. A counter
+  app that signed twice (the double tap, sw v42 and before: phones on the live v27 until they update) had its second
+  receipt marked synced while the server kept the first, so the family's code never checked out. Now the same receipt
+  again (same signature: a retry, a re-enrolled phone) is still "already synced"; another one with that number, even
+  the same figures signed again, is refused, naming the kept code, with a "Two receipts numbered ..." chain-break
+  alert. Checked on 127.0.0.1 over HTTP (sent, sent again, re-signed) and on the Alerts page. README's checks table
+  has the row. Test in test_server.py; 108 tests (105 passed, 3 skipped here), 103 on CI. Server change: needs the
+  deploy.
