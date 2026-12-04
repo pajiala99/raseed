@@ -539,3 +539,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   server keeps. Also checked at 320 px: the landing page, /instrument/, /collect/ and every dashboard page fit (the
   wide tables and the receipt's steps scroll inside their own box, as designed). Tests: test_dashboard_page.py;
   92 tests (89 passed, 3 skipped here), 87 on CI. Outside the service worker: no CACHE bump. Not deployed.
+- 4 Dec night, Windows (Claude): counter app enrolment. A refused or rate-limited enrolment showed 'Enrolment needs
+  a connection once: {"detail":"too many requests: wait a minute"}'. Now the server's reason ("Couldn't enrol: too
+  many requests: wait a minute"), and with no connection "Enrolment needs a connection once: try again when this
+  phone is online". Checked on 127.0.0.1 at 320 px with a stubbed fetch for the first two, then a real enrolment
+  (KNCFEGYW, home screen). sw v41. Test in test_counter_sync.py; 93 tests (90 passed, 3 skipped here), 88 on CI.
+  Not deployed.

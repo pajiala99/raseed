@@ -113,12 +113,13 @@ function setup() {
       const jwk = await K.publicJwk(pair);
       const r = await fetch("/api/devices", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ shop: cfg?.shop.id, label: `Counter phone (${staffName})`, staff: staffName, jwk }) });
-      if (!r.ok) throw new Error(await r.text());
+      // the server's own reason, not 'Enrolment needs a connection once: {"detail":"too many requests: ..."}' (4 Dec)
+      if (!r.ok) { const why = (await r.json().catch(() => ({}))).detail; return toast(`Couldn't enrol: ${typeof why === "string" ? why : "the server said " + r.status}`, 4500); }
       const d = await r.json();
       dev = { kid: d.kid, shop: d.shop, staff: staffName, label: d.label, pair, seq: 0, prev: K.ZERO, enrolled_at: d.enrolled_at };
       await K.kv.set("device", dev);
       toast(`Enrolled: key ${d.kid}`); await refresh(); go("home");
-    } catch (e) { toast("Enrolment needs a connection once: " + e.message, 4000); }
+    } catch { toast("Enrolment needs a connection once: try again when this phone is online", 4000); }
   };
 }
 function chips(sel, onPick) {   // one choice per group; aria-pressed tells a screen reader which one

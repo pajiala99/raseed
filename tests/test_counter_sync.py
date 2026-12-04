@@ -25,3 +25,12 @@ def test_a_refused_receipt_is_not_queued_for_good():
     assert re.search(r"rec\.refused = !res\.ok && !rec\.flags\.some\(\(e\) => /unknown key/\.test\(e\)\)", APP)
     assert 'r.refused ? `<span class="pill bad">refused</span>`' in APP   # the home list
     assert 'rec.refused ? "refused" : "queued"' in APP                     # the receipt itself
+
+
+def test_a_refused_enrolment_says_the_servers_reason():
+    """A refused or rate-limited enrolment showed 'Enrolment needs a connection once: {"detail":"too many requests:
+    wait a minute"}', raw JSON after a sentence about the connection (sw v40 and before)."""
+    setup = APP[APP.index('$("#enrol").onclick'):APP.index("// ------------------------------------------------------------------ home")]
+    assert "throw new Error(await r.text())" not in setup
+    assert 'toast(`Couldn\'t enrol: ${typeof why === "string" ? why : "the server said " + r.status}`' in setup
+    assert 'catch { toast("Enrolment needs a connection once: try again when this phone is online"' in setup
