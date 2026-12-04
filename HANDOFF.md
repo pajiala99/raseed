@@ -51,6 +51,9 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
+- Windows laptop (Claude), 4 Dec evening: `raseed/ui/verify/index.html`, the checker reads a family's link (`#c=`) or
+  a printout's QR link (`#i=`) only when the page loads. A second link opened in the same tab changes only the part
+  after #, so the first receipt's Genuine result stays on screen under the second receipt's address.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
