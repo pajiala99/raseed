@@ -94,8 +94,15 @@ main.wrap{padding-top:32px;padding-bottom:64px}
 const $ = (s) => document.querySelector(s);
 // what the counter app accepts from a camera (app.js validReading)
 const valid = (kind, t) => kind === "scale" ? /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0 : /^\d{2}\.\d{1,2}$/.test(t) && +t >= 30 && +t < 100;
-let kind = "scale", photo = null, n = 0;
-try { n = +localStorage.getItem("raseed-collect-n") || 0; } catch { /* private mode: numbering restarts */ }
+let kind = "scale", photo = null, n = 0, tag = "";
+try { n = +localStorage.getItem("raseed-collect-n") || 0; tag = localStorage.getItem("raseed-collect-tag") || ""; } catch { /* private mode: numbering restarts */ }
+// Each phone numbers its photos from 1, so three letters of its own keep two phones' photos apart when both are copied
+// into data/real/: 20.40_scale_k7q-1.jpg on one, 20.40_scale_m2x-1.jpg on the other.
+if (!/^[a-z0-9]{3}$/.test(tag)) {
+  const ABC = "abcdefghjkmnpqrstuvwxyz23456789";
+  tag = [...crypto.getRandomValues(new Uint8Array(3))].map((b) => ABC[b % ABC.length]).join("");
+  try { localStorage.setItem("raseed-collect-tag", tag); } catch { /* private mode: a new tag each visit, still apart */ }
+}
 document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => {
   kind = b.dataset.k;
   document.querySelectorAll(".seg button").forEach((o) => o.setAttribute("aria-pressed", o === b));
@@ -120,7 +127,7 @@ $("#save").onclick = async () => {
   const t = $("#reading").value.trim(); if (!photo || !valid(kind, t)) return;
   n += 1; try { localStorage.setItem("raseed-collect-n", n); } catch { /* fine */ }
   const ext = (photo.name.match(/\.(jpe?g|png|heic|webp)$/i) || [".jpg"])[0].toLowerCase();
-  const name = `${t}_${kind}_${n}${ext}`;   // model/bench.py reads the reading before the first "_"
+  const name = `${t}_${kind}_${tag}-${n}${ext}`;   // model/bench.py reads the reading before the first "_"
   const file = new File([photo], name, { type: photo.type || "image/jpeg" });
   let how = "saved";
   if (navigator.canShare?.({ files: [file] }) && /iPhone|iPad/.test(navigator.userAgent)) {   // iOS: "Save to Files"

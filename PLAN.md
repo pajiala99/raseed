@@ -416,3 +416,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         so you receive 95354 rupees.' ('so you pay' the other way). Checked on the local checker for 99ND-TJDP: English
         spoken with those figures, Hindi shown with them. tests/test_voice.py: 8 more; 70 tests, 65 on CI. sw v38. Not
         deployed. The new sentences were written by Claude, Hindi included: HANDOFF team step 2 asks for a check.
+      * /collect/ (the team's real-photo page): every phone numbered its photos from 1, so two phones both saved
+        20.40_scale_1.jpg and copying both into data/real/ replaced one photo with the other. Each phone now keeps three
+        letters of its own (localStorage, made with crypto.getRandomValues) before the number: 20.40_scale_3ts-2.jpg.
+        bench.py still reads the reading before the first '_'. Checked at 320 px on the local server (the save captured,
+        not downloaded): scale, scale, meter gave 20.40_scale_3ts-2, -3 and 91.60_meter_3ts-4, the letters kept after a
+        reload, nothing wider than the screen. New tests/test_collect_page.py (bench.py's LABEL read from its source,
+        as CI has no opencv); 72 tests, 67 on CI. Not deployed: the live /collect/ still names them from 1 (HANDOFF
+        team step 1 says so).
