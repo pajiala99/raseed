@@ -32,7 +32,7 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v42, pushed 4 Dec night from the Windows laptop. The live demo still runs v27. Deploy before anyone records
+- sw v43, pushed 4 Dec night from the Windows laptop. The live demo still runs v27. Deploy before anyone records
   the video or the jury opens the camera, and before the team collects real photos. What the live demo still does:
   - Counter app: the camera's aiming frame is a solid lilac box hiding the display being read; Capture is cut off
     on narrow phones; after a reading the page is wider than a 360 px phone (Itemise half off-screen); every notice
@@ -42,7 +42,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
     phone can't open does nothing at all; a revoked phone isn't told until a family's signed receipt is refused,
     and a refused receipt then stays "1 to sync" for good; a refused or rate-limited enrolment shows raw JSON; a
     phone back after days offline sends every queued receipt in one request (refused as too large over 25 MB, at
-    every retry; past the 200th they wait for another sync).
+    every retry; past the 200th they wait for another sync); a double tap on "Family agrees in person" signs two
+    receipts with the same number, the second stored over the first.
   - Read-aloud (counter app and checker): with a new piece bought in the same visit it says "you receive" the
     old-gold credit (Rs 2,23,843 spoken where the family receives Rs 95,354; "receive" even when the family pays).
   - Checker: its tabs make the family's link page wider than a 360 px phone; it keeps showing the first receipt when
@@ -73,8 +74,6 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
-- Windows laptop (Claude), 4 Dec night: `finish()` in `raseed/ui/app/app.js` and `CACHE` in `sw.js`. A double tap on
-  "Family agrees in person" signs two receipts with the same number.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -193,13 +192,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 103 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 104 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 100 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 101 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 98 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 99 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

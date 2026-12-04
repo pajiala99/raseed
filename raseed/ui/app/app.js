@@ -509,27 +509,36 @@ async function confirm() {
     location.href = `sms:+91${S.phone}?body=${encodeURIComponent(body)}`;
     setTimeout(render, 400);
   };
-  if (S.otp) $("#otpIn").oninput = async (e) => { if (e.target.value === S.otp) { S.by = "otp"; S.status = "confirmed"; await finish(); } };
-  $("#inPerson").onclick = async () => { S.by = "in_person"; S.status = "confirmed"; await finish(); };
-  $("#dispute").onclick = async () => { if (!(await ask({ title: "Hold for a re-test?", text: "The receipt is signed as disputed, and the piece stays unmelted until a BIS-recognised centre re-tests it.", ok: "Sign as disputed", danger: true }))) return; S.by = S.otp ? "otp" : "in_person"; S.status = "disputed"; await finish(); };
+  if (S.otp) $("#otpIn").oninput = (e) => { if (e.target.value === S.otp) finish("otp", "confirmed"); };
+  $("#inPerson").onclick = () => finish("in_person", "confirmed");
+  $("#dispute").onclick = async () => { if (!(await ask({ title: "Hold for a re-test?", text: "The receipt is signed as disputed, and the piece stays unmelted until a BIS-recognised centre re-tests it.", ok: "Sign as disputed", danger: true }))) return; await finish(S.otp ? "otp" : "in_person", "disputed"); };
   bar.innerHTML = `<button class="btn" id="back">Back</button>`;
   $("#back").onclick = () => go("itemise");
 }
 
 // ------------------------------------------------------------------ sign, store, receipt
-async function finish() {
-  const { p } = await quote();
-  const sig = await K.sign(dev.pair.privateKey, p);
-  const code = await K.receiptCode(p, sig);
-  const rec = { payload: p, sig, code, photos: S.photos, synced: false, flags: [], phone: S.phone };
-  await K.local.put(rec);
-  dev.seq = p.seq; dev.prev = await K.digest(p);
-  dev.dp = { ...dev.dp };   // the decimals each instrument showed, from camera readings the family has now confirmed
-  for (const k of ["w", "p"]) if (p.status === "confirmed" && S[k]?.src === "ai" && S[k].dp) dev.dp[k] = [...(dev.dp[k] || []), S[k].dp].slice(-5);
-  await K.kv.set("device", dev);
-  S = { done: rec };
-  toast(p.status === "disputed" ? "Signed as disputed: hold the piece" : "Signed on this phone");
-  go("receipt"); syncNow(true);
+// One receipt per exchange. A second tap on "Family agrees in person" before the first had signed signed another
+// receipt with the same number, stored over the first, and the family could be sent the code of a receipt the server
+// never kept (4 Dec and before). A tap while one is signing, or once it is signed, now does nothing.
+let signing = false;
+async function finish(by, status) {
+  if (signing || S?.done) return;
+  signing = true;
+  try {
+    S.by = by; S.status = status;
+    const { p } = await quote();
+    const sig = await K.sign(dev.pair.privateKey, p);
+    const code = await K.receiptCode(p, sig);
+    const rec = { payload: p, sig, code, photos: S.photos, synced: false, flags: [], phone: S.phone };
+    await K.local.put(rec);
+    dev.seq = p.seq; dev.prev = await K.digest(p);
+    dev.dp = { ...dev.dp };   // the decimals each instrument showed, from camera readings the family has now confirmed
+    for (const k of ["w", "p"]) if (p.status === "confirmed" && S[k]?.src === "ai" && S[k].dp) dev.dp[k] = [...(dev.dp[k] || []), S[k].dp].slice(-5);
+    await K.kv.set("device", dev);
+    S = { done: rec };
+    toast(p.status === "disputed" ? "Signed as disputed: hold the piece" : "Signed on this phone");
+    go("receipt"); syncNow(true);
+  } finally { signing = false; }   // a signing that failed can be tapped again
 }
 async function receipt() {
   const rec = S.done, p = rec.payload;

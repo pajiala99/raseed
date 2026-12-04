@@ -591,3 +591,12 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   synced, one toast "Synced 250 receipt(s)"; a server answering "unknown key" every time still stops after one
   re-enrol and two requests, everything kept queued. Then a real exchange signed and synced (KNCFEGYW). sw v42.
   Test in test_counter_sync.py; 103 tests (100 passed, 3 skipped here), 98 on CI. Not deployed.
+- 4 Dec night, Windows (Claude): counter app, one receipt per exchange. Two taps on "Family agrees in person" before
+  the first had signed signed two receipts with the same number, the second stored over the first on the phone; if the
+  first reached the server first, the family could be sent the code of a receipt the server never kept, and the next
+  receipt's chain pointed at one it didn't have. Seen on 127.0.0.1: two "Signed on this phone", codes SSJD-4SPV and
+  FD5C-XBKW both for RS-KNCFEGYW-000004. `finish(by, status)` now does nothing while a receipt is signing or once it
+  is signed (a signing that fails can be tapped again), and the three ways to confirm pass how through it. Checked on
+  127.0.0.1: three taps at once gave one receipt (000005, XF2E-PSVN on the phone and the server) and one toast; Hold
+  for re-test still signs as disputed (000006). sw v43. Test in test_counter_sync.py runs finish() under Node; 104
+  tests (101 passed, 3 skipped here), 99 on CI. Not deployed.
