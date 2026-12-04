@@ -151,7 +151,22 @@ def set_policy(shop_id: str, policy: dict) -> dict:
 
 # ------------------------------------------------------------------ devices and keys
 def enrol(shop_id: str, label: str, staff: str, jwk: dict) -> dict:
-    R.public_key(jwk)   # rejects anything that isn't a valid P-256 point
+    """Raises ValueError, with a message, on anything a counter app would never send. Anyone can enrol on the public
+    demo, and every counter app and checker downloads each phone's label and key at every sync: a label sent as an
+    object gave 500, and a 1 MB label or an unknown shop was stored (4 Dec and before)."""
+    for name, text in (("label", label), ("staff name", staff)):
+        if (not isinstance(text, str) or not text.strip() or len(text) > R.MAX_TEXT
+                or any(ord(c) < 32 or ord(c) == 127 for c in text)):
+            raise ValueError(f"the phone's {name} must be one line of text, 1 to {R.MAX_TEXT} characters")
+    if not isinstance(shop_id, str) or not shop(shop_id):
+        raise ValueError("no such shop")
+    if not isinstance(jwk, dict) or not all(isinstance(jwk.get(k), str) for k in ("x", "y")):
+        raise ValueError("bad key: send the phone's P-256 public key as a JWK")
+    try:
+        R.public_key(jwk)   # rejects anything that isn't a valid P-256 point
+    except ValueError as e:
+        raise ValueError(f"bad key: {e}") from None
+    jwk = {k: jwk[k] for k in ("kty", "crv", "x", "y")}   # only the public coordinates are kept and published
     kid = R.key_id(jwk)
     with _lock:
         row = db().execute("select * from devices where kid=?", (kid,)).fetchone()

@@ -477,3 +477,16 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
 - 4 Dec, Windows (Claude): HANDOFF team decision 8, the dashboard calls an old-gold credit "paid" (Latest receipts,
   the receipts table's "Paid" column, the "paid out" KPI) when the exchange has a new piece; options written down,
   nothing changed. Rewrapped HANDOFF step 4. Windows released its claims: usage limit reached, all work pushed.
+- 4 Dec night, Windows (Claude): three fixes for what anyone can send to the public demo. (1) Dashboard, Download
+  CSV: a piece description or staff name typed as =HYPERLINK("https://...","Open") (or starting with + - @, a tab or
+  a return) went into the spreadsheet as a live formula that Excel or Sheets runs when the owner opens the file; it
+  now starts with an apostrophe (shown as text), numbers unchanged. Checked locally: a receipt signed and synced with
+  that description and staff "=1+1" downloads as '=1+1 and "'=HYPERLINK(...)". (2) Enrolment (store.enrol and the
+  /api/devices route): a label sent as an object, a staff name as a list or a key as text gave 500; a 1 MB label,
+  a label of two lines and a phone for a shop that doesn't exist were stored, and every counter app and checker
+  downloads every label and key at each sync. Now 400 with a reason; only the key's kty, crv, x and y are kept and
+  published. Enrolling the way the counter app does (core.js publicJwk) still works, in English and in Hindi, and the
+  key ids match. (3) /api/sync: receipts sent as an object or text gave 500 (now 400); a receipt that is a number, a
+  list or text without a signature gave 500 (now answered on its own, the rest still sync). Tests: test_dashboard_page.py
+  (new, runs the page's cell() under Node), 2 in test_server.py; 85 tests (82 passed, 3 skipped here), 80 on CI. The
+  dashboard and server are outside the service worker: no CACHE bump. Not deployed.

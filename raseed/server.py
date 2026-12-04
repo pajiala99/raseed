@@ -317,11 +317,13 @@ def rate():
 
 @app.post("/api/devices")
 def enrol(body: dict = Body(...)):
+    if "jwk" not in body:
+        raise HTTPException(400, "bad key: no key sent")
     try:
         return store.enrol(body.get("shop", seed.SHOP), body.get("label", "Counter phone"), body.get("staff", "Counter 1"),
                            body["jwk"])
-    except (KeyError, ValueError) as e:
-        raise HTTPException(400, f"bad key: {e}")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
 
 
 @app.post("/api/devices/{kid}/revoke")
@@ -339,12 +341,16 @@ def keys():
 
 @app.post("/api/sync")
 def sync(body: dict = Body(...)):
+    sent = body.get("receipts", [])
+    if not isinstance(sent, list):   # an object or text here gave 500 (4 Dec and before)
+        raise HTTPException(400, "receipts must be a list")
     out = []
-    for r in body.get("receipts", [])[:200]:
+    for r in sent[:200]:
         try:
             out.append(store.ingest(r["payload"], r["sig"], r.get("photos")))
-        except Exception as e:  # one bad receipt never blocks the rest
-            out.append({"ok": False, "id": (r.get("payload") or {}).get("id"), "errors": [f"could not read: {e}"]})
+        except Exception as e:  # one bad receipt never blocks the rest, whatever was sent in its place
+            p = r.get("payload") if isinstance(r, dict) else None
+            out.append({"ok": False, "id": p.get("id") if isinstance(p, dict) else None, "errors": [f"could not read: {e}"]})
     return {"results": out, "keys": store.public_keys(), "rate": rates.current()}
 
 

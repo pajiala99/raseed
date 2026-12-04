@@ -250,7 +250,9 @@ function receipts() {
   };
   // the receipts on screen as a spreadsheet, for the shop's own books; amounts in rupees, times as signed (IST)
   $("#csv").onclick = () => {
-    const cell = (v) => { const t = String(v ?? ""); return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
+    // Text typed on a counter phone (the piece, the staff name) starting with = + - @, a tab or a return would run as a
+    // formula in Excel or Google Sheets: an apostrophe first makes it text. A number stays a number.
+    const cell = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const head = ["Receipt", "Code", "Signed (IST)", "Counter", "Piece", "Hallmark", "HUID", "Net g", "Purity used %", "Rate 24K Rs/g",
       "Gold value Rs", "Melting loss %", "Melting loss Rs", "New piece Rs", "Family receives Rs", "Family pays Rs", "Confirmed", "Status", "Flags"];
     const lines = shown().map((r) => {

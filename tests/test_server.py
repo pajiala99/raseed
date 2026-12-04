@@ -195,6 +195,47 @@ def test_a_huge_request_is_refused_before_it_is_read():
     assert _post("/api/devices", b"{}") == 400   # read and refused for what it says (no key), not for its size
 
 
+def test_a_phone_enrols_only_with_one_line_of_text_a_real_shop_and_a_public_key():
+    """Anyone can enrol on the public demo. A label sent as an object, a staff name as a list or a key as text gave
+    500; a 1 MB label, a label of several lines and an unknown shop were stored, and every counter app and checker
+    downloads every phone's label and key at each sync (4 Dec and before)."""
+    import json
+
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    from raseed import receipts as R
+    from raseed import seed, store
+
+    store.upsert_shop(seed.SHOP, "Demo Jewellers", "Mandya")
+
+    def body(**kw):
+        jwk = R.jwk_of(ec.generate_private_key(ec.SECP256R1()))
+        return json.dumps({"shop": seed.SHOP, "label": "Counter phone (Counter 1)", "staff": "Counter 1", "jwk": jwk,
+                           **kw}).encode()
+
+    for bad in (dict(label={"a": 1}), dict(staff=["Counter 1"]), dict(jwk="abc"), dict(jwk={"kty": "EC", "x": 1}),
+                dict(label="x" * 1_000_000), dict(label=""), dict(staff="   "), dict(label="Counter\nphone"),
+                dict(shop="no-such-shop"), dict(shop=["S"])):
+        assert _post("/api/devices", body(**bad), forwarded_for="203.0.113.20") == 400, list(bad)
+    assert _post("/api/devices", body(label="काउंटर फ़ोन (Counter 1)"), forwarded_for="203.0.113.20") == 200
+
+    key = ec.generate_private_key(ec.SECP256R1())
+    sent = {**R.jwk_of(key), "d": "not for publishing", "junk": "x" * 5000}
+    kid = store.enrol(seed.SHOP, "Counter phone (Counter 2)", "Counter 2", sent)["kid"]
+    assert store.device(kid)["jwk"] == R.jwk_of(key)   # only the public coordinates are kept and published
+    assert next(k for k in store.public_keys() if k["kid"] == kid)["jwk"] == R.jwk_of(key)
+
+
+def test_a_sync_of_something_that_is_not_receipts_is_refused_not_a_server_error():
+    """Receipts sent as an object or as text, or a receipt that is a number, a list or text without a signature, gave
+    500 (4 Dec and before). Each bad receipt is now answered on its own, and the rest still sync."""
+    import json
+
+    for receipts, status in (({"a": 1}, 400), ("abc", 400), ([1], 200), ([[1, 2]], 200), ([{"payload": "x"}], 200),
+                             ([{"payload": {"id": "RS-X"}}], 200), ([], 200)):
+        assert _post("/api/sync", json.dumps({"receipts": receipts}).encode(), forwarded_for="203.0.113.21") == status, receipts
+
+
 def test_one_address_cannot_flood_the_demo_with_writes():
     limiter = next(m for m in app.user_middleware if m.cls.__name__ == "WriteLimit")
     assert limiter.kwargs == {} and limiter.cls.__init__.__defaults__ == (60,)
