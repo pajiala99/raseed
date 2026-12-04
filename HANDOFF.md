@@ -32,14 +32,15 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v39, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27. Deploy before anyone records
+- sw v40, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27. Deploy before anyone records
   the video or the jury opens the camera, and before the team collects real photos. What the live demo still does:
   - Counter app: the camera's aiming frame is a solid lilac box hiding the display being read; Capture is cut off
     on narrow phones; after a reading the page is wider than a 360 px phone (Itemise half off-screen); every notice
     is squeezed into half the screen's width; on a 320 px phone a signed receipt's Print button is off the screen;
     the Simulated display's live reading is printed over its label; stones typed as "." or "-" give a bill of Rs NaN
     that can't be signed; the new piece and the melting loss take "12,5" as 12 without a word; a gallery photo the
-    phone can't open does nothing at all.
+    phone can't open does nothing at all; a revoked phone isn't told until a family's signed receipt is refused,
+    and a refused receipt then stays "1 to sync" for good.
   - Read-aloud (counter app and checker): with a new piece bought in the same visit it says "you receive" the
     old-gold credit (Rs 2,23,843 spoken where the family receives Rs 95,354; "receive" even when the family pays).
   - Checker: its tabs make the family's link page wider than a 360 px phone; it keeps showing the first receipt when
@@ -60,9 +61,6 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
-- Windows laptop (Claude), 4 Dec evening: `raseed/ui/app/app.js` (and `sw.js` CACHE). A revoked phone gets no word
-  of it: staff can make a whole exchange with a family, and only the signed receipt says "refused". A refused receipt
-  then stays "1 to sync" for good and shows as "queued" on the home list.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -156,8 +154,9 @@ For a Claude session:
    - the demo shop signs a few new receipts each day by itself;
    - never put test data on the live demo;
    - the owner's PIN is public, so anyone can mark the four built-in alerts reviewed, and the next judge then sees
-     none. Before judging, open the dashboard. If "Needs your attention" is empty, use Posted policy, "Reset the demo
-     shop". Checked locally on 4 Dec: the 4 alerts and 34 receipts come back. A phone enrolled before a reset or a
+     none. Anyone can also revoke the demo shop's two phones under "Phones and keys": a revoked demo phone stops
+     signing its daily receipts. Before judging, open the dashboard. If "Needs your attention" is empty, or a demo
+     phone shows Revoked, use Posted policy, "Reset the demo shop" (it starts the database again, keys included). Checked locally on 4 Dec: the 4 alerts and 34 receipts come back. A phone enrolled before a reset or a
      deploy re-enrols by itself and re-sends its receipts.
 5. After 27 Dec: delete `.github/workflows/keepalive.yml`. The server's own stay-awake stops by itself on 28 Dec.
 6. Only if there is time, the "Ideas not started" below. Each one needs its measurements re-run and the README,
@@ -168,13 +167,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 78 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 80 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 75 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 77 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 73 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 75 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

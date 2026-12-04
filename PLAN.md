@@ -447,3 +447,16 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         making charge is asked, making '12,5' and '120' refused, '12.5' taken: new piece Rs 1,29,062 (making Rs 14,340),
         family receives Rs 1,00,290 (sums checked by hand). tests/test_counter_inputs.py: 3 more; 78 tests, 73 on CI.
         Not deployed. HANDOFF's deploy note is now a list by page.
+      * Lost-phone flow, local server (a test phone enrolled on 127.0.0.1 as Counter 3, key K43UBJPH): receipt
+        53UR-X7AX signed and synced; revoked on the dashboard ('Key revoked'). The phone's app said nothing ('all
+        synced', New exchange offered); a whole exchange went through read-aloud and 'agrees in person' before the
+        signed receipt (4FZT-65HK) said 'refused: key K43UBJPH was revoked at ...'. Then it stayed '1 to sync' for good,
+        was re-sent on every sync, and showed 'queued' on the home list. Fixed (sw v40): the home screen reads the key's
+        revoked_at (from /api/keys, and from every sync's answer, now kept in memory too) and says 'This phone can't sign
+        receipts', with 'Set up with a new key' (confirm, setup, enrol) instead of New exchange; a receipt the server
+        refuses is marked refused (not 'unknown key', which means the server forgot the phone and is retried after
+        re-enrolling), isn't sent again, shows 'refused' on the home list and the receipt, and the header says '1
+        refused'. Checked: banner and button on reload, new key K5AVSB4J, receipt KPNV-9ST9 synced; the checker says
+        53UR-X7AX (before the revocation) is Genuine and 4FZT-65HK 'Not found yet' (the server never stored it). New
+        tests/test_counter_sync.py; 80 tests, 75 on CI. HANDOFF step 4: visitors can revoke the demo shop's phones too;
+        Reset brings them back. Not deployed.

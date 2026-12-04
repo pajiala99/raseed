@@ -81,8 +81,8 @@ function netState() {
 }
 async function queueLine() {
   const all = (await K.local.all()) || [];
-  const q = all.filter((r) => !r.synced).length;
-  $("#queueText").textContent = q ? `${q} to sync` : (all.length ? "all synced" : "");
+  const q = all.filter((r) => !r.synced && !r.refused).length, refused = all.filter((r) => r.refused).length;
+  $("#queueText").textContent = q ? `${q} to sync` : refused ? `${refused} refused` : (all.length ? "all synced" : "");
 }
 
 let newVersion = false;
@@ -131,18 +131,24 @@ function chips(sel, onPick) {   // one choice per group; aria-pressed tells a sc
 }
 
 // ------------------------------------------------------------------ home
+// When the owner revoked this phone's key (a lost or replaced phone); the server lists every key with its revoked_at.
+const revokedAt = () => (dev && keys?.keys?.find((x) => x.kid === dev.kid)?.revoked_at) || null;
 async function home() {
   const all = ((await K.local.all()) || []).sort((a, b) => b.payload.ts.localeCompare(a.payload.ts));
+  const rev = revokedAt();
   view.innerHTML = `
     <div class="sec"><h1 style="font-size:26px">Namaste, ${esc(dev.staff)}</h1>
     <p class="muted small">Phone key <span class="mono">${dev.kid}</span> · receipts signed here: ${dev.seq}</p></div>
+    ${rev ? `<div class="card sec" role="alert" style="border-color:var(--bad);background:var(--bad-tint)"><h2 style="color:var(--bad)">This phone can't sign receipts</h2>
+      <p>The owner revoked its key on ${K.when(rev)}, as for a lost or replaced phone. Receipts it signed before then still
+      check out; the server refuses any signed after. To use this phone again, set it up with a new key.</p></div>` : ""}
     <div class="card sec">
       <h2>Receipts on this phone <button class="btn small" id="sync">Sync now</button></h2>
       ${all.length ? all.slice(0, 30).map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
         <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.net_mg)} g</span></div>
         <div class="small faint mono">${r.payload.id.slice(-6)} · ${r.payload.ts.slice(11, 16)} · ${r.code}</div></div>
         <div style="text-align:right"><div class="mono">Rs ${K.rupees(r.payload.payout_paise)}</div>
-        ${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.synced ? `<span class="pill ok">synced</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
+        ${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.synced ? `<span class="pill ok">synced</span>` : r.refused ? `<span class="pill bad">refused</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
         : `<p class="muted">No receipts yet. Start the first exchange below.</p>`}
     </div>
     <div class="note">Try the jury test after making a receipt: print it, change any digit with a pen, and scan it in the
@@ -152,6 +158,14 @@ async function home() {
     el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.onclick(); } };
   });
   $("#sync").onclick = () => syncNow(false);
+  if (rev) {   // no new exchange: the family would confirm a receipt the server then refuses
+    bar.innerHTML = `<button class="btn primary big" id="rekey">Set up with a new key</button>`;
+    $("#rekey").onclick = async () => {
+      if (!(await ask({ title: "Set up with a new key?", text: "This phone makes a new signing key and enrols it. The receipts already on it stay here.", ok: "Set up again" }))) return;
+      dev = null; await K.kv.set("device", null); go("setup");
+    };
+    return;
+  }
   bar.innerHTML = `<button class="btn primary big" id="new">New exchange</button>`;
   $("#new").onclick = () => { S = fresh(); go("capture"); };
 }
@@ -519,7 +533,7 @@ async function finish() {
 async function receipt() {
   const rec = S.done, p = rec.payload;
   view.innerHTML = `${stepsBar(4)}
-    <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : "gold"}">${rec.synced ? "synced" : "queued"}</span></h2>
+    <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : rec.refused ? "bad" : "gold"}">${rec.synced ? "synced" : rec.refused ? "refused" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
       <p class="small muted" style="margin-top:8px">Receipt code <b class="mono">${rec.code}</b> · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
@@ -599,7 +613,8 @@ async function syncNow(quiet) {
   let failed = false;
   try {
     for (let attempt = 0; attempt < 2; attempt++) {
-      const all = (await K.local.all()) || [], q = all.filter((r) => !r.synced).sort((a, b) => a.payload.seq - b.payload.seq);
+      // a receipt the server refused (revoked key, bad signature) would be refused again: it isn't sent any more
+      const all = (await K.local.all()) || [], q = all.filter((r) => !r.synced && !r.refused).sort((a, b) => a.payload.seq - b.payload.seq);
       if (!q.length) { if (!quiet) toast("Nothing to sync"); return; }
       const r = await fetch("/api/sync", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ receipts: q.map((x) => ({ payload: x.payload, sig: x.sig, photos: x.photos })) }) });
@@ -615,9 +630,12 @@ async function syncNow(quiet) {
       }
       for (const res of out.results) {
         const rec = q.find((x) => x.payload.id === res.id); if (!rec) continue;
-        rec.synced = !!res.ok; rec.flags = res.flags || res.errors || []; await K.local.put(rec);
+        rec.synced = !!res.ok; rec.flags = res.flags || res.errors || [];
+        // "unknown key" is the server having forgotten this phone (handled above); any other refusal is for good
+        rec.refused = !res.ok && !rec.flags.some((e) => /unknown key/.test(e)); await K.local.put(rec);
       }
-      if (out.keys) await K.kv.set("keys", { keys: out.keys }); if (out.rate) await K.kv.set("rate", out.rate);
+      if (out.keys) { keys = { keys: out.keys }; await K.kv.set("keys", keys); }   // in memory too: a revocation shows at once
+      if (out.rate) await K.kv.set("rate", out.rate);
       if (!quiet) toast(`Synced ${out.results.filter((x) => x.ok).length} receipt(s)`);
       if (step === "home") render();
       if (step === "receipt" && S?.done) {
