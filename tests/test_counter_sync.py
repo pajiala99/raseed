@@ -117,9 +117,11 @@ const tick = (ms) => new Promise((r) => setTimeout(r, ms));
   await K.local.put(rec(2));      // a receipt signed while it is on its way
   await syncNow(true);            // what signing asks for
   await syncNow(false);           // and "Sync now" tapped
-  await first; await tick(150);
-  process.stdout.write(JSON.stringify({ sent, toasts, synced: [...db.values()].map((r) => [r.payload.seq, r.synced]) }));
-  process.exit(0);
+  await first;
+  // the sync that follows, however slow the machine (a fixed 150 ms wait here was the likely flake of CI run 149)
+  for (let i = 0; i < 500 && (syncing || [...db.values()].some((r) => !r.synced)); i++) await tick(10);
+  process.stdout.write(JSON.stringify({ sent, toasts, synced: [...db.values()].map((r) => [r.payload.seq, r.synced]) }),
+                       () => process.exit(0));
 })();
 """
 
@@ -167,8 +169,8 @@ const toast = (t) => toasts.push(t), queueLine = () => {}, rateLine = () => {}, 
   const first = posts.splice(0);
   await syncNow(true);
   process.stdout.write(JSON.stringify({ first, second: posts, toasts, note: db.get("RS-OLD-000003").flags,
-    state: Object.fromEntries([...db.values()].map((r) => [r.payload.id.slice(3), r.synced ? "synced" : r.refused ? "refused" : "queued"])) }));
-  process.exit(0);
+    state: Object.fromEntries([...db.values()].map((r) => [r.payload.id.slice(3), r.synced ? "synced" : r.refused ? "refused" : "queued"])) }),
+    () => process.exit(0));
 })();
 """
 

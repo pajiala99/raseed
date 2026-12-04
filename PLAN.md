@@ -654,3 +654,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   were refused; after another reset, signing made sync x1, enrol, sync x2 (this key's two), and Sync now then said
   Nothing to sync with no request. sw v46. Test runs syncNow() under Node against a reset server (fails on the code
   before); 109 tests (106 passed, 3 skipped here), 104 on CI. Not deployed.
+- 4 Dec night, Windows (Claude), end of session: CI run 149 (HANDOFF only) failed in Tests while 148 and the code
+  around it passed; the log needs a sign-in, 15 CI-like runs here all passed. The likeliest flake was mine: a sync
+  test waited a fixed 150 ms for a follow-up sync, and two harnesses exited right after writing to stdout. Both now
+  wait for the work itself. Also checked, no change needed: a fresh boot like the Docker image (above), the server
+  compiles under Python 3.12 (the image's), the live speed test (12 ms a crop), the receipt-code lookup, the live
+  demo read-only (up 69 h, 4 alerts, both demo phones, 44 receipts, still sw v27: deploy pending). Windows claim
+  cleared in HANDOFF.

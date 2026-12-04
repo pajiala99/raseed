@@ -78,8 +78,7 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
-  server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop: (nothing claimed; its session ended 4 Dec night, everything pushed)
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -209,6 +208,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
+- CI run 149 (4 Dec night, a commit that changed only HANDOFF.md) failed in Tests; the runs before and after passed on
+  the same code, and 15 runs here passed. Its log needs a GitHub sign-in. The likeliest flake, a fixed 150 ms wait in
+  a sync test of `tests/test_counter_sync.py`, now waits for the sync itself. If a test fails again with nothing
+  changed, open the run's log signed in and fix that test.
 - Deploy: Render's free plan, from `render.yaml` (Docker). There is no auto-deploy. After a push, open the Render
   dashboard, service raseed, Manual Deploy, "Deploy latest commit". Then check:
   - `https://raseed-dfym.onrender.com/app/sw.js` shows the new `CACHE` name;
