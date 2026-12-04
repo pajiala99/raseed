@@ -78,8 +78,7 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop (5 Dec): `requirements.txt`, pinning every package the server installs, not only the three it
-  names, so a new release can't break CI or a deploy again before the finale
+- Windows laptop: (nothing claimed; 5 Dec, everything pushed)
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -209,14 +208,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
-- CI runs 149 to 151 (4 Dec night) failed for a reason outside the code; 152, with the pin below, passed. fastapi needs opentelemetry-api, and 1.46.0
-  came out on 4 Dec (17:20 UTC). `requirements.txt` didn't pin it, so a fresh install took it, and with it fastapi
-  0.165.0 fails every request, `/api/health` too (a TypeError in `get_logger()`): 7 tests in `test_server.py` fail.
-  `requirements.txt` now pins `opentelemetry-api==1.45.3` (5 Dec). The Docker image installs the same file, so a deploy
-  without the pin would have failed Render's health check (`/api/config`). Drop the pin only when fastapi is upgraded
-  and the tests pass without it (fastapi 0.165.1 is out, not tried here). If CI fails again with no code change,
-  compare a fresh install with the venv that passes:
-  `pip install --dry-run --ignore-installed --report out.json -r requirements.txt pytest`.
+- CI runs 149 to 151 (4 Dec night) failed for a reason outside the code; 152, with the pin below, passed. fastapi
+  needs opentelemetry-api, and 1.46.0 came out on 4 Dec (17:20 UTC). `requirements.txt` didn't pin it, so a fresh
+  install took it, and with it fastapi 0.165.0 fails every request, `/api/health` too (a TypeError in
+  `get_logger()`): 7 tests in `test_server.py` fail. The Docker image installs the same file, so a deploy then would
+  have failed Render's health check (`/api/config`).
+- Since 5 Dec `requirements.txt` pins every package the server installs (17, with `opentelemetry-api==1.45.3`), so a
+  deploy installs exactly what CI tested. The same versions resolve, all as wheels, for Docker (Python 3.12), CI
+  (3.13), Windows and a Mac. CI still takes the newest pytest. To update after the finale, the file says how; keep
+  the opentelemetry pin until a newer fastapi passes the tests without it (fastapi 0.165.1 is out, not tried here).
 - Deploy: Render's free plan, from `render.yaml` (Docker). There is no auto-deploy. After a push, open the Render
   dashboard, service raseed, Manual Deploy, "Deploy latest commit". Then check:
   - `https://raseed-dfym.onrender.com/app/sw.js` shows the new `CACHE` name;

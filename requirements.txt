@@ -5,3 +5,19 @@ cryptography==44.0.1
 # With opentelemetry-api 1.46.0 (out 4 Dec 2026), which a fresh install picks, fastapi 0.165.0 fails every request,
 # /api/health too (a TypeError in get_logger()). Keep this pin until fastapi is upgraded and the tests pass without it.
 opentelemetry-api==1.45.3
+# Everything the four above install, pinned too (5 Dec), so no new release changes CI or a deploy before the finale.
+# The same 17 packages resolve, all as wheels, for Docker (Linux, Python 3.12), CI (Linux, 3.13), Windows and a Mac
+# (3.13 or 3.14). To update after the finale: install the four above in a fresh venv, run the tests, then pip freeze.
+annotated-doc==0.0.7
+annotated-types==0.8.0
+anyio==4.16.0
+cffi==2.1.1
+click==8.5.1
+h11==0.16.0
+idna==3.21
+pycparser==3.12
+pydantic==2.14.4
+pydantic_core==2.50.5
+starlette==1.10.0
+typing-inspection==0.4.5
+typing_extensions==4.16.0

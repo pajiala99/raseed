@@ -668,3 +668,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   fail with it (every one that goes through the app), all pass with 1.45.3. Pinned `opentelemetry-api==1.45.3`; a
   fresh install now resolves the same 23 packages as the venv that passes. The Docker image installs the same file,
   so the next deploy would otherwise have failed Render's health check. HANDOFF's CI note says how to spot this again.
+- 5 Dec, Windows (Claude): `requirements.txt` pins all 17 packages the server installs, not only fastapi, uvicorn,
+  cryptography and opentelemetry-api, so a deploy before the finale installs what CI tested, whatever comes out in
+  between. Resolved with pip for Docker (Linux, Python 3.12), CI (Linux, 3.13), this laptop and a Mac (3.13 and
+  3.14, wheels only): the same 17 versions everywhere, the ones in the venv the tests pass in. pip check clean; 109
+  tests (106 passed, 3 skipped here), 104 in a CI-like run.
