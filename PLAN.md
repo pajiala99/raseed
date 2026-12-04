@@ -570,3 +570,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   stubbed to fail and to answer 502, then working; a real missing receipt still says Receipt not found. Tests in
   test_server.py, test_checker_page.py, test_dashboard_page.py (runs receipt() and results() under Node); 97 tests
   (94 passed, 3 skipped here), 92 on CI. Server change: needs the deploy. Not deployed.
+- 4 Dec night, Windows (Claude), checks with no change needed: every page at 360 px (landing; the checker's three
+  tabs with a Valid result and a code lookup; all nine dashboard pages, a receipt included; /collect/; /instrument/)
+  has nothing past the screen's edge, measured against `screen.width`. Every text a visitor can type (piece, staff,
+  phone label, HUID, note) is escaped wherever the dashboard and checker show it. The live demo (read only) is up,
+  staying awake until 28 Dec, and still on sw v27. The app's `sms:` links use `?body=`; whether current iOS fills
+  that in is unclear from what's published, so it is a check for an iPhone in HANDOFF's real-phone test, not a
+  change.

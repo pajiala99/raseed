@@ -118,6 +118,10 @@ For Hardik and the team (a session can't do these):
    - Share to WhatsApp;
    - Print;
    - the jury test on `/verify/`.
+   If anyone has an iPhone, also try "Send OTP by SMS" and the receipt's SMS button there: Messages should open with
+   the text filled in. The app writes `sms:+91...?body=` (`app.js`), which Android fills in; iOS has needed `&body=`
+   instead, and reports differ on whether current iOS takes `?body=` (searched 4 Dec, not changed blind). If the
+   message comes up empty on an iPhone, the OTP is still on the app's screen, and Share still sends the receipt.
 
 7. Decide (found 4 Dec evening, not changed): the rupee figures shown don't always add up. The signed receipt keeps
    exact paise (payout = value - cut), but every screen, the printout, the OTP SMS and the read-aloud round each figure to whole
