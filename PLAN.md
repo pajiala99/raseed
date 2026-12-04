@@ -356,3 +356,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         sized to its text may only fill the right half (160 px on a 320 px phone; 'Locked 32.86: three matching reads' was
         three lines). width:max-content fixes it: that notice is now one line, 274 px, centred; long ones wrap at 92vw
         (294 px). Shared CSS, so the dashboard's notices too. sw v34. Not deployed.
+      * Same 320 px pass, a whole exchange: form, Simulated scale (25.93) and meter (91.14), Itemise, read aloud in English
+        (spoken text starts 'Your chain weighs 25.93 grams'), then 'Family agrees in person' (the path that needs no
+        phone; enabled only after the read-aloud): signed Z9WK-62QK, synced. Bill and confirm screens fit. The receipt's
+        bar did not: Done, SMS code, Share and Print need 343 px with 16 px padding, so on a 320 px phone Print (the main
+        button) ran to 358 px, 38 px off the screen; at 360 px it ended 2 px from the edge. Now 8 px padding at 380 px and
+        below, and the bar may wrap: at 320 px all four fit one row (Print 247-306); at 280 px (a folded Galaxy Fold)
+        Print takes a full-width row of its own. sw v35. Not deployed.

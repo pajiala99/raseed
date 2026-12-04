@@ -54,6 +54,15 @@ def test_a_notice_may_use_most_of_a_narrow_screen():
     assert "left:50%" in notice and "width:max-content" in notice and "max-width:min(92vw" in notice
 
 
+def test_a_receipts_four_buttons_fit_a_small_phone():
+    """A signed receipt's bar holds Done, SMS code, Share and Print. With 16 px padding they need 343 px, so on a 320
+    px phone Print, the main action, ran 38 px off the right edge (sw v34 and before). Narrower padding fits them in
+    one row at 320 px; below about 310 px the bar wraps and Print takes a row of its own."""
+    assert "flex-wrap:wrap" in rule(".bar")
+    narrow = re.search(r"@media \(max-width:(\d+)px\)\{\.bar \.btn\{([^}]*)\}\}", PAGE)
+    assert narrow and int(narrow.group(1)) >= 360 and "padding-left:8px" in narrow.group(2)
+
+
 def test_the_camera_buttons_wrap_on_narrow_phones():
     """Cancel, Gallery, Simulated and Capture don't fit in one row at 375 px; without wrapping, Capture ran off the
     right edge of the screen (sw v27 and before)."""
