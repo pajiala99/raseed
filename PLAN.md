@@ -549,3 +549,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   itself (no PIN to type for Revoke), "Display reader page" is "How well it works", and a new "After recording" step:
   Reset the demo shop on the live demo, since recording revokes Counter 2 (it then signs no daily receipts) and may
   mark alerts reviewed. Every button the script names is in the counter app.
+- 4 Dec night, Windows (Claude): submission pack's two-minute judge test names the dashboard as the pages do ("owner's
+  view"; "Owner's dashboard" is on no page), says the page sends the demo PIN itself, and mentions the Reviewed list.

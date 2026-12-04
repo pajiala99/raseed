@@ -107,8 +107,8 @@ signature parity and the seven-language read-aloud.
    scan again: Altered, with the changed figure named.
 2. On a phone, open **Counter app**, enrol, start an exchange, photograph a scale (or tap **Simulated**), itemise,
    **Read the breakdown aloud** in any of the seven languages, **Family agrees in person**: a signed receipt.
-3. Open **Owner's dashboard** (PIN 2468): alerts for a cut above policy, a repeated HUID, a missing receipt, a
-   re-test request.
+3. Open the **owner's view** (demo PIN 2468, sent by the page itself): alerts for a cut above policy, a repeated HUID,
+   a missing receipt, a re-test request. **Mark reviewed** keeps a note under Reviewed on the Alerts page.
 
 ## Team
 
