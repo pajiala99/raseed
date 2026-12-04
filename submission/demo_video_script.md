@@ -1,6 +1,6 @@
 # Raseed: demo video script (about 3 minutes)
 
-Private: not for the public repo. Record the phone screen (Android: Quick Settings > Screen record, with audio) and,
+In the public repo since 4 Dec so the whole team has it; nothing in it is secret. Record the phone screen (Android: Quick Settings > Screen record, with audio) and,
 separately, the laptop screen. Speak in Hindi or English; the lines below are what to say, not to read word for word.
 
 ## Before recording
@@ -25,12 +25,13 @@ Phone: New exchange. Pick Chain, 22K 916, type a HUID.
 > "Staff photograph the scale."
 
 Tap **Photograph** for the scale and point the phone at the laptop's simulated scale (it says SIMULATED). Fit the
-digits in the gold frame and hold still: the app reads live, five times a second, and locks the value by itself once
+digits in the white frame and hold still: the app reads live, five times a second, and locks the value by itself once
 three reads agree and a check of nearby framings agrees too (under a second). Capture works as a fallback.
 
 > "The model on this phone read 20.40 grams by itself, offline. Airplane mode is on."
 
-Do the same for the meter (switch the instrument page to Purity meter).
+Do the same for the meter: switch the instrument page to Purity meter, type 91.42 and tap **Show this** (the page
+otherwise shows a random purity, often far from 91.6).
 
 > "The meter says 91.42. That's within half a percent of the 916 hallmark, so the hallmark grade is used."
 

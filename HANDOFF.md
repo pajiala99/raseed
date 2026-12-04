@@ -75,8 +75,6 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
-- Windows laptop (Claude), 4 Dec night: the help text in `raseed/ui/instrument/index.html` and
-  `submission/demo_video_script.md`. Both say "the gold frame", but the counter app's frame has been white since 30 Nov.
 - Mac: (nothing claimed)
 
 ## Next steps, in order

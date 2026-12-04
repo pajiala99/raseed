@@ -614,3 +614,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   alerts and 2 phones, the rate came live from IBJA, and the log had no errors. It had 37 receipts, not 34: a reset
   signs a week of history, today's only up to the hour, and the shop then trades 4 to 7 more a day. SUBMISSION.md said
   "the 34 demo receipts"; it now says that.
+- 4 Dec night, Windows (Claude): the demo video script against the app. Every button and page it names exists, and
+  the alerts read as it says (3.0% against 2%, receipt 9 missing, a repeated HUID, a re-test). Three fixes: the
+  counter app's aiming frame has been white since the 30 Nov redesign (gold before), but the script and the instrument
+  page's help both said "the gold frame"; the script has the meter read 91.42, "within half a percent of 916", but
+  the instrument page's Purity meter shows a random purity (4 times in 10 anywhere from 75 to 99.5), so the script now
+  says to type 91.42 and tap Show this; and its first line said "Private: not for the public repo", but it was pushed
+  on purpose on 4 Dec (6dc9a26) so the team has it. Text only: the instrument page is outside the service worker.
