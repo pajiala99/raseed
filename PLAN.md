@@ -465,3 +465,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         A phone enrolled from the counter app has the staff name in its label already, and the time was the raw ISO
         string. store.revoke now names the staff once and writes '4 Dec 2026, 16:37' (the server's own IST). New test in
         tests/test_ledger.py (both label kinds); 81 tests, 76 on CI. Takes effect for new revocations once deployed.
+      * Dashboard, local server (restarted to load the server changes), 360 px: 'Mark reviewed' asks for a note and
+        takes the alert off (6 open, then 5). Posted policy accepted a melting loss of 2.5% with owner approval above
+        2%: the counter app starts each exchange at the posted rate and asks for the PIN only when the cut is changed,
+        so every receipt at 2.5% was signed with no approval and flagged 'cut above the posted policy without owner
+        approval' (the demo shop's own daily receipts too). set_policy now refuses an approval threshold below the
+        posted melting loss: the dashboard says 'Couldn't save. Owner approval must start at or above the posted
+        melting loss (2.5%)', and nothing changes; 2.5% with approval above 3% saves. Put back to 2% and 2%. New test
+        in tests/test_server.py (the one that set 2.5% alone now sets both); 82 tests, 77 on CI. Not deployed.

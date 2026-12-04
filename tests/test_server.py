@@ -129,8 +129,28 @@ def test_a_posted_policy_must_be_a_sensible_percentage():
     for bad in (-400, 5000, "2.5", None, float("nan"), True):
         with pytest.raises(ValueError):
             store.set_policy(seed.SHOP, {"melting_loss_bp": bad})
-    assert store.set_policy(seed.SHOP, {"melting_loss_bp": 250})["melting_loss_bp"] == 250
+    assert store.set_policy(seed.SHOP, {"melting_loss_bp": 250, "owner_approval_above_bp": 250})["melting_loss_bp"] == 250
     assert store.set_policy(seed.SHOP, {"melting_loss_bp": 200, "unknown": -1})["melting_loss_bp"] == 200
+    assert store.set_policy(seed.SHOP, {"owner_approval_above_bp": 200})["owner_approval_above_bp"] == 200
+
+
+def test_owner_approval_starts_at_or_above_the_posted_rate():
+    """Posted 2.5% with approval above 2%: every exchange at the posted rate was signed with no approval asked (the
+    counter app asks only when the cut is changed) and then flagged "cut above the posted policy without owner
+    approval" (4 Dec and before)."""
+    import pytest
+
+    from raseed import seed, store
+
+    store.upsert_shop(seed.SHOP, "Demo Jewellers", "Mandya")
+    store.set_policy(seed.SHOP, {"melting_loss_bp": 200, "owner_approval_above_bp": 200})
+    with pytest.raises(ValueError, match="at or above the posted melting loss"):
+        store.set_policy(seed.SHOP, {"melting_loss_bp": 250, "owner_approval_above_bp": 200})
+    with pytest.raises(ValueError, match="at or above the posted melting loss"):
+        store.set_policy(seed.SHOP, {"melting_loss_bp": 250})   # the approval threshold left at 2%
+    assert store.shop(seed.SHOP)["policy"]["melting_loss_bp"] == 200   # a refused policy changes nothing
+    assert store.set_policy(seed.SHOP, {"melting_loss_bp": 250, "owner_approval_above_bp": 300})["owner_approval_above_bp"] == 300
+    store.set_policy(seed.SHOP, {"melting_loss_bp": 200, "owner_approval_above_bp": 200})
 
 
 def test_a_receipt_code_is_found_however_the_family_types_it():

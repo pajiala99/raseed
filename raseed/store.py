@@ -138,6 +138,11 @@ def set_policy(shop_id: str, policy: dict) -> dict:
             raise ValueError(f"{name} must be between {show(lo)} and {show(hi)}")
         clean[k] = int(v)
     merged = {**s["policy"], **clean}
+    # The owner approves a cut above what the shop posted. A threshold below the posted rate meant every exchange at
+    # that rate was signed with no approval asked, then flagged "cut above the posted policy without owner approval".
+    if merged["owner_approval_above_bp"] < merged["melting_loss_bp"]:
+        raise ValueError(f"Owner approval must start at or above the posted melting loss "
+                         f"({merged['melting_loss_bp'] / 100:g}%)")
     with _lock:
         db().execute("update shop set policy=? where id=?", (json.dumps(merged), shop_id))
         db().commit()
