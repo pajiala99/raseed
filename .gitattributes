@@ -1,0 +1,5 @@
+# Two machines push to main, a Mac and a Windows laptop. The repository keeps LF line endings whatever each
+# machine's git settings are, and PLAN.md (the append-only working log) keeps both machines' new entries when they
+# meet in a pull, instead of stopping on a conflict.
+* text=auto
+PLAN.md merge=union

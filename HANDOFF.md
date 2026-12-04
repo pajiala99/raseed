@@ -18,6 +18,24 @@ checker says Altered. The problem is judged as an Applied AI System, on measured
   `/instrument/` simulated scale and meter for a laptop, `/collect/` real test photos
 - Timeline from the round-1 notes: prototype round to 15 Dec 2026, finale 27 Dec 2026. Confirm on the HackCulture page.
 
+## Two machines, one branch
+
+A Mac and a Windows laptop both work on this repository and both push to `main`. To keep them from clashing:
+
+- Before starting, and again right before every push: `git pull --rebase origin main`.
+- Claim a task below before starting it, and push that claim at once, so the other machine sees it. Clear it when
+  done. Don't start a task the other machine has claimed.
+- Small commits, pushed as each step finishes. Log each step at the end of `PLAN.md`; `.gitattributes` merges both
+  machines' new log lines without a conflict.
+- Each machine has its own `.venv` (gitignored): `.venv/bin/...` on the Mac, `.venv\Scripts\...` on Windows.
+- Model training and anything that regenerates `results/` or the deck stays on the Mac: the training images use the
+  Mac's fonts, and the deck is exported from Keynote there.
+
+Claimed now:
+- Windows laptop (Claude): checks that change no measured number (docs, submission pack, tests, local smoke tests).
+  Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Mac: (nothing claimed)
+
 ## Next steps, in order
 
 To start a new Claude session on this: open Claude Code in this folder and say "Read HANDOFF.md, then do the next
