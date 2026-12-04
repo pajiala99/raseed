@@ -296,3 +296,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
       Measured section with no change; every figure in submission/SUBMISSION.md matches README; the demo seed makes
       exactly 34 receipts (scratch DB). Fixed in SUBMISSION.md: '27 tests' -> 44 (CI), 'Private (gitignored)' (it is
       pushed), deck link filled with the round-2 PDF.
+- [x] 4 Dec, evening (Windows, Claude): local smoke test at phone widths (server on port 8791, scratch DB, never the
+      live demo). All six pages load at 375 px with no sideways scroll and no console errors; enrol works. BUG: the
+      camera's control row (Cancel, Gallery, Simulated, Capture) could not shrink below its text, so Capture ended at
+      399 px on a 375 px screen (24 px cut off; 39 px on a 360 px Android). The earlier clipping scan ran at 390 px. Fix:
+      the row wraps; on narrow phones Capture takes its own full-width row at the bottom. Checked at 320, 360, 375 (fits)
+      and 768 (one row as before). sw v28. Pushed, NOT deployed: Render needs Manual Deploy.
