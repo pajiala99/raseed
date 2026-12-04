@@ -58,6 +58,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: `raseed/ui/dashboard/index.html`, the receipts CSV. A piece description or
+  staff name starting with "=" (any phone can sync one on the public demo) becomes a live formula in Excel.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
