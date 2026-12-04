@@ -577,3 +577,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   staying awake until 28 Dec, and still on sw v27. The app's `sms:` links use `?body=`; whether current iOS fills
   that in is unclear from what's published, so it is a check for an iPhone in HANDOFF's real-phone test, not a
   change.
+- 4 Dec night, Windows (Claude): the parity test signed only plain confirmed exchanges with the counter app's own
+  code, so nothing checked that the server's new shape rules (4 Dec) accept every other kind of receipt a phone signs.
+  Now it also signs, and the server accepts: a new piece bought in the same visit with the family paying the balance,
+  and receiving it (a negative balance); a dispute confirmed in person with no phone and no HUID; typed readings with
+  an owner-approved cut and a stale rate; a piece with no hallmark. All passed as they were: no product change.
+  test_parity.py; 102 tests (99 passed, 3 skipped here), 97 on CI.

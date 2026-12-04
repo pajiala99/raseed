@@ -44,6 +44,33 @@ def test_phone_signed_receipt_checks_out_on_the_server(over):
     assert R.problems(p) == []   # a receipt the phone builds always passes the server's limits
 
 
+PHONE_SHAPES = {
+    "new piece, family pays": dict(buy={"desc": "jewellery", "net_mg": 30000, "fine_bp": 9160, "making_bp": 1200}),
+    "new piece, family receives": dict(buy={"desc": "jewellery", "net_mg": 1500, "fine_bp": 9160, "making_bp": 800}),
+    "disputed in person, no phone, no HUID": dict(status="disputed", conf_by="in_person", phone="", heard=False,
+                                                  huid="", huid_src=""),
+    "typed readings, approved cut, stale rate": dict(w_src="manual", w_conf=100, p_src="manual", p_conf=100, cut_bp=350,
+                                                     approved="owner PIN", rate_stale=True),
+    "no hallmark, the meter's reading used": dict(hallmark="", hallmark_bp=0, meter_bp=8790),
+}
+
+
+@pytest.mark.parametrize("over", PHONE_SHAPES.values(), ids=PHONE_SHAPES.keys())
+def test_every_kind_of_exchange_the_phone_signs_passes_the_servers_checks(over):
+    """Since 4 Dec the server refuses a synced receipt not shaped like a counter phone's. Every kind of exchange the
+    app can sign must still pass, not only the plain one above: a new piece bought in the same visit (the family
+    paying or receiving the balance), a dispute confirmed in person with no phone or HUID, typed readings with an
+    owner-approved cut and a stale rate, a piece with no hallmark."""
+    out = js("sign", {**ARGS, **JS_EXTRA, **over})
+    p = out["payload"]
+    assert R.verify(p, out["sig"], out["jwk"])
+    assert R.problems(p) == []
+    assert ("buy" in p) == ("buy" in over)
+    if "buy" in over:
+        # 20 g of old gold: a 30 g new piece leaves the family a balance to pay, a 1.5 g one a balance to receive
+        assert (p["balance_paise"] > 0) == (over["buy"]["net_mg"] > ARGS["gross_mg"] - ARGS["stones_mg"])
+
+
 def test_server_signed_receipt_checks_out_on_the_phone():
     key = ec.generate_private_key(ec.SECP256R1())
     jwk = R.jwk_of(key)
