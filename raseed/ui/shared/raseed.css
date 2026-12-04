@@ -159,7 +159,7 @@ a.qrow:hover{background:#F6F3EE}
 .sheet .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
 
 /* toast */
-.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--surface);color:var(--ink);border:1px solid var(--border);border-left:3px solid var(--brand);border-radius:var(--r-ctl);box-shadow:0 6px 18px rgba(16,24,40,.12);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .18s var(--ease),transform .18s var(--ease);pointer-events:none;z-index:50;max-width:min(92vw,560px);text-align:left}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,8px);background:var(--surface);color:var(--ink);border:1px solid var(--border);border-left:3px solid var(--brand);border-radius:var(--r-ctl);box-shadow:0 6px 18px rgba(16,24,40,.12);padding:10px 16px;font-size:14px;opacity:0;transition:opacity .18s var(--ease),transform .18s var(--ease);pointer-events:none;z-index:50;width:max-content;max-width:min(92vw,560px);text-align:left}   /* max-content: at left:50% a box may only fill the right half of the screen */
 .toast.show{opacity:1;transform:translate(-50%,0)}
 
 @media (max-width:760px){.grid2{grid-template-columns:1fr}.kpis{grid-template-columns:1fr 1fr}.pagehead{flex-direction:column;align-items:flex-start;gap:14px}.pagehead .acts{margin-left:0}.guide{grid-template-columns:1fr}}

@@ -351,3 +351,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
       * Hallmark camera: guideRect keeps 1.6:1 but the frame on screen was always the display's 3.6:1 (288x80 shown, 288x180
         kept), so staff squeezed the stamp into a strip. #cam gets class hallmark and the frame becomes 1.6:1: now 288x180 at
         the kept place; the display frame is unchanged (288x80). Test ties the CSS shapes to guideRect. sw v33. Not deployed.
+      * 320 px pass (screen.width, not innerWidth): landing, /app/ home and the new-exchange form, /verify/, /instrument/,
+        /collect/ and /dashboard/ all fit. Notices were never wider than half the screen: .toast sits at left:50%, so a box
+        sized to its text may only fill the right half (160 px on a 320 px phone; 'Locked 32.86: three matching reads' was
+        three lines). width:max-content fixes it: that notice is now one line, 274 px, centred; long ones wrap at 92vw
+        (294 px). Shared CSS, so the dashboard's notices too. sw v34. Not deployed.

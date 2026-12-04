@@ -46,6 +46,14 @@ def test_a_reading_and_its_labels_fit_a_narrow_phone():
     assert "flex-wrap:wrap" in rule(".reading")
 
 
+def test_a_notice_may_use_most_of_a_narrow_screen():
+    """The notice is centred with left:50%, so a box sized to fit its text may only fill the right half of the screen:
+    on a 320 px phone "Locked 32.86: three matching reads" was a 160 px box of three lines (sw v33 and before).
+    max-content sizes it to its text first; max-width then wraps it at 92% of the screen."""
+    notice = rule(".toast", SHARED)
+    assert "left:50%" in notice and "width:max-content" in notice and "max-width:min(92vw" in notice
+
+
 def test_the_camera_buttons_wrap_on_narrow_phones():
     """Cancel, Gallery, Simulated and Capture don't fit in one row at 375 px; without wrapping, Capture ran off the
     right edge of the screen (sw v27 and before)."""

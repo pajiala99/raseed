@@ -32,10 +32,11 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v33, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
+- sw v34, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
   frame is a solid lilac box hiding the display being read, Capture is cut off on narrow phones, after a reading
-  the page is wider than a 360 px phone (Itemise half off-screen), and the checker's tabs make the family's link page
-  wider than a 360 px phone. Deploy before anyone records the video or the jury opens the camera.
+  the page is wider than a 360 px phone (Itemise half off-screen), the checker's tabs make the family's link page
+  wider than a 360 px phone, and every notice is squeezed into half the screen's width. Deploy before anyone records
+  the video or the jury opens the camera.
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
