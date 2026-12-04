@@ -17,6 +17,35 @@ def test_a_second_link_in_the_same_tab_is_checked_too():
     assert PAGE.count("location.hash !== hash) return;") == 2
 
 
+def test_a_photo_the_browser_cannot_open_gets_an_answer():
+    """An iPhone's HEIC photo in Chrome, or a damaged file: img.decode() threw, "Reading..." stayed up for good with no
+    message, and as the file input kept its value, choosing the same photo again did nothing (4 Dec and before)."""
+    handler = PAGE[PAGE.index('$("#file").onchange'):PAGE.index("// the jury test")]
+    assert handler.index('e.target.value = ""') < handler.index("if (!f) return;")
+    assert re.search(r"try \{ await img\.decode\(\); \} catch \{ return await judge\(\{ error: ", handler)
+    assert 'finally { st.textContent = "";' in handler
+
+
+def test_no_connection_is_said_as_such():
+    """Offline, Check did nothing at all (the failed fetch was never caught), and a printout's scan or its QR link said
+    the receipt "is not on the server yet ... check again after the shop syncs", about a receipt synced long ago."""
+    assert PAGE.count("<h2>No connection</h2>") == 2   # a receipt code, and a printout's QR link
+    fetch_record = PAGE[PAGE.index("async function fetchRecord(id)"):PAGE.index("async function readPrintout(")]
+    assert "catch" not in fetch_record, "a failed fetch must not read as 'not on the server'"
+    assert "K.unpackQR(hash, fetchRecord).catch(() => ({ offline: true }))" in PAGE
+    assert PAGE.count("readPrintout(c).catch(readerFailed)") == 2   # a chosen photo, and the jury test
+
+
+def test_a_result_opened_from_a_link_is_in_view_below_the_bar():
+    """On a 320 x 700 phone a printout QR link's result began 708 px down, under the scanning instructions, as if the
+    QR had done nothing. Scrolled into view, a result's heading then sat under the 64 px sticky bar."""
+    qr_link = PAGE[PAGE.index('if (!hash.includes("i=")) return;'):PAGE.index("fromLink();\nwindow")]
+    assert 'v.scrollIntoView({ block: "start" });' in qr_link
+    margin = re.search(r"\.verdict\{[^}]*scroll-margin-top:(\d+)px", PAGE)
+    bar = re.search(r"nav\.top \.wrap\{[^}]*height:(\d+)px", PAGE)
+    assert margin and bar and int(margin.group(1)) >= int(bar.group(1)) + 8
+
+
 def test_the_checker_never_changes_its_own_link():
     """hashchange means someone opened a new link only while nothing on the page writes the part after #."""
     assert not re.search(r"location\.hash\s*=(?!=)", PAGE), "the page sets its own hash"

@@ -424,3 +424,16 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         reload, nothing wider than the screen. New tests/test_collect_page.py (bench.py's LABEL read from its source,
         as CI has no opencv); 72 tests, 67 on CI. Not deployed: the live /collect/ still names them from 1 (HANDOFF
         team step 1 says so).
+      * Checker (/verify/), local server, 320 x 700, things a family meets: (1) a photo the browser can't open (an
+        iPhone's HEIC in Chrome; tried with 6 bytes named IMG_1234.HEIC) threw in img.decode(): 'Reading...' stayed up
+        for good, no message, and the file input kept its value, so choosing the same photo again did nothing. Now:
+        'Couldn't check it: This browser can't open that photo...', twice in a row. (2) Offline, Check threw on the
+        fetch and showed nothing; now 'No connection'. A scan (photo or jury test) or a printout's QR link offline said
+        'Receipt RS-... is not on the server yet ... check again after the shop syncs': fetchRecord read a failed fetch
+        as 'not there'. It now throws, and the page says there is no connection. (3) Opening a printout's QR link (what a
+        family's camera app does) put 'Signature valid' 708 px down, under the scanning instructions, out of sight; it is
+        scrolled into view now, and .verdict's scroll-margin-top is 80 px (was 16), so a result's heading no longer sits
+        under the 64 px sticky bar (the #c= links and scans had that too). Checked: offline jury test, photo, code and QR
+        link; online unknown code ('Not found yet'), 99ND-TJDP, QR link and photo all as before; no unhandled
+        rejections. Tests in tests/test_checker_page.py; 75 tests, 70 on CI. The checker isn't under the service worker:
+        no CACHE bump. Not deployed.

@@ -30,7 +30,7 @@ nav.top .links a{color:var(--ink2);text-decoration:none;font-size:15px;font-weig
 nav.top .links a:hover{color:var(--ink)}
 main.wrap{padding-top:40px;padding-bottom:64px}
 .modes{margin:0 0 20px}
-.verdict{display:none;margin:20px 0;scroll-margin-top:16px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);padding:20px 24px;animation:rise .2s var(--ease)}
+.verdict{display:none;margin:20px 0;scroll-margin-top:80px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);border-left:4px solid var(--border-strong);padding:20px 24px;animation:rise .2s var(--ease)}   /* 80 px: scrolled into view, the heading clears the 64 px sticky bar */
 .verdict.show{display:block}
 .verdict.ok{border-left-color:var(--ok)} .verdict.bad{border-left-color:var(--bad)} .verdict.info{border-left-color:var(--warn)}
 .verdict h2{font:600 24px var(--serif);margin-bottom:6px}
@@ -143,17 +143,26 @@ async function checkSigned(payload, sig) {
   return (await K.verifySig(k.jwk, payload, sig)) ? { ok: true, key: k } : { ok: false, why: "The signature does not match the receipt's contents.", key: k };
 }
 
+// The signed record a printout's QR points to; null when the server doesn't have it. Throws when the server can't be
+// reached: "not on the server yet, check again after the shop syncs" was shown then, for a receipt synced long ago.
 async function fetchRecord(id) {
-  try { const r = await fetch("/api/receipt/" + encodeURIComponent(id)); return r.ok ? (await r.json()).payload : null; }
-  catch { return null; }
+  const r = await fetch("/api/receipt/" + encodeURIComponent(id));
+  return r.ok ? (await r.json()).payload : null;
 }
-async function readPrintout(canvas, cache, opts) {
+async function readPrintout(canvas, cache = new Map(), opts) {
   const img = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height);
-  return K.readPrintout(img, cache ? async (id) => { if (!cache.has(id)) cache.set(id, await fetchRecord(id)); return cache.get(id); } : undefined, opts);
+  return K.readPrintout(img, async (id) => { if (!cache.has(id)) cache.set(id, await fetchRecord(id)); return cache.get(id); }, opts);
 }
+// Reading a printout needs the server: for the signed record, and the first time for the QR decoder and the model.
+// Without a connection the page used to say nothing at all.
+const readerFailed = () => ({ error: navigator.onLine ? "Couldn't reach the server or load the reader. Reload this page and try again."
+  : "No connection: checking a printout needs the internet, for the signed record (and the reader, the first time). Try again when this phone is online." });
 async function judge(res) {
   const v = $("#verdict");
-  if (res.error) { v.className = "verdict show info"; v.innerHTML = `<h2>Couldn't check it</h2><p>${esc(res.error)}</p>`; return; }
+  if (res.error) {   // brought into view like a result: on a phone it lands below the fold, and nothing seemed to happen
+    v.className = "verdict show info"; v.innerHTML = `<h2>Couldn't check it</h2><p>${esc(res.error)}</p>`;
+    v.scrollIntoView({ behavior: "smooth", block: "start" }); return;
+  }
   const { payload, sig } = res.signed, sigRes = await checkSigned(payload, sig);
   const cmp = K.compareFigures(payload, res.reads), { changed, unclear } = cmp;
   const rows = cmp.rows.map((r, i) => ({ ...r, crop: res.crops[i].toDataURL() }));
@@ -182,7 +191,7 @@ $("#liveBtn").onclick = async () => {
   catch { $("#scanStatus").textContent = "No camera available here: take or choose a photo instead."; return; }
   $("#liveBox").hidden = false; $("#lv").srcObject = stream; $("#verdict").className = "verdict";
   $("#liveHint").textContent = "Point at the receipt: the QR and the four large figures.";
-  const me = lv = { stream, prev: "", timer: 0, busy: false, cache: new Map() };
+  const me = lv = { stream, prev: "", timer: 0, busy: false, cache: new Map(), fails: 0 };
   const gone = () => lv !== me;   // stopped (or stopped and started again): this loop ends, even mid-read
   const tick = async () => {
     if (gone()) return;
@@ -195,13 +204,14 @@ $("#liveBtn").onclick = async () => {
         c.getContext("2d").drawImage(v, 0, 0, c.width, c.height);
         const res = await readPrintout(c, me.cache, { scales: [1] });   // a live frame: the next frame is the retry
         if (gone()) return;
+        me.fails = 0;
         if (res.error) { $("#liveHint").textContent = res.error.startsWith("No Raseed QR") ? "Looking for the receipt's QR code..." : res.error; me.prev = ""; }
         else {
           const key = res.signed.id + "|" + res.reads.map((r) => r.text).join(",");
           if (key === me.prev) { stopLiveScan(); await judge(res); return; }
           me.prev = key; $("#liveHint").textContent = "Found the receipt. Hold still...";
         }
-      } catch { /* a dropped frame; keep going */ }
+      } catch { if (++me.fails >= 8 && !gone()) $("#liveHint").textContent = readerFailed().error; }   // a dropped frame; eight in a row: the reader can't load
       finally { me.busy = false; }
     }
     if (!gone()) me.timer = setTimeout(tick, 250);
@@ -211,11 +221,18 @@ $("#liveBtn").onclick = async () => {
 function stopLiveScan() { if (!lv) return; clearTimeout(lv.timer); lv.stream.getTracks().forEach((t) => t.stop()); lv = null; $("#liveBox").hidden = true; }
 $("#liveStop").onclick = stopLiveScan;
 $("#file").onchange = async (e) => {
-  const f = e.target.files[0]; if (!f) return; $("#scanStatus").textContent = "Reading...";
-  const img = new Image(); img.src = URL.createObjectURL(f); await img.decode();
-  const s = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
-  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
-  await judge(await readPrintout(c)); $("#scanStatus").textContent = ""; e.target.value = "";
+  const f = e.target.files[0]; e.target.value = "";   // cleared now, so the same photo can be chosen again
+  if (!f) return;
+  const st = $("#scanStatus"), url = URL.createObjectURL(f), img = new Image();
+  st.textContent = "Reading...";
+  try {
+    img.src = url;
+    // a photo this browser can't open (an iPhone's HEIC in Chrome, a damaged file) left "Reading..." up for good
+    try { await img.decode(); } catch { return await judge({ error: "This browser can't open that photo (an iPhone's HEIC photo, say). Take one with the camera here, or choose a JPEG or PNG." }); }
+    const s = Math.min(1, 1800 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+    c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    await judge(await readPrintout(c).catch(readerFailed));   // a new cache each time: the record is fetched fresh
+  } finally { st.textContent = ""; URL.revokeObjectURL(url); }
 };
 
 // the jury test: a real signed receipt you can draw on
@@ -262,7 +279,7 @@ $("#scanPaper").onclick = async () => {
     x.fillStyle = "#8d8478"; x.fillRect(0, 0, c.width, c.height);
     x.save(); x.translate(60, 40); x.transform(1, 0.035, -0.06, 0.97, 0, 0); x.filter = "blur(0.8px)"; x.drawImage(src, 0, 0, 1150, 460); x.restore();
   }
-  await judge(await readPrintout(c));
+  await judge(await readPrintout(c).catch(readerFailed));
 };
 
 $("#code").onkeydown = (e) => { if (e.key === "Enter") $("#lookup").click(); };
@@ -271,9 +288,18 @@ $("#lookup").onclick = async () => {
   if (!code) { v.className = "verdict show info"; v.innerHTML = `<h2>Type the receipt code</h2><p>It's the 8 letters and numbers on the SMS or under the QR, like FYB6-9FCR.</p>`; $("#code").focus(); return; }
   const early = window.earlyReceipt; window.earlyReceipt = null;   // a link's receipt may already be on its way
   const asked = () => $("#code").value.trim().toUpperCase() === code;   // false once another code is asked for meanwhile
-  const r = (early?.code === code && await early.res) || await fetch("/api/receipt/" + encodeURIComponent(code));
-  if (!r.ok) { const why = (await r.json()).detail; if (!asked()) return; v.className = "verdict show info"; v.innerHTML = `<h2>Not found yet</h2><p>${esc(why)}</p>`; return; }
-  const d = await r.json(), p = d.payload, s = await checkSigned(p, d.sig);
+  let r = null;
+  try { r = (early?.code === code && await early.res) || await fetch("/api/receipt/" + encodeURIComponent(code)); } catch { /* no connection */ }
+  const d = r && await r.json().catch(() => null);   // a waking server or a Wi-Fi login page may answer with a web page
+  if (!asked()) return;
+  if (!d) {   // offline, Check did nothing at all
+    v.className = "verdict show info";
+    v.innerHTML = r ? `<h2>Couldn't check it</h2><p>The server didn't answer properly (${r.status}). Try again in a minute.</p>`
+      : `<h2>No connection</h2><p>A receipt code is checked against the shop's records online. Try again when this phone is online.</p>`;
+    return;
+  }
+  if (!r.ok) { v.className = "verdict show info"; v.innerHTML = `<h2>${r.status === 404 ? "Not found yet" : "Couldn't check it"}</h2><p>${esc(d.detail)}</p>`; return; }
+  const p = d.payload, s = await checkSigned(p, d.sig);
   if (!asked()) return;
   v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
   v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
@@ -299,13 +325,20 @@ async function fromLink() {
     await $("#lookup").onclick(); if (location.hash === hash) $("#verdict").scrollIntoView({ block: "start" });
   }
   if (!hash.includes("i=")) return;   // opened from a QR link: check the signature straight away
-  const s = await K.unpackQR(hash); if (!s || location.hash !== hash) return;
-  if (s.missing) { const v = $("#verdict"); v.className = "verdict show info"; v.innerHTML = `<h2>Not synced yet</h2><p>Receipt ${esc(s.id)} appears here after the shop's phone syncs.</p>`; return; }
-  const r = await checkSigned(s.payload, s.sig), v = $("#verdict"); if (location.hash !== hash) return;
-  v.className = `verdict show ${r.ok ? "ok" : "bad"}`;
-  v.innerHTML = `<h2>${r.ok ? "Signature valid" : "Not valid"}</h2><p>${r.ok ? "These are the signed figures. Compare them with the paper, or scan a photo of the printout to compare automatically." : esc(r.why)}</p>
-    <table class="cmp">${K.printedFigures(s.payload).map((f) => `<tr><td>${f.label}</td><td class="m">${f.text}</td></tr>`).join("")}</table>${r.ok ? hearBlock(s.payload) : ""}`;
-  if (r.ok) wireHear(v, s.payload);
+  const s = await K.unpackQR(hash, fetchRecord).catch(() => ({ offline: true })); if (!s || location.hash !== hash) return;
+  const v = $("#verdict");
+  if (s.offline) { v.className = "verdict show info"; v.innerHTML = `<h2>No connection</h2><p>The signed record is fetched from the shop's server. Open this link again when this phone is online.</p>`; }
+  else if (s.missing) { v.className = "verdict show info"; v.innerHTML = `<h2>Not synced yet</h2><p>Receipt ${esc(s.id)} appears here after the shop's phone syncs.</p>`; }
+  else {
+    const r = await checkSigned(s.payload, s.sig); if (location.hash !== hash) return;
+    v.className = `verdict show ${r.ok ? "ok" : "bad"}`;
+    v.innerHTML = `<h2>${r.ok ? "Signature valid" : "Not valid"}</h2><p>${r.ok ? "These are the signed figures. Compare them with the paper, or scan a photo of the printout to compare automatically." : esc(r.why)}</p>
+      <table class="cmp">${K.printedFigures(s.payload).map((f) => `<tr><td>${f.label}</td><td class="m">${f.text}</td></tr>`).join("")}</table>${r.ok ? hearBlock(s.payload) : ""}`;
+    if (r.ok) wireHear(v, s.payload);
+  }
+  // A family scanning the printout's QR with the phone's camera lands here. On a phone the result was below the
+  // scanning instructions, out of sight, as if the QR had done nothing (708 px down on a 320 x 700 screen).
+  v.scrollIntoView({ block: "start" });
 }
 fromLink();
 window.addEventListener("hashchange", fromLink);
