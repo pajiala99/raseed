@@ -295,6 +295,11 @@ The measurement scripts:
   its own address and skip the limit) and that the first entry is the real client; Render's docs don't say
   (searched 4 Dec). Not changed blind. A cap on the disk the demo may use would be the real guard against a script
   filling it.
+- A nightly reset of the demo shop while judging runs (say 3 AM IST, in `_keep_shop_trading`): a judge who revokes
+  Counter 2 or marks the four alerts reviewed, as the two-minute test invites, leaves the next judge a demo with no
+  alerts and one phone signing, until someone presses Reset. The cost: a reset also forgets visitors' phones and
+  receipts, so a judge's receipt from the day before would say "Not found yet" (their phone re-sends it at its next
+  sync). A team call; the manual check before judging (Claude step 4) covers it meanwhile.
 
 ## Changes on 1-4 Dec 2026
 
