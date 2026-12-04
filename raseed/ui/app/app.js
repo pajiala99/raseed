@@ -615,12 +615,14 @@ export async function drawReceipt(c, rec) {
 let syncing = false, syncAgain = false;
 // The free demo server forgets everything when it sleeps. If it no longer knows this phone's key, enrol the same key
 // again and re-send every receipt from this phone (the server keeps one copy of each), so nothing signed here is lost.
+// Only this key's receipts: a key the phone had before it was set up again went with that setup and can't be enrolled
+// again. Re-sending its receipts made every later sync re-enrol and send everything again (4 Dec and before).
 async function reEnrol() {
   const jwk = await K.publicJwk(dev.pair);
   const r = await fetch("/api/devices", { method: "POST", headers: { "content-type": "application/json" },
     body: JSON.stringify({ shop: dev.shop, label: dev.label, staff: dev.staff, jwk }) });
   if (!r.ok) throw new Error(await r.text());
-  for (const rec of (await K.local.all()) || []) { rec.synced = false; await K.local.put(rec); }
+  for (const rec of (await K.local.all()) || []) if (rec.payload.kid === dev.kid) { rec.synced = false; await K.local.put(rec); }
 }
 // A sync that fails (no signal, a busy or restarting server) tries again by itself while the app is open: after 20 s,
 // then 40 s, 80 s ... up to 5 minutes. A connection that comes back without dropping out fires no "online" event.
@@ -647,15 +649,20 @@ async function syncNow(quiet) {
         return;
       }
       const out = await r.json();
-      if (attempt === 0 && out.results.some((x) => (x.errors || []).some((e) => /unknown key/.test(e)))) {
+      // "unknown key" for this phone's own key: the server forgot it (a restart, a deploy), so enrol it again
+      const forgot = (x) => (x.errors || []).some((e) => /unknown key/.test(e)) && q.find((y) => y.payload.id === x.id)?.payload.kid === dev.kid;
+      if (attempt === 0 && out.results.some(forgot)) {
         await reEnrol(); toast("The server had restarted: this phone re-enrolled and is sending its receipts again", 3500);
         continue;
       }
       for (const res of out.results) {
         const rec = q.find((x) => x.payload.id === res.id); if (!rec) continue;
         rec.synced = !!res.ok; rec.flags = res.flags || res.errors || [];
-        // "unknown key" is the server having forgotten this phone (handled above); any other refusal is for good
-        rec.refused = !res.ok && !rec.flags.some((e) => /unknown key/.test(e)); await K.local.put(rec);
+        // any other refusal is for good, an earlier key of this phone that the server doesn't know included
+        rec.refused = !res.ok && !forgot(res);
+        if (rec.refused && rec.payload.kid !== dev.kid && rec.flags.some((e) => /unknown key/.test(e)))
+          rec.flags = ["Signed with this phone's earlier key, which the server no longer has (it was reset): it can't be sent again."];
+        await K.local.put(rec);
       }
       if (out.keys) { keys = { keys: out.keys }; await K.kv.set("keys", keys); }   // in memory too: a revocation shows at once
       if (out.rate) await K.kv.set("rate", out.rate);

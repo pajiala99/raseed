@@ -69,10 +69,11 @@ def test_a_revoked_phone_says_so_and_offers_a_new_key():
 
 def test_a_refused_receipt_is_not_queued_for_good():
     """A receipt the server refused (revoked key, bad signature) stayed "1 to sync" and "queued", and went again on
-    every sync only to be refused again (sw v39 and before). "unknown key" is not a refusal: the server forgot the
-    phone, which re-enrols and sends again."""
+    every sync only to be refused again (sw v39 and before). "unknown key" for this phone's own key is not a refusal:
+    the server forgot the phone, which re-enrols and sends again."""
     assert APP.count("all.filter((r) => !r.synced && !r.refused)") == 2   # what is sent, and the "to sync" count
-    assert re.search(r"rec\.refused = !res\.ok && !rec\.flags\.some\(\(e\) => /unknown key/\.test\(e\)\)", APP)
+    assert "rec.refused = !res.ok && !forgot(res);" in APP
+    assert "/unknown key/.test(e)) && q.find((y) => y.payload.id === x.id)?.payload.kid === dev.kid;" in APP
     assert 'r.refused ? `<span class="pill bad">refused</span>`' in APP   # the home list
     assert 'rec.refused ? "refused" : "queued"' in APP                     # the receipt itself
 
@@ -136,6 +137,58 @@ def test_a_sync_asked_for_during_a_sync_runs_after_it():
     assert out["sent"] == [[1], [2]]
     assert out["synced"] == [[1, True], [2, True]]
     assert out["toasts"] == ["Syncing..."]
+
+
+# syncNow() against a server that was reset: it knows no key until the phone enrols its own again
+RESET_HARNESS = """
+const db = new Map(), posts = [], toasts = [], enrolled = new Set();
+const rec = (kid, seq, synced) => ({ payload: { id: `RS-${kid}-${String(seq).padStart(6, "0")}`, kid, seq }, sig: "s",
+                                     photos: [], synced, flags: [] });
+const K = {
+  local: { all: async () => [...db.values()].map((r) => structuredClone(r)), put: async (r) => { db.set(r.payload.id, structuredClone(r)); } },
+  kv: { set: async () => {} },
+  publicJwk: async () => ({}),
+};
+const fetch = async (url, opts) => {
+  const body = JSON.parse(opts.body);
+  posts.push(url === "/api/sync" ? `sync ${body.receipts.map((r) => r.payload.id.slice(3)).join(" ")}` : url);
+  if (url === "/api/devices") { enrolled.add(dev.kid); return { ok: true, json: async () => ({}) }; }
+  return { ok: true, json: async () => ({ results: body.receipts.map((r) => enrolled.has(r.payload.kid)
+    ? { id: r.payload.id, ok: true, flags: [] } : { id: r.payload.id, ok: false, errors: ["unknown key: this phone is not enrolled"] }) }) };
+};
+let dev = { kid: "NEW", shop: "S", label: "Counter phone", staff: "Counter 1", pair: {} }, keys = null, S = null, step = "home";
+const toast = (t) => toasts.push(t), queueLine = () => {}, rateLine = () => {}, render = () => {}, view = null, $ = () => null, esc = (s) => s;
+/*SYNC*/
+(async () => {
+  for (const seq of [1, 2]) await K.local.put(rec("OLD", seq, true));   // synced under the key it had before a new setup
+  await K.local.put(rec("OLD", 3, false));   // one of those left queued
+  await K.local.put(rec("NEW", 1, false));   // signed after the server was reset
+  await syncNow(true);
+  const first = posts.splice(0);
+  await syncNow(true);
+  process.stdout.write(JSON.stringify({ first, second: posts, toasts, note: db.get("RS-OLD-000003").flags,
+    state: Object.fromEntries([...db.values()].map((r) => [r.payload.id.slice(3), r.synced ? "synced" : r.refused ? "refused" : "queued"])) }));
+  process.exit(0);
+})();
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_after_a_reset_a_phone_set_up_again_syncs_once():
+    """A phone set up again with a new key (its old one revoked) still holds the receipts its old key signed. After the
+    server was reset or redeployed, re-enrolling marked every receipt unsent; the old key's came back "unknown key",
+    taken for the server forgetting this phone, so every sync after that re-enrolled, said "The server had restarted",
+    and sent every receipt again, while "N to sync" never cleared (4 Dec and before). Now only this key's receipts go
+    again, and a receipt whose earlier key the server doesn't know is refused: that key went with the old setup."""
+    src = APP[APP.index("let syncing = false"):APP.index("boot();")]
+    out = json.loads(subprocess.run(["node", "-e", RESET_HARNESS.replace("/*SYNC*/", src)], capture_output=True, text=True,
+                                    encoding="utf-8", check=True, timeout=30).stdout)
+    assert out["first"] == ["sync NEW-000001 OLD-000003", "/api/devices", "sync NEW-000001 OLD-000003"]
+    assert out["second"] == []   # nothing left to send, nothing enrolled again
+    assert out["toasts"] == ["The server had restarted: this phone re-enrolled and is sending its receipts again"]
+    assert out["state"] == {"OLD-000001": "synced", "OLD-000002": "synced", "OLD-000003": "refused", "NEW-000001": "synced"}
+    assert out["note"] == ["Signed with this phone's earlier key, which the server no longer has (it was reset): it can't "
+                           "be sent again."]
 
 
 @pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")

@@ -32,7 +32,7 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v45, pushed 4 Dec night from the Windows laptop. The live demo still runs v27. Deploy before anyone records
+- sw v46, pushed 4 Dec night from the Windows laptop. The live demo still runs v27. Deploy before anyone records
   the video or the jury opens the camera, and before the team collects real photos. What the live demo still does:
   - Counter app: the camera's aiming frame is a solid lilac box hiding the display being read; Capture is cut off
     on narrow phones; after a reading the page is wider than a 360 px phone (Itemise half off-screen); every notice
@@ -45,7 +45,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
     every retry; past the 200th they wait for another sync); a double tap on "Family agrees in person" signs two
     receipts with the same number, the second stored over the first; a receipt signed while an earlier sync is on
     its way stays queued until something else starts a sync; a typed 3-decimal weight is rounded to 2 (20.405 to
-    20.41, 1.005 to 1.00); a double tap on Enrol makes two keys, two phones on the owner's view.
+    20.41, 1.005 to 1.00); a double tap on Enrol makes two keys, two phones on the owner's view; after a reset or
+    a deploy, a phone that was set up again with a new key (its old one revoked) re-enrols, says "The server had
+    restarted" and re-sends every receipt at every sync, and its old key's receipts stay "to sync" for good.
   - Read-aloud (counter app and checker): with a new piece bought in the same visit it says "you receive" the
     old-gold credit (Rs 2,23,843 spoken where the family receives Rs 95,354; "receive" even when the family pays).
   - Checker: its tabs make the family's link page wider than a 360 px phone; it keeps showing the first receipt when
@@ -78,9 +80,6 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
-- Windows laptop (Claude), 4 Dec night: `reEnrol()` and `syncNow()` in `raseed/ui/app/app.js`, `CACHE` in `sw.js`.
-  After a reset, a phone set up again with a new key re-enrols and re-sends everything at every sync, because of the
-  receipts it signed with its earlier key.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -200,13 +199,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 108 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 109 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 105 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 106 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 103 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 104 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

@@ -643,3 +643,14 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   changed. The sw v45 fix above settles only its first point (typed and photographed now sign the same weight, as
   read), which the team's options keep either way; HANDOFF now says so. Still the team's: whether screens and paper
   show the third decimal, or every weight is signed at two (Rs 57 against the family at 20.405 g, shown as 20.41 g).
+- 4 Dec night, Windows (Claude): counter app, a phone set up again after a reset. A phone whose key was revoked and
+  that was set up with a new one keeps the receipts its old key signed. After the server was reset or redeployed,
+  re-enrolling marked every receipt unsent; the old key's came back "unknown key", taken for the server forgetting
+  this phone, so every sync after that re-enrolled, showed "The server had restarted", and sent every receipt again
+  (over 100, up to 50 rounds a sync until the write limit stopped it), while "9 to sync" never cleared. Seen on
+  127.0.0.1 after a local reset: each Sync now made sync x9, enrol, sync x10. Now re-enrolling marks only this key's
+  receipts, only this key's "unknown key" means the server forgot the phone, and a receipt from an earlier key the
+  server doesn't know is refused with a note saying so. Checked on 127.0.0.1: the 9 stuck receipts went once and
+  were refused; after another reset, signing made sync x1, enrol, sync x2 (this key's two), and Sync now then said
+  Nothing to sync with no request. sw v46. Test runs syncNow() under Node against a reset server (fails on the code
+  before); 109 tests (106 passed, 3 skipped here), 104 on CI. Not deployed.
