@@ -490,3 +490,16 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   list or text without a signature gave 500 (now answered on its own, the rest still sync). Tests: test_dashboard_page.py
   (new, runs the page's cell() under Node), 2 in test_server.py; 85 tests (82 passed, 3 skipped here), 80 on CI. The
   dashboard and server are outside the service worker: no CACHE bump. Not deployed.
+- 4 Dec night, Windows (Claude): reviewed alerts. "Mark reviewed" said "The note is kept with the alert", but the note
+  was only added to the end of the alert's text (again at every call, at any length, any JSON type) and no page ever
+  showed a reviewed alert; the server said ok for an alert that didn't exist, and when it refused, the button did
+  nothing. Now: the alerts table has resolved_at and note (store._migrate adds them to a database made before; a
+  deploy starts a fresh one), resolve_alert keeps the note once (one line, at most 200 characters) and returns False
+  for no such open alert (the route says 404, a long note 400), /api/dashboard sends the latest 20 reviewed, and the
+  Alerts page lists them under Reviewed with when and the note; a refused review shows the server's reason and
+  reloads. Checked locally on the old local database (migrated, an alert reviewed before shows its old text): a note
+  with a line break -> 'Reviewed 4 Dec, 21:34: Re-tested at the Mysuru centre: 91.4%, as the meter read'; 201
+  characters -> 'The note can be at most 200 characters', alert still open; the same alert reviewed from another tab
+  first -> 'That alert was already marked reviewed, or doesn't exist', list reloaded; fits a 360 px phone. Tests: 2 in
+  test_ledger.py, 1 in test_server.py, 1 in test_dashboard_page.py; 89 tests (86 passed, 3 skipped here), 84 on CI.
+  Not deployed.

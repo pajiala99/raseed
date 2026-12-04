@@ -42,3 +42,12 @@ def test_text_from_a_phone_never_becomes_a_formula_in_the_spreadsheet():
     js = csv_cell() + f"\nprocess.stdout.write(JSON.stringify({json.dumps(list(cases))}.map(cell)));"
     out = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True, timeout=30)
     assert dict(zip(cases, json.loads(out.stdout))) == cases
+
+
+def test_the_alerts_page_lists_reviewed_alerts_with_the_note():
+    """'Mark reviewed' said the note was kept with the alert, but a reviewed alert was on no page; and when the server
+    refused (a note too long, an alert reviewed meanwhile in another tab) the button did nothing (4 Dec and before)."""
+    page = PAGE[PAGE.index("function alerts()"):PAGE.index("function huid()")]
+    assert "D.reviewed" in page and "done.map(reviewedRow)" in page
+    resolve = PAGE[PAGE.index("function bindResolve()"):PAGE.index("const stat = ")]
+    assert "if (r.ok) {" in resolve and "toast(typeof why === \"string\" ? why" in resolve

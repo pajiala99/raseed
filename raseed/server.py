@@ -384,7 +384,8 @@ def dashboard(shop: str = seed.SHOP):
     rows = store.receipts(shop, limit=300)
     for r in rows:
         r.pop("sig", None)
-    return {"shop": s, "summary": store.summary(shop), "alerts": store.alerts(shop), "receipts": rows,
+    return {"shop": s, "summary": store.summary(shop), "alerts": store.alerts(shop),
+            "reviewed": store.reviewed_alerts(shop), "receipts": rows,
             "huid_register": store.huid_register(shop), "devices": store.devices(shop), "rate": rates.current()}
 
 
@@ -402,7 +403,12 @@ def full_receipt(ref: str):
 @app.post("/api/alerts/{alert_id}/resolve")
 def resolve(alert_id: int, body: dict = Body(...)):
     _pin(body)
-    store.resolve_alert(alert_id, body.get("note", ""))
+    try:
+        done = store.resolve_alert(alert_id, body.get("note", ""))
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    if not done:   # it said ok for an alert that doesn't exist or was reviewed already (4 Dec and before)
+        raise HTTPException(404, "That alert was already marked reviewed, or doesn't exist")
     return {"ok": True}
 
 

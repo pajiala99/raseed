@@ -93,6 +93,40 @@ def test_disputed_receipt_raises_a_retest_hold():
     assert any("re-test" in f for f in store.ingest(p, s)["flags"])
 
 
+def test_a_reviewed_alert_keeps_the_owners_note_once_and_is_listed():
+    """'Mark reviewed' said "The note is kept with the alert", but the note was only added to the end of the alert's
+    text, again at every call and at any length, and no page showed a reviewed alert (4 Dec and before)."""
+    import pytest
+
+    key, kid = enrolled()
+    p, s = make(key, kid, 1, R.ZERO, status="disputed")
+    store.ingest(p, s)
+    alert = next(a for a in store.alerts(seed.SHOP) if a["kind"] == "dispute" and a["ref"] == p["id"])
+    for bad in ("x" * 201, {"a": 1}, 5):
+        with pytest.raises(ValueError):
+            store.resolve_alert(alert["id"], bad)
+    assert store.resolve_alert(alert["id"], "  Re-tested at the\ncentre: 91.4%  ") is True
+    assert store.resolve_alert(alert["id"], "again") is False   # already reviewed: nothing changes
+    assert store.resolve_alert(10**9, "no such alert") is False
+    assert all(a["id"] != alert["id"] for a in store.alerts(seed.SHOP))
+    done = next(a for a in store.reviewed_alerts(seed.SHOP) if a["id"] == alert["id"])
+    assert done["note"] == "Re-tested at the centre: 91.4%" and done["detail"] == alert["detail"]
+    assert R.parse_ts(done["resolved_at"]).utcoffset().total_seconds() == 5.5 * 3600
+
+
+def test_an_alerts_table_from_before_gets_the_review_columns():
+    import sqlite3
+
+    c = sqlite3.connect(":memory:")
+    c.execute("create table alerts(id integer primary key autoincrement, kind text, shop text, ref text, title text, "
+              "detail text, created_at text, status text default 'open')")
+    c.execute("insert into alerts(kind, title, detail) values('dispute', 'Re-test', 'Resolved: old note')")
+    store._migrate(c)
+    store._migrate(c)   # twice is harmless
+    assert {r[1] for r in c.execute("pragma table_info(alerts)")} >= {"resolved_at", "note"}
+    assert c.execute("select detail, note from alerts").fetchone() == ("Resolved: old note", None)
+
+
 def test_canonical_form_ignores_key_order_and_refuses_nothing_but_integers():
     key, kid = enrolled()
     p, _ = make(key, kid, 1, R.ZERO)

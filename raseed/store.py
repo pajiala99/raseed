@@ -45,7 +45,7 @@ create table if not exists receipts(id text primary key, kid text, shop text, se
     payload text, sig text, code text unique, ts text, synced_at text, status text, staff text, huid text,
     item text, net_mg integer, cut_bp integer, payout_paise integer, flags text);
 create table if not exists alerts(id integer primary key autoincrement, kind text, shop text, ref text, title text,
-    detail text, created_at text, status text default 'open');
+    detail text, created_at text, status text default 'open', resolved_at text, note text);
 create table if not exists photos(receipt_id text, kind text, data_url text);
 create index if not exists receipts_ts on receipts(ts);
 create index if not exists receipts_huid on receipts(huid);
@@ -69,6 +69,15 @@ def conn() -> sqlite3.Connection:
 _db = None
 
 
+def _migrate(c: sqlite3.Connection):
+    """Columns added after a database was first made (a deploy starts a fresh one; a laptop's local one doesn't)."""
+    have = {r[1] for r in c.execute("pragma table_info(alerts)")}
+    for col in ("resolved_at", "note"):   # 4 Dec: a reviewed alert keeps when, and the owner's note
+        if col not in have:
+            c.execute(f"alter table alerts add column {col} text")
+    c.commit()
+
+
 def db() -> sqlite3.Connection:
     global _db
     if _db is None:
@@ -76,6 +85,7 @@ def db() -> sqlite3.Connection:
             if _db is None:
                 c = conn()
                 c.executescript(SCHEMA)
+                _migrate(c)
                 _db = c
     return _db
 
@@ -230,11 +240,25 @@ def alerts(shop_id: str | None = None, status: str = "open") -> list[dict]:
     return [dict(r) for r in db().execute(q, (status, shop_id) if shop_id else (status,))]
 
 
-def resolve_alert(alert_id: int, note: str = ""):
+def resolve_alert(alert_id: int, note: str = "") -> bool:
+    """Mark an open alert reviewed, keeping when and the owner's note (one line, at most MAX_TEXT characters). False
+    when no open alert has that id. The note used to be added to the end of the alert's text, again at every call and
+    at any length, and no page showed it (4 Dec and before)."""
+    if not isinstance(note, str) or len(note) > R.MAX_TEXT:
+        raise ValueError(f"The note can be at most {R.MAX_TEXT} characters")
     with _lock:
-        db().execute("update alerts set status='resolved', detail=detail || ? where id=?",
-                     (f" Resolved: {note}" if note else " Resolved.", alert_id))
+        cur = db().execute("update alerts set status='resolved', resolved_at=?, note=? where id=? and status='open'",
+                           (now(), " ".join(note.split()), alert_id))
         db().commit()
+    return cur.rowcount == 1
+
+
+@_locked
+def reviewed_alerts(shop_id: str, limit: int = 20) -> list[dict]:
+    """The alerts the owner marked reviewed, latest first, with the note."""
+    q = ("select * from alerts where status='resolved' and shop=? "
+         "order by coalesce(resolved_at, created_at) desc, id desc limit ?")
+    return [dict(r) for r in db().execute(q, (shop_id, limit))]
 
 
 # ------------------------------------------------------------------ sync: the checks

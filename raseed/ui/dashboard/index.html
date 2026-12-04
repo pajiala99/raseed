@@ -180,11 +180,23 @@ const alertRow = (a) => {
     <div class="t2">${esc(a.detail)} · <span class="mono">${when(a.created_at)}</span></div></div>
     <div class="row">${isRec ? `<a class="btn small" href="#/receipts/${encodeURIComponent(a.ref)}">Open receipt</a>` : ""}<button class="btn small primary" data-resolve="${a.id}">Mark reviewed</button></div></div>`;
 };
+// a reviewed alert, with when and the owner's note (alerts reviewed before 4 Dec carry the note in their text)
+const reviewedRow = (a) => {
+  const [lab] = ALERT[a.kind] || ["Check"], isRec = /^RS-/.test(a.ref);
+  return `<div class="wrow"><div><div class="t1"><span class="status">${lab}</span> ${esc(a.title)}</div>
+    <div class="t2">${esc(a.detail)} · <span class="mono">${when(a.created_at)}</span></div>
+    <div class="t2">Reviewed${a.resolved_at ? ` <span class="mono">${when(a.resolved_at)}</span>${a.note ? `: ${esc(a.note)}` : ", no note"}` : ""}</div></div>
+    <div class="row">${isRec ? `<a class="btn small" href="#/receipts/${encodeURIComponent(a.ref)}">Open receipt</a>` : ""}</div></div>`;
+};
 function bindResolve() {
   $$("[data-resolve]").forEach((b) => b.onclick = async () => {
-    const note = await ask({ title: "Mark this alert reviewed", text: "What did you find? The note is kept with the alert.", input: "Your note", ok: "Mark reviewed" });
+    const note = await ask({ title: "Mark this alert reviewed", text: "What did you find? The note is kept with the alert, under Reviewed on the Alerts page.", input: "Your note", ok: "Mark reviewed" });
     if (note === null) return;
-    if ((await post(`/api/alerts/${b.dataset.resolve}/resolve`, { note })).ok) { toast("Marked reviewed"); load(); }
+    const r = await post(`/api/alerts/${b.dataset.resolve}/resolve`, { note });
+    if (r.ok) { toast("Marked reviewed"); return load(); }
+    // a refused note or an alert reviewed meanwhile in another tab: it did nothing at all (4 Dec and before)
+    const why = (await r.json().catch(() => ({}))).detail;
+    toast(typeof why === "string" ? why : "Couldn't mark it reviewed. Try again.", 4000); load();
   });
 }
 const stat = (r) => r.status === "disputed" ? `<span class="status bad">Re-test hold</span>` : r.flags.length ? `<span class="status gold">Flagged</span>` : `<span class="status ok">Confirmed</span>`;
@@ -341,9 +353,12 @@ async function receipt(id) {
 
 // ---------------------------------------------------------------- alerts, HUIDs, phones, policy
 function alerts() {
+  const done = D.reviewed || [];
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Alerts</h1><p>Rule-based checks run on every receipt a phone syncs: staff cuts above policy, a HUID on two different pieces, missing receipt numbers, broken chains and re-test holds.</p></div></div>
     <div class="worklist"><div class="wh"><h2>Open</h2><span class="aside">${D.alerts.length} open</span></div>
-      ${D.alerts.map(alertRow).join("") || `<div class="state"><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}</div>`;
+      ${D.alerts.map(alertRow).join("") || `<div class="state"><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}</div>
+    <div class="worklist"><div class="wh"><h2>Reviewed</h2><span class="aside">${done.length >= 20 ? "the latest 20" : done.length ? `${done.length} reviewed` : ""}</span></div>
+      ${done.map(reviewedRow).join("") || `<div class="state"><b>Nothing reviewed yet</b><p>An alert you mark reviewed moves here, with your note.</p></div>`}</div>`;
   bindResolve();
 }
 function huid() {

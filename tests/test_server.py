@@ -236,6 +236,19 @@ def test_a_sync_of_something_that_is_not_receipts_is_refused_not_a_server_error(
         assert _post("/api/sync", json.dumps({"receipts": receipts}).encode(), forwarded_for="203.0.113.21") == status, receipts
 
 
+def test_marking_an_alert_reviewed_says_what_went_wrong():
+    import json
+
+    from raseed.server import DEMO_PIN
+
+    assert _post("/api/alerts/999999999/resolve", json.dumps({"pin": DEMO_PIN, "note": "x"}).encode(),
+                 forwarded_for="203.0.113.22") == 404   # no open alert with that number: it said ok
+    assert _post("/api/alerts/1/resolve", json.dumps({"pin": DEMO_PIN, "note": "x" * 201}).encode(),
+                 forwarded_for="203.0.113.22") == 400
+    assert _post("/api/alerts/1/resolve", json.dumps({"pin": "0000", "note": "x"}).encode(),
+                 forwarded_for="203.0.113.22") == 403
+
+
 def test_one_address_cannot_flood_the_demo_with_writes():
     limiter = next(m for m in app.user_middleware if m.cls.__name__ == "WriteLimit")
     assert limiter.kwargs == {} and limiter.cls.__init__.__defaults__ == (60,)
