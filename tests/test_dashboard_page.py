@@ -50,4 +50,18 @@ def test_the_alerts_page_lists_reviewed_alerts_with_the_note():
     page = PAGE[PAGE.index("function alerts()"):PAGE.index("function huid()")]
     assert "D.reviewed" in page and "done.map(reviewedRow)" in page
     resolve = PAGE[PAGE.index("function bindResolve()"):PAGE.index("const stat = ")]
-    assert "if (r.ok) {" in resolve and "toast(typeof why === \"string\" ? why" in resolve
+    assert "if (r?.ok) {" in resolve and 'await refused(r, "mark it reviewed")' in resolve
+    assert '<textarea class="t" id="dlgV" rows="3" maxlength="200">' in PAGE   # the server keeps 200 characters
+
+
+def test_every_owner_button_says_why_when_the_server_refuses_or_is_out_of_reach():
+    """Revoke did nothing when the server refused (busy, or the phone gone after a reset in another tab); "Reset the
+    demo shop" said "Demo shop reset" when it hadn't; with no connection every button failed without a word (4 Dec and
+    before)."""
+    assert PAGE[PAGE.index("const post = "):].split("\n")[0].endswith(".catch(() => null);")
+    refused = PAGE[PAGE.index("async function refused("):PAGE.index("const when = ")]
+    assert "No connection" in refused and "Couldn't ${what}" in refused
+    for what in ("mark it reviewed", "revoke the key", "save the policy", "reset the demo shop"):
+        assert f'await refused(r, "{what}")' in PAGE, what
+    reset = PAGE[PAGE.index('$("#reset").onclick'):]
+    assert reset.index("if (r?.ok)") < reset.index('toast("Demo shop reset")') < reset.index("await refused(r")

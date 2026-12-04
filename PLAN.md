@@ -529,3 +529,13 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
 - 4 Dec night, Windows (Claude): noted in HANDOFF "Ideas not started": the write limit keys on the first
   X-Forwarded-For entry, which a client may be able to set behind Render's proxy (forum reports conflict, Render's
   docs are silent). Not changed without a way to test it on Render.
+- 4 Dec night, Windows (Claude): the dashboard's buttons when the server refuses or can't be reached. Revoke did
+  nothing on a refusal (a busy server, a phone gone after a reset in another tab); "Reset the demo shop" toasted
+  "Demo shop reset" whatever the server said; with no connection every button threw without a word. post() now gives
+  null offline, and one refused() says what happened: "Couldn't revoke the key: too many requests: wait a minute",
+  "No connection: couldn't reset the demo shop. Try again when online.", "Couldn't save the policy: Melting loss must
+  be between 0% and 10%" (each checked in the browser, the first two with a stubbed fetch, at 320 px); a real revoke
+  of a throwaway local phone still says "Key revoked". The review note's box takes at most 200 characters, as the
+  server keeps. Also checked at 320 px: the landing page, /instrument/, /collect/ and every dashboard page fit (the
+  wide tables and the receipt's steps scroll inside their own box, as designed). Tests: test_dashboard_page.py;
+  92 tests (89 passed, 3 skipped here), 87 on CI. Outside the service worker: no CACHE bump. Not deployed.

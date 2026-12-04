@@ -131,7 +131,14 @@ const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelect
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 const ico = (n) => `<svg class="ico" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 const toast = (t) => { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2800); };
-const post = (url, body) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: PIN, ...body }) });
+// null when there is no connection: each button then says so (offline, every button failed without a word until 4 Dec)
+const post = (url, body) => fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pin: PIN, ...body }) }).catch(() => null);
+// What a refused change says, instead of nothing (Revoke) or "Demo shop reset" when it wasn't (4 Dec and before)
+async function refused(r, what) {
+  if (!r) return toast(`No connection: couldn't ${what}. Try again when online.`, 4500);
+  const d = (await r.json().catch(() => ({}))).detail;
+  toast(`Couldn't ${what}: ${typeof d === "string" ? d : "the server said " + r.status}`, 4500); load();
+}
 const when = (ts) => K.when(ts, false);   // "30 Nov, 19:56"
 const rs = (paise) => "Rs " + K.rupees(paise);
 let D = null, PIN = null, M = null;
@@ -140,7 +147,7 @@ let D = null, PIN = null, M = null;
 function ask({ title, text, input, ok = "Confirm", danger = false }) {
   return new Promise((done) => {
     $("#dlgT").textContent = title; $("#dlgP").textContent = text || "";
-    $("#dlgIn").innerHTML = input ? `<label class="f" for="dlgV">${esc(input)}</label><textarea class="t" id="dlgV" rows="3"></textarea>` : "";
+    $("#dlgIn").innerHTML = input ? `<label class="f" for="dlgV">${esc(input)}</label><textarea class="t" id="dlgV" rows="3" maxlength="200"></textarea>` : "";
     const okb = $("#dlgOk"); okb.textContent = ok; okb.className = "btn " + (danger ? "danger" : "primary");
     $("#dlg").classList.add("on"); (input ? $("#dlgV") : okb).focus();
     const close = (v) => { $("#dlg").classList.remove("on"); okb.onclick = $("#dlgNo").onclick = null; document.removeEventListener("keydown", key); done(v); };
@@ -193,10 +200,8 @@ function bindResolve() {
     const note = await ask({ title: "Mark this alert reviewed", text: "What did you find? The note is kept with the alert, under Reviewed on the Alerts page.", input: "Your note", ok: "Mark reviewed" });
     if (note === null) return;
     const r = await post(`/api/alerts/${b.dataset.resolve}/resolve`, { note });
-    if (r.ok) { toast("Marked reviewed"); return load(); }
-    // a refused note or an alert reviewed meanwhile in another tab: it did nothing at all (4 Dec and before)
-    const why = (await r.json().catch(() => ({}))).detail;
-    toast(typeof why === "string" ? why : "Couldn't mark it reviewed. Try again.", 4000); load();
+    if (r?.ok) { toast("Marked reviewed"); return load(); }
+    await refused(r, "mark it reviewed");   // a note too long, or an alert reviewed meanwhile in another tab
   });
 }
 const stat = (r) => r.status === "disputed" ? `<span class="status bad">Re-test hold</span>` : r.flags.length ? `<span class="status gold">Flagged</span>` : `<span class="status ok">Confirmed</span>`;
@@ -381,7 +386,9 @@ function phones() {
   $$("[data-revoke]").forEach((b) => b.onclick = async () => {
     const ok = await ask({ title: `Revoke key ${b.dataset.revoke}?`, text: "That phone will no longer be able to sign receipts. Receipts it signed before stay valid.", ok: "Revoke the key", danger: true });
     if (!ok) return;
-    if ((await post(`/api/devices/${b.dataset.revoke}/revoke`, {})).ok) { toast("Key revoked"); load(); }
+    const r = await post(`/api/devices/${b.dataset.revoke}/revoke`, {});
+    if (r?.ok) { toast("Key revoked"); return load(); }
+    await refused(r, "revoke the key");
   });
 }
 function policy() {
@@ -399,11 +406,14 @@ function policy() {
         <button class="btn danger" id="reset">Reset the demo shop</button></div></div></div></div>`;
   $("#save").onclick = async () => {
     const r = await post("/api/policy", { melting_loss_bp: K.toBp($("#ml").value), owner_approval_above_bp: K.toBp($("#oa").value), staff_alert_margin_bp: K.toBp($("#sm").value) });
-    if (r.ok) { toast("Policy saved"); load(); } else toast(`Couldn't save. ${(await r.json().catch(() => ({}))).detail || "Check the numbers."}`);
+    if (r?.ok) { toast("Policy saved"); return load(); }
+    await refused(r, "save the policy");
   };
   $("#reset").onclick = async () => {
     if (!(await ask({ title: "Reset the demo shop?", text: "This replaces the week of simulated receipts and clears the alerts.", ok: "Reset", danger: true }))) return;
-    await post("/api/demo/reset", {}); toast("Demo shop reset"); load();
+    const r = await post("/api/demo/reset", {});
+    if (r?.ok) { toast("Demo shop reset"); return load(); }
+    await refused(r, "reset the demo shop");
   };
 }
 
