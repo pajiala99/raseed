@@ -503,3 +503,18 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   first -> 'That alert was already marked reviewed, or doesn't exist', list reloaded; fits a 360 px phone. Tests: 2 in
   test_ledger.py, 1 in test_server.py, 1 in test_dashboard_page.py; 89 tests (86 passed, 3 skipped here), 84 on CI.
   Not deployed.
+- 4 Dec night, Windows (Claude): what a synced receipt may look like. Anyone can enrol a key on the public demo and
+  sign a receipt by hand. Checked on the local server with 13 hand-made shapes: 10 were stored, and one with no
+  "item" emptied the owner's receipts list for everyone ('54 signed receipts', no rows, TypeError reading
+  'hallmark'); a time of "garbage" or 31 Dec 9999, no conf, no cuts, a malformed new piece and an unknown status
+  were stored too. problems() (raseed/receipts.py) now checks the shape every counter app has built since the first
+  version (buildPayload in core.js and build_payload in seed.py, unchanged since 30 Nov): item, w, p, rate and conf
+  are objects; the cuts start with the melting loss; ts is a time with its offset; status is confirmed or disputed;
+  every other field, when there, holds its kind (a left-out field is still fine). ingest refuses a receipt dated more
+  than a day ahead of the server's clock (the seed's receipts are checked against the sync time it gives). Checked
+  after a restart: the 10 are refused with a reason each; the 3 still accepted (an empty item, a rate with no source
+  or time, no staff) show on every dashboard page, in the CSV and in the checker without an error; a reset local shop
+  reseeds its 34 receipts; the counter app enrols through its own screen and signs and syncs an exchange (TUC6-7DFL)
+  and one with a new piece (8KPZ-33RK, buy and balance intact, signature valid). The revoked-key test now signs 5
+  minutes after the revocation instead of in 2099 and checks the refusal is for the revocation. Tests: 2 in
+  test_ledger.py; 91 tests (88 passed, 3 skipped here), 86 on CI. Not deployed.

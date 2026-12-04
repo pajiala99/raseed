@@ -279,6 +279,12 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
     if not R.verify(payload, sig, dev["jwk"]):
         return {"ok": False, "id": payload.get("id"), "errors": ["signature does not match: the receipt was changed or "
                                                                   "signed by another key"]}
+    # A receipt dated a year ahead sat at the top of the owner's lists for good (4 Dec and before). The seed's own
+    # receipts are checked against the time they synced, which it gives.
+    clock = R.parse_ts(synced_at) if synced_at else datetime.now(IST)
+    if R.parse_ts(ts) > clock + timedelta(days=1):
+        return {"ok": False, "id": payload.get("id"), "errors": ["the receipt's time is more than a day ahead of the "
+                                                                  "server's clock: check the phone's date and time"]}
     h = R.digest(payload)
     with _lock:
         if db().execute("select 1 from receipts where id=?", (payload["id"],)).fetchone():

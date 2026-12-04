@@ -125,6 +125,29 @@ PHOTO_RE = re.compile(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$
 INTS = {("w", "gross_mg"): 10_000_000, ("w", "stones_mg"): 10_000_000, ("w", "net_mg"): 10_000_000,
         ("p", "meter_bp"): 10_000, ("p", "used_bp"): 10_000, ("rate", "g24_paise"): 100_000_000,
         ("", "value_paise"): 10**12, ("", "payout_paise"): 10**12, ("", "seq"): 10**6}
+# What each other field holds when it is there: the shape every counter app has built since the first version
+# (buildPayload in raseed/ui/shared/core.js, build_payload in seed.py; unchanged since 30 Nov). The dashboard and the
+# checker read these without checking, so one hand-made receipt with no "item" emptied the owner's receipts list for
+# everyone, and a time that was a number broke every page that showed it (4 Dec and before).
+SHAPE = {"": {"v": "int", "kind": "text", "prev": "text", "kid": "text", "shop": "text", "staff": "text",
+              "sim": "bool", "balance_paise": "int"},
+         "item": {"desc": "text", "huid": "text", "huid_src": "text", "hallmark": "text"},
+         "w": {"src": "text", "conf": "int", "sim": "bool"},
+         "p": {"basis": "text", "src": "text", "conf": "int", "sim": "bool"},
+         "rate": {"src": "text", "at": "text", "stale": "bool"},
+         "conf": {"by": "text", "at": "text", "phone": "text", "lang": "text", "heard": "bool"},
+         "buy": {"desc": "text", "net_mg": "int", "fine_bp": "int", "making_bp": "int", "value_paise": "int",
+                 "making_paise": "int", "total_paise": "int"}}
+KIND_WORDS = {"text": "text", "int": "a whole number", "bool": "true or false"}
+
+
+def _holds(v, kind: str) -> bool:
+    """A field that is there holds its kind; one left out (or null) is fine: a phone may not have it."""
+    if v is None:
+        return True
+    if kind == "int":
+        return isinstance(v, int) and not isinstance(v, bool) and abs(v) <= 10**12
+    return isinstance(v, str if kind == "text" else bool)
 
 
 def problems(payload) -> list[str]:
@@ -160,6 +183,31 @@ def problems(payload) -> list[str]:
                                               and 0 <= c.get(k) <= 10**12 for k in ("bp", "amt")):
             out.append("each cut needs whole-number bp and amt")
             break
+        if not (_holds(c.get("k"), "text") and _holds(c.get("policy_bp"), "int") and _holds(c.get("approved"), "text")):
+            out.append("a cut's k, policy_bp or approved is not what a counter phone sends")
+            break
+    cuts = payload.get("cuts")
+    if not (isinstance(cuts, list) and 1 <= len(cuts) <= 5 and isinstance(cuts[0], dict)
+            and cuts[0].get("k") == "melting_loss"):
+        out.append("cuts must start with the melting loss")
+    for part in ("item", "w", "p", "rate", "conf"):
+        if not isinstance(payload.get(part), dict):
+            out.append(f"{part} must be an object")
+    if payload.get("buy") is not None and not isinstance(payload.get("buy"), dict):
+        out.append("buy must be an object")
+    for part, fields in SHAPE.items():
+        obj = payload.get(part) if part else payload
+        for field, kind in fields.items() if isinstance(obj, dict) else ():
+            if not _holds(obj.get(field), kind):
+                out.append(f"{(part + '.' if part else '') + field} must be {KIND_WORDS[kind]}")
+    ts = payload.get("ts")
+    try:
+        if not isinstance(ts, str) or parse_ts(ts).tzinfo is None:
+            raise ValueError
+    except ValueError:
+        out.append("ts must be a time with its offset, like 2026-12-04T10:30:00+05:30")
+    if payload.get("status", "confirmed") not in ("confirmed", "disputed"):
+        out.append('status must be "confirmed" or "disputed"')
     return out
 
 

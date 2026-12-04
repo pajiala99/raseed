@@ -64,12 +64,16 @@ def test_repeated_huid_on_a_different_piece_is_flagged():
 
 
 def test_revoked_key_cannot_sign_new_receipts_but_old_ones_stay_valid():
+    from datetime import datetime, timedelta
+
     key, kid = enrolled()
     old, so = make(key, kid, 1, R.ZERO, ts="2026-11-01T10:00:00+05:30")
     store.revoke(kid)
-    new, sn = make(key, kid, 2, R.digest(old), ts="2099-01-01T10:00:00+05:30")
+    after = (datetime.now(store.IST) + timedelta(minutes=5)).isoformat(timespec="seconds")
+    new, sn = make(key, kid, 2, R.digest(old), ts=after)
     assert store.ingest(old, so)["ok"] is True
-    assert store.ingest(new, sn)["ok"] is False
+    res = store.ingest(new, sn)
+    assert res["ok"] is False and "revoked" in res["errors"][0]
 
 
 def test_the_revoked_key_alert_reads_like_the_rest_of_the_dashboard():
@@ -149,6 +153,50 @@ def test_a_handmade_receipt_with_markup_or_odd_fields_is_refused():
     for bad in cases:
         res = store.ingest(bad, R.sign(bad, key))
         assert not res["ok"] and res["errors"], bad
+
+
+def test_a_signed_receipt_not_shaped_like_a_counter_phones_is_refused():
+    """Anyone can enrol a key on the public demo and sign what they like. A receipt with no "item" was stored, and the
+    owner's receipts list then showed none at all, for everyone (TypeError in the page); no conf, no cuts, a time like
+    "garbage" or a number, or a status nobody uses were stored too (4 Dec and before)."""
+    import copy
+
+    key, kid = enrolled()
+    good, _ = make(key, kid, 1, R.ZERO)
+    assert R.problems(good) == []
+    with_buy = {**good, "buy": {"desc": "jewellery", "net_mg": 10000, "fine_bp": 9160, "making_bp": 1200,
+                                "value_paise": 11_477_000, "making_paise": 1_377_240, "total_paise": 12_854_240},
+                "balance_paise": -1_000_000}
+    assert R.problems(with_buy) == []
+    bad = {"no item": lambda p: p.pop("item"), "item is text": lambda p: p.update(item="Chain"),
+           "no conf": lambda p: p.pop("conf"), "no cuts": lambda p: p.update(cuts=[]),
+           "cuts start with something else": lambda p: p["cuts"].insert(0, {"k": "other", "bp": 1, "amt": 1}),
+           "ts garbage": lambda p: p.update(ts="garbage"), "ts a number": lambda p: p.update(ts=20261204),
+           "ts without offset": lambda p: p.update(ts="2026-12-04T10:30:00"),
+           "status odd": lambda p: p.update(status="weird"), "rate.at a number": lambda p: p["rate"].update(at=5),
+           "conf.by a list": lambda p: p["conf"].update(by=["otp"]), "buy text": lambda p: p.update(buy="x"),
+           "buy.total_paise text": lambda p: p.update(buy={"total_paise": "1"}),
+           "staff a number": lambda p: p.update(staff=7), "approved a number": lambda p: p["cuts"][0].update(approved=1)}
+    for name, change in bad.items():
+        p = copy.deepcopy(good)
+        change(p)
+        assert R.problems(p), name
+        res = store.ingest(p, R.sign(p, key))
+        assert res["ok"] is False and res["errors"], name
+
+
+def test_a_receipt_dated_more_than_a_day_ahead_is_refused():
+    """A receipt dated 31 Dec 9999 sat at the top of the owner's lists for good (4 Dec and before)."""
+    from datetime import datetime, timedelta
+
+    key, kid = enrolled()
+    ahead = (datetime.now(store.IST) + timedelta(days=2)).isoformat(timespec="seconds")
+    p, s = make(key, kid, 1, R.ZERO, ts=ahead)
+    res = store.ingest(p, s)
+    assert res["ok"] is False and "ahead of the server's clock" in res["errors"][0]
+    soon = (datetime.now(store.IST) + timedelta(hours=2)).isoformat(timespec="seconds")
+    p, s = make(key, kid, 1, R.ZERO, ts=soon)   # a phone clock a little fast still syncs
+    assert store.ingest(p, s)["ok"] is True
 
 
 def test_a_photo_that_could_break_the_page_is_dropped_but_the_receipt_kept():
