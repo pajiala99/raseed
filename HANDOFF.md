@@ -68,6 +68,11 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: the jury test's sample receipt (`/api/sample` in `raseed/server.py`, a
+  helper in `raseed/store.py` and `raseed/seed.py`): it prints the newest clean receipt from any phone, so a
+  visitor's hand-signed one, with any text as the piece, is the printout every judge sees for up to a day. Also
+  `loadPaper()` in `raseed/ui/verify/index.html` and `receipt()`, `results()` in `raseed/ui/dashboard/index.html`:
+  they hang or break when the server can't be reached.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
