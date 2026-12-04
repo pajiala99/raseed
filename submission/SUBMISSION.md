@@ -82,8 +82,9 @@ before melting cover that.
 
 Real: the on-phone reader, P-256 signatures, the hash chain and per-phone numbering, revocation, the server's checks,
 the live IBJA rate, reading printouts back, text-to-speech.
-Simulated: every instrument reading in the demo shop (labelled SIMULATED), the 34 demo receipts, OTP delivery (no SMS
-gateway; the phone's own SMS app opens with the OTP), HUID checks (BIS CARE is not connected).
+Simulated: every instrument reading in the demo shop (labelled SIMULATED), the demo shop's own receipts (a week of
+history at each reset, then 4 to 7 more a day in shop hours), OTP delivery (no SMS gateway; the phone's own SMS app
+opens with the OTP), HUID checks (BIS CARE is not connected).
 
 ## Business (from the round-1 deck)
 

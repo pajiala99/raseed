@@ -608,3 +608,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   000008 signed 0.1 s later showed queued; the next sync went at 2.9 s with 000008, both synced, the server had both,
   and the receipt's pill turned synced. sw v44. Test runs syncNow() under Node (fails on the code before); 105 tests
   (102 passed, 3 skipped here), 100 on CI. Not deployed.
+- 4 Dec night, Windows (Claude), a deploy rehearsal with no code change: the server booted as the Docker image has it
+  (only raseed/ and results/ copied to an empty folder, an empty DB, no out/) in 1.6 s. It made out/demo_keys.json,
+  served every page and the model (sw v44), the jury test's sample came from a demo phone, the owner's view had 4
+  alerts and 2 phones, the rate came live from IBJA, and the log had no errors. It had 37 receipts, not 34: a reset
+  signs a week of history, today's only up to the hour, and the shop then trades 4 to 7 more a day. SUBMISSION.md said
+  "the 34 demo receipts"; it now says that.
