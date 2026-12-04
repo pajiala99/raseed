@@ -363,3 +363,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         button) ran to 358 px, 38 px off the screen; at 360 px it ended 2 px from the edge. Now 8 px padding at 380 px and
         below, and the bar may wrap: at 320 px all four fit one row (Print 247-306); at 280 px (a folded Galaxy Fold)
         Print takes a full-width row of its own. sw v35. Not deployed.
+      * Simulated camera: the live reading (12 px above the frame) was printed over the 'SIMULATED SCALE · g' label drawn
+        above the display (at 360 px: reading y 262-284, label 277-288). With Simulated on, #cam gets class sim and the
+        reading sits 12 px under the frame instead (388-410; display 292-380). The drawing is unchanged on purpose: the
+        1.14x box nudged up 12% starts at canvas y 812, inside the label (791-824), so moving the label could change the
+        measured lock results quoted in app.js. Lock still works (26.59, three matching reads); a reopened camera drops
+        the class. A real camera keeps the reading above the frame. sw v36. Not deployed.

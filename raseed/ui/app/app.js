@@ -228,6 +228,7 @@ const liveValid = (kind, t) => validReading(kind, t) && (knownDp(kind) === null 
 async function camera(kind) {
   camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
   $("#cam").classList.toggle("hallmark", kind === "hallmark");   // the frame takes the shape of what is kept (guideRect)
+  $("#cam").classList.remove("sim");
   $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : "Fit the display's digits inside the frame. It reads live and locks when steady.";
   $("#camSim").hidden = kind === "hallmark";
   try {
@@ -345,6 +346,7 @@ $("#camFile").onchange = (e) => {   // a photo from the gallery has no guide fra
 };
 $("#camSim").onclick = () => {   // a simulated instrument display, drawn here, read by the same model
   const c = $("#simCanvas"); c.hidden = false; $("#video").hidden = true; c.width = 1080; c.height = 1920;
+  $("#cam").classList.add("sim");   // the live reading goes under the frame, off the label drawn above the display
   const kind = camKind, text = kind === "w" ? (Math.random() * 45 + 3).toFixed(2) : (91.6 + (Math.random() - 0.6) * 0.8).toFixed(2);
   const g = kind === "w" ? "#a7b296" : "#16241e", col = kind === "w" ? "#262a22" : "#6CF0A8", h = 170;
   const tw = K.drawSeg(document.createElement("canvas").getContext("2d"), text, 0, 0, h).width;
