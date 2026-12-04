@@ -20,6 +20,16 @@ built:
 
 Never overwrite `round1/`.
 
+Built: `round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` and `.pdf`, 8 slides.
+- Slides 1, 2, 4 and 6 (problem, evidence, trust boundary, business) are the round-1 pages as submitted, placed as
+  images because their content still holds.
+- Slide 3 (the family's side) and slide 5 (the jeweller's side) are rebuilt with screens from the live demo.
+- Slide 7 is new: the measured results, each from `results/`.
+- Slide 8 (how it's built) says what is built and what is simulated, with a QR code to the live demo.
+
+Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. Export the PDF through Keynote,
+which has the fonts; LibreOffice falls back to a serif.
+
 ## The team's style rules
 
 - Follow the SafeTrail pitch: slide 1 carries the problem with a visual on the right half; one slide per side

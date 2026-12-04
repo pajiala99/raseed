@@ -104,8 +104,8 @@ The measurement scripts:
 4. Test on a real Android phone: enrol, live lock on `/instrument/` shown on a laptop, Capture, read-aloud, OTP, Share
    to WhatsApp, Print, the jury test on `/verify/`.
 5. After 27 Dec: delete `.github/workflows/keepalive.yml`.
-6. The deck for the prototype submission: see `deck/README.md`. The round-1 files must stay untouched; Hardik has
-   the submitted v6 `.pptx` and `.pdf`.
+6. The deck: `deck/round2/` has the 8-slide prototype-round deck (.pptx and .pdf); `deck/round1/` keeps the deck as
+   submitted in round 1, untouched. See `deck/README.md`.
 
 ## Ideas not started
 
