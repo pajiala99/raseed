@@ -297,7 +297,8 @@ been up).
   signed it. It does not prove the scale or meter was accurate, or the gold's true purity. Photos of the displays,
   staff alerts and a re-test before melting cover that part.
 - The reader has learned only from synthetic displays and has not yet been tested on photos of real shop instruments.
-- The Kannada, Tamil, Telugu, Marathi and Bengali wording has not yet been reviewed by native speakers.
+- The Kannada, Tamil, Telugu, Marathi and Bengali wording has not yet been reviewed by native speakers, nor has the
+  Hindi for an exchange with a new piece.
 
 ## Team Lightfos
 

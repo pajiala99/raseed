@@ -4,6 +4,7 @@ Runs the counter app's voice module (raseed/ui/app/voice.js) under Node. Native 
 Kannada, Tamil, Telugu, Marathi and Bengali wording; this checks the figures and the question matching, not the prose.
 """
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -42,6 +43,28 @@ def test_explanation_carries_the_receipts_figures(out, lang):
     every = [text, *out[lang]["answers"], *out[lang]["questions"]]
     assert not any(bad in t for t in every for bad in ("undefined", "null", "NaN", "${"))
     assert "IBJA 999 AM" in out[lang]["answers"][1] and "11:30" in out[lang]["answers"][1]
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_with_a_new_piece_it_says_what_changes_hands(out, lang):
+    """With a new piece bought in the same visit, the old gold is only credited (255192 here). The explanation said
+    "you receive 255192" anyway: the wrong amount, and "receive" even when the family pays (4 Dec and before). Now it
+    names the credit, the new piece's price and the difference, which way it goes as on the screen and the SMS."""
+    receives, pays = out[lang]["buyReceives"], out[lang]["buyPays"]
+    for figure in ("255192", "128488", "126704"):   # credit, new piece, family receives
+        assert figure in receives, f"{lang}: {figure} missing when the family receives"
+    for figure in ("255192", "300000", "44808"):    # credit, new piece, family pays
+        assert figure in pays, f"{lang}: {figure} missing when the family pays"
+    words = lambda t: re.sub(r"[\d.,]", "", t)
+    assert words(receives) != words(pays), f"{lang}: paying and receiving read the same"
+    assert words(out[lang]["explain"]) != words(receives), f"{lang}: a new piece changes nothing in the explanation"
+    assert not any(bad in t for t in (receives, pays) for bad in ("undefined", "null", "NaN", "${"))
+
+
+def test_english_says_which_way_the_money_goes(out):
+    assert "so you receive 126704 rupees" in out["en"]["buyReceives"]
+    assert "so you pay 44808 rupees" in out["en"]["buyPays"]
+    assert "You receive 255192 rupees." in out["en"]["explain"] and "credited" not in out["en"]["explain"]
 
 
 @pytest.mark.parametrize("lang", LANGS)

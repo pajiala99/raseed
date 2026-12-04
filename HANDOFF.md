@@ -32,13 +32,15 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v37, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
+- sw v38, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
   frame is a solid lilac box hiding the display being read, Capture is cut off on narrow phones, after a reading
   the page is wider than a 360 px phone (Itemise half off-screen), the checker's tabs make the family's link page
   wider than a 360 px phone, every notice is squeezed into half the screen's width, on a 320 px phone a signed
   receipt's Print button is off the screen, the Simulated display's live reading is printed over its label, stones
-  typed as "." or "-" give a bill of Rs NaN that can't be signed, and the family's checker keeps showing the first
-  receipt when a second link opens in the same tab. Deploy before anyone records the video or the jury opens the
+  typed as "." or "-" give a bill of Rs NaN that can't be signed, the family's checker keeps showing the first
+  receipt when a second link opens in the same tab, and with a new piece bought in the same visit the read-aloud
+  (counter app and checker) says "you receive" the old-gold credit (Rs 2,23,843 spoken where the family receives
+  Rs 95,354; "receive" even when the family pays). Deploy before anyone records the video or the jury opens the
   camera.
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
@@ -52,9 +54,6 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
-- Windows laptop (Claude), 4 Dec evening: `raseed/ui/app/voice.js`. With a new piece bought in the same visit, the
-  read-aloud (counter app and checker, all seven languages) says "you receive" the old-gold credit, not what changes
-  hands: Rs 2,23,843 spoken where the family receives Rs 95,354, and "receive" even when the family pays.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -81,7 +80,9 @@ For Hardik and the team (a session can't do these):
    - Each phone numbers its photos from 1 (`20.40_scale_1.jpg`). When copying from two phones, don't let one file
      replace another of the same name.
 2. A native speaker for each of Kannada, Tamil, Telugu, Marathi and Bengali checks the read-aloud lines in
-   `raseed/ui/app/voice.js` and sends corrections.
+   `raseed/ui/app/voice.js` and sends corrections. The sentences for an exchange with a new piece (each language's
+   `end`: credit, new piece's price, then pay or receive) were written on 4 Dec by Claude, Hindi included: have a
+   Hindi speaker check those too.
 3. Re-export the round-2 deck PDF with the right fonts:
    - open `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` in Keynote or PowerPoint;
    - export it as PDF over `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf`;
@@ -156,13 +157,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 62 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 70 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 59 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 67 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 57 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 65 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

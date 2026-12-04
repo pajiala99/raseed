@@ -404,3 +404,15 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         Rs 2,23,843, new piece Rs 1,28,488, family receives Rs 95,354, disagreed); an unknown code says 'Not found yet';
         #test opens the jury test; two codes in a row end on the second. New tests/test_checker_page.py; 62 tests, 57 on
         CI. Dashboard pages all fit at 360 px (wide tables scroll inside their boxes).
+      * Live demo, read only: /app/sw.js still raseed-v27, /api/health up about 62 h, 4 alerts open. Nothing changed
+        there. Local server: the first-run setup screen fits at 320 px, and the jury's two-minute steps do what they say.
+        The checker's read-aloud with no voice for the chosen language shows the text instead ('This device has no
+        हिन्दी voice, so the text is shown.').
+      * Read-aloud bug, fixed: with a new piece bought in the same visit, the explanation (counter app and checker, all
+        seven languages) still ended 'You receive 223843 rupees': the old gold's credit, not what changes hands (the
+        family receives Rs 95,354), and 'receive' even when the family pays. Each language now has an end(): a plain
+        exchange reads exactly as before (compared with the last commit: all 7 languages, explanation and 4 answers);
+        with a new piece, 'After the cut, your old gold is credited at 223843 rupees. The new piece costs 128488 rupees,
+        so you receive 95354 rupees.' ('so you pay' the other way). Checked on the local checker for 99ND-TJDP: English
+        spoken with those figures, Hindi shown with them. tests/test_voice.py: 8 more; 70 tests, 65 on CI. sw v38. Not
+        deployed. The new sentences were written by Claude, Hindi included: HANDOFF team step 2 asks for a check.
