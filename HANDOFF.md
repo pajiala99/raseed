@@ -78,6 +78,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: `reEnrol()` and `syncNow()` in `raseed/ui/app/app.js`, `CACHE` in `sw.js`.
+  After a reset, a phone set up again with a new key re-enrols and re-sends everything at every sync, because of the
+  receipts it signed with its earlier key.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
