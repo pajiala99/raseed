@@ -78,16 +78,22 @@ Laptop: `/dashboard/`.
 > "The owner sees every receipt as it syncs, and alerts: one staff member averaging 3% against a 2% policy, the same
 > HUID on two different pieces, receipt 9 missing from a phone, and a family that asked for a re-test."
 
-Phones and keys: revoke Counter 2 with PIN 2468.
+Phones and keys: revoke Counter 2 (the demo sends the owner's PIN, 2468, by itself).
 
 > "A lost phone is revoked. Old receipts stay valid; new ones from it are refused."
 
-Display reader page: the accuracy table and the live speed test.
+How well it works: the accuracy table and the live speed test.
 
 ## 2:50 to 3:00 · Close
 
 > "Everything an instrument says in this demo is simulated and labelled so. The signatures, the checks, the model and
 > the IBJA rate are real. Raseed. Team Lightfos."
+
+## After recording
+
+On the live demo, Posted policy > **Reset the demo shop**. Recording revoked Counter 2 (a revoked demo phone signs
+no more daily receipts) and may have marked alerts reviewed; the reset brings back both phones, the week of receipts
+and the four alerts for the judges. The phone used for the video enrols again by itself.
 
 ## Lines to avoid
 

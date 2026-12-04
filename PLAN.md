@@ -545,3 +545,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   phone is online". Checked on 127.0.0.1 at 320 px with a stubbed fetch for the first two, then a real enrolment
   (KNCFEGYW, home screen). sw v41. Test in test_counter_sync.py; 93 tests (90 passed, 3 skipped here), 88 on CI.
   Not deployed.
+- 4 Dec night, Windows (Claude): demo video script matched to the pages: the dashboard sends the owner's PIN by
+  itself (no PIN to type for Revoke), "Display reader page" is "How well it works", and a new "After recording" step:
+  Reset the demo shop on the live demo, since recording revokes Counter 2 (it then signs no daily receipts) and may
+  mark alerts reviewed. Every button the script names is in the counter app.
