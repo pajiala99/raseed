@@ -1,0 +1,96 @@
+# Raseed: demo video script (about 3 minutes)
+
+Private: not for the public repo. Record the phone screen (Android: Quick Settings > Screen record, with audio) and,
+separately, the laptop screen. Speak in Hindi or English; the lines below are what to say, not to read word for word.
+
+## Before recording
+
+- Deployed URL open on the laptop: `/instrument/` in one tab, `/verify/` in another, `/dashboard/` in a third.
+- On the phone (Chrome): open `<url>/app/`, enrol as Counter 1, and add it to the home screen. Open it once online
+  so the model is cached, then turn on airplane mode to show offline reading.
+- Phone volume up. Check the Hindi voice once (Settings > Text-to-speech > Google, Hindi installed).
+- Laptop brightness up, the instrument page in full screen.
+
+## 0:00 to 0:15 · The problem
+
+Laptop: the landing page.
+
+> "When a family exchanges old gold, the weight, purity, rate and cuts are spoken, not written. Raseed gives them a
+> receipt nobody can quietly change. Our AI reads the instruments, never the gold."
+
+## 0:15 to 1:25 · One exchange, on a real phone
+
+Phone: New exchange. Pick Chain, 22K 916, type a HUID.
+
+> "Staff photograph the scale."
+
+Tap **Photograph** for the scale and point the phone at the laptop's simulated scale (it says SIMULATED). Fit the
+digits in the gold frame and hold still: the app reads live, five times a second, and locks the value by itself once
+three reads agree and a check of nearby framings agrees too (under a second). Capture works as a fallback.
+
+> "The model on this phone read 20.40 grams by itself, offline. Airplane mode is on."
+
+Do the same for the meter (switch the instrument page to Purity meter).
+
+> "The meter says 91.42. That's within half a percent of the 916 hallmark, so the hallmark grade is used."
+
+Itemise. Point at each line: net weight, purity, IBJA rate with its time, melting loss against the posted 2%, payout.
+
+> "Every cut is shown against the shop's posted policy. A bigger cut needs the owner's PIN."
+
+Pick हिन्दी, then **Read the breakdown aloud** and let it play for about 8 seconds. Switch to ಕನ್ನಡ and play a few seconds.
+
+> "Seven Indian languages, using the phone's own voice, offline."
+
+Tap **Ask by voice** and say "कटौती क्यों?". It answers.
+
+**Family confirms**: tap Send OTP. The phone's SMS app opens with the OTP. Come back and type the OTP.
+
+> "The family confirms with an OTP, or in person, or they disagree and the piece is held for a re-test."
+
+The receipt: QR and four figures. Print it, or tap **Share** to send the receipt image on WhatsApp (the message
+carries a link that opens the check).
+
+> "The phone signs the receipt with a key that can't be copied out of it."
+
+## 1:25 to 2:15 · Change one digit
+
+Laptop: `/verify/`, **Jury test** tab.
+
+> "Here is the printout. Someone adds one pen stroke to a digit of the payout, say a 3 into a 9."
+
+(Tap a payout digit; each tap cycles through the strokes a pen could add to that digit.)
+
+Tap the digit and the stroke appears. Scan.
+
+> "Altered. The verifier reads the printed figures with the same model and compares them with what the family
+> signed. It shows which figure changed."
+
+Remove the stroke and scan again: Valid. Then open the link from the family's SMS or WhatsApp message (or the
+**Receipt code** tab and type the code).
+
+> "No printout? The link in the family's message opens the same signed record."
+
+## 2:15 to 2:50 · The owner's dashboard
+
+Laptop: `/dashboard/`.
+
+> "The owner sees every receipt as it syncs, and alerts: one staff member averaging 3% against a 2% policy, the same
+> HUID on two different pieces, receipt 9 missing from a phone, and a family that asked for a re-test."
+
+Phones and keys: revoke Counter 2 with PIN 2468.
+
+> "A lost phone is revoked. Old receipts stay valid; new ones from it are refused."
+
+Display reader page: the accuracy table and the live speed test.
+
+## 2:50 to 3:00 · Close
+
+> "Everything an instrument says in this demo is simulated and labelled so. The signatures, the checks, the model and
+> the IBJA rate are real. Raseed. Team Lightfos."
+
+## Lines to avoid
+
+- Don't say the AI checks purity. It reads the meter's screen.
+- Don't call the demo shop real or quote its numbers as results.
+- Don't promise BIS integration. HUID checks stay with BIS CARE.

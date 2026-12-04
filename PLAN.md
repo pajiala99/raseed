@@ -1,0 +1,291 @@
+# Raseed prototype: build plan and working log
+
+Round 2 of Tech4Bharat 2026 (PS 2.1, Applied AI Systems: "judged on measured performance"). Deadline: ask Hardik
+(HackCulture round-2 page). Rules allow simulated integrations if disclosed. Conditions: entry-level Android,
+patchy data, voice-first vernacular, explicit consent, minimal data.
+
+## Stack (decided 30 Nov)
+- Web app (PWA, vanilla JS, no build step) served by FastAPI; Android APK later via Capacitor if Hardik approves
+  the ~2 GB Android SDK download. Phones need HTTPS for camera + WebCrypto: deploy (Render) or tunnel.
+- Python: `.venv` (system site packages: torch 2.14 MPS, cv2, PIL, cryptography) + fastapi, uvicorn, onnx, onnxruntime.
+- Style: Maryada shell (240px sidebar, Newsreader headings, Inter body, IBM Plex Mono numbers, warm paper #FAF8F5,
+  border #E7E2DA, ink #1B1A17) with the deck's gold accent (#B8862B / #8C6A1F), red #B3261E, green #21774E,
+  gold tint #F6ECD8. No emojis.
+
+## The model (model/)
+- synth.py draws seven-segment LCD/LED/thermal-print digits (+ pen edits) and meter-screen fonts, degrades them.
+- train.py: conv CTC reader, input 1x32x160 standardised grey, 40 steps x 12 classes (blank + "0123456789.").
+  Exports raseed/ui/app/model/reader.onnx; metrics -> results/model_metrics.json (per style: scale_lcd, meter_lcd,
+  led, receipt_print, receipt_pen_edit, meter_screen_font). Real photos (data/real/<label>.jpg) test only.
+- preprocess(): gray, fit into 32x160 keeping aspect, pad with median border, (x-mean)/std. Mirror in JS.
+
+## Signed receipt (raseed/receipts.py, mirrored in ui/shared/crypto.js)
+- canonical = JSON with sorted keys, no spaces, INTEGERS ONLY (mg, basis points, paise). ECDSA P-256 over the
+  canonical bytes, signature P1363 64 bytes, base64url. key id = "K" + 7 base32 chars of sha256(x||y).
+- payload: v, id ("RS-<kid>-<seq 6>"), seq, prev (sha256 hex of previous canonical payload, 64 zeros first),
+  kid, shop, ts (ISO +05:30), staff, item{desc,huid,huid_src,hallmark}, w{gross_mg,stones_mg,net_mg,src,conf,sim},
+  p{meter_bp,used_bp,basis,src,conf,sim}, rate{g24_paise,src,at,stale}, cuts[{k,bp,amt,policy_bp,approved}],
+  value_paise, payout_paise, buy{...optional new purchase: net_mg, making_bp, amt}, conf{by:otp|in_person, at,
+  phone (masked on public), lang, heard}, status: confirmed|disputed.
+- QR: "<origin>/v#" + base64url(deflate-raw(canonical)) + "." + sig. Receipt code (SMS) = 8 base32 chars.
+- Printed verify block: QR + 4 seven-segment figure lines (net g, purity %, rate, payout) at fixed positions in
+  QR units; verifier finds QR corners (jsQR), homography -> crops each line -> reader -> compare -> Valid/Altered.
+
+## Server (raseed/server.py + store.py SQLite)
+- devices(kid, shop, label, staff, jwk, enrolled_at, revoked_at, last_seq), receipts(id, kid, seq, prev, hash,
+  payload, sig, code, synced_at, flags), alerts, photos, shop policy (melting loss 2.00%, owner approval above).
+- API: POST /api/devices (enrol), POST /api/devices/{kid}/revoke, GET /api/keys, GET /api/rate, POST /api/sync,
+  GET /api/receipts, GET /api/receipt/{id|code} (masked), GET /api/dashboard, GET/POST /api/policy, GET /api/metrics.
+- Sync checks: key enrolled and not revoked at ts; signature; seq continuity (gap flag); prev chain; clone-HUID
+  (same HUID, different piece/weight) -> review; staff average cut > policy + 0.5% -> alert; disputed -> hold.
+- Seed: demo shop + 2 server-generated device keys sign ~40 simulated receipts (real signatures).
+
+## Pages
+- / landing (like Maryada's), /app counter PWA (enrol, capture scale + meter + hallmark, read, itemise, voice
+  explain hi/en + "why?" questions, OTP via sms: link or in-person, disagree -> re-test hold, sign, print, sync),
+  /verify (QR scan + printout check + tamper simulator + code lookup), /dashboard (Today, Receipts, Alerts,
+  HUID register, Devices & keys, Policy, Model), /instrument (simulated scale/meter screens to photograph).
+- Libraries vendored in raseed/ui/vendor: onnxruntime-web 1.20.1, qrcode-generator 1.4.4, jsqr 1.4.0.
+
+## Asked Hardik for (30 Nov)
+deadline + submission format; APK vs web; real scale photos named by reading in a Desktop folder; GitHub repo
+pajiala99/raseed + Render account; team names/roles; commit trailer preference (Maryada: none).
+
+## Progress
+- [x] synth.py, train.py (12k-step run started 30 Nov 14:45 in background, log out/train.log; step 2000 = 98.6% exact)
+- [x] raseed/receipts.py, store.py (ingest checks + alerts + summary), rates.py (LIVE IBJA works: lblGold999_AM),
+      seed.py (34 signed receipts, 4 alerts), server.py (all API + static mounts /app /verify /dashboard
+      /instrument /shared /vendor /landing; run: .venv/bin/uvicorn raseed.server:app --port 8780). Demo PIN 2468.
+- [x] vendor: raseed/ui/vendor/{ort.wasm.min.js, ort-wasm-simd-threaded.{wasm,mjs}, qrcode.js, jsQR.js}
+- [x] raseed/ui/shared/core.js (canonical, keys, sign/verify, receiptCode, packQR/unpackQR, rupees, buildPayload,
+      printedFigures, drawSeg, LINES + drawVerifyBlock, homography/project/rectify, loadReader/preprocess/readCrops, kv/local IDB)
+- [x] ui/shared/raseed.css; ui/app (index.html, app.js ~430 lines: setup/home/capture/itemise/confirm/receipt, camera
+      guide crop + "Simulated" display + gallery, readCrops, Hindi/English speechSynthesis + 4 Q&A, OTP via sms: link
+      (OTP also shown on screen, labelled prototype), in-person, dispute hold, owner PIN above policy, new purchase +
+      making charge, sign + IDB + sync; payload phone is MASKED "+91******12", full number kept only in local rec.phone),
+      sw.js, manifest, icons. ui/verify/index.html (scan printout photo, jury-test canvas with tappable pen strokes +
+      tilt/blur, SMS code lookup, QR-link hash check). server: GET /api/sample added. LINES digits u1 = 2.55.
+- [x] QR now carries only id + signature (packQR "#i=<id>&s=<sig>"); verifier fetches /api/receipt/<id> and checks the
+      QR's signature against it. Jury test pipeline verified in browser (QR found at an angle, 29 ms/figure); reads were
+      empty only because reader.onnx was still the 20-step smoke model.
+- [x] ui/dashboard/index.html (Maryada shell, works: KPIs, receipts + drawer, alerts resolve, HUID register, phones revoke,
+      policy, model page with live speed). Preview server: "raseed" in ~/Desktop/.claude/launch.json (port 8780).
+- [x] ui/landing/index.html written (hero, 3 doors, 5 steps, live metrics from /api/metrics, proves/doesn't).
+- [x] /app tested in browser (mobile viewport): enrol works (key KV7MWS2U), header shows live IBJA rate + online.
+- [ ] After training ends (background task ba1au7kkk, log out/train.log; final metrics -> results/model_metrics.json):
+      re-run /verify jury test (expect Valid; then tap digits -> Altered); /app: New exchange -> scale "Simulated" ->
+      Capture -> read -> meter Simulated -> Itemise -> read aloud -> Confirm (OTP shown on screen) -> receipt canvas.
+      Note: prompt()-based manual entry can't be driven by the browser tool; use Simulated displays.
+- [ ] ui/instrument page (simulated scale/meter screens to photograph from a second device) - optional.
+- [ ] model/bench.py for real photos (data/real/<reading>.jpg) once Hardik sends photos; quantise model (int8) maybe.
+- [ ] README.md (how to run, architecture, measured results, honesty), demo video script, render.yaml + Dockerfile,
+      tests/ (pytest: canonical py/js parity via seed payloads, ingest checks), git init + .gitignore (no push yet).
+- Context: Hardik's original asks are listed under "Asked Hardik for"; answers still pending.
+- [x] tests/ (27 pass): test_ledger.py (value arithmetic, tamper, gap, repeated HUID, revoke, dispute, canonical),
+      test_parity.py (Node runs core.js: JS-signed receipt verifies in Python, identical canonical bytes, and back),
+      test_voice.py (all 7 languages carry the figures; spoken-question matcher). Python rounding now half-up like
+      Math.round (seed.half_up, receipts.rupees).
+- [x] ui/instrument/index.html (scale LCD / LED / purity meter, value box, space = new reading, QR to /app/).
+- [x] ui/app/voice.js: hi, en, kn, ta, te, mr (Hindi-voice fallback), bn; captions; "Ask by voice" (SpeechRecognition
+      + keyword intents, ties go to "disagree"); app.js imports it; sw cache raseed-v2 includes voice.js.
+- [x] model/quantize.py (QDQ int8, per-channel, 400 calib samples; writes int8 + latency into model_metrics.json;
+      ship int8 only if < 0.5 pt drop). Dashboard model page shows int8 column + laptop latency; "Real phone photos: not yet".
+- [x] README.md (Measured section has a <!-- METRICS --> marker to fill from model_metrics.json), requirements*.txt,
+      Dockerfile, render.yaml, .dockerignore, .gitignore (out/, PLAN.md, submission/), git init (NO commit yet).
+- [x] submission/demo_video_script.md (private).
+- [x] Training done (12k steps, 42 min): 99.39% exact on 3,600 held-out synthetic; int8 99.41%, 1.6 MB, ships
+      (core.js loadReader -> reader_int8.onnx, sw raseed-v3). Browser: 48/48 drawn displays, ~10 ms. App's own
+      Simulated displays: 100/100 scale + 100/100 meter. results/tamper_check.json: 450 browser trials, 0 missed,
+      0 false alarms (197/200 caught, 3 retake; harsh: QR not found 72/150). README Measured filled (scratchpad
+      fill_readme.py). Jury test Valid -> Altered verified. Full app flow verified (simulated scale 7.60, meter
+      91.80, in-person confirm, signed, synced, server signature_valid True, receipt re-verified from canvas).
+- [x] Verifier: read-aloud of the signed receipt in 7 languages (default = conf.lang); jury taps pick nearest digit;
+      EDITS now include 2->8 and 4->9/8. Dashboard model page: int8 column, latency, tamper table, median speed.
+- [x] git: branch main, commits e3f7d98 + ce2f377, NOT pushed (no trailers, per memory). Clean-venv server test OK.
+- [x] Public repo github.com/pajiala99/raseed (30 Nov; single clean root commit 34787ae, then CI fix, render.yaml,
+      re-enrol, README link). CI green (python -m pytest). MIT licence (4 team names), topics, homepage set.
+- [x] LIVE: https://raseed-dfym.onrender.com (Render free, Docker, Oregon; service srv-dc6q89rl550s73b5bf5g, blueprint
+      "raseed" from the PUBLIC repo URL, so NO auto-deploy: after a push, Render dashboard > raseed > Manual Deploy >
+      Deploy latest commit). Free instance sleeps after 15 min and loses its disk: demo reseeds; phones re-enrol and
+      re-send receipts (app.js reEnrol). Live test 30 Nov 22:02: enrol K8PJRVUJ, scale 33.45 / meter 91.92 read,
+      signed, synced, server signature_valid True; jury test Valid on the live verifier.
+- [ ] Later (Hardik: "portfolio and all later"): profile README, portfolio, résumés, LinkedIn kit.
+- [x] 30 Nov late: submission/SUBMISSION.md (ready-to-paste form answers; business facts from deck notes only);
+      model/bench.py (real-photo test: data/real/<reading>[_n].jpg, app crop + whole photo, wrong_but_accepted) and
+      model/report.py (README Measured section from results/, reproduces README exactly). Pushed fbef6c5.
+- Timeline (from deck notes, HackCulture): prototype round 23 Nov - 15 Dec, finale 27 Dec Bangalore Palace. Public site
+  still says deadline TBA. ~/Desktop/kasauti (deck source + v1-v6 PDFs) is MISSING from the Mac (not in Trash/Spotlight).
+- Keep-alive: Hardik said yes (30 Nov); .github/workflows/keepalive.yml pings /api/config every 5 min (c592d6b, first run
+  HTTP 200). Delete it after judging (finale 27 Dec); it uses ~744 of Render's 750 free hours a month.
+- [x] 30 Nov night (9e88b7e): live reading in the counter camera (guide read ~5/s, locks after 3 identical reads with
+      conf >= 0.75, vibrates); Capture falls back to 27 jittered boxes; gallery photos searched over 176 boxes (core.js
+      searchRects/jitterRects/readBest, read 48 at a time, clear winner only: >= 3 votes and 2x the runner-up's score);
+      verifier "Scan with the camera" (live jsQR + reads, verdict when 2 frames agree, per-scan record cache).
+      results/gallery_search.json: 48 synthetic photos, centre crop 0, search 30 read / 18 declined / 0 wrong (plain vote
+      12 wrong). bench.py mirrors the search; report.py prints it. sw cache raseed-v5. Tested with fake camera streams
+      (canvas.captureStream) because the pane blocks cameras.
+- [x] 1 Dec (8675a09): redesign on Maryada's actual system after Hardik said the UI was "eehhh, follow maryada". Shared
+      raseed.css = Maryada tokens (sage sidebar, lilac guidance/list headers, black primary, 6px status labels, card-h,
+      worklist/wrow, qrow tables, stepper, scrim/sheet dialogs) with deep gold #7A5A12 as the only accent (Maryada's
+      teal swapped). Dashboard: Maryada shell (groups Work/Prove/Set up, icons, "New exchange" primary), Today with guide
+      card + worklists + side cards, Receipts with seg filters/search, receipt DETAIL page (#/receipts/ID: facts,
+      stepper, bill, photos, checks, next step) replacing the drawer, About page, dialogs replace prompt/confirm.
+      Landing rebuilt like Maryada's (hero + receipt/checks fragments, kicker sections, story strip, roles, nums,
+      compare, reveal with 2.5 s fallback). Verify + counter app + instrument restyled (sage band header on the app).
+      Maryada's static demo: preview config "maryada-site" (port 8771). Live deployed and checked.
+- [x] 1 Dec late ("do what you think should be done until the credits run out"):
+      * Keep-awake: the GitHub cron never fired on schedule, so the server visits its own RENDER_EXTERNAL_URL/api/health
+        every 5 min until STAY_AWAKE_UNTIL 2026-12-28 (server.py stay_awake_plan; RASEED_STAY_AWAKE_UNTIL=off stops it).
+        Verified: up_since unchanged for 1 h 49 min with no outside visits. keepalive.yml kept as a backup waker.
+        GET /api/health shows up_since (it changes whenever Render wakes it).
+      * Demo data no longer reseeds on wake, so seed.top_up() signs 4-7 demo exchanges a day in shop hours (fixed per
+        date, continues each demo phone's numbering/chain, deletes nothing, skips revoked phones); runs every 10 min.
+        Seed leaves the rest of today to top_up (no odd-hour receipts); meter capped at 99.95%.
+      * Cache-Control: no-cache on pages/scripts (CacheRules ASGI middleware); vendor + model 1 day. Fixed a stale
+        core.js under a new page after deploys.
+      * Landing + README: For shops section (Rs 999/month pilot price, Rs 249 cr upper bound from 2.08 lakh jewellers
+        (Millennium Post), 100 shops ~ Rs 12 lakh, pilot pass marks) from the round-1 plan. README screenshots in
+        docs/screens (today, receipt, check).
+      * Click-through fixes: policy limits (server 400 + number fields); receipt code typed without hyphen/lowercase/
+        spaces found; empty code box message; Enter checks. With a new-jewellery purchase every surface now shows old
+        gold credited, new piece and the real balance (core.js settlement()); printout grows to 1360. Counter app
+        prompt()/confirm() replaced by in-app dialogs. Dates "30 Nov, 19:56" (core.js when()).
+      * Lighthouse accessibility 100 on landing, dashboard, checker, app (main landmarks, heading order, wordmark
+        names, PIN contrast, underlined text links, meta descriptions).
+      * model/screen_test.py: simulated phone photos of /instrument/ on a laptop screen (RGB subpixels -> moire, tilt,
+        defocus, exposure, WB, reflections, glare, noise, JPEG), app's live lock rule. Wrong locks were mostly a bezel
+        edge read as a leading 1; app now confirms each live lock with the 27-box jitter vote (startLive). Fair test
+        (same 1,800 photos for both rules): wrong locks 10 -> 5, locked in 3 s 96.6% -> 95.9%. (An earlier "17 -> 0"
+        came from runs where the rules saw different photos; don't quote it.) results/screen_test.json,
+        dashboard "How well it works", README via report.py. sw cache raseed-v10.
+- [x] 1 Dec, "Yes, retrain" (then "use all the credits"): reader v2.
+      * synth.in_device (display framed in its instrument; the crop catches a bezel sliver / window edge / labels) and
+        synth.moire; sample(rng, screens) applies them to ~35% of display samples (never printouts); screens=0 gives
+        the old images exactly (tests/test_synth.py). train.py --candidate --init --max-lr --screens; screen_val_set
+        (seed 9100) reported separately so the 6 original sets stay comparable. quantize.py --candidate/--dir.
+      * v1 on screen_val_set: 93.8% exact (int8). Candidate A (biased framing: display always at the crop's bottom,
+        fixed after tests caught it) 98.7%; candidate B = fixed framing.
+      * shared/bench.js: committed browser harness (browserCheck, tamperCheck default/moderate/harsh, gallerySearch),
+        core.js readPrintout/compareFigures/PEN_EDITS/resetReader (verify page uses them). v1 baseline with it:
+        browser 48/48; tamper default 100/100 caught 50/50 clean, moderate 99/99 + 1 QR miss, harsh 48/48 caught,
+        30/30 clean, QR not found 72/150 (harsh tuned so ~half the QRs decode, as the first run).
+      * v1 artifacts backed up in out/v1/. out/promote.py makes a candidate the shipped v2 with a "previous" block.
+      * SHIPPED v2 = candidate B (fixed framing, 4000 steps, max_lr 1e-3, screens 0.35, best at step 3000, 21 min).
+        int8: 6 sets 99.58% (v1 99.41%), framed 99.5% (v1 93.8%). Screen test seed 7 (rule in use): 97.4% locked,
+        1752 right, 1 wrong (v1 95.9%, 1721, 5). Fresh seed 99: 96.4% vs 95.2% locked, 2 wrong each; three reads
+        alone: phantom leading 1 in 0 of v2's 17 wrong locks vs 11 of v1's 27. Browser harness: tamper identical to
+        v1 (default 100/100, moderate 99/99 + 1 QR miss, harsh 48/48, 72 QR misses, 0 false alarms); gallery clear
+        winner 48/48 (v1 35 read, 12 declined, 1 wrong). Candidate A (biased framing) kept in model/out/candidate_a.
+      * Model now served no-cache (was 1 day) so a retrained model reaches phones at once; sw cache raseed-v11.
+      * Stale-model trap found (my own replay silently ran v1 from the browser's day-long cache): core.js MODEL_URL
+        carries ?v=2 and sw.js installs with cache: "reload" (v12). Bump MODEL_URL's v on every retrain.
+      * Gallery search early stop (core.js readBest: after a 48-box batch, stop when a reading has >= 4 votes and 3x
+        its rival): identical results to the full search on 96 photos, ~70 boxes instead of 176 (bench.js galleryReads
+        replay; 3 votes/2x added a wrong one). Second gallery set (seed 12) published: v2 41/6/1 vs v1 38/8/2; the
+        first set's 48/48 was the easier set. sw cache v13. Live checked: jury test Valid/Altered, model hash fff4517f.
+      * Checker QR retry (core.js readPrintout scales [1, 1.5, 1.25, 2] for stills, [1] for live frames): harsh tier QR
+        found 112/150 (was 78), 72/72 edits caught, 40/40 clean valid; moderate 99/100 caught + 1 retake, 0 QR misses.
+        No misses or false alarms anywhere. results/tamper_check.json qr_retry block. sw cache v14 (0072af2).
+- [x] 1-2 Dec, "Do until the credits are completely used":
+      * Security: a synced photo was stored if it started with data:image/ and shown unescaped on the dashboard
+        (stored XSS for anyone who enrols a key). receipts.photo_ok (strict base64 jpeg/png/webp) + receipts.problems
+        (id matches key and seq, whole numbers in range, text <= 200, payload <= 8 KB) in store.ingest; dashboard
+        escapes the src. Tests: 6 handmade receipts refused, a breaking photo dropped, JS-built receipts pass (6b287c9).
+      * Verified offline end to end (SW v14 cached shell + model; exchange signed and queued offline; synced on
+        reconnect). Slow phone (6x CPU): one read ~105 ms; 27-box vote 3.4 s -> switched to 9 boxes (3 sizes x 3
+        heights, core.js nudgeRects): 4 vs 3 wrong locks in 3,600 sim photos, same lock rate, 1.1 s (66efa67).
+        Sideways-only 9 boxes were worse (7 wrong); 18 off-centre boxes locked 1.6 pts less.
+      * Owner CSV download on Receipts (filters respected, BOM for Excel) + tests/js_core.mjs (68ee6f3).
+      * Live hint "Move back a little: the digits are cut off" when the guide cuts digits but the 1.14x box reads
+        them (every 3rd miss), sw v16 (9d546f5). A new SW serves new code on the SECOND load after a deploy.
+      * Lighthouse accessibility 100 on every dashboard route, the checker with a verdict, the instrument page, the
+        landing, and the counter app's capture/itemise/confirm/receipt screens (labels tied with for=, chip groups
+        role=group + aria-pressed, breadcrumb underline, verdict table header). Instrument page's mode switch was white
+        with invisible labels (shared .seg) -> dark again; help text says Photograph + live lock (9f7ce02).
+      * Checker on phones: printout drawn 2x in a sideways-scrolling frame opened on the figures (digits ~26 px instead
+        of 13); verdict table fits at 390 px (f3ce6f0). Clipping scan clean on every page at 390 px.
+      * Verified: uploading a printout photo through the checker UI (harsh photo whose QR needs the retry -> Valid; pen
+        edit -> Altered with the edited figure). README has a counter-app phone screenshot (docs/screens/counter.png).
+- [x] 1 Dec, after the context reset:
+      * Counter app receipt screen: Share button (navigator.share with the receipt PNG; where sharing isn't offered it
+        saves the image and says so). Tested both paths with stubs in Chrome (b190607, sw v20, live).
+      * The family's SMS and WhatsApp text carries a link, /verify/#c=CODE, that opens the checker on the code tab with
+        the lookup done and scrolls to the verdict (compact or lowercase codes work). Rate grouped the Indian way where
+        people read it (core.js rateText "12,400.60"); the printed seven-segment figure keeps plain digits (ratePerG)
+        because the reader checks it. js_core tests for both (5d0a072, sw v21, live checked with a demo code).
+      * The family's link page loads no model or WebAssembly (about 350 KB of scripts before compression).
+      * Owner's receipt page: "Copy the family's link" to send a lost receipt again. README/landing describe the link.
+      * FREEZE BUG (old, now fixed): two onnxruntime-web runs overlapping on one session never finish and freeze the
+        page (reproduced: committed core.js, one read fine, then 5 overlapping reads -> tab unresponsive, even a trivial
+        evaluate timed out). Triggers in the app: Capture or a gallery photo while a live read is in flight (likelier
+        on slow phones, ~105 ms a read), or a camera closed mid-read and another opened (the old live loop then ran on
+        the new session too). Fix: core.js readCrops queues every run (lastRun chain), loadReader shares one pending
+        load (generation counter for bench.js resetReader), startLive's loop is tied to its own session (me/gone()).
+        Tested: 5 overlapping reads all return (1.2 s incl. model load); 8 Captures mid-read at 6x CPU all read;
+        4 of 5 close-and-reopen trials locked in ~2 s (the 5th was the simulated-display issue below).
+      * Counter app's Simulated display: digits were left-aligned near the guide's edge, so the lock check's 0.88x box
+        cut the first digit (91.26 -> 31.26 in 3 of 9 boxes) and a still display could veto forever; some values also
+        read just under 0.75 when perfectly still. Now centred at h170 and redrawn +-5 px for each frame read (as a
+        hand-held phone sees it). Harness: static 200/225 (old) -> 212/225 centred; with the per-frame shake 225/225
+        locked within 15 frames, 0 wrong, median 3 frames. Real UI: 40/40 values locked, median 1.0 s, max 1.9 s.
+      * Live lock knows each instrument's decimals (core.js decimals/knownDecimals, app.js liveValid; dev.dp keeps the
+        last 5 from confirmed receipts with camera readings; needs the last two to agree). Live reads with another count
+        can't lock; Capture/Gallery unaffected; hints: "Move back a little: this scale shows 2 decimals" or "x? This
+        scale shows 2 decimals: centre the digits". screen_test rule three_reads_then_vote9v_dp: seed 7 wrong 2 -> 1,
+        right 1,750 -> 1,751; seed 99 wrong 2 -> 2, right 1,735 -> 1,738. Old rules reproduce exactly on rerun.
+        Kept 9 boxes: a 6-box check (no 0.88x size) gave +2 right per seed with v2 but let a phantom leading 1
+        through with reader v1 (4 vs 3 wrong, seed 7); v1 numbers for the new rules are in screen_test.json previous.
+        Committed 3418a12 (sw v22), live.
+      * Slow connections (Chrome "Slow 3G", fresh browser context, live site):
+        - counter app first visit: setup screen at ~7.9 s instead of 11.7 s (modulepreload core.js/voice.js; config
+          and keys fetched in parallel with a 6 s limit; "Opening the counter app..." instead of a blank view). 5a60750.
+        - family's link /verify/#c=CODE: "Genuine Raseed receipt" at ~6 s instead of ~12 s (receipt and keys fetched
+          by an inline script before the stylesheets; modules preloaded; jsQR loads on first use and is prefetched
+          only when no code link was opened). 4d740ed, 02f5c51. Live scan, photo and jury test still Valid.
+      * Sync retries (3eda38e, sw v24): a failed sync (offline, 429, 5xx) retries by itself after 20 s, doubling to 5 min;
+        syncs again when the app comes back to the front; a 429 no longer says "Offline". Verified by recording the
+        delays the app asks for (20, 40, 80, 160 s, then synced; a later failure starts at 20 s again). NOTE: the
+        chrome-devtools test browser naps in the background (a 1 s timer once took 925 s), so wall-clock timer tests
+        there are meaningless; stub setTimeout instead.
+      * robots.txt (Allow /api/metrics, Disallow /api/), sitemap.xml (https via RENDER_EXTERNAL_URL), llms.txt, and
+        /favicon.ico -> /app/icon-192.png (25b50eb). README says what the shared demo PIN does and doesn't protect
+        (reads are open, PIN asked only before changes, counter checks it on the phone) (5554b24).
+      * DATABASE BUG (fixed 93290f6): worker threads shared one SQLite connection and only writes were locked. Local
+        load test (scratchpad load_test.py: 20 phones x 5 syncs + 10 dashboard/code readers, separate port 8791 and a
+        scratch DB, never the live demo): 129 of 170 requests failed (InterfaceError, garbled rows; a garbled key row
+        made genuine receipts fail "signature does not match"). Now store._locked wraps every read and seed.top_up uses
+        store.last_ts: 3 runs, 20/20 enrolments, 100/100 syncs, all reads 200, p95 84-274 ms. Regression test
+        test_many_phones_at_once_never_break_the_database fails on the old code.
+      * Submission answers and video script updated (in-use rule numbers, WhatsApp link). Lighthouse: /verify/ 100 in
+        every category; /app/ accessibility 100 (its run timed out in the napping browser, other scores partial).
+      * Rate (a580189): fetched at startup (rates.warm, daemon thread) and refreshed in the background every 30 min; a
+        failed refresh keeps the last IBJA rate and retries in 2 min (the sample only before the first success). Test.
+      * Auto-reload into a new version (35b2ea1, sw v25): controllerchange -> reload at once on home/setup, else when
+        the counter next returns home; never on a first visit. Tested with v25 -> v26 -> v27 locally.
+      * MEASUREMENT (bb20e1b, 2a0a768): model/confidence.py = wrong reads past the app's gates on the 4,200 held-out
+        images + 6 stress sets beyond training. Found a SYNTH LABEL BUG: a 7 printed with its serif (abcf) + strokes
+        for 7->3 shows a 9 but was labelled 3 (8 of 600 pen-edit val images = 8 of the reader's 12 "errors" there).
+        synth.pen_targets fixes it (test). quantize.py --evaluate re-measured the SAME files: v2 99.80% int8 (was
+        reported 99.58%), v1 99.61% (99.41%); pen edits 99.33% (98.0%). Held out: 10 wrong; 0.75 stops 8; 3,815 of
+        3,817 reads at >= 0.75 right; with format checks 1 of 2,777 passes as a photo, 0 as a live frame. README table,
+        model card, dashboard panel "When the reader is wrong". CORRECTION (eb66956): the first steep-angle set also
+        moved corners outward and cut digits off (87.2%); corners inward only = 96.7% (5 photo / 3 live-frame wrong
+        passes of 550). New cut-edge set (3-12% clipped): 97.0% exact but 14 of 17 wrong pass as a photo, 11 as a live
+        frame (a clipped leading digit keeps its decimals) -> the nudged boxes are what catch it. Quote these.
+      * CAPTURE now needs the 9 boxes to agree (9d167c8, sw v26): model/capture_test.py on screen_test's photos
+        (frames 0 and 7, 3,600 a seed): wrong 46 -> 2 (seed 7) and 42 -> 7 (seed 99); right 3,549 -> 3,556 and
+        3,550 -> 3,554; retakes 5 -> 42 and 8 -> 39. 10/10 simulated values read right in the browser, ~0.2 s a press.
+      * /collect/ (6d371b4): phone page to collect real test photos: pick Scale or Purity meter, take a photo, type what
+        the display shows, and it saves the original file as <reading>_<scale|meter>_<n>.jpg (bench.py's LABEL format;
+        iOS via the share sheet "Save to Files"). Nothing uploaded. Linked from the dashboard's results page, README,
+        model card. Lighthouse 100/100/100.
+      * Regression after the core.js changes (queue, lazy jsQR), local browser harness: tamper default 100/100 caught,
+        50/50 clean Valid, 0 false alarms (as published); harsh 71/72 caught + 1 retake, 0 missed, 39/39 clean, 39 QR
+        not found (published 72/72, 38: different demo receipts). Retake message now "Fit every digit inside the
+        frame and retake" (gallery: "a sharp photo with the display large in it") (0a251d3, sw v27). README step 2 and
+        the dashboard note describe Capture's 9-box check (2f9fcb1). All deployed and checked live.
+- [ ] His side: real photos via https://raseed-dfym.onrender.com/collect/ on his phone with a real pocket scale (30-50),
+      copy to data/real/, run model/bench.py then model/report.py; record video (submission/demo_video_script.md); official
+      deadline/format from HackCulture; photos of a real pocket scale for model/bench.py (biggest open risk).
+- [x] 4 Dec: HANDOFF.md; deck/round1 (as submitted) and deck/round2 (8 slides, pptx + pdf); a WhatsApp-compressed
+      receipt image still checks Valid; PLAN.md and submission/ pushed to GitHub at Hardik's request ("push everything").

@@ -102,8 +102,8 @@ The measurement scripts:
    Report whatever comes out.
 2. Native speakers to check the Kannada, Tamil, Telugu, Marathi and Bengali read-aloud lines in
    `raseed/ui/app/voice.js`.
-3. Record the demo video and fill in the submission form. The answers and the video script are private, outside the
-   repository; ask Hardik.
+3. Record the demo video (`submission/demo_video_script.md`) and fill in the submission form (`submission/SUBMISSION.md`,
+   ready-to-paste answers). `PLAN.md` is the full working log, day by day.
 4. Test on a real Android phone: enrol, live lock on `/instrument/` shown on a laptop, Capture, read-aloud, OTP, Share
    to WhatsApp, Print, the jury test on `/verify/`.
 5. After 27 Dec: delete `.github/workflows/keepalive.yml`.
