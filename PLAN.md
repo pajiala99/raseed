@@ -344,3 +344,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         demo server had restarted...'). /collect/: saves 20.40_scale_1.jpg. Notes for the real-photo step in HANDOFF: type
         trailing zeros (bench.py compares exactly; /collect/ accepts 20.4), bench.py skips .heic silently, two phones both
         number from 1.
+      * Counter app toasts sat on the bottom buttons for 2.6 s (taps went through: pointer-events none, but 'Signed on this
+        phone' hid SMS code and Share right when they are needed). toast() now sits 12 px above the bottom bar, or above the
+        camera controls when the camera is open. Checked: 'Nothing to sync' ends at 699, bar starts at 711; 'Camera not
+        ready' ends at 660, controls start at 672. sw v32. Not deployed.

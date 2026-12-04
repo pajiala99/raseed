@@ -7,7 +7,9 @@ const $ = (s) => document.querySelector(s);
 const view = $("#view"), bar = $("#bar");
 const IST = () => { const d = new Date(Date.now() + 5.5 * 3600e3); return d.toISOString().slice(0, 19) + "+05:30"; };
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-function toast(t, ms = 2600) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms); }
+function toast(t, ms = 2600) {
+  const el = $("#toast"), below = $("#cam").classList.contains("show") ? $("#cam .ctl") : $("#bar");   // sit above the buttons, not on them
+  el.style.bottom = `${(below?.offsetHeight || 12) + 12}px`; el.textContent = t; el.classList.add("show"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove("show"), ms); }
 
 // a small dialog in place of prompt() and confirm(), which look foreign and which some in-app browsers block.
 // Resolves to the typed text (input given), true (no input), or null when cancelled.
