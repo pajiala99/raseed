@@ -27,8 +27,10 @@ Built: `round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` and `.pdf`, 8 slides
 - Slide 7 is new: the measured results, each from `results/`.
 - Slide 8 (how it's built) says what is built and what is simulated, with a QR code to the live demo.
 
-Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. Export the PDF through Keynote,
-which has the fonts; LibreOffice falls back to a serif.
+Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. The .pptx uses Avenir Next
+Condensed and Helvetica Neue, as in round 1. Keynote crashed exporting it on 4 Dec, so the PDF was made with
+LibreOffice from a copy set in Arial Narrow and Arial (LibreOffice can't find the Mac fonts and falls back to a
+serif). Exporting from Keynote or PowerPoint gives the round-1 look.
 
 ## The team's style rules
 

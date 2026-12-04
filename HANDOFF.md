@@ -88,6 +88,9 @@ The measurement scripts:
 - The commonest confident error is a display cut at the frame's edge: the reader reads what is left. The multi-box
   checks are what catch it.
 - Nothing has been measured on real photos yet. That is the biggest gap.
+- A receipt image shared over WhatsApp still checks: the jury-test printout, re-encoded as JPEG at 80%, 60%, 50%,
+  35% and 25% quality and shrunk to as little as 560x224 px, read Valid every time (4 Dec, in the browser with
+  `core.js` readPrintout). The QR and the four printed figures survive heavy compression.
 
 ## Open work for the team
 
