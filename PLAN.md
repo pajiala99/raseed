@@ -437,3 +437,13 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         link; online unknown code ('Not found yet'), 99ND-TJDP, QR link and photo all as before; no unhandled
         rejections. Tests in tests/test_checker_page.py; 75 tests, 70 on CI. The checker isn't under the service worker:
         no CACHE bump. Not deployed.
+      * Counter app, local server, 320 x 700 (sw v39): (1) a gallery photo the phone can't open (6 bytes named
+        IMG_2001.HEIC) fired only img.onerror, which nothing handled: no message, the camera sheet stayed up as if the
+        tap had missed. Now a notice over the camera sheet: 'This phone can't open that photo (HEIC, say). Take it with
+        the camera, or type the reading.' (2) The melting loss, and the new piece's weight and making charge, went
+        through parseFloat: '2,5' was taken as 2%, '12,5' as 12%, '1.2.3' as 1.2, and a making charge had no upper limit.
+        STONES is now GRAMS (stones and the new piece) and PERCENT is new (0 to 99.99, two decimals). Checked: cut '2,5',
+        '1.2.3', 'abc' refused (field back to 2.00), '1.5' taken (Rs 2,30,522); new piece '1.2.3' g refused before the
+        making charge is asked, making '12,5' and '120' refused, '12.5' taken: new piece Rs 1,29,062 (making Rs 14,340),
+        family receives Rs 1,00,290 (sums checked by hand). tests/test_counter_inputs.py: 3 more; 78 tests, 73 on CI.
+        Not deployed. HANDOFF's deploy note is now a list by page.

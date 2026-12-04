@@ -32,20 +32,22 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v38, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
-  frame is a solid lilac box hiding the display being read, Capture is cut off on narrow phones, after a reading
-  the page is wider than a 360 px phone (Itemise half off-screen), the checker's tabs make the family's link page
-  wider than a 360 px phone, every notice is squeezed into half the screen's width, on a 320 px phone a signed
-  receipt's Print button is off the screen, the Simulated display's live reading is printed over its label, stones
-  typed as "." or "-" give a bill of Rs NaN that can't be signed, the family's checker keeps showing the first
-  receipt when a second link opens in the same tab, and with a new piece bought in the same visit the read-aloud
-  (counter app and checker) says "you receive" the old-gold credit (Rs 2,23,843 spoken where the family receives
-  Rs 95,354; "receive" even when the family pays). In the live checker, a printout's QR link opens with its result
-  out of sight below the scanning instructions on a phone (and any result scrolled to has its heading under the top
-  bar), a photo the browser can't open (an iPhone's HEIC in Chrome) leaves "Reading..." up for good, and with no
-  connection Check does nothing while a scan says the receipt "is not on the server yet". Deploy before anyone
-  records the video or the jury opens the camera, and before the team collects real photos: the live `/collect/`
-  still names every phone's photos the same way (see team step 1).
+- sw v39, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27. Deploy before anyone records
+  the video or the jury opens the camera, and before the team collects real photos. What the live demo still does:
+  - Counter app: the camera's aiming frame is a solid lilac box hiding the display being read; Capture is cut off
+    on narrow phones; after a reading the page is wider than a 360 px phone (Itemise half off-screen); every notice
+    is squeezed into half the screen's width; on a 320 px phone a signed receipt's Print button is off the screen;
+    the Simulated display's live reading is printed over its label; stones typed as "." or "-" give a bill of Rs NaN
+    that can't be signed; the new piece and the melting loss take "12,5" as 12 without a word; a gallery photo the
+    phone can't open does nothing at all.
+  - Read-aloud (counter app and checker): with a new piece bought in the same visit it says "you receive" the
+    old-gold credit (Rs 2,23,843 spoken where the family receives Rs 95,354; "receive" even when the family pays).
+  - Checker: its tabs make the family's link page wider than a 360 px phone; it keeps showing the first receipt when
+    a second link opens in the same tab; a printout's QR link opens with its result out of sight below the scanning
+    instructions on a phone (and a result scrolled to has its heading under the top bar); a photo the browser can't
+    open (an iPhone's HEIC in Chrome) leaves "Reading..." up for good; with no connection Check does nothing, and a
+    scan says the receipt "is not on the server yet".
+  - `/collect/`: every phone names its photos the same way from 1 (see team step 1).
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
@@ -58,9 +60,6 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
-- Windows laptop (Claude), 4 Dec evening: `raseed/ui/app/app.js` (and `sw.js` CACHE). A gallery photo the phone
-  can't open does nothing at all (no message, the camera sheet stays up); the new piece's weight and making charge
-  and the melting loss are read with parseFloat, so "12,5" becomes 12% and "1.2.3" 1.2 g without a word.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -166,13 +165,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 75 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 78 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 72 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 75 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 70 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 73 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

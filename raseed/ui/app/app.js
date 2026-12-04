@@ -198,7 +198,7 @@ function capture() {
     if (!S.w || !S.p) return toast("Read the scale and the meter first (or type them)");
     if (S.huid && !/^[A-Z0-9]{6}$/.test(S.huid)) return toast("HUID has 6 letters or digits");
     const stones = (S.stones || "").trim() || "0";
-    if (!STONES.test(stones)) return toast("Stones: type the weight in grams, like 0.50 (0 if none)");
+    if (!GRAMS.test(stones)) return toast("Stones: type the weight in grams, like 0.50 (0 if none)");
     const g = K.toMg(S.w.text), st = K.toMg(stones);
     if (!(g > 0) || st >= g) return toast("Check the weights: stones must be less than the gross weight");
     S.stones = stones; go("itemise");
@@ -220,9 +220,12 @@ function placeholder(t) { const c = document.createElement("canvas"); c.width = 
 let camKind = null, stream = null, live = null;
 // one value however it is written: 37.8 and 37.80 are the same weight
 const sameReading = (kind, a, b) => kind === "w" ? K.toMg(a) === K.toMg(b) : K.toBp(a) === K.toBp(b);
-// Declared stones, in grams. parseFloat alone takes "1.2.3" as 1.2, "0,5" as 0, and "." or "-" (both on a phone's
-// decimal keypad) as NaN, which no check caught: the bill said Rs NaN and signing failed without a word.
-const STONES = /^(\d{1,4}(\.\d{1,3})?|\.\d{1,3})$/;
+// A weight typed in grams: the declared stones, the new piece. parseFloat alone takes "1.2.3" as 1.2, "0,5" as 0, and
+// "." or "-" (both on a phone's decimal keypad) as NaN, which no check caught: the bill said Rs NaN and signing failed
+// without a word.
+const GRAMS = /^(\d{1,4}(\.\d{1,3})?|\.\d{1,3})$/;
+// A percentage typed: the melting loss, the making charge. "2,5" was taken as 2 and "1.2.3" as 1.2 without a word.
+const PERCENT = /^(\d{1,2}(\.\d{1,2})?|\.\d{1,2})$/;
 const validReading = (kind, t) => kind === "w" ? /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0 : /^\d{2}\.\d{1,2}$/.test(t) && +t >= 30 && +t < 100;
 // An instrument always shows the same number of decimals. Once this phone's last two signed receipts agree on it
 // (camera readings only), a live reading with a different count can't lock: that is a guide cutting off the last
@@ -334,10 +337,12 @@ $("#camShot").onclick = async () => {
 $("#camFile").onchange = (e) => {   // a photo from the gallery has no guide frame, so look for the display in it
   const f = e.target.files[0]; if (!f) return;
   const kind = camKind, img = new Image();
+  // a photo this phone's browser can't open (HEIC, a damaged file) did nothing at all: no message, the camera stayed up
+  img.onerror = () => { URL.revokeObjectURL(img.src); toast("This phone can't open that photo (HEIC, say). Take it with the camera, or type the reading.", 4000); };
   img.onload = async () => {
     const s = Math.min(1, 2000 / Math.max(img.width, img.height)), full = document.createElement("canvas");
     full.width = Math.round(img.width * s); full.height = Math.round(img.height * s);
-    full.getContext("2d").drawImage(img, 0, 0, full.width, full.height);
+    full.getContext("2d").drawImage(img, 0, 0, full.width, full.height); URL.revokeObjectURL(img.src);
     closeCam();
     if (kind === "hallmark") { S.photos.hallmark = shrink(full, 360); toast("Hallmark photo kept as evidence"); return render(); }
     toast("Looking for the display in the photo...");
@@ -443,7 +448,7 @@ async function itemise() {
     });
   };
   $("#cut").onchange = async (e) => {
-    const bp = K.toBp(e.target.value);
+    const typed = e.target.value.trim(), bp = PERCENT.test(typed) ? K.toBp(typed) : NaN;
     if (!(bp >= 0 && bp <= 1000)) { toast("Enter a percentage between 0 and 10"); return render(); }   // the field shows the cut in use again
     if (bp > pol.owner_approval_above_bp) {
       const pin = await ask({ title: "Owner approval", text: `${K.pct(bp)}% is above the posted ${K.pct(pol.owner_approval_above_bp)}%. The owner types the PIN to approve it (demo PIN ${cfg?.demo_pin || "2468"}).`, input: "Owner PIN", mode: "numeric", secret: true, ok: "Approve" });
@@ -453,9 +458,10 @@ async function itemise() {
     S.cut_bp = bp; render();
   };
   $("#buyBtn").onclick = async () => {
-    const w = await ask({ title: "The new piece", text: "Net gold weight of the piece the family is buying.", input: "Grams", value: S.buy ? K.grams(S.buy.net_mg) : "10.00", ok: "Next" }); if (!w) return;
-    const m = await ask({ title: "Making charge", text: "The making charge on the new piece, in %.", input: "Percent", value: S.buy ? K.pct(S.buy.making_bp) : "12.00", ok: "Add the new piece" }); if (!m) return;
-    if (!(K.toMg(w) > 0) || !(K.toBp(m) >= 0)) return toast("Check the weight and the making charge");
+    const w = (await ask({ title: "The new piece", text: "Net gold weight of the piece the family is buying.", input: "Grams", value: S.buy ? K.grams(S.buy.net_mg) : "10.00", ok: "Next" }))?.trim(); if (!w) return;
+    if (!GRAMS.test(w) || !(K.toMg(w) > 0)) return toast("The new piece's weight: grams, like 10.00");   // asked before the making charge is typed
+    const m = (await ask({ title: "Making charge", text: "The making charge on the new piece, in %.", input: "Percent", value: S.buy ? K.pct(S.buy.making_bp) : "12.00", ok: "Add the new piece" }))?.trim(); if (!m) return;
+    if (!PERCENT.test(m)) return toast("The making charge: a percentage under 100, like 12.00");
     S.buy = { desc: "jewellery", net_mg: K.toMg(w), fine_bp: 9160, making_bp: K.toBp(m) }; render();
   };
   bar.innerHTML = `<button class="btn" id="back">Back</button><button class="btn primary" id="next">Family confirms</button>`;

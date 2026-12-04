@@ -5,28 +5,45 @@ from pathlib import Path
 APP = (Path(__file__).resolve().parent.parent / "raseed/ui/app/app.js").read_text(encoding="utf-8")
 
 
-def stones_rule() -> re.Pattern:
-    found = re.search(r"const STONES = /(.+)/;", APP)
-    assert found, "no STONES pattern in app.js"
+def rule(name: str) -> re.Pattern:
+    found = re.search(rf"const {name} = /(.+)/;", APP)
+    assert found, f"no {name} pattern in app.js"
     return re.compile(found.group(1))
 
 
-def test_declared_stones_must_be_a_weight():
+def test_a_typed_weight_must_be_a_weight():
     """Stones typed as "." or "-" (both on a phone's decimal keypad) or "abc" passed the check at Itemise: parseFloat
     gives NaN, and NaN < 0 and NaN >= gross are both false. The bill showed Rs NaN, the read-aloud said "NaN grams",
     and 'Family agrees in person' did nothing: canonical() refuses a non-integer, and no message said why (sw v36 and
-    before). "1.2.3" was taken as 1.2 g and "0,5" as 0 g without a word."""
-    stones = stones_rule()
+    before). "1.2.3" was taken as 1.2 g and "0,5" as 0 g without a word. The new piece's weight has the same rule."""
+    grams = rule("GRAMS")
     for fine in ["0", "0.5", "0.50", ".5", "12.345", "1234"]:
-        assert stones.search(fine), fine
+        assert grams.search(fine), fine
     for wrong in [".", "-", "-1", "abc", "1.2.3", "0,5", "5.", "0.5g", "12345", "1.2345"]:
-        assert not stones.search(wrong), wrong
+        assert not grams.search(wrong), wrong
+
+
+def test_a_typed_percentage_must_be_a_percentage():
+    """The melting loss and the making charge went through parseFloat too: "2,5" became 2% and "12,5" 12%, "1.2.3" 1.2%,
+    without a word (sw v38 and before). A making charge had no upper limit at all."""
+    percent = rule("PERCENT")
+    for fine in ["0", "2", "2.5", "2.50", ".5", "12.00", "99.99"]:
+        assert percent.search(fine), fine
+    for wrong in [".", "-", "-2", "abc", "1.2.3", "2,5", "12,5", "2.", "100", "120", "2.505", "2%"]:
+        assert not percent.search(wrong), wrong
 
 
 def test_empty_stones_mean_none_and_itemise_checks_them():
     assert '(S.stones || "").trim() || "0"' in APP
-    assert "if (!STONES.test(stones)) return toast(" in APP
+    assert "if (!GRAMS.test(stones)) return toast(" in APP
     assert "K.toMg(stones)" in APP and "S.stones = stones" in APP
+
+
+def test_the_melting_loss_and_the_new_piece_use_the_rules():
+    assert "bp = PERCENT.test(typed) ? K.toBp(typed) : NaN;" in APP
+    buy = APP[APP.index('$("#buyBtn").onclick'):APP.index('bar.innerHTML = `<button class="btn" id="back">Back</button><button class="btn primary" id="next">Family confirms')]
+    # the weight is checked before the making charge is asked for, so a wrong weight isn't found out two dialogs later
+    assert buy.index("GRAMS.test(w)") < buy.index('title: "Making charge"') < buy.index("PERCENT.test(m)")
 
 
 def test_a_refused_melting_loss_leaves_the_field_showing_the_cut_in_use():
@@ -34,3 +51,10 @@ def test_a_refused_melting_loss_leaves_the_field_showing_the_cut_in_use():
     read-aloud and the receipt used the previous cut (sw v36 and before). A refused owner PIN already re-rendered."""
     refused = re.search(r'if \(!\(bp >= 0 && bp <= 1000\)\) \{ toast\("[^"]+"\); return render\(\); \}', APP)
     assert refused
+
+
+def test_a_gallery_photo_the_phone_cannot_open_says_so():
+    """A photo the browser can't decode (HEIC, a damaged file) fired only img.onerror, which nothing handled: no
+    message, and the camera sheet stayed up as if the tap had missed (sw v38 and before)."""
+    gallery = APP[APP.index('$("#camFile").onchange'):APP.index('$("#camSim").onclick')]
+    assert re.search(r"img\.onerror = \(\) => \{[^}]*toast\(", gallery)
