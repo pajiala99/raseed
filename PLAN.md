@@ -526,3 +526,6 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   test_ledger.py; 91 tests, 86 on CI. Not deployed.
 - 4 Dec night, Windows (Claude): README "Checks on every synced receipt" now lists the shape and time checks and the
   refusal of a receipt dated more than a day ahead.
+- 4 Dec night, Windows (Claude): noted in HANDOFF "Ideas not started": the write limit keys on the first
+  X-Forwarded-For entry, which a client may be able to set behind Render's proxy (forum reports conflict, Render's
+  docs are silent). Not changed without a way to test it on Render.

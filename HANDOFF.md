@@ -278,6 +278,11 @@ The measurement scripts:
 - Fewer 1/7 confusions on LCDs with faint unlit segments (most of the remaining wrong live locks).
 - A Hindi interface for counter staff (the read-aloud is already multilingual); needs native-speaker review.
 - An Android build (Capacitor) instead of the web app.
+- The write limit (`WriteLimit` in `raseed/server.py`, 60 a minute per address) keys on the first X-Forwarded-For
+  entry. Render's own forum has reports both that its proxy appends to a client-sent header (so a script could set
+  its own address and skip the limit) and that the first entry is the real client; Render's docs don't say
+  (searched 4 Dec). Not changed blind. A cap on the disk the demo may use would be the real guard against a script
+  filling it.
 
 ## Changes on 1-4 Dec 2026
 
