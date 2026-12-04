@@ -31,6 +31,11 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
 - Model training and anything that regenerates `results/` or the deck stays on the Mac: the training images use the
   Mac's fonts, and the deck is exported from Keynote there.
 
+Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
+- sw v29, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
+  frame is a solid lilac box hiding the display being read, and Capture is cut off on narrow phones. Deploy before
+  anyone records the video or the jury opens the camera.
+
 Claimed now:
 - Windows laptop (Claude): checks that change no measured number (docs, submission pack, tests, local smoke tests).
   Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.

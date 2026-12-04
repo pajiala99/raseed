@@ -302,3 +302,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
       399 px on a 375 px screen (24 px cut off; 39 px on a 360 px Android). The earlier clipping scan ran at 390 px. Fix:
       the row wraps; on narrow phones Capture takes its own full-width row at the bottom. Checked at 320, 360, 375 (fits)
       and 768 (one row as before). sw v28. Pushed, NOT deployed: Render needs Manual Deploy.
+      * BUG (since the 30 Nov redesign 8675a09): the camera's aiming frame has class guide, and raseed.css's lilac guide
+        cards (.guide: background lilac, padding) also styled it, so a solid lilac box covered the display being aimed at.
+        The reader was unaffected (it crops the video by fixed geometry, which matches the frame exactly: 307x85 at
+        the same place), so the reads were right but the counter could not see the display. Fix: .cam .guide resets
+        display, background, padding, margin. Checked: the simulated display shows through the frame and reads 6.62 g
+        live. tests/test_counter_page.py (fails on the old frame). sw v29. Pushed, NOT deployed.
