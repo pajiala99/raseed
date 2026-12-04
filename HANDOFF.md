@@ -96,7 +96,7 @@ For Hardik and the team (a session can't do these):
    - the jury test on `/verify/`.
 
 7. Decide (found 4 Dec evening, not changed): the rupee figures shown don't always add up. The signed receipt keeps
-   exact paise (payout = value - cut), but every screen, the printout and the read-aloud round each figure to whole
+   exact paise (payout = value - cut), but every screen, the printout, the OTP SMS and the read-aloud round each figure to whole
    rupees on its own (`rupees()` in `core.js`, mirrored in `receipts.py`). In 11 of the 34 demo receipts the shown
    figures are 1 rupee off: RS-KTNVW27Z-000001 shows value 3,52,174 - cut 7,043 = payout 3,45,130 (3,45,131 by
    subtraction). A judge who checks the arithmetic on one receipt has about a one-in-three chance of seeing it.

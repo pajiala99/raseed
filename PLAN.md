@@ -388,3 +388,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         'abc', '1.2.3', '0,5' refused, '0.5' itemises (net 19.91 g). (2) A refused melting loss (11%) stayed in the field
         while the bill used the old cut; the field now shows the cut in use. New tests/test_counter_inputs.py. sw v37.
         Not deployed.
+      * More paths, local server, 360 px: 'Also buying new jewellery' (10.00 g, making 12%): new piece Rs 1,28,488 (making
+        Rs 13,767), 'Family receives Rs 95,354'; the confirm screen and the OTP SMS say 'old gold Rs 2,23,843 against
+        the new piece Rs 1,28,488, so you receive Rs 95,354' (shown figures 1 rupee off again: decision 7, which now
+        names the SMS too). 'Hold for re-test' (after an OTP was sent): danger dialog, signed 99ND-TJDP as disputed,
+        synced; the receipt says 'Signed: held for re-test', its printout DISPUTED; the dashboard shows 'Re-test
+        requested on RS-KLG9WCSD-000003' on top of the 4 built-in alerts and lists the receipt as 'Re-test hold'.
