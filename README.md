@@ -166,7 +166,8 @@ phone.
 
 | Check | What happens |
 |---|---|
-| Not something a counter phone could make | Refused, with the reasons: an id that doesn't match its key and number, a weight, purity, rate or amount that isn't a whole number in range, text over 200 characters, or a receipt over 8 KB. The demo is public, so anyone can enrol a key; these limits keep handmade receipts out. |
+| Not something a counter phone could make | Refused, with the reasons: an id that doesn't match its key and number, a weight, purity, rate or amount that isn't a whole number in range, a shape the counter app never builds (no piece, no confirmation, no melting loss, a field of the wrong kind, a status other than confirmed or disputed), a time not written as the app writes it (IST, to the second), text over 200 characters, or a receipt over 8 KB. The demo is public, so anyone can enrol a key; these limits keep handmade receipts out. |
+| Dated more than a day ahead of the server's clock | Refused: check the phone's date and time. |
 | A display photo that isn't a plain JPEG, PNG or WebP | Dropped; the receipt itself is kept. |
 | Unknown key | Refused: the phone isn't enrolled. |
 | Key revoked before the receipt's time | Refused. Receipts signed before the revocation stay valid. |

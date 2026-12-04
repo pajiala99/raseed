@@ -524,3 +524,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   is refused too. Checked: a reset local shop reseeds all 34 receipts, and the counter app re-enrols by itself and
   re-sends its two receipts (TUC6-7DFL, 8KPZ-33RK), both on the server with valid signatures. Test cases added to
   test_ledger.py; 91 tests, 86 on CI. Not deployed.
+- 4 Dec night, Windows (Claude): README "Checks on every synced receipt" now lists the shape and time checks and the
+  refusal of a receipt dated more than a day ahead.
