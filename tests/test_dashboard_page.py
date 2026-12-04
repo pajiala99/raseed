@@ -65,3 +65,53 @@ def test_every_owner_button_says_why_when_the_server_refuses_or_is_out_of_reach(
         assert f'await refused(r, "{what}")' in PAGE, what
     reset = PAGE[PAGE.index('$("#reset").onclick'):]
     assert reset.index("if (r?.ok)") < reset.index('toast("Demo shop reset")') < reset.index("await refused(r")
+    # a refusal's reason stays up 4.5 s, as asked: toast() took no time and every toast went after 2.8 s
+    assert "const toast = (t, ms = 2800) =>" in PAGE and 'e.classList.remove("show"), ms);' in PAGE
+
+
+LOAD_HARNESS = r"""
+let D = null, PIN = null, routed = 0, answer = "down";
+const toasts = [], els = {};
+const $ = (s) => (els[s] ??= { innerHTML: "", textContent: "", onclick: null });
+const toast = (t) => toasts.push(t);
+const route = () => { routed++; };
+const fetch = async (url) => {
+  if (answer === "down" || (answer === "config down" && url.endsWith("/config"))) throw new TypeError("Failed to fetch");
+  if (answer === 502) return { ok: false, status: 502, json: async () => ({ detail: "Bad gateway" }) };
+  return { ok: true, status: 200, json: async () => (url.endsWith("/config") ? { demo_pin: "2468" } : { shop: { name: "Shop", town: "Town" }, alerts: [] }) };
+};
+const tick = () => new Promise((r) => setTimeout(r, 0));
+const seen = () => ({ view: $("#view").innerHTML, retry: typeof $("#retry").onclick, routed, loaded: D !== null, pin: PIN, toasts: toasts.length });
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_the_dashboard_says_so_when_the_server_cannot_be_reached():
+    """With the server restarting after a deploy (Render's free plan answers 502 for a minute or so) or no connection,
+    the dashboard stayed on "Loading the shop" for good, and a refresh after a button failed without a word (4 Dec
+    and before). It now says it couldn't load the shop, with Try again; once loaded, a failed refresh says so in a
+    toast and leaves the page as it was."""
+    load = PAGE[PAGE.index("async function load()"):PAGE.index("const PAGES = ")]
+    js = LOAD_HARNESS + load + r"""
+(async () => {
+  const out = {};
+  await load(); out.down = seen();
+  answer = 502; await load(); out.restarting = seen();
+  answer = "config down"; await load(); out.configDown = seen();
+  answer = "ok"; $("#retry").onclick(); out.retrying = $("#view").innerHTML; await tick(); out.retried = seen();
+  const view = $("#view").innerHTML;
+  answer = "down"; await load(); out.refreshFailed = { ...seen(), same: $("#view").innerHTML === view, last: toasts.at(-1) };
+  process.stdout.write(JSON.stringify(out));
+})();
+"""
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True,
+                                    timeout=30).stdout)
+    for case in ("down", "restarting", "configDown"):
+        assert "Couldn't load the shop" in out[case]["view"], case
+        assert out[case]["retry"] == "function" and not out[case]["loaded"] and out[case]["routed"] == 0, case
+        assert out[case]["toasts"] == 0, case
+    assert "Loading the shop" in out["retrying"]
+    assert out["retried"]["loaded"] and out["retried"]["routed"] == 1 and out["retried"]["pin"] == "2468"
+    failed = out["refreshFailed"]
+    assert failed["loaded"] and failed["routed"] == 1 and failed["same"]
+    assert failed["toasts"] == 1 and failed["last"].startswith("Couldn't refresh")

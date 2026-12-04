@@ -551,3 +551,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   mark alerts reviewed. Every button the script names is in the counter app.
 - 4 Dec night, Windows (Claude): submission pack's two-minute judge test names the dashboard as the pages do ("owner's
   view"; "Owner's dashboard" is on no page), says the page sends the demo PIN itself, and mentions the Reviewed list.
+- 4 Dec night, Windows (Claude): dashboard opened while the server is restarting (Render answers 502 for a minute
+  after a deploy) or with no connection stayed on "Loading the shop" for good. It now says "Couldn't load the shop"
+  with Try again; once loaded, a failed refresh after a button says so in a toast and keeps the page. Its toast()
+  took no time, so a refusal's reason went after 2.8 s instead of the 4.5 s asked for. Checked on 127.0.0.1 (desktop
+  and 320 px) with fetch stubbed to fail, then Try again with it working. Test in test_dashboard_page.py runs load()
+  under Node; 94 tests (91 passed, 3 skipped here), 89 on CI. Outside the service worker: no CACHE bump. Not
+  deployed.

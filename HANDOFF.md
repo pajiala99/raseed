@@ -55,6 +55,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
     "Mark reviewed" says the note is kept with the alert, but a reviewed alert is on no page, and when the server
     refuses (an alert already reviewed in another tab) the button does nothing; so does Revoke; "Reset the demo
     shop" says "Demo shop reset" even when the server refused; with no connection every button fails silently.
+    Opened while the server is restarting (a minute after a deploy) or with no connection, it stays on "Loading the
+    shop" for good, with no way but a reload.
   - Server: enrolment stores a 1 MB phone label, or a phone for a shop that doesn't exist, and every counter app and
     checker downloads all the labels at each sync; a label sent as an object, or a sync of anything but a list of
     receipts, gives 500. Anyone can enrol a key and sign a receipt by hand: one with no "item" empties the owner's
@@ -66,8 +68,6 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
-- Windows laptop (Claude), 4 Dec night: `raseed/ui/dashboard/index.html` `load()`: when the server is restarting or
-  out of reach, "Loading the shop" stays up for good.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -182,13 +182,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 93 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 94 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 90 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 91 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 88 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 89 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
