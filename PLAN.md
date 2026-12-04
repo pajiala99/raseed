@@ -369,3 +369,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         1.14x box nudged up 12% starts at canvas y 812, inside the label (791-824), so moving the label could change the
         measured lock results quoted in app.js. Lock still works (26.59, three matching reads); a reopened camera drops
         the class. A real camera keeps the reading above the frame. sw v36. Not deployed.
+      * Test counts brought up to date: 57 tests now (the phone-width checks in tests/test_counter_page.py added 8).
+        Here: 54 passed, 3 skipped. CI-like (cv2 blocked, as CI installs requirements.txt only): 52 passed, test_synth.py
+        skipped as a module. HANDOFF said 49 / 46 passed; SUBMISSION.md said 44 on every push, now 52. CI run #87 green
+        (logs need a GitHub sign-in, so the count was checked locally, not read off CI).
