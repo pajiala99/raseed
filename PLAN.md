@@ -621,3 +621,12 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   the instrument page's Purity meter shows a random purity (4 times in 10 anywhere from 75 to 99.5), so the script now
   says to type 91.42 and tap Show this; and its first line said "Private: not for the public repo", but it was pushed
   on purpose on 4 Dec (6dc9a26) so the team has it. Text only: the instrument page is outside the service worker.
+- 4 Dec night, Windows (Claude): counter app, two small ones. A weight typed from a scale showing three decimals was
+  rounded to two, either way as the binary number fell (20.405 to 20.41, 1.005 to 1.00: up to 5 mg, about Rs 55),
+  while a camera read of the same display kept all three; typed weights now keep them too. A double tap on "Make key
+  and enrol" made two keys and enrolled both (two phones on the owner's view for one counter); the button now says
+  "Enrolling..." and is off until the answer, and comes back after a failure. Checked on 127.0.0.1: 20.405 typed,
+  signed (20405 mg), synced with no flags, Genuine on the checker, Rs 2,30,333 as worked by hand (the bill and the
+  printout show 20.41 g, two decimals as for camera reads); three taps on Enrol made one POST; offline, the button came
+  back with the connection message, and the next tap enrolled. sw v45. Tests in test_counter_sync.py (manual() runs
+  under Node and fails on the code before); 107 tests (104 passed, 3 skipped here), 102 on CI. Not deployed.

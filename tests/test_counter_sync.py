@@ -138,6 +138,34 @@ def test_a_sync_asked_for_during_a_sync_runs_after_it():
     assert out["toasts"] == ["Syncing..."]
 
 
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_a_typed_weight_keeps_its_three_decimals():
+    """A weight typed from a scale showing three decimals was rounded to two, either way as the binary number fell:
+    20.405 became 20.41 and 1.005 became 1.00, up to 5 mg on the family's gold (about Rs 55 at Rs 12,500 a gram),
+    while a camera reading of the same display kept all three (4 Dec and before)."""
+    src = APP[APP.index("async function manual(kind)"):APP.index("function placeholder(")]
+    typed = ["20.405", "20.4", "7", "020.405", "1.005", "9999.999", "91.4", "91.42"]
+    js = (
+        "let S = {}, answer = ''; const ask = async () => answer, toast = (t) => (S.toast = t), render = () => {},"
+        " placeholder = (v) => v;\n" + src +
+        f"\n(async () => {{ const out = []; for (const [i, v] of {json.dumps(typed)}.entries()) {{"
+        " answer = v; S = {}; await manual(i < 6 ? 'w' : 'p'); out.push(S.w?.text ?? S.p?.text ?? S.toast); }"
+        " process.stdout.write(JSON.stringify(out)); })();"
+    )
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True,
+                                    timeout=30).stdout)
+    assert out == ["20.405", "20.40", "7.00", "20.405", "1.005", "9999.999", "91.40", "91.42"]
+
+
+def test_a_double_tap_on_enrol_makes_one_key():
+    """Two taps on "Make key and enrol" (nothing showed while the first was on its way) made two keys and enrolled
+    both: the owner's view listed two phones for one counter (4 Dec and before). The button is off while it enrols."""
+    setup = APP[APP.index('$("#enrol").onclick'):APP.index("// ------------------------------------------------------------------ home")]
+    assert "const btn = e.currentTarget, label = btn.textContent;" in setup and "if (btn.disabled) return;" in setup
+    assert setup.index("btn.disabled = true") < setup.index("await K.newKeyPair()")
+    assert "finally { btn.disabled = false; btn.textContent = label; }" in setup
+
+
 def test_a_refused_enrolment_says_the_servers_reason():
     """A refused or rate-limited enrolment showed 'Enrolment needs a connection once: {"detail":"too many requests:
     wait a minute"}', raw JSON after a sentence about the connection (sw v40 and before)."""

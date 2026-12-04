@@ -106,7 +106,11 @@ function setup() {
     </div>`;
   chips("#staff");
   bar.innerHTML = `<button class="btn primary big" id="enrol">Make key and enrol</button>`;
-  $("#enrol").onclick = async () => {
+  // off while it enrols: a second tap made a second key, and the owner's view listed two phones for one (4 Dec)
+  $("#enrol").onclick = async (e) => {
+    const btn = e.currentTarget, label = btn.textContent;
+    if (btn.disabled) return;
+    btn.disabled = true; btn.textContent = "Enrolling...";
     try {
       const staffName = $("#staff .on").textContent;
       const pair = await K.newKeyPair();
@@ -120,6 +124,7 @@ function setup() {
       await K.kv.set("device", dev);
       toast(`Enrolled: key ${d.kid}`); await refresh(); go("home");
     } catch { toast("Enrolment needs a connection once: try again when this phone is online", 4000); }
+    finally { btn.disabled = false; btn.textContent = label; }
   };
 }
 function chips(sel, onPick) {   // one choice per group; aria-pressed tells a screen reader which one
@@ -226,7 +231,8 @@ async function manual(kind) {
   if (!v) return;
   const ok = kind === "w" ? /^\d{1,4}(\.\d{1,3})?$/.test(v) : /^\d{2}(\.\d{1,2})?$/.test(v) && +v >= 30 && +v < 100;
   if (!ok) return toast("That doesn't look like a " + (kind === "w" ? "weight" : "purity"));
-  S[kind] = { text: (+v).toFixed(2), conf: 1, src: "manual", crop: placeholder(v) };
+  // a weight keeps three decimals, as a camera reading does: (+"20.405").toFixed(2) gave 20.41, and 1.005 gave 1.00
+  S[kind] = { text: (+v).toFixed(kind === "w" && /\.\d{3}$/.test(v) ? 3 : 2), conf: 1, src: "manual", crop: placeholder(v) };
   render();
 }
 function placeholder(t) { const c = document.createElement("canvas"); c.width = 264; c.height = 80; const x = c.getContext("2d"); x.fillStyle = "#F3EEE6"; x.fillRect(0, 0, 264, 80); x.fillStyle = "#8C6A1F"; x.font = "28px IBM Plex Mono, monospace"; x.fillText("typed " + t, 14, 52); return c.toDataURL("image/jpeg", 0.7); }
