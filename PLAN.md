@@ -337,3 +337,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         real-phone list): Capture pressed 150 ms after Simulated, before the lock: 'Read 6.46 in 26 ms', 87%, and the kept
         crop shows 6.46. Gallery: /instrument/ (in a hidden frame) showing 38.75, its display canvas put off-centre at 55%,
         tilted 3 degrees, in a 1600x1200 photo with a price tag, JPEG 0.8 (32 KB) -> 'Read 38.75: 11 of 96 crops agree', 100%.
+      * Dashboard at 360 px: fits (sidebar becomes a wrapping link block); 4 alerts (re-test, HUID XY9Z8W twice, receipt 9
+        missing from Counter 2, Counter 2 above policy); 7 today, 2.57% average cut, 83% OTP. Mark reviewed takes a note and
+        no PIN prompt: the page sends the public demo PIN (as the README says). Reset the demo shop: 4 alerts and 34 receipts
+        back; the counter phone enrolled before it re-enrolled by itself on its next load and re-sent CL7R-V58F (toast: 'The
+        demo server had restarted...'). /collect/: saves 20.40_scale_1.jpg. Notes for the real-photo step in HANDOFF: type
+        trailing zeros (bench.py compares exactly; /collect/ accepts 20.4), bench.py skips .heic silently, two phones both
+        number from 1.

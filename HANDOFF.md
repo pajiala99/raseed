@@ -65,7 +65,12 @@ For Hardik and the team (a session can't do these):
    - On a phone, open <https://raseed-dfym.onrender.com/collect/> next to a real pocket scale, and a purity meter if
      you can get one.
    - Take 30 to 50 photos, typing exactly what each display shows.
+   - Type every digit, trailing zeros too: 20.40, not 20.4. `/collect/` accepts 20.4, but `model/bench.py` compares
+     the reading exactly, so that photo would count as a misread.
    - Copy the saved files into `data/real/` on the laptop.
+   - Keep them .jpg, .png or .webp: `bench.py` skips .heic files without saying so.
+   - Each phone numbers its photos from 1 (`20.40_scale_1.jpg`). When copying from two phones, don't let one file
+     replace another of the same name.
 2. A native speaker for each of Kannada, Tamil, Telugu, Marathi and Bengali checks the read-aloud lines in
    `raseed/ui/app/voice.js` and sends corrections.
 3. Re-export the round-2 deck PDF with the right fonts:
@@ -117,7 +122,11 @@ For a Claude session:
 4. Keep the demo healthy until 27 Dec:
    - `/api/health` should show a long `up_since`;
    - the demo shop signs a few new receipts each day by itself;
-   - never put test data on the live demo.
+   - never put test data on the live demo;
+   - the owner's PIN is public, so anyone can mark the four built-in alerts reviewed, and the next judge then sees
+     none. Before judging, open the dashboard. If "Needs your attention" is empty, use Posted policy, "Reset the demo
+     shop". Checked locally on 4 Dec: the 4 alerts and 34 receipts come back. A phone enrolled before a reset or a
+     deploy re-enrols by itself and re-sends its receipts.
 5. After 27 Dec: delete `.github/workflows/keepalive.yml`. The server's own stay-awake stops by itself on 28 Dec.
 6. Only if there is time, the "Ideas not started" below. Each one needs its measurements re-run and the README,
    model card and deck updated.
