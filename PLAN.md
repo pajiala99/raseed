@@ -460,3 +460,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         53UR-X7AX (before the revocation) is Genuine and 4FZT-65HK 'Not found yet' (the server never stored it). New
         tests/test_counter_sync.py; 80 tests, 75 on CI. HANDOFF step 4: visitors can revoke the demo shop's phones too;
         Reset brings them back. Not deployed.
+      * Dashboard alerts, local server: the 'key revoked' alert for the test phone read 'Counter phone (Counter 3)
+        (Counter 3) can no longer sign new receipts. Receipts it signed before 2026-12-04T16:37:55+05:30 still verify.'
+        A phone enrolled from the counter app has the staff name in its label already, and the time was the raw ISO
+        string. store.revoke now names the staff once and writes '4 Dec 2026, 16:37' (the server's own IST). New test in
+        tests/test_ledger.py (both label kinds); 81 tests, 76 on CI. Takes effect for new revocations once deployed.

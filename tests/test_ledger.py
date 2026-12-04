@@ -72,6 +72,21 @@ def test_revoked_key_cannot_sign_new_receipts_but_old_ones_stay_valid():
     assert store.ingest(new, sn)["ok"] is False
 
 
+def test_the_revoked_key_alert_reads_like_the_rest_of_the_dashboard():
+    """A phone enrolled from the counter app is labelled "Counter phone (Counter 3)", so the alert said "Counter phone
+    (Counter 3) (Counter 3) can no longer sign ... before 2026-12-04T16:37:55+05:30" (4 Dec and before)."""
+    key = ec.generate_private_key(ec.SECP256R1())
+    kid = store.enrol(seed.SHOP, "Counter phone (Counter 3)", "Counter 3", R.jwk_of(key))["kid"]
+    at = R.parse_ts(store.revoke(kid)["revoked_at"])
+    detail = next(a["detail"] for a in store.alerts(seed.SHOP) if a["kind"] == "key_revoked" and a["ref"] == kid)
+    assert detail.startswith("Counter phone (Counter 3) can no longer sign new receipts.")
+    assert f"before {at.day} {at:%b %Y, %H:%M} still verify" in detail and "+05:30" not in detail
+    key2 = ec.generate_private_key(ec.SECP256R1())   # a seeded phone's label has no staff name: it is added once
+    kid2 = store.enrol(seed.SHOP, "Counter phone 2", "Counter 2", R.jwk_of(key2))["kid"]
+    store.revoke(kid2)
+    assert any(a["detail"].startswith("Counter phone 2 (Counter 2) can no longer") for a in store.alerts(seed.SHOP))
+
+
 def test_disputed_receipt_raises_a_retest_hold():
     key, kid = enrolled()
     p, s = make(key, kid, 1, R.ZERO, status="disputed")

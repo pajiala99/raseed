@@ -178,9 +178,12 @@ def revoke(kid: str) -> dict:
         db().execute("update devices set revoked_at=? where kid=? and revoked_at is null", (now(), kid))
         db().commit()
     d = device(kid)
+    # A phone enrolled from the counter app is labelled "Counter phone (Counter 3)": the staff name once, and the time
+    # as the dashboard writes times ("Counter phone (Counter 3) (Counter 3) ... before 2026-12-04T16:37:55+05:30").
+    who = d["label"] if d["staff"] in d["label"] else f"{d['label']} ({d['staff']})"
+    at = R.parse_ts(d["revoked_at"])
     add_alert("key_revoked", d["shop"], kid, f"Phone key {kid} revoked",
-              f"{d['label']} ({d['staff']}) can no longer sign new receipts. Receipts it signed before "
-              f"{d['revoked_at']} still verify.")
+              f"{who} can no longer sign new receipts. Receipts it signed before {at.day} {at:%b %Y, %H:%M} still verify.")
     return d
 
 

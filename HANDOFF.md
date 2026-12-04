@@ -48,6 +48,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
     instructions on a phone (and a result scrolled to has its heading under the top bar); a photo the browser can't
     open (an iPhone's HEIC in Chrome) leaves "Reading..." up for good; with no connection Check does nothing, and a
     scan says the receipt "is not on the server yet".
+  - Dashboard: the "key revoked" alert for a phone enrolled from the counter app reads "Counter phone (Counter 3)
+    (Counter 3) ... signed before 2026-12-04T16:37:55+05:30".
   - `/collect/`: every phone names its photos the same way from 1 (see team step 1).
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
@@ -61,9 +63,6 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
-- Windows laptop (Claude), 4 Dec evening: `raseed/store.py`, the text of the "key revoked" alert only. For a phone
-  enrolled from the counter app it reads "Counter phone (Counter 3) (Counter 3) ... signed before
-  2026-12-04T16:37:55+05:30".
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -170,13 +169,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 80 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 81 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 77 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 78 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 75 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 76 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
