@@ -333,3 +333,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         28 ms a figure); a pen stroke on the payout's 3 -> 129782 -> 'Altered: PAYOUT Rs: printed 129782, signed 123782'
         (read at 75%); strokes removed -> Valid. Receipt code typed 'cl7r v58f' -> Genuine. Scan a printout from a 54 KB
         JPEG at quality 50 (named like a WhatsApp image) -> Valid, payout read at 57%. All pass.
+      * Capture and Gallery, local (the pane blocks cameras, so no phone-at-a-laptop test here; that stays on the team's
+        real-phone list): Capture pressed 150 ms after Simulated, before the lock: 'Read 6.46 in 26 ms', 87%, and the kept
+        crop shows 6.46. Gallery: /instrument/ (in a hidden frame) showing 38.75, its display canvas put off-centre at 55%,
+        tilted 3 degrees, in a 1600x1200 photo with a price tag, JPEG 0.8 (32 KB) -> 'Read 38.75: 11 of 96 crops agree', 100%.
