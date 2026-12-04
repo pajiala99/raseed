@@ -600,3 +600,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   127.0.0.1: three taps at once gave one receipt (000005, XF2E-PSVN on the phone and the server) and one toast; Hold
   for re-test still signs as disputed (000006). sw v43. Test in test_counter_sync.py runs finish() under Node; 104
   tests (101 passed, 3 skipped here), 99 on CI. Not deployed.
+- 4 Dec night, Windows (Claude): counter app, a sync asked for while another was on its way was dropped. A receipt
+  signed then (say, back from the SMS app with the OTP while older receipts were still going on a slow connection)
+  stayed queued once that sync went through, until something else started one, while the family left with its code.
+  It now runs as soon as the sync on its way ends (after a failure, the retry takes it); "Sync now" tapped meanwhile
+  says "Syncing...". Checked on 127.0.0.1 with /api/sync taking 3 s: receipt 000007 queued offline, its sync started,
+  000008 signed 0.1 s later showed queued; the next sync went at 2.9 s with 000008, both synced, the server had both,
+  and the receipt's pill turned synced. sw v44. Test runs syncNow() under Node (fails on the code before); 105 tests
+  (102 passed, 3 skipped here), 100 on CI. Not deployed.

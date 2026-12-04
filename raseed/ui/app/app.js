@@ -604,7 +604,9 @@ export async function drawReceipt(c, rec) {
 }
 
 // ------------------------------------------------------------------ sync
-let syncing = false;
+// A sync asked for while one is on its way runs as soon as that one ends. It was dropped: a receipt signed meanwhile
+// stayed queued once the first sync went through, until something else started one (4 Dec and before).
+let syncing = false, syncAgain = false;
 // The free demo server forgets everything when it sleeps. If it no longer knows this phone's key, enrol the same key
 // again and re-send every receipt from this phone (the server keeps one copy of each), so nothing signed here is lost.
 async function reEnrol() {
@@ -619,7 +621,9 @@ async function reEnrol() {
 let retryTimer = 0, retryDelay = 20e3;
 function retrySoon() { clearTimeout(retryTimer); retryTimer = setTimeout(() => syncNow(true), retryDelay); retryDelay = Math.min(retryDelay * 2, 300e3); }
 async function syncNow(quiet) {
-  if (syncing || !dev) return; syncing = true;
+  if (!dev) return;
+  if (syncing) { syncAgain = true; if (!quiet) toast("Syncing..."); return; }
+  syncing = true;
   let failed = false, count = 0;
   try {
     for (let attempt = 0, round = 0; attempt < 2 && round < 50; attempt++, round++) {
@@ -668,6 +672,7 @@ async function syncNow(quiet) {
   finally {
     syncing = false; queueLine(); rateLine();
     if (failed) retrySoon(); else { clearTimeout(retryTimer); retryDelay = 20e3; }
+    if (syncAgain) { syncAgain = false; if (!failed) syncNow(true); }   // after a failure, the retry takes it
   }
 }
 

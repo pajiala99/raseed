@@ -91,6 +91,53 @@ def test_queued_receipts_go_100_at_a_time():
     assert 'toast(`Synced ${count} receipt(s)`)' in sync
 
 
+# syncNow() and what it calls, from app.js, run under Node: the phone's receipts in memory, a connection taking 30 ms
+SYNC_HARNESS = """
+const db = new Map(), sent = [], toasts = [];
+const rec = (seq) => ({ payload: { id: `RS-T-${String(seq).padStart(6, "0")}`, seq }, sig: "s", photos: [], synced: false, flags: [] });
+const K = {
+  local: { all: async () => [...db.values()].map((r) => structuredClone(r)), put: async (r) => { db.set(r.payload.id, structuredClone(r)); } },
+  kv: { set: async () => {} },
+  publicJwk: async () => ({}),
+};
+const fetch = async (url, opts) => {
+  const body = JSON.parse(opts.body); sent.push(body.receipts.map((r) => r.payload.seq));
+  await new Promise((r) => setTimeout(r, 30));
+  return { ok: true, json: async () => ({ results: body.receipts.map((r) => ({ id: r.payload.id, ok: true, flags: [] })) }) };
+};
+let dev = { kid: "T" }, keys = null, S = null, step = "home";
+const toast = (t) => toasts.push(t), queueLine = () => {}, rateLine = () => {}, render = () => {}, view = null, $ = () => null, esc = (s) => s;
+/*SYNC*/
+const tick = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  await K.local.put(rec(1));
+  const first = syncNow(true);    // sending a receipt queued earlier
+  await tick(10);
+  await K.local.put(rec(2));      // a receipt signed while it is on its way
+  await syncNow(true);            // what signing asks for
+  await syncNow(false);           // and "Sync now" tapped
+  await first; await tick(150);
+  process.stdout.write(JSON.stringify({ sent, toasts, synced: [...db.values()].map((r) => [r.payload.seq, r.synced]) }));
+  process.exit(0);
+})();
+"""
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_a_sync_asked_for_during_a_sync_runs_after_it():
+    """A sync asked for while another was on its way was dropped. A receipt signed then (back from the SMS app with the
+    OTP, older receipts still going on a slow connection) stayed queued once the first sync went through, until
+    something else started a sync, while the family left with its code (4 Dec and before). It now goes as soon as the
+    sync on its way ends; "Sync now" tapped meanwhile says it is syncing."""
+    src = APP[APP.index("let syncing = false"):APP.index("boot();")]
+    js = SYNC_HARNESS.replace("/*SYNC*/", src)
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True,
+                                    timeout=30).stdout)
+    assert out["sent"] == [[1], [2]]
+    assert out["synced"] == [[1, True], [2, True]]
+    assert out["toasts"] == ["Syncing..."]
+
+
 def test_a_refused_enrolment_says_the_servers_reason():
     """A refused or rate-limited enrolment showed 'Enrolment needs a connection once: {"detail":"too many requests:
     wait a minute"}', raw JSON after a sentence about the connection (sw v40 and before)."""
