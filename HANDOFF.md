@@ -78,7 +78,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; its session ended 4 Dec night, everything pushed)
+- Windows laptop (5 Dec): `requirements.txt`, pinning every package the server installs, not only the three it
+  names, so a new release can't break CI or a deploy again before the finale
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -208,7 +209,7 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
-- CI runs 149 and 150 (4 Dec night) failed for a reason outside the code. fastapi needs opentelemetry-api, and 1.46.0
+- CI runs 149 to 151 (4 Dec night) failed for a reason outside the code; 152, with the pin below, passed. fastapi needs opentelemetry-api, and 1.46.0
   came out on 4 Dec (17:20 UTC). `requirements.txt` didn't pin it, so a fresh install took it, and with it fastapi
   0.165.0 fails every request, `/api/health` too (a TypeError in `get_logger()`): 7 tests in `test_server.py` fail.
   `requirements.txt` now pins `opentelemetry-api==1.45.3` (5 Dec). The Docker image installs the same file, so a deploy

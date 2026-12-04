@@ -661,7 +661,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   compiles under Python 3.12 (the image's), the live speed test (12 ms a crop), the receipt-code lookup, the live
   demo read-only (up 69 h, 4 alerts, both demo phones, 44 receipts, still sw v27: deploy pending). Windows claim
   cleared in HANDOFF.
-- 5 Dec, Windows (Claude): CI runs 149 and 150 failed because of a new dependency release, not a flake.
+- 5 Dec, Windows (Claude): CI runs 149 to 151 failed because of a new dependency release, not a flake (152, with
+  the pin, passed).
   opentelemetry-api 1.46.0 (on PyPI 4 Dec, 17:20 UTC), which fastapi needs and `requirements.txt` didn't pin, makes
   fastapi 0.165.0 fail every request, `/api/health` too, with a TypeError in `get_logger()`. Reproduced here: 7 tests
   fail with it (every one that goes through the app), all pass with 1.45.3. Pinned `opentelemetry-api==1.45.3`; a
