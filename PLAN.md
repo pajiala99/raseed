@@ -317,3 +317,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         Rs 1,23,782.39, all correct in paise. FOUND (not changed, team decision in HANDOFF next steps 7): each shown figure is
         rounded to rupees on its own, so 1,26,309 - 2,526 shows 1,23,782. On the seeded demo shop (scratch DB, scratchpad
         script) 11 of 34 receipts show figures 1 rupee off adding up, e.g. RS-KTNVW27Z-000001 3,52,174 - 7,043 = 3,45,130.
+      * Rest of the counter flow at 360 px, local server (stand-ins only where a phone would leave the browser: share
+        sheet, SMS app, print dialog, file save): live lock on Simulated, scale 11.01 g and meter 91.39% (locked: three
+        matching reads). Read-aloud: no Hindi voice on this laptop -> the Hindi text is shown with 'No hindi voice is
+        installed...' (good); English speaks en-IN with the right figures; 'Why this cut?' answers. OTP: sms:+91<number>
+        with the OTP and the payout; typing it signs at once (receipt CL7R-V58F, synced). Share: navigator.share gets
+        raseed-<code>.png (200 KB) and 'Check it any time: <origin>/verify/#c=<code>'; without a share sheet the PNG is
+        saved and the toast says so. SMS code: code, payout, net g and the link. Print: window.print with only #printArea
+        visible; the receipt canvas is 1200x1260 (about 145 dpi across A4). All pass. Nothing past 360 px on any step.
