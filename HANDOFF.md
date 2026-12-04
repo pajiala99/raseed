@@ -74,6 +74,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: `syncNow()` in `raseed/ui/app/app.js` and `CACHE` in `sw.js`. A sync asked for
+  while one is on its way is dropped, so a receipt signed then can wait for the next trigger.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
