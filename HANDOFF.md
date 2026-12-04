@@ -66,6 +66,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: `raseed/ui/app/app.js` (enrolment's message when the server refuses or is
+  busy: raw JSON after "Enrolment needs a connection once") and `raseed/ui/app/sw.js` CACHE.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
