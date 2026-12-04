@@ -63,6 +63,9 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
+- Windows laptop (Claude), 4 Dec evening: `raseed/store.py`, `set_policy` only. It accepts an owner-approval threshold
+  below the posted melting loss (say 2.5% posted, approval above 2%): every exchange at the posted rate is then
+  signed with no approval asked and flagged "cut above the posted policy without owner approval".
 - Mac: (nothing claimed)
 
 ## Next steps, in order
