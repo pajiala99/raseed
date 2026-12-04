@@ -65,6 +65,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: `raseed/ui/dashboard/index.html`, its buttons when the server refuses or
+  there is no connection: Revoke does nothing, "Reset the demo shop" says it reset when it didn't, and offline every
+  button fails without a word. Also a 200-character limit on the review note's box.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
