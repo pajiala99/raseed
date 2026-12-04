@@ -329,3 +329,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         page was 369 px wide: the checker's tabs (shared .seg, nowrap, 14 px padding) need 353 px of 328. Fix in raseed.css:
         .seg max-width 100%, labels may wrap (min-height 36), 8 px side padding under 420 px. 360: one line, ends at 333;
         320: two-line labels, ends at 304; collect and instrument switchers still fit. Test. sw v31. Not deployed.
+      * Checker at 360 px, local: jury test on the new receipt RS-KLG9WCSD-000001: clean scan Valid (model 93-100%,
+        28 ms a figure); a pen stroke on the payout's 3 -> 129782 -> 'Altered: PAYOUT Rs: printed 129782, signed 123782'
+        (read at 75%); strokes removed -> Valid. Receipt code typed 'cl7r v58f' -> Genuine. Scan a printout from a 54 KB
+        JPEG at quality 50 (named like a WhatsApp image) -> Valid, payout read at 57%. All pass.
