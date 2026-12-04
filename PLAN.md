@@ -373,3 +373,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         Here: 54 passed, 3 skipped. CI-like (cv2 blocked, as CI installs requirements.txt only): 52 passed, test_synth.py
         skipped as a module. HANDOFF said 49 / 46 passed; SUBMISSION.md said 44 on every push, now 52. CI run #87 green
         (logs need a GitHub sign-in, so the count was checked locally, not read off CI).
+      * Typed weights (Type weight): 20.405 was signed as 20.41 g; manual() stores (+v).toFixed(2) though its own check
+        accepts three decimals, while a photographed 20.405 is kept as read. Both show 20.41 g everywhere (grams()), so
+        the photographed one shows value Rs 2,34,090 beside a weight that gives Rs 2,34,147 (figures from core.js; the
+        app's bill for the typed one: 20.41 g, Rs 2,34,147, payout Rs 2,29,464). Not changed: added to the rounding
+        decision in HANDOFF (step 7) with two options; toFixed itself rounds 1.005 to 1.00 and 2.675 to 2.67, so any fix
+        should round the milligrams as integers.
