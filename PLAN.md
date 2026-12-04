@@ -379,3 +379,12 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         app's bill for the typed one: 20.41 g, Rs 2,34,147, payout Rs 2,29,464). Not changed: added to the rounding
         decision in HANDOFF (step 7) with two options; toFixed itself rounds 1.005 to 1.00 and 2.675 to 2.67, so any fix
         should round the milligrams as integers.
+      * Paths not tried before, at 360 px on the local server: owner approval of a 3.00% melting loss (wrong PIN: 'Not
+        approved; keeping the posted rate', cut stays 2.00%; demo PIN: 'approved by owner', cut Rs 7,024, payout Rs
+        2,27,123). Two input bugs, fixed: (1) stones typed as '.', '-' or 'abc' passed the Itemise check (NaN < 0 and
+        NaN >= gross are both false): the bill showed Rs NaN, the read-aloud said 'Taking off NaN grams of stones', and
+        'Family agrees in person' did nothing (canonical() threw 'signed payloads hold integers only', no message);
+        '1.2.3' was taken as 1.2 g and '0,5' as 0 g. Now a STONES pattern refuses them with a notice; checked: '.', '-',
+        'abc', '1.2.3', '0,5' refused, '0.5' itemises (net 19.91 g). (2) A refused melting loss (11%) stayed in the field
+        while the bill used the old cut; the field now shows the cut in use. New tests/test_counter_inputs.py. sw v37.
+        Not deployed.

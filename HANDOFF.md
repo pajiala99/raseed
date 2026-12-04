@@ -32,12 +32,13 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v36, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
+- sw v37, pushed 4 Dec evening from the Windows laptop. The live demo still runs v27, where the camera's aiming
   frame is a solid lilac box hiding the display being read, Capture is cut off on narrow phones, after a reading
   the page is wider than a 360 px phone (Itemise half off-screen), the checker's tabs make the family's link page
   wider than a 360 px phone, every notice is squeezed into half the screen's width, on a 320 px phone a signed
-  receipt's Print button is off the screen, and the Simulated display's live reading is printed over its label.
-  Deploy before anyone records the video or the jury opens the camera.
+  receipt's Print button is off the screen, the Simulated display's live reading is printed over its label, and stones
+  typed as "." or "-" give a bill of Rs NaN that can't be signed. Deploy before anyone records the video or the jury
+  opens the camera.
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
@@ -151,13 +152,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 57 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 60 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 54 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 57 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 52 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 55 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

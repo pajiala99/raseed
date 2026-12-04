@@ -197,9 +197,11 @@ function capture() {
   $("#next").onclick = () => {
     if (!S.w || !S.p) return toast("Read the scale and the meter first (or type them)");
     if (S.huid && !/^[A-Z0-9]{6}$/.test(S.huid)) return toast("HUID has 6 letters or digits");
-    const g = K.toMg(S.w.text), st = K.toMg(S.stones || "0");
-    if (!(g > 0) || st < 0 || st >= g) return toast("Check the weights: stones must be less than the gross weight");
-    go("itemise");
+    const stones = (S.stones || "").trim() || "0";
+    if (!STONES.test(stones)) return toast("Stones: type the weight in grams, like 0.50 (0 if none)");
+    const g = K.toMg(S.w.text), st = K.toMg(stones);
+    if (!(g > 0) || st >= g) return toast("Check the weights: stones must be less than the gross weight");
+    S.stones = stones; go("itemise");
   };
 }
 async function manual(kind) {
@@ -218,6 +220,9 @@ function placeholder(t) { const c = document.createElement("canvas"); c.width = 
 let camKind = null, stream = null, live = null;
 // one value however it is written: 37.8 and 37.80 are the same weight
 const sameReading = (kind, a, b) => kind === "w" ? K.toMg(a) === K.toMg(b) : K.toBp(a) === K.toBp(b);
+// Declared stones, in grams. parseFloat alone takes "1.2.3" as 1.2, "0,5" as 0, and "." or "-" (both on a phone's
+// decimal keypad) as NaN, which no check caught: the bill said Rs NaN and signing failed without a word.
+const STONES = /^(\d{1,4}(\.\d{1,3})?|\.\d{1,3})$/;
 const validReading = (kind, t) => kind === "w" ? /^\d{1,4}\.\d{1,3}$/.test(t) && +t > 0 : /^\d{2}\.\d{1,2}$/.test(t) && +t >= 30 && +t < 100;
 // An instrument always shows the same number of decimals. Once this phone's last two signed receipts agree on it
 // (camera readings only), a live reading with a different count can't lock: that is a guide cutting off the last
@@ -439,7 +444,7 @@ async function itemise() {
   };
   $("#cut").onchange = async (e) => {
     const bp = K.toBp(e.target.value);
-    if (!(bp >= 0 && bp <= 1000)) return toast("Enter a percentage between 0 and 10");
+    if (!(bp >= 0 && bp <= 1000)) { toast("Enter a percentage between 0 and 10"); return render(); }   // the field shows the cut in use again
     if (bp > pol.owner_approval_above_bp) {
       const pin = await ask({ title: "Owner approval", text: `${K.pct(bp)}% is above the posted ${K.pct(pol.owner_approval_above_bp)}%. The owner types the PIN to approve it (demo PIN ${cfg?.demo_pin || "2468"}).`, input: "Owner PIN", mode: "numeric", secret: true, ok: "Approve" });
       if (pin !== (cfg?.demo_pin || "2468")) { toast("Not approved; keeping the posted rate"); return render(); }
