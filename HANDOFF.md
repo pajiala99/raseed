@@ -52,6 +52,9 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
+- Windows laptop (Claude), 4 Dec evening: `raseed/ui/app/voice.js`. With a new piece bought in the same visit, the
+  read-aloud (counter app and checker, all seven languages) says "you receive" the old-gold credit, not what changes
+  hands: Rs 2,23,843 spoken where the family receives Rs 95,354, and "receive" even when the family pays.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
