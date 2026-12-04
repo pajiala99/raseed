@@ -54,6 +54,8 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
+- Windows laptop (Claude), 4 Dec evening: `raseed/ui/collect/index.html`. Every phone names its photos the same way
+  from 1 (`20.40_scale_1.jpg`), so photos from two phones replace each other when copied into `data/real/`.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
