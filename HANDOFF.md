@@ -56,7 +56,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop (Claude): nothing. Stopped on 4 Dec (usage limit); every change is pushed and logged in PLAN.md.
+- Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
+  server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
