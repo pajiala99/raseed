@@ -27,6 +27,20 @@ def test_a_refused_receipt_is_not_queued_for_good():
     assert 'rec.refused ? "refused" : "queued"' in APP                     # the receipt itself
 
 
+def test_queued_receipts_go_100_at_a_time():
+    """The phone sent every queued receipt in one request, but the server reads 200 a request and refuses a body over
+    25 MB: a phone back after days offline was refused as too large at every retry, and receipts past the 200th waited
+    for another sync (4 Dec and before). It now sends 100 at a time, the next 100 once a batch has gone through."""
+    sync = APP[APP.index("async function syncNow(quiet)"):APP.index("boot();")]
+    assert "const q = waiting.slice(0, 100);" in sync
+    assert sync.index("const q = waiting.slice(0, 100);") < sync.index('fetch("/api/sync"')
+    assert "receipts: q.map((x) =>" in sync   # only the batch is sent
+    # the next batch only after this one made progress, so a server that keeps refusing can't loop it
+    assert "if (waiting.length > q.length && q.some((x) => x.synced || x.refused)) { attempt = -1; continue; }" in sync
+    assert "attempt < 2 && round < 50" in sync
+    assert 'toast(`Synced ${count} receipt(s)`)' in sync
+
+
 def test_a_refused_enrolment_says_the_servers_reason():
     """A refused or rate-limited enrolment showed 'Enrolment needs a connection once: {"detail":"too many requests:
     wait a minute"}', raw JSON after a sentence about the connection (sw v40 and before)."""

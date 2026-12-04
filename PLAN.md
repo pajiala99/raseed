@@ -583,3 +583,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   and receiving it (a negative balance); a dispute confirmed in person with no phone and no HUID; typed readings with
   an owner-approved cut and a stale rate; a piece with no hallmark. All passed as they were: no product change.
   test_parity.py; 102 tests (99 passed, 3 skipped here), 97 on CI.
+- 4 Dec night, Windows (Claude): counter app sync in batches. A phone sent every queued receipt in one request, but
+  the server reads 200 a request and refuses a body over 25 MB: a phone back after days offline (about 300 receipts
+  with photos) was refused at every retry, and receipts past the 200th waited for another sync. It now sends 100 at
+  a time, the next 100 once a batch went through (at most 50 rounds a sync). Checked on 127.0.0.1 with a stubbed
+  /api/sync: 250 queued receipts with 60 KB photos went in 3 requests (100, 100, 50, in order, 6 MB each), all
+  synced, one toast "Synced 250 receipt(s)"; a server answering "unknown key" every time still stops after one
+  re-enrol and two requests, everything kept queued. Then a real exchange signed and synced (KNCFEGYW). sw v42.
+  Test in test_counter_sync.py; 103 tests (100 passed, 3 skipped here), 98 on CI. Not deployed.

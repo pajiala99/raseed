@@ -611,12 +611,15 @@ let retryTimer = 0, retryDelay = 20e3;
 function retrySoon() { clearTimeout(retryTimer); retryTimer = setTimeout(() => syncNow(true), retryDelay); retryDelay = Math.min(retryDelay * 2, 300e3); }
 async function syncNow(quiet) {
   if (syncing || !dev) return; syncing = true;
-  let failed = false;
+  let failed = false, count = 0;
   try {
-    for (let attempt = 0; attempt < 2; attempt++) {
+    for (let attempt = 0, round = 0; attempt < 2 && round < 50; attempt++, round++) {
       // a receipt the server refused (revoked key, bad signature) would be refused again: it isn't sent any more
-      const all = (await K.local.all()) || [], q = all.filter((r) => !r.synced && !r.refused).sort((a, b) => a.payload.seq - b.payload.seq);
-      if (!q.length) { if (!quiet) toast("Nothing to sync"); return; }
+      const all = (await K.local.all()) || [], waiting = all.filter((r) => !r.synced && !r.refused).sort((a, b) => a.payload.seq - b.payload.seq);
+      if (!waiting.length) { if (!quiet) toast("Nothing to sync"); return; }
+      // 100 at a time: the server reads 200 receipts a request and 25 MB at most, and a phone back after days offline
+      // sent every receipt in one request, refused as too large at every retry (4 Dec and before)
+      const q = waiting.slice(0, 100);
       const r = await fetch("/api/sync", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ receipts: q.map((x) => ({ payload: x.payload, sig: x.sig, photos: x.photos })) }) });
       if (!r.ok) {   // 429 when the demo server is busy, 5xx while it restarts: keep everything queued and retry
@@ -637,7 +640,9 @@ async function syncNow(quiet) {
       }
       if (out.keys) { keys = { keys: out.keys }; await K.kv.set("keys", keys); }   // in memory too: a revocation shows at once
       if (out.rate) await K.kv.set("rate", out.rate);
-      if (!quiet) toast(`Synced ${out.results.filter((x) => x.ok).length} receipt(s)`);
+      count += out.results.filter((x) => x.ok).length;
+      if (waiting.length > q.length && q.some((x) => x.synced || x.refused)) { attempt = -1; continue; }   // the next 100
+      if (!quiet) toast(`Synced ${count} receipt(s)`);
       if (step === "home") render();
       if (step === "receipt" && S?.done) {
         const res = out.results.find((x) => x.id === S.done.payload.id);
