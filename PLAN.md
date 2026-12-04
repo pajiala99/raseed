@@ -325,3 +325,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         raseed-<code>.png (200 KB) and 'Check it any time: <origin>/verify/#c=<code>'; without a share sheet the PNG is
         saved and the toast says so. SMS code: code, payout, net g and the link. Print: window.print with only #printArea
         visible; the receipt canvas is 1200x1260 (about 145 dpi across A4). All pass. Nothing past 360 px on any step.
+      * Family's link /verify/#c=CL7R-V58F at 360 px: Genuine Raseed receipt, every figure, HUID, masked phone. BUG: the
+        page was 369 px wide: the checker's tabs (shared .seg, nowrap, 14 px padding) need 353 px of 328. Fix in raseed.css:
+        .seg max-width 100%, labels may wrap (min-height 36), 8 px side padding under 420 px. 360: one line, ends at 333;
+        320: two-line labels, ends at 304; collect and instrument switchers still fit. Test. sw v31. Not deployed.

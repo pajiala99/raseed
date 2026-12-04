@@ -54,8 +54,9 @@ h1,.serif{font-family:var(--serif);letter-spacing:-.02em}
 .btn.danger:hover{background:var(--bad-tint)}
 .btn.link{border:0;background:none;padding:0;height:auto;color:var(--brand);font-weight:500}
 .btn:disabled,.btn[disabled]{opacity:.5;cursor:not-allowed}
-.seg{display:inline-flex;border:1px solid var(--border-strong);border-radius:var(--r-ctl);overflow:hidden;background:var(--surface)}
-.seg button{border:0;border-right:1px solid var(--border);background:var(--surface);padding:0 14px;height:36px;color:var(--ink2);font-weight:500;white-space:nowrap}
+.seg{display:inline-flex;max-width:100%;border:1px solid var(--border-strong);border-radius:var(--r-ctl);overflow:hidden;background:var(--surface)}
+.seg button{border:0;border-right:1px solid var(--border);background:var(--surface);padding:4px 14px;min-height:36px;line-height:1.15;text-align:center;color:var(--ink2);font-weight:500}
+@media (max-width:420px){.seg button{padding-left:8px;padding-right:8px}}   /* the checker's three tabs fit one line at 360 px */
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed=true]{background:var(--brand-tint);color:var(--brand)}
 select.sel,input.inp{height:38px;border:1px solid var(--border-strong);border-radius:var(--r-ctl);background:var(--surface);padding:0 12px}

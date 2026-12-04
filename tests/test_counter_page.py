@@ -1,14 +1,24 @@
-"""The counter app's camera screen, checked in its own stylesheet: two things a phone-width test found broken."""
+"""Phone-width checks in the stylesheets: things a 360 px test (4 Dec) found cut off or covered."""
 import re
 from pathlib import Path
 
-PAGE = (Path(__file__).resolve().parent.parent / "raseed/ui/app/index.html").read_text(encoding="utf-8")
+UI = Path(__file__).resolve().parent.parent / "raseed/ui"
+PAGE = (UI / "app/index.html").read_text(encoding="utf-8")
+SHARED = (UI / "shared/raseed.css").read_text(encoding="utf-8")
 
 
-def rule(selector: str) -> str:
-    found = re.search(re.escape(selector) + r"\{([^}]*)\}", PAGE)
-    assert found, f"no {selector} rule in the counter page"
+def rule(selector: str, css: str = PAGE) -> str:
+    found = re.search(r"(?m)(?:^|\})" + re.escape(selector) + r"\{([^}]*)\}", css)
+    assert found, f"no {selector} rule"
     return found.group(1)
+
+
+def test_a_switcher_never_runs_past_a_narrow_screen():
+    """The checker's three tabs (Scan a printout, Jury test, Receipt code) made the family's link page 369 px wide on a
+    360 px phone. A switcher may shrink to its container and wrap a label instead."""
+    switcher, buttons = rule(".seg", SHARED), rule(".seg button", SHARED)
+    assert "max-width:100%" in switcher
+    assert "nowrap" not in buttons and "min-height" in buttons
 
 
 def test_the_camera_frame_is_see_through():
