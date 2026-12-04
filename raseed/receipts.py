@@ -121,6 +121,7 @@ def masked(payload: dict) -> dict:
 # counter phone would never send, before it reaches the ledger or the owner's screen. They are generous on purpose.
 MAX_PAYLOAD_BYTES, MAX_TEXT = 8_000, 200
 ID_RE = re.compile(r"^RS-[A-Z2-9]{8}-\d{6}$")
+TS_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+05:30$")
 PHOTO_RE = re.compile(r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$")
 INTS = {("w", "gross_mg"): 10_000_000, ("w", "stones_mg"): 10_000_000, ("w", "net_mg"): 10_000_000,
         ("p", "meter_bp"): 10_000, ("p", "used_bp"): 10_000, ("rate", "g24_paise"): 100_000_000,
@@ -200,12 +201,15 @@ def problems(payload) -> list[str]:
         for field, kind in fields.items() if isinstance(obj, dict) else ():
             if not _holds(obj.get(field), kind):
                 out.append(f"{(part + '.' if part else '') + field} must be {KIND_WORDS[kind]}")
+    # As the counter app writes it (IST, to the second): the dashboard's "today" and 7-day figures compare these as text,
+    # so a hand-made "...Z" time landed on the wrong day.
     ts = payload.get("ts")
     try:
-        if not isinstance(ts, str) or parse_ts(ts).tzinfo is None:
+        if not isinstance(ts, str) or not TS_RE.match(ts):
             raise ValueError
+        parse_ts(ts)   # and a real date: not 2026-13-45
     except ValueError:
-        out.append("ts must be a time with its offset, like 2026-12-04T10:30:00+05:30")
+        out.append("ts must be the time in India to the second, like 2026-12-04T10:30:00+05:30")
     if payload.get("status", "confirmed") not in ("confirmed", "disputed"):
         out.append('status must be "confirmed" or "disputed"')
     return out

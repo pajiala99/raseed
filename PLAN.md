@@ -518,3 +518,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   and one with a new piece (8KPZ-33RK, buy and balance intact, signature valid). The revoked-key test now signs 5
   minutes after the revocation instead of in 2099 and checks the refusal is for the revocation. Tests: 2 in
   test_ledger.py; 91 tests (88 passed, 3 skipped here), 86 on CI. Not deployed.
+- 4 Dec night, Windows (Claude): a synced receipt's time must be written as the counter app writes it, the time in
+  India to the second (2026-12-04T10:30:00+05:30; IST() in app.js, the seed and the tests all do). The dashboard's
+  "today" and 7-day figures compare times as text, so a hand-made "...Z" time landed on the wrong day; "2026-13-45"
+  is refused too. Checked: a reset local shop reseeds all 34 receipts, and the counter app re-enrols by itself and
+  re-sends its two receipts (TUC6-7DFL, 8KPZ-33RK), both on the server with valid signatures. Test cases added to
+  test_ledger.py; 91 tests, 86 on CI. Not deployed.

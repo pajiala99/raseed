@@ -173,6 +173,8 @@ def test_a_signed_receipt_not_shaped_like_a_counter_phones_is_refused():
            "cuts start with something else": lambda p: p["cuts"].insert(0, {"k": "other", "bp": 1, "amt": 1}),
            "ts garbage": lambda p: p.update(ts="garbage"), "ts a number": lambda p: p.update(ts=20261204),
            "ts without offset": lambda p: p.update(ts="2026-12-04T10:30:00"),
+           "ts in UTC": lambda p: p.update(ts="2026-12-04T05:00:00Z"),
+           "ts not a date": lambda p: p.update(ts="2026-13-45T10:30:00+05:30"),
            "status odd": lambda p: p.update(status="weird"), "rate.at a number": lambda p: p["rate"].update(at=5),
            "conf.by a list": lambda p: p["conf"].update(by=["otp"]), "buy text": lambda p: p.update(buy="x"),
            "buy.total_paise text": lambda p: p.update(buy={"total_paise": "1"}),
