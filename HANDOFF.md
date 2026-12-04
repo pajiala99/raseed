@@ -61,6 +61,9 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
+- Windows laptop (Claude), 4 Dec evening: `raseed/store.py`, the text of the "key revoked" alert only. For a phone
+  enrolled from the counter app it reads "Counter phone (Counter 3) (Counter 3) ... signed before
+  2026-12-04T16:37:55+05:30".
 - Mac: (nothing claimed)
 
 ## Next steps, in order
