@@ -1,6 +1,6 @@
 # Raseed: round-2 submission pack
 
-Private (gitignored). Ready-to-paste answers for the HackCulture prototype form. Every number below comes from the
+In the public repository (pushed 4 Dec). Ready-to-paste answers for the HackCulture prototype form. Every number below comes from the
 repo's `results/` folder or from the round-1 deck's checked sources; don't add new ones.
 
 ## Links
@@ -9,7 +9,8 @@ repo's `results/` folder or from the round-1 deck's checked sources; don't add n
   (free server, kept awake by the server itself until 28 Dec; `/api/health` shows how long it has been up)
 - Code: https://github.com/pajiala99/raseed
 - Demo video: (record from `demo_video_script.md`, upload unlisted to YouTube or Drive, paste the link here)
-- Deck: (the round-1 deck PDF, or an updated one)
+- Deck: https://github.com/pajiala99/raseed/blob/main/deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf
+  (the 8-slide prototype-round deck; re-export it with the right fonts first, see HANDOFF.md)
 
 ## Title and one-liner
 
@@ -97,8 +98,8 @@ gateway; the phone's own SMS app opens with the OTP), HUID checks (BIS CARE is n
 
 Counter app: installable web app (PWA), plain JavaScript, works offline (service worker, IndexedDB), WebCrypto
 ECDSA P-256, onnxruntime-web, Web Speech API. Server: Python, FastAPI, SQLite. Model: PyTorch, exported to ONNX and
-quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 27 tests including JavaScript/Python signature
-parity.
+quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 44 tests on every push, including JavaScript/Python
+signature parity and the seven-language read-aloud.
 
 ## Two-minute test for a judge
 

@@ -289,3 +289,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
       deadline/format from HackCulture; photos of a real pocket scale for model/bench.py (biggest open risk).
 - [x] 4 Dec: HANDOFF.md; deck/round1 (as submitted) and deck/round2 (8 slides, pptx + pdf); a WhatsApp-compressed
       receipt image still checks Valid; PLAN.md and submission/ pushed to GitHub at Hardik's request ("push everything").
+- [x] 4 Dec, evening (Daksh's Windows laptop, Claude session): tests made to run on Windows (Node output read as
+      UTF-8; test_synth skips its 3 font tests without the macOS fonts): 46 passed, 3 skipped (f03593f, 3c873f1). CI green.
+      Live demo healthy, live sw.js CACHE = repo (raseed-v27). Deadline: organisers' timeline still says to be announced;
+      an unofficial tracker says 13 Dec 23:59 IST (in HANDOFF). Consistency audit: model/report.py rewrites README's
+      Measured section with no change; every figure in submission/SUBMISSION.md matches README; the demo seed makes
+      exactly 34 receipts (scratch DB). Fixed in SUBMISSION.md: '27 tests' -> 44 (CI), 'Private (gitignored)' (it is
+      pushed), deck link filled with the round-2 PDF.
