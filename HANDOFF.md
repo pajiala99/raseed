@@ -62,6 +62,10 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
+- Windows laptop (Claude), 4 Dec night: reviewed alerts. "Mark reviewed" says the note is kept with the alert, but
+  no page shows a reviewed alert, and the server appends the note again at every call, at any length. Touching the
+  alerts table and `resolve_alert` in `raseed/store.py`, the resolve and dashboard routes in `raseed/server.py`, and
+  the Alerts page in `raseed/ui/dashboard/index.html`.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
