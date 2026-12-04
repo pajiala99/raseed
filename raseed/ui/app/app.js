@@ -227,6 +227,7 @@ const knownDp = (kind) => K.knownDecimals(dev?.dp?.[kind]);
 const liveValid = (kind, t) => validReading(kind, t) && (knownDp(kind) === null || K.decimals(t) === knownDp(kind));
 async function camera(kind) {
   camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
+  $("#cam").classList.toggle("hallmark", kind === "hallmark");   // the frame takes the shape of what is kept (guideRect)
   $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : "Fit the display's digits inside the frame. It reads live and locks when steady.";
   $("#camSim").hidden = kind === "hallmark";
   try {

@@ -28,6 +28,16 @@ def test_the_camera_frame_is_see_through():
     assert "background:none" in frame and "padding:0" in frame
 
 
+def test_the_camera_frame_has_the_shape_of_what_is_read():
+    """app.js guideRect crops 80% of the width at 3.6:1 for a display and 1.6:1 for a hallmark. The frame on screen
+    must have the same shapes; the hallmark's was 3.6:1, so staff filled a strip less than half the height kept."""
+    app = (UI / "app/app.js").read_text(encoding="utf-8")
+    assert 'camKind === "hallmark" ? 1.6 : 3.6' in app and "stage.width * 0.8" in app
+    assert "width:80%" in rule(".cam .guide") and "aspect-ratio:3.6/1" in rule(".cam .guide")
+    assert "aspect-ratio:1.6/1" in rule(".cam.hallmark .guide")
+    assert 'classList.toggle("hallmark", kind === "hallmark")' in app
+
+
 def test_a_reading_and_its_labels_fit_a_narrow_phone():
     """The display crop (132 px) beside the value and "Read by AI from photo · 100%" needs about 346 px; a 360 px
     phone has about 286 inside the card. Without wrapping the page grew to 383 px and Itemise ran off the screen

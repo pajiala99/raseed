@@ -348,3 +348,6 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
         phone' hid SMS code and Share right when they are needed). toast() now sits 12 px above the bottom bar, or above the
         camera controls when the camera is open. Checked: 'Nothing to sync' ends at 699, bar starts at 711; 'Camera not
         ready' ends at 660, controls start at 672. sw v32. Not deployed.
+      * Hallmark camera: guideRect keeps 1.6:1 but the frame on screen was always the display's 3.6:1 (288x80 shown, 288x180
+        kept), so staff squeezed the stamp into a strip. #cam gets class hallmark and the frame becomes 1.6:1: now 288x180 at
+        the kept place; the display frame is unchanged (288x80). Test ties the CSS shapes to guideRect. sw v33. Not deployed.
