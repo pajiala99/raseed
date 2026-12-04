@@ -10,8 +10,11 @@ cv2 = pytest.importorskip("cv2")   # model dependencies (requirements-model.txt)
 np = pytest.importorskip("numpy")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "model"))
 synth = pytest.importorskip("synth")
+# synth.py draws digits in macOS system fonts; on a machine with none of them (Windows, Linux) it cannot draw
+needs_fonts = pytest.mark.skipif(not synth.FONT_FILES, reason="none of the macOS fonts synth.py draws with are on this machine")
 
 
+@needs_fonts
 def test_framing_keeps_the_whole_display():
     rng = random.Random(1)
     for _ in range(40):
@@ -24,6 +27,7 @@ def test_framing_keeps_the_whole_display():
         assert np.array_equal(framed[y:y + inner.shape[0], x:x + inner.shape[1]], inner)   # whole and unchanged
 
 
+@needs_fonts
 def test_framing_off_means_the_old_training_images():
     for seed in range(5):
         a, la = synth.sample(random.Random(seed))
@@ -31,6 +35,7 @@ def test_framing_off_means_the_old_training_images():
         assert la == lb and np.array_equal(a, b)
 
 
+@needs_fonts
 def test_framing_puts_the_display_anywhere_up_and_down():
     rng, tops = random.Random(4), set()
     for _ in range(60):

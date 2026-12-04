@@ -25,6 +25,10 @@ steps in order. Push to GitHub after each one." Keep that session small: one tas
 
 Deadline check first: the prototype round closes 15 Dec 2026 and the finale is 27 Dec, from the round-1 notes.
 Confirm the exact date and the submission format on the HackCulture page; both were still unknown on 4 Dec.
+- Checked 4 Dec, evening: the organisers' timeline (<https://thegavshackathon.com/timeline>) confirms the finale on
+  27 Dec at Bangalore Palace, Bengaluru, but still says the submission deadline is "to be announced".
+- One unofficial schedule tracker on GitHub lists the Tech4Bharat prototype as due 13 Dec, 23:59 IST: two days before
+  our 15 Dec. Until HackCulture says otherwise, plan to finish by 13 Dec.
 
 For Hardik and the team (a session can't do these):
 1. Real photos, the biggest gap in the measurements.
@@ -83,6 +87,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/python -m pytest -q tests                                  # 49 tests; the JS ones need Node 20+
 ```
 
+- On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 46 passed, 3 skipped. The three
+  skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
