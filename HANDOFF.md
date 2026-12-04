@@ -58,6 +58,9 @@ Claimed now:
   checker's three tabs make the family's link page 369 px wide on a 360 px phone), and `.toast` in the same file
   (a notice is never wider than half the screen, so on a 320 px phone "Locked 32.86: three matching reads" is a
   160 px box of three lines).
+- Windows laptop (Claude), 4 Dec evening: `raseed/ui/app/app.js` (and `sw.js` CACHE). A gallery photo the phone
+  can't open does nothing at all (no message, the camera sheet stays up); the new piece's weight and making charge
+  and the melting loss are read with parseFloat, so "12,5" becomes 12% and "1.2.3" 1.2 g without a word.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
