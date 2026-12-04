@@ -60,6 +60,8 @@ Claimed now:
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
 - Windows laptop (Claude), 4 Dec night: `raseed/ui/dashboard/index.html`, the receipts CSV. A piece description or
   staff name starting with "=" (any phone can sync one on the public demo) becomes a live formula in Excel.
+  Also `enrol` in `raseed/store.py` and `raseed/server.py`: a label sent as an object, a staff name as a list or a key
+  as text gave 500; a 1 MB label or an unknown shop was accepted, and every phone downloads the labels at each sync.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
