@@ -240,7 +240,19 @@ const EDITS = K.PEN_EDITS;
 let SAMPLE = null, pen = {}, boxes = [];
 async function loadPaper() {
   const first = !SAMPLE;
-  if (!SAMPLE) SAMPLE = await (await fetch("/api/sample")).json();
+  if (!SAMPLE) {
+    // With no connection, or the server restarting, the tab showed a blank printout that did nothing (4 Dec and before)
+    const r = await fetch("/api/sample").catch(() => null);
+    if (!r?.ok) {
+      const v = $("#verdict"); v.className = "verdict show info";
+      v.innerHTML = `<h2>Couldn't load the jury test</h2><p>${!r ? "No connection: the jury test needs the internet, for a signed receipt from the demo shop. Try again when this phone is online."
+        : r.status === 404 ? "The demo shop's phones have no signed receipts yet. Reset the demo shop (owner's view, Posted policy), then try again." : "The server didn't answer: it takes a minute after a deploy. Try again in a moment."}</p><button class="btn" id="paperRetry">Try again</button>`;
+      $("#paperRetry").onclick = () => { v.className = "verdict"; loadPaper(); };
+      v.scrollIntoView({ behavior: "smooth", block: "start" });   // it lands below the blank printout
+      return;
+    }
+    SAMPLE = await r.json();
+  }
   await drawPaper();
   const w = $("#paperWrap");
   if (first && w.scrollWidth > w.clientWidth) w.scrollLeft = w.scrollWidth * 0.42;   // the four figures, not the QR
@@ -271,8 +283,9 @@ $("#paper").onclick = (e) => {
   if (next) pen[k][b.index] = next[1]; else delete pen[k][b.index];
   drawPaper();
 };
-$("#undo").onclick = () => { pen = {}; drawPaper(); };
+$("#undo").onclick = () => { pen = {}; SAMPLE ? drawPaper() : loadPaper(); };
 $("#scanPaper").onclick = async () => {
+  if (!SAMPLE) return loadPaper();   // nothing printed yet: scanning the blank paper said "no QR"
   const src = $("#paper"); let c = src;
   if ($("#tilt").checked) {
     c = document.createElement("canvas"); c.width = 1300; c.height = 620; const x = c.getContext("2d");

@@ -558,3 +558,15 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   and 320 px) with fetch stubbed to fail, then Try again with it working. Test in test_dashboard_page.py runs load()
   under Node; 94 tests (91 passed, 3 skipped here), 89 on CI. Outside the service worker: no CACHE bump. Not
   deployed.
+- 4 Dec night, Windows (Claude): the jury test's printout (`/api/sample`) was the newest clean receipt from any
+  phone. Anyone can enrol a key on the public demo and sign one by hand: on 127.0.0.1 a receipt dated 20 hours
+  ahead with "VISITOR TEXT ON THE JURY TEST" as the piece became the jury test's printout, as it would have for
+  every judge until that time. The sample now comes only from the demo shop's own two phones (`seed.demo_kids()`,
+  `store.receipts_signed_by()`); visitors' receipts still show on the owner's view as before. Offline, or with the
+  server restarting, the jury test showed a blank printout and Scan said no QR: it now says "Couldn't load the jury
+  test" (scrolled into view) with Try again. On the dashboard a receipt's page stayed on "Opening the receipt"
+  offline and said "Receipt not found" while the server restarted, and How well it works kept the page before:
+  each now says what failed, with Try again (one `unreachable()` with load()). Checked on 127.0.0.1 with fetch
+  stubbed to fail and to answer 502, then working; a real missing receipt still says Receipt not found. Tests in
+  test_server.py, test_checker_page.py, test_dashboard_page.py (runs receipt() and results() under Node); 97 tests
+  (94 passed, 3 skipped here), 92 on CI. Server change: needs the deploy. Not deployed.

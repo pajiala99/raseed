@@ -67,6 +67,11 @@ def demo_keys() -> dict:
     return keys
 
 
+def demo_kids() -> list[str]:
+    """The key ids of the demo shop's own two phones, enrolled or not."""
+    return [R.key_id(R.jwk_of(key)) for key in demo_keys().values()]
+
+
 def huid(rng) -> str:
     return "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ0123456789") for _ in range(6))
 

@@ -164,6 +164,33 @@ def test_a_receipt_code_is_found_however_the_family_types_it():
     assert store.receipt("ZZZZ-ZZZZ") is None
 
 
+def test_the_jury_test_prints_a_receipt_from_the_demo_shops_own_phones():
+    """Anyone can enrol a phone on the public demo and sign a receipt by hand. The jury test printed the newest clean
+    receipt from any phone, so a visitor's, with whatever it said as the piece and dated up to a day ahead, was the
+    printout every judge drew on (4 Dec and before)."""
+    from datetime import datetime, timedelta
+
+    from cryptography.hazmat.primitives.asymmetric import ec
+
+    from raseed import receipts as R
+    from raseed import seed, store
+    from raseed.server import sample_receipt
+
+    seed.seed(reset=True)
+    key = ec.generate_private_key(ec.SECP256R1())
+    kid = store.enrol(seed.SHOP, "Visitor phone", "Counter 1", R.jwk_of(key))["kid"]
+    ts = (datetime.now(store.IST) + timedelta(hours=20)).replace(microsecond=0).isoformat()
+    p = seed.build_payload(kid=kid, shop=seed.SHOP, seq=1, prev=R.ZERO, ts=ts, staff="Counter 1", desc="Visitor's text",
+                           huid="", hallmark="22K916", hallmark_bp=9160, gross_mg=10000, stones_mg=0, meter_bp=9150,
+                           rate_paise=1240060, rate_src="IBJA 999 AM", rate_at=ts, cut_bp=200)
+    assert store.ingest(p, R.sign(p, key)) | {"code": None} == {"ok": True, "id": p["id"], "code": None, "flags": [],
+                                                                  "errors": []}
+    assert store.receipts(seed.SHOP, limit=1)[0]["kid"] == kid   # the newest clean receipt in the shop is the visitor's
+    s = sample_receipt()
+    assert s["payload"]["kid"] in seed.demo_kids() and s["payload"]["item"]["desc"] != "Visitor's text"
+    assert R.verify(s["payload"], s["sig"], store.device(s["payload"]["kid"])["jwk"])
+
+
 def _post(path: str, body: bytes, declared: int | None = None, forwarded_for: str | None = None):
     """One POST straight through the ASGI app: returns the status."""
     async def run():

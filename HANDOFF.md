@@ -47,7 +47,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
     a second link opens in the same tab; a printout's QR link opens with its result out of sight below the scanning
     instructions on a phone (and a result scrolled to has its heading under the top bar); a photo the browser can't
     open (an iPhone's HEIC in Chrome) leaves "Reading..." up for good; with no connection Check does nothing, and a
-    scan says the receipt "is not on the server yet".
+    scan says the receipt "is not on the server yet". The jury test prints the newest clean receipt from any phone,
+    so a visitor's hand-signed one, with any text as the piece and dated up to a day ahead, is the printout every
+    judge draws on until then; offline, or with the server restarting, it shows a blank printout that does nothing.
   - Dashboard: the "key revoked" alert for a phone enrolled from the counter app reads "Counter phone (Counter 3)
     (Counter 3) ... signed before 2026-12-04T16:37:55+05:30"; Posted policy accepts an owner-approval threshold
     below the posted melting loss, after which every receipt at the posted rate is flagged. Its receipts CSV writes
@@ -56,7 +58,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
     refuses (an alert already reviewed in another tab) the button does nothing; so does Revoke; "Reset the demo
     shop" says "Demo shop reset" even when the server refused; with no connection every button fails silently.
     Opened while the server is restarting (a minute after a deploy) or with no connection, it stays on "Loading the
-    shop" for good, with no way but a reload.
+    shop" for good, with no way but a reload; so does a receipt's page ("Opening the receipt", or "Receipt not
+    found" while the server restarts), and How well it works keeps showing the page before.
   - Server: enrolment stores a 1 MB phone label, or a phone for a shop that doesn't exist, and every counter app and
     checker downloads all the labels at each sync; a label sent as an object, or a sync of anything but a list of
     receipts, gives 500. Anyone can enrol a key and sign a receipt by hand: one with no "item" empties the owner's
@@ -68,11 +71,6 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop (Claude), 4 Dec night: checks that change no measured number (tests, local smoke tests of the
   server and pages). Not touching `raseed/ui/`, `model/`, `results/` or `deck/` without a claim here first.
-- Windows laptop (Claude), 4 Dec night: the jury test's sample receipt (`/api/sample` in `raseed/server.py`, a
-  helper in `raseed/store.py` and `raseed/seed.py`): it prints the newest clean receipt from any phone, so a
-  visitor's hand-signed one, with any text as the piece, is the printout every judge sees for up to a day. Also
-  `loadPaper()` in `raseed/ui/verify/index.html` and `receipt()`, `results()` in `raseed/ui/dashboard/index.html`:
-  they hang or break when the server can't be reached.
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -187,13 +185,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 94 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 97 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 91 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 94 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 89 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 92 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.

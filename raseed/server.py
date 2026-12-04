@@ -369,9 +369,11 @@ def public_receipt(ref: str):
 
 @app.get("/api/sample")
 def sample_receipt():
-    """A real signed receipt from the demo shop, for the verifier's tamper test."""
-    for r in store.receipts(seed.SHOP, limit=50):
-        if r["status"] == "confirmed" and not r["flags"]:
+    """A real signed receipt from the demo shop's own phones, for the verifier's jury test. Only theirs: anyone can
+    enrol a phone on the public demo and sign a receipt by hand, and the newest clean one, with whatever it said as
+    the piece and dated up to a day ahead, was the printout every visitor drew on (4 Dec and before)."""
+    for r in store.receipts_signed_by(seed.demo_kids(), limit=50):
+        if r["shop"] == seed.SHOP and r["status"] == "confirmed" and not r["flags"]:
             return {"payload": r["payload"], "sig": r["sig"], "code": r["code"]}
     raise HTTPException(404, "no receipts yet")
 

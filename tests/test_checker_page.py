@@ -36,6 +36,19 @@ def test_no_connection_is_said_as_such():
     assert PAGE.count("readPrintout(c).catch(readerFailed)") == 2   # a chosen photo, and the jury test
 
 
+def test_the_jury_test_says_why_when_it_cannot_load():
+    """With no connection, or the server restarting after a deploy, the jury test's fetch threw: the tab showed a blank
+    printout, and Scan said there was no QR (4 Dec and before)."""
+    load = PAGE[PAGE.index("async function loadPaper()"):PAGE.index("async function drawPaper()")]
+    assert 'await fetch("/api/sample").catch(() => null);' in load
+    assert load.index("if (!r?.ok) {") < load.index("SAMPLE = await r.json();")
+    assert "<h2>Couldn't load the jury test</h2>" in load and 'id="paperRetry"' in load
+    assert load.index('id="paperRetry"') < load.index("v.scrollIntoView(") < load.index("return;")   # below the paper
+    assert "No connection" in load and "r.status === 404" in load
+    assert "if (!SAMPLE) return loadPaper();" in PAGE[PAGE.index('$("#scanPaper").onclick'):]
+    assert '$("#undo").onclick = () => { pen = {}; SAMPLE ? drawPaper() : loadPaper(); };' in PAGE
+
+
 def test_a_result_opened_from_a_link_is_in_view_below_the_bar():
     """On a 320 x 700 phone a printout QR link's result began 708 px down, under the scanning instructions, as if the
     QR had done nothing. Scrolled into view, a result's heading then sat under the 64 px sticky bar."""

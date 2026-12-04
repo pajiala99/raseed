@@ -158,6 +158,11 @@ function ask({ title, text, input, ok = "Confirm", danger = false }) {
   });
 }
 
+// What a page shows when the server can't be reached: what failed, and a way to try again
+function unreachable(title, retry, before = "") {
+  $("#view").innerHTML = `${before}<div class="state"><b>${title}</b><p>No connection, or the server is restarting (it takes a minute after a deploy).</p><button class="btn primary" id="retry" style="margin-top:14px">Try again</button></div>`;
+  $("#retry").onclick = retry;
+}
 async function load() {
   let got;
   try {
@@ -168,9 +173,7 @@ async function load() {
   } catch {
     // "Loading the shop" stayed up for good when the server was restarting or out of reach (4 Dec and before)
     if (D) return toast("Couldn't refresh: no connection, or the server is restarting. Try again in a moment.", 4500);
-    $("#view").innerHTML = `<div class="state"><b>Couldn't load the shop</b><p>No connection, or the server is restarting (it takes a minute after a deploy).</p><button class="btn primary" id="retry" style="margin-top:14px">Try again</button></div>`;
-    $("#retry").onclick = () => { $("#view").innerHTML = `<div class="state"><b>Loading the shop</b><p>Fetching receipts and alerts.</p></div>`; load(); };
-    return;
+    return unreachable("Couldn't load the shop", () => { $("#view").innerHTML = `<div class="state"><b>Loading the shop</b><p>Fetching receipts and alerts.</p></div>`; load(); });
   }
   D = got;
   $("#pin").textContent = PIN; $("#shopline").textContent = `${D.shop.name}, ${D.shop.town}`;
@@ -314,8 +317,11 @@ function receipts() {
 }
 async function receipt(id) {
   $("#view").innerHTML = `<div class="state"><b>Opening the receipt</b></div>`;
-  const resp = await fetch(`/api/receipts/${encodeURIComponent(id)}/full`);
-  if (!resp.ok) { $("#view").innerHTML = `<div class="bc"><a href="#/receipts">Receipts</a></div><div class="state"><b>Receipt not found</b><p>${esc(id)} isn't in this shop's ledger.</p></div>`; return; }
+  const at = location.hash, resp = await fetch(`/api/receipts/${encodeURIComponent(id)}/full`).catch(() => null);
+  if (location.hash !== at) return;   // the owner went to another page meanwhile
+  if (resp?.status === 404) { $("#view").innerHTML = `<div class="bc"><a href="#/receipts">Receipts</a></div><div class="state"><b>Receipt not found</b><p>${esc(id)} isn't in this shop's ledger.</p></div>`; return; }
+  // offline it stayed on "Opening the receipt"; a server restarting said the receipt wasn't in the ledger (4 Dec and before)
+  if (!resp?.ok) return unreachable("Couldn't open the receipt", () => receipt(id), `<div class="bc"><a href="#/receipts">Receipts</a></div>`);
   const r = await resp.json(), p = r.payload, c = p.cuts[0], disputed = p.status === "disputed";
   const fl = (word) => r.flags.find((f) => f.includes(word));
   const steps = ["Captured", "AI read", "Itemised", "Read aloud", disputed ? "Re-test" : "Confirmed", "Signed", "Synced"];
@@ -432,7 +438,13 @@ function policy() {
 
 // ---------------------------------------------------------------- how well it works
 async function results() {
-  M ||= await (await fetch("/api/metrics")).json();
+  if (!M) {   // offline it kept showing the page before, under the "How well it works" tab (4 Dec and before)
+    $("#view").innerHTML = `<div class="state"><b>Loading the measurements</b></div>`;
+    const at = location.hash, r = await fetch("/api/metrics").catch(() => null);
+    if (r?.ok) M = await r.json().catch(() => null);
+    if (location.hash !== at) return;   // the owner went to another page meanwhile
+    if (!M) return unreachable("Couldn't load the measurements", results);
+  }
   const m = M, v = m.synthetic_validation || {}, q = m.int8, t = m.tamper_check, sc = m.screen_test, cf = m.confidence, sp = m.screen_photo_validation, pv = m.previous, pc = (x) => (x * 100).toFixed(1) + "%";
   const names = { scale_lcd: "Scale, LCD", meter_lcd: "Purity meter, LCD", led: "LED display", receipt_print: "Raseed printout", receipt_pen_edit: "Printout with a pen edit", meter_screen_font: "Meter screen, plain font" };
   $("#view").innerHTML = `<div class="pagehead"><div><h1>How well it works</h1><p>The display reader runs on the counter phone, offline. These numbers come from images it never saw in training. Real photos of shop instruments haven't been tested yet: <a class="elink" href="/collect/">collect some</a> with a phone and a real scale.</p></div></div>

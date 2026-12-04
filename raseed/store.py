@@ -384,6 +384,15 @@ def receipts(shop_id: str | None = None, limit: int = 200) -> list[dict]:
 
 
 @_locked
+def receipts_signed_by(kids: list[str], limit: int = 50) -> list[dict]:
+    """The newest receipts these phones signed, newest first."""
+    if not kids:
+        return []
+    q = f"select * from receipts where kid in ({','.join('?' * len(kids))}) order by ts desc limit ?"
+    return [_row(r) for r in db().execute(q, (*kids, limit))]
+
+
+@_locked
 def receipt(ref: str) -> dict | None:
     """By receipt id, or by its 8-character code typed any way a family might: "fyb6 9fcr", "FYB69FCR", "FYB6-9FCR"."""
     ref = ref.strip().upper()

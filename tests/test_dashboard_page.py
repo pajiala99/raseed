@@ -77,7 +77,7 @@ const toast = (t) => toasts.push(t);
 const route = () => { routed++; };
 const fetch = async (url) => {
   if (answer === "down" || (answer === "config down" && url.endsWith("/config"))) throw new TypeError("Failed to fetch");
-  if (answer === 502) return { ok: false, status: 502, json: async () => ({ detail: "Bad gateway" }) };
+  if (typeof answer === "number") return { ok: false, status: answer, json: async () => ({ detail: "refused" }) };
   return { ok: true, status: 200, json: async () => (url.endsWith("/config") ? { demo_pin: "2468" } : { shop: { name: "Shop", town: "Town" }, alerts: [] }) };
 };
 const tick = () => new Promise((r) => setTimeout(r, 0));
@@ -91,7 +91,7 @@ def test_the_dashboard_says_so_when_the_server_cannot_be_reached():
     the dashboard stayed on "Loading the shop" for good, and a refresh after a button failed without a word (4 Dec
     and before). It now says it couldn't load the shop, with Try again; once loaded, a failed refresh says so in a
     toast and leaves the page as it was."""
-    load = PAGE[PAGE.index("async function load()"):PAGE.index("const PAGES = ")]
+    load = PAGE[PAGE.index("function unreachable("):PAGE.index("const PAGES = ")]
     js = LOAD_HARNESS + load + r"""
 (async () => {
   const out = {};
@@ -115,3 +115,35 @@ def test_the_dashboard_says_so_when_the_server_cannot_be_reached():
     failed = out["refreshFailed"]
     assert failed["loaded"] and failed["routed"] == 1 and failed["same"]
     assert failed["toasts"] == 1 and failed["last"].startswith("Couldn't refresh")
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_a_receipt_or_the_measurements_say_so_when_the_server_cannot_be_reached():
+    """Offline, a receipt's page stayed on "Opening the receipt" for good, and one opened while the server restarted
+    said the receipt wasn't in the shop's ledger; How well it works kept showing the page before, under its own tab
+    (4 Dec and before). Each now says what failed, with Try again, and leaves alone a page the owner moved on to."""
+    cut = lambda start, end: PAGE[PAGE.index(start):PAGE.index(end)]  # noqa: E731
+    js = (LOAD_HARNESS + 'let M = null; const location = { hash: "" }; const esc = (s) => String(s ?? "");\n'
+          + cut("function unreachable(", "async function load()") + cut("async function receipt(id)", "function alerts()")
+          + cut("async function results()", "function about()") + r"""
+(async () => {
+  const out = {}, view = () => $("#view").innerHTML;
+  location.hash = "#/receipts/RS-X";
+  await receipt("RS-X"); out.offline = [view(), typeof $("#retry").onclick];
+  answer = 502; await receipt("RS-X"); out.restarting = view();
+  answer = 404; await receipt("RS-X"); out.missing = view();
+  location.hash = "#results"; answer = "down";
+  await results(); out.results = [view(), typeof $("#retry").onclick, M];
+  location.hash = "#/receipts/RS-X"; let p = receipt("RS-X"); location.hash = "#today"; $("#view").innerHTML = "TODAY"; await p; out.movedOnReceipt = view();
+  location.hash = "#results"; p = results(); location.hash = "#today"; $("#view").innerHTML = "TODAY"; await p; out.movedOnResults = view();
+  process.stdout.write(JSON.stringify(out));
+})();
+""")
+    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True,
+                                    timeout=30).stdout)
+    for case in (out["offline"][0], out["restarting"]):
+        assert "Couldn't open the receipt" in case and 'href="#/receipts"' in case and 'id="retry"' in case
+    assert out["offline"][1] == "function"
+    assert "Receipt not found" in out["missing"] and "isn't in this shop's ledger" in out["missing"]
+    assert "Couldn't load the measurements" in out["results"][0] and out["results"][1:] == ["function", None]
+    assert out["movedOnReceipt"] == out["movedOnResults"] == "TODAY"
