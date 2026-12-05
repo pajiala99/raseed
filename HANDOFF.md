@@ -3,7 +3,8 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 4 Dec 2026. The live demo, this repository and `results/` agree with each other.
+State as of 5 Dec 2026. This repository and `results/` agree with each other. The live demo runs an older version
+(counter app v27, and the server before the 4-5 Dec fixes) until the next deploy: see "Waiting for a deploy" below.
 
 ## What it is
 
