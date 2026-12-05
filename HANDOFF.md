@@ -81,8 +81,7 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop (5 Dec): `main()` in `model/bench.py`, only its file listing (it skips .heic photos without a
-  word, so a photo set from an iPhone could shrink unnoticed); no result is regenerated
+- Windows laptop: (nothing claimed; 5 Dec, everything pushed)
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -105,7 +104,8 @@ For Hardik and the team (a session can't do these):
    - Type every digit, trailing zeros too: 20.40, not 20.4. `/collect/` accepts 20.4, but `model/bench.py` compares
      the reading exactly, so that photo would count as a misread.
    - Copy the saved files into `data/real/` on the laptop.
-   - Keep them .jpg, .png or .webp: `bench.py` skips .heic files without saying so.
+   - Keep them .jpg, .png or .webp: `bench.py` can't read .heic (an iPhone's usual format). Since 5 Dec it names
+     every file it didn't read, so convert those and run it again.
    - Each phone puts three letters of its own before the number (`20.40_scale_k7q-1.jpg`), so two phones' photos
      don't replace each other in one folder. That is in the code since 4 Dec but not on the live demo until the next
      deploy: before it, every phone names its photos `20.40_scale_1.jpg` from 1, so when copying from two phones,

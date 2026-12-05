@@ -687,3 +687,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   and a signed, synced receipt. tests/test_rates.py (4 tests, made-up pages); 113 tests (110 passed, 3 skipped here),
   108 on CI. Server change: needs the deploy. Left for the native speakers (HANDOFF team step 2): "Which rate?" says
   "published at" the time the server read the rate.
+- 5 Dec, Windows (Claude): also checked on the local server at 360 px, no change needed: every dashboard page fits,
+  Mark reviewed keeps its note under Reviewed (4 open alerts to 3), the family's link `/verify/#c=CODE` opens on
+  "Genuine Raseed receipt" with the day's rate, `/instrument/` and `/collect/` fit, the landing page's sample
+  receipt adds up. `model/bench.py` now names the files it didn't read (an iPhone's .heic was dropped without a
+  word, so a photo set could shrink unnoticed); checked with --dry-run on a scratch folder (a .png read, a .HEIC
+  named, a hidden .DS_Store ignored; a folder of only .heic stops and names it); `results/` untouched.

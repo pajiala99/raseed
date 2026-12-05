@@ -92,9 +92,11 @@ def main():
     if not folder.exists():
         sys.exit(f"No folder {folder}. Put photos named by their reading there (for example 20.40.jpg).")
     sess = ort.InferenceSession(str(MODEL), providers=["CPUExecutionProvider"])
-    rows, skipped = [], []
+    rows, skipped, other = [], [], []
     for f in sorted(folder.iterdir()):
         if f.suffix.lower() not in {".jpg", ".jpeg", ".png", ".webp"}:
+            if f.is_file() and not f.name.startswith("."):   # an iPhone's .heic, say: said, not dropped unseen
+                other.append(f.name)
             continue
         m = LABEL.match(f.stem)
         bgr = cv2.imread(str(f), cv2.IMREAD_COLOR)   # applies the phone's EXIF rotation
@@ -111,8 +113,9 @@ def main():
                      "app_crop": {"read": crop_text, "conf": round(crop_conf, 3), "correct": crop_text == label,
                                   "app_would_accept": accepted},
                      "whole_photo": {"read": whole_text, "conf": round(whole_conf, 3), "correct": whole_text == label}})
+    not_read = f"Not read, not a .jpg, .png or .webp (convert photos to .jpg first): {', '.join(other)}" if other else ""
     if not rows:
-        sys.exit(f"No usable photos in {folder}. Skipped: {skipped or 'none found'}")
+        sys.exit(f"No usable photos in {folder}. Skipped: {skipped or 'none found'}. {not_read}".strip())
     n = len(rows)
     summary = {
         "n": n,
@@ -134,6 +137,8 @@ def main():
     print(json.dumps(summary, indent=2))
     if skipped:
         print("skipped (name doesn't start with a reading, or unreadable):", ", ".join(skipped))
+    if not_read:
+        print(not_read)
     if dry:
         return
     (ROOT / "results/real_photos.json").write_text(json.dumps({"summary": summary, "photos": rows}, indent=2))
