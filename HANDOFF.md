@@ -3,10 +3,24 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 5 Dec 2026. This repository and `results/` agree with each other. The live demo runs commit 2f9fcb1 of
-1 Dec (checked 5 Dec: every page and script it serves matches that commit byte for byte, `/app/sw.js` says v27, and
-its server has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec
-is live until someone deploys: see "Waiting for a deploy" below.
+State as of 6 Dec 2026. Everything is pushed; this repository and `results/` agree with each other, and the tests
+pass (113: 110 passed and 3 skipped on Windows, 6 Dec). The live demo still runs commit 2f9fcb1 of 1 Dec (checked 5
+and 6 Dec: every page and script it serves matches that commit byte for byte, `/app/sw.js` says v27, and its server
+has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec is live
+until someone deploys: see "Waiting for a deploy" below.
+
+Where the Windows session stopped (6 Dec). The work continues on the Mac; nothing is claimed.
+- Waiting on the team, in this order: a deploy on Render (Manual Deploy, "Deploy latest commit"; not done yet), then
+  real photos from a jeweller's shop (team step 1 under "Next steps" says what to collect and how).
+- When someone says the deploy is done, check it as "Run, test, deploy" says; the last check there lists any page
+  or script that isn't `main`'s. A deploy starts the demo on a fresh disk, so receipt codes change.
+- When photos are in `data/real/`: "For a Claude session", step 1.
+- If the shop's purity meter shows purity some other way than a percentage with one or two decimals (fineness 916,
+  karat 22K, three decimals), the counter app, `/collect/` and `bench.py` must accept that format first:
+  `validReading` in `raseed/ui/app/app.js`, `valid` in `raseed/ui/collect/index.html`, `ACCEPT` in `model/bench.py`,
+  with tests. Ask the team how purity should appear on the receipt before changing it.
+- Still the team's calls: decisions 7 and 8 under "Next steps", the "published at" wording (team step 2), and two
+  ideas at the end of this file (the demo shop's made-up "IBJA 999 AM" labels, a nightly reset).
 
 ## What it is
 
@@ -84,13 +98,14 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; 5 Dec, everything pushed)
+- Windows laptop: (nothing claimed; 6 Dec, everything pushed, the work continues on the Mac)
 - Mac: (nothing claimed)
 
 ## Next steps, in order
 
-To start a new Claude session on this: open Claude Code in this folder and say "Read HANDOFF.md, then do the next
-steps in order. Push to GitHub after each one." Keep that session small: one task at a time, and push as you go.
+To start a new Claude session on this: open Claude Code in this folder and say "Pull, read HANDOFF.md (start with
+'Where the Windows session stopped'), then carry on. Push to GitHub after each step." Keep that session small: one
+task at a time, and push as you go.
 
 Deadline check first: the prototype round closes 15 Dec 2026 and the finale is 27 Dec, from the round-1 notes.
 Confirm the exact date and the submission format on the HackCulture page; both were still unknown on 4 Dec.
@@ -243,7 +258,15 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
   - `https://raseed-dfym.onrender.com/app/sw.js` shows the new `CACHE` name;
   - `/api/health` shows a fresh `up_since`;
   - `/api/config` shows a `rate` with `"live": true` and an IBJA `src`, not "Sample rate". On a weekend or holiday
-    the src names the day it is from ("IBJA 999 PM, 4 Dec 2026"); that is expected.
+    the src names the day it is from ("IBJA 999 PM, 4 Dec 2026"); that is expected;
+  - every page and script it serves is `main`'s, byte for byte. After a `git pull`, this prints the ones that
+    differ, and nothing once the deploy is complete. On 6 Dec it named the 9 files changed since 2f9fcb1.
+
+    ```bash
+    for p in $(git ls-tree -r --name-only main raseed/ui | grep -v -e /vendor/ -e package.json); do
+      [ "$(curl -s "https://raseed-dfym.onrender.com/${p#raseed/ui/}" | git hash-object --stdin)" = "$(git rev-parse "main:$p")" ] || echo "differs: $p"
+    done
+    ```
 - Every deploy starts a fresh disk. The demo shop reseeds itself, so receipt codes change.
 - Until 28 Dec the server visits its own `/api/health` every 5 minutes so the free instance stays awake
   (`STAY_AWAKE_UNTIL` in `raseed/server.py`); it stops by itself. `.github/workflows/keepalive.yml` is a backup
@@ -305,8 +328,8 @@ The measurement scripts:
 
 ## Open work for the team
 
-1. Real photos (most important). Open `/collect/` on a phone next to a real pocket scale or purity meter. Take 30 to
-   50 photos, typing what each display shows. Then:
+1. Real photos (most important). Open `/collect/` on a phone at a jeweller's counter, or next to a pocket scale;
+   team step 1 under "Next steps" says what to collect. Then:
    - copy them into `data/real/`;
    - run `.venv/bin/python model/bench.py && .venv/bin/python model/report.py`;
    - commit `results/` and `README.md`.

@@ -704,3 +704,15 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   322226") and checks on `/verify/` with "Old gold credited" and "Family pays", the shown figures a rupee apart by
   subtraction as HANDOFF decision 7 says; the owner's CSV escapes formula-like text. Python 3.12.6 (the Docker
   image's version), a fresh venv from the pinned `requirements.txt`: pip check clean, 108 passed, 1 skipped.
+- 5-6 Dec, Windows (Claude): what the live demo runs. Every page and script it serves matches commit 2f9fcb1 of 1 Dec
+  byte for byte (each file's `git hash-object` against its blob at that commit; the dashboard page tells it from
+  0a251d3), `/app/sw.js` says v27, and `/api/health` has it up since 2 Dec 01:44 IST, so there has been no deploy
+  since. Render doesn't deploy a push by itself: none of the commits since 1 Dec is live, 36 of them to the server,
+  the app or the build. The user will deploy; not done on 6 Dec. HANDOFF's deploy checks now end with a loop that
+  names every served file that isn't `main`'s.
+- 5-6 Dec, Windows (Claude): HANDOFF team step 1 now says what to collect at a jeweller's shop: the owner's
+  permission (only the displays; the photos stay off GitHub), 50 to 100 photos of the scale and 20 to 30 of the meter
+  with different readings, framed as the app frames them, how the meter shows purity (the app takes 91.60; fineness,
+  karat or three decimals need an app change), each instrument's make and model, and no WhatsApp (it renames the
+  files, losing the readings). Handed over to the Mac: HANDOFF's "Where the Windows session stopped". Everything
+  pushed, nothing claimed; 113 tests, 110 passed and 3 skipped here.
