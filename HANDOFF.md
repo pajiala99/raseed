@@ -78,7 +78,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; 5 Dec, everything pushed)
+- Windows laptop (5 Dec): `fetch_ibja()` in `raseed/rates.py` and its test. On weekends and holidays
+  ibjarates.com shows no rate for the day, so the fetch fails, and a server started then (a deploy, a restart) serves
+  the 30 Nov sample, "not live", until IBJA publishes again
 - Mac: (nothing claimed)
 
 ## Next steps, in order
