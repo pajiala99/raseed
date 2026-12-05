@@ -81,7 +81,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; 5 Dec, everything pushed)
+- Windows laptop (5 Dec): `main()` in `model/bench.py`, only its file listing (it skips .heic photos without a
+  word, so a photo set from an iPhone could shrink unnoticed); no result is regenerated
 - Mac: (nothing claimed)
 
 ## Next steps, in order
