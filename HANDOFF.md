@@ -226,7 +226,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 - Deploy: Render's free plan, from `render.yaml` (Docker). There is no auto-deploy. After a push, open the Render
   dashboard, service raseed, Manual Deploy, "Deploy latest commit". Then check:
   - `https://raseed-dfym.onrender.com/app/sw.js` shows the new `CACHE` name;
-  - `/api/health` shows a fresh `up_since`.
+  - `/api/health` shows a fresh `up_since`;
+  - `/api/config` shows a `rate` with `"live": true` and an IBJA `src`, not "Sample rate". On a weekend or holiday
+    the src names the day it is from ("IBJA 999 PM, 4 Dec 2026"); that is expected.
 - Every deploy starts a fresh disk. The demo shop reseeds itself, so receipt codes change.
 - Until 28 Dec the server visits its own `/api/health` every 5 minutes so the free instance stays awake
   (`STAY_AWAKE_UNTIL` in `raseed/server.py`); it stops by itself. `.github/workflows/keepalive.yml` is a backup
