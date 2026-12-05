@@ -100,13 +100,25 @@ Confirm the exact date and the submission format on the HackCulture page; both w
   our 15 Dec. Until HackCulture says otherwise, plan to finish by 13 Dec.
 
 For Hardik and the team (a session can't do these):
-1. Real photos, the biggest gap in the measurements.
-   - On a phone, open <https://raseed-dfym.onrender.com/collect/> next to a real pocket scale, and a purity meter if
-     you can get one.
-   - Take 30 to 50 photos, typing exactly what each display shows.
+1. Real photos, the biggest gap in the measurements. A jeweller's counter is best; a pocket scale will do.
+   - At a shop, ask the owner first. Photograph only the scale's display and the purity meter's screen: no
+     customers, no stock. The photos stay off GitHub (`data/real/` is gitignored); only the numbers are published,
+     so ask whether the shop may be named.
+   - On a phone, open <https://raseed-dfym.onrender.com/collect/>, photograph a display, type exactly what it shows,
+     save. 30 to 50 photos make a first measure; at a shop, take 50 to 100 of the scale and 20 to 30 of the meter.
+   - Different readings matter more than many photos of one: change what is on the pan. Keep the scale in grams.
+   - Frame each display as the counter app does: in the middle, its digits across about two thirds of the photo's
+     width, not edge to edge (`bench.py`'s main number reads the middle 80%, as the app does). A few taken from
+     farther away test the gallery search.
    - Type every digit, trailing zeros too: 20.40, not 20.4. `/collect/` accepts 20.4, but `model/bench.py` compares
      the reading exactly, so that photo would count as a misread.
-   - Copy the saved files into `data/real/` on the laptop.
+   - Check how the meter shows purity. The app takes a percentage with one or two decimals (91.60). A meter that
+     shows fineness (916), karat (22K) or three decimals needs a change in the app: photograph it with the phone's
+     own camera anyway and note what it shows.
+   - Photograph each instrument's label (make and model) and the whole instrument. If the reader struggles on that
+     display, the synthetic training data can be made to look like it; the real photos stay for testing only.
+   - Copy the saved files into `data/real/` on the laptop by cable, Google Drive or Quick Share. Not WhatsApp: it
+     renames the files, losing the readings, and compresses them (unless they are sent as a Document).
    - Keep them .jpg, .png or .webp: `bench.py` can't read .heic (an iPhone's usual format). Since 5 Dec it names
      every file it didn't read, so convert those and run it again.
    - Each phone puts three letters of its own before the number (`20.40_scale_k7q-1.jpg`), so two phones' photos
