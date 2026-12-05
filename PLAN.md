@@ -700,3 +700,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   with the server back, the receipt syncs when the app opens. A phone that used the live demo keeps working after
   the deploy: v46 stores receipts and the phone record as v27 did, and v27 already reloads into a new version when
   idle. The live demo, read-only: 4 open alerts, both demo phones active, Friday's rate from 04:11.
+  Also: an exchange with a new piece (30.00 g, making 12%) itemises, reads aloud ("credited at 64793 ... so you pay
+  322226") and checks on `/verify/` with "Old gold credited" and "Family pays", the shown figures a rupee apart by
+  subtraction as HANDOFF decision 7 says; the owner's CSV escapes formula-like text. Python 3.12.6 (the Docker
+  image's version), a fresh venv from the pinned `requirements.txt`: pip check clean, 108 passed, 1 skipped.
