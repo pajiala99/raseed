@@ -72,15 +72,16 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
     receipts, gives 500. Anyone can enrol a key and sign a receipt by hand: one with no "item" empties the owner's
     receipts list for everyone until a reset, and one dated 31 Dec 9999 stays at the top of every list. A second,
     different receipt with a number it already has is answered "ok, already synced" with its own code, so a phone
-    that signed twice (the double tap above) shows the family a code the server never kept.
+    that signed twice (the double tap above) shows the family a code the server never kept. On weekends and
+    holidays it can't read IBJA's rate (ibjarates.com shows none for the day): it keeps the last rate it read, shown
+    as stale 6 hours later, and if it restarts then (a deploy) it serves the 30 Nov sample, "not live", until IBJA
+    publishes again. Seen 5 Dec, a Saturday: the live demo still had Friday's PM rate, read at 04:11.
   - `/collect/`: every phone names its photos the same way from 1 (see team step 1).
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop (5 Dec): `fetch_ibja()` in `raseed/rates.py` and its test. On weekends and holidays
-  ibjarates.com shows no rate for the day, so the fetch fails, and a server started then (a deploy, a restart) serves
-  the 30 Nov sample, "not live", until IBJA publishes again
+- Windows laptop: (nothing claimed; 5 Dec, everything pushed)
 - Mac: (nothing claimed)
 
 ## Next steps, in order
@@ -111,7 +112,9 @@ For Hardik and the team (a session can't do these):
 2. A native speaker for each of Kannada, Tamil, Telugu, Marathi and Bengali checks the read-aloud lines in
    `raseed/ui/app/voice.js` and sends corrections. The sentences for an exchange with a new piece (each language's
    `end`: credit, new piece's price, then pay or receive) were written on 4 Dec by Claude, Hindi included: have a
-   Hindi speaker check those too.
+   Hindi speaker check those too. One more to fix while they're at it: the answer to "Which rate?" says the rate was
+   published at the time the server read it (English, Kannada, Tamil, Telugu and Bengali say "published"). On a
+   weekend it says "IBJA 999 PM, 4 Dec 2026, published at 11:40" on 5 Dec; "as of 11:40", or no time, would be true.
 3. Re-export the round-2 deck PDF with the right fonts:
    - open `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` in Keynote or PowerPoint;
    - export it as PDF over `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf`;
@@ -200,13 +203,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 109 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 113 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 4 Dec with Python 3.13 and Node 22: 106 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 5 Dec with Python 3.13 and Node 22: 110 passed, 3 skipped. The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 104 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 108 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
@@ -319,7 +322,7 @@ The measurement scripts:
   receipts, so a judge's receipt from the day before would say "Not found yet" (their phone re-sends it at its next
   sync). A team call; the manual check before judging (Claude step 4) covers it meanwhile.
 
-## Changes on 1-4 Dec 2026
+## Changes on 1-5 Dec 2026
 
 - Receipt sharing: a Share button for WhatsApp. The family's SMS and WhatsApp text links to `/verify/#c=CODE`, which
   opens the check directly. The owner can copy that link again.
@@ -329,6 +332,10 @@ The measurement scripts:
 - Simulated display: centred digits that move a little each frame.
 - Database lock on every read: under load, 129 of 170 requests used to fail and genuine receipts could be refused.
 - IBJA rate refreshed in the background. A failed refresh keeps the last real rate instead of showing the sample.
+- IBJA rate on weekends and holidays (5 Dec): the newest published rate, named with its date ("IBJA 999 PM, 4 Dec
+  2026"). The fetch used to fail then, and a server started on a weekend served the 30 Nov sample.
+- `requirements.txt` pins all 17 server packages (5 Dec), after a new release of one broke CI and would have broken
+  the next deploy.
 - Sync retries by itself (20 s, doubling to 5 minutes). The app reloads into a new version when idle.
 - Faster on slow connections: about 7.9 s instead of 11.7 s to the setup screen, and about 6 s instead of 12 s for a
   family's link, on simulated slow 3G.

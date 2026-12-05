@@ -673,3 +673,17 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   between. Resolved with pip for Docker (Linux, Python 3.12), CI (Linux, 3.13), this laptop and a Mac (3.13 and
   3.14, wheels only): the same 17 versions everywhere, the ones in the venv the tests pass in. pip check clean; 109
   tests (106 passed, 3 skipped here), 104 in a CI-like run.
+- 5 Dec, Windows (Claude): IBJA rate on weekends and holidays. Testing the judge's two-minute flow on a fresh local
+  server (360 px; jury test Valid, then Altered with the changed payout named; enrol, Simulated scale and meter,
+  read-aloud, in person, synced) showed "Sample rate (not live)". ibjarates.com, on Saturday 5 Dec, shows no rate
+  for the day, only a note that none are published on weekends and holidays, so `fetch_ibja()` found no
+  `lblGold999_AM/PM` and failed. Archived copies agree: 11 and 12 Jul (a weekend) and 20 Oct (Dussehra) have no day's
+  rate; 28 Aug and 9 Oct (weekdays) have it. The live demo, read-only, still had Friday's PM rate read at 04:11, so
+  it was showing it as stale; a deploy or restart in such a window serves the 30 Nov sample until IBJA publishes
+  again (the finale, Sunday 27 Dec, follows the 25 Dec holiday). Now `parse_ibja()` takes the day's rate when the page
+  has one, otherwise the newest row of the page's tables of earlier days (PM after AM), named with its date: "IBJA
+  999 PM, 4 Dec 2026 (ibjarates.com)", Rs 12,574.70/g, the rate the live demo had. Checked on today's page and the five
+  archived ones (each gives the right rate), and on the local server: the app's rate line, the printed receipt (it fits)
+  and a signed, synced receipt. tests/test_rates.py (4 tests, made-up pages); 113 tests (110 passed, 3 skipped here),
+  108 on CI. Server change: needs the deploy. Left for the native speakers (HANDOFF team step 2): "Which rate?" says
+  "published at" the time the server read the rate.
