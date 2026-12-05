@@ -317,6 +317,11 @@ The measurement scripts:
   its own address and skip the limit) and that the first entry is the real client; Render's docs don't say
   (searched 4 Dec). Not changed blind. A cap on the disk the demo may use would be the real guard against a script
   filling it.
+- The demo shop's own receipts (`seed.py`) carry made-up rates labelled "IBJA 999 AM" at 11:30 every day, weekends
+  included, when IBJA publishes none. So on a Saturday the jury test's printout says "IBJA 999 AM" with a rate IBJA
+  never published, while a receipt signed in the counter app says "IBJA 999 PM, 4 Dec 2026". Today's top-ups could
+  take the server's real rate (pass `rates.current()` into `seed.top_up` from `_keep_shop_trading`, so the tests
+  stay offline) and the week of history could say simulated. A wording call for the team; noticed 5 Dec.
 - A nightly reset of the demo shop while judging runs (say 3 AM IST, in `_keep_shop_trading`): a judge who revokes
   Counter 2 or marks the four alerts reviewed, as the two-minute test invites, leaves the next judge a demo with no
   alerts and one phone signing, until someone presses Reset. The cost: a reset also forgets visitors' phones and

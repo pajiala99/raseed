@@ -693,3 +693,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   receipt adds up. `model/bench.py` now names the files it didn't read (an iPhone's .heic was dropped without a
   word, so a photo set could shrink unnoticed); checked with --dry-run on a scratch folder (a .png read, a .HEIC
   named, a hidden .DS_Store ignored; a folder of only .heic stops and names it); `results/` untouched.
+- 5 Dec, Windows (Claude): more checks on the local server, no change needed. OTP: a wrong code does nothing, the
+  right one signs and syncs. Share hands the share sheet the receipt image (200 KB PNG) and the text with the
+  `/verify/#c=CODE` link. Offline: with the server stopped, an exchange signs and shows "queued", "1 to sync"; a
+  reload starts the app from the service worker's cache (v46 holds the shell, model, runtime, QR library and fonts);
+  with the server back, the receipt syncs when the app opens. A phone that used the live demo keeps working after
+  the deploy: v46 stores receipts and the phone record as v27 did, and v27 already reloads into a new version when
+  idle. The live demo, read-only: 4 open alerts, both demo phones active, Friday's rate from 04:11.
