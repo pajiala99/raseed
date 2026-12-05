@@ -3,8 +3,10 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 5 Dec 2026. This repository and `results/` agree with each other. The live demo runs an older version
-(counter app v27, and the server before the 4-5 Dec fixes) until the next deploy: see "Waiting for a deploy" below.
+State as of 5 Dec 2026. This repository and `results/` agree with each other. The live demo runs commit 2f9fcb1 of
+1 Dec (checked 5 Dec: every page and script it serves matches that commit byte for byte, `/app/sw.js` says v27, and
+its server has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec
+is live until someone deploys: see "Waiting for a deploy" below.
 
 ## What it is
 
