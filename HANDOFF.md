@@ -119,7 +119,9 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 
 Claimed now:
 - Windows laptop: (nothing claimed; 6 Dec, everything pushed, the work continues on the Mac)
-- Mac: (nothing claimed)
+- Mac (6 Dec): decisions 7 and 8 under "Next steps": money rounded to whole rupees when a receipt is built, a
+  weight shown with three decimals when the scale gave three, the dashboard's "paid" for an old-gold credit.
+  Hardik, 6 Dec: "do all that you think should be done in order for us to win"; so the recommended options.
 
 ## Next steps, in order
 
