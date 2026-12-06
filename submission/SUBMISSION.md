@@ -10,7 +10,7 @@ repo's `results/` folder or from the round-1 deck's checked sources; don't add n
 - Code: https://github.com/pajiala99/raseed
 - Demo video: (record from `demo_video_script.md`, upload unlisted to YouTube or Drive, paste the link here)
 - Deck: https://github.com/pajiala99/raseed/blob/main/deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf
-  (the 8-slide prototype-round deck; re-export it with the right fonts first, see HANDOFF.md)
+  (the 8-slide prototype-round deck)
 
 ## Title and one-liner
 
@@ -63,7 +63,9 @@ before melting cover that.
 - Tamper check in the browser, the checker's whole pipeline: 199 of 200 single-stroke pen edits caught on printout
   photos at normal and moderate angles (the other one asked for a retake), none missed, no false alarms on 100 clean
   printouts. On 150 harsher photos the QR was found in 112 (a still photo is retried at other sizes); all 72 edits there
-  were caught and no clean printout was flagged.
+  were caught and no clean printout was flagged. Run again on 6 Dec on new printouts (the reseeded demo shop's
+  receipts, and receipts with three-decimal weights; 900 photos in the same three conditions): all 547 edits caught,
+  all 282 clean printouts Valid, and in 71 harsh photos the QR wasn't found, so the checker asked for a retake.
 - Finding the display in a gallery photo (two sets of 48 synthetic photos, the display anywhere among clutter and a
   price tag): 48 and 41 read, 0 and 6 declined (the app asks for a retake), 0 and 1 wrong (version 1: 35 and 38 read,
   12 and 8 declined, 1 and 2 wrong). The search now stops early once a reading is well clear: about 70 of 176 boxes.
@@ -99,7 +101,7 @@ opens with the OTP), HUID checks (BIS CARE is not connected).
 
 Counter app: installable web app (PWA), plain JavaScript, works offline (service worker, IndexedDB), WebCrypto
 ECDSA P-256, onnxruntime-web, Web Speech API. Server: Python, FastAPI, SQLite. Model: PyTorch, exported to ONNX and
-quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 108 tests on every push, including JavaScript/Python
+quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 113 tests on every push, including JavaScript/Python
 signature parity and the seven-language read-aloud.
 
 ## Two-minute test for a judge

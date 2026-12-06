@@ -49,21 +49,21 @@ original(2);
     ["Verify", "Scan the printout, or tap the link in the SMS or WhatsApp message. Change one printed digit and the checker says Altered."],
   ];
   tb(s, steps.flatMap(([h, t], i) => [
-    { text: h, options: { fontFace: HEAD, bold: true, fontSize: 17, color: X.gold, breakLine: true } },
-    { text: t, options: { fontSize: 12, color: X.white, breakLine: i < steps.length - 1, paraSpaceAfter: 9 } },
-  ]), { x: 0.45, y: 1.82, w: 3.6, h: 4.6 });
-  tb(s, "Our AI reads the instruments, never the gold.", { x: 0.45, y: 6.5, w: 3.8, h: 0.4, fontFace: HEAD, bold: true, fontSize: 17, color: X.gold });
+    { text: h, options: { fontFace: HEAD, bold: true, fontSize: 16, color: X.gold, breakLine: true } },
+    { text: t, options: { fontSize: 11, color: X.white, breakLine: i < steps.length - 1, paraSpaceAfter: 7 } },
+  ]), { x: 0.45, y: 1.82, w: 3.6, h: 4.45 });
+  tb(s, [{ text: "Our AI reads the instruments,", options: { breakLine: true } }, { text: "never the gold." }], { x: 0.45, y: 6.34, w: 3.8, h: 0.62, fontFace: HEAD, bold: true, fontSize: 17, color: X.gold });
   tb(s, "Photo: Sri Veerabadra Jewellers, Wikimedia Commons, CC0", { x: 0.45, y: 7.1, w: 3.8, h: 0.2, fontSize: 8, color: X.soft });
 
-  shot(s, "counter.png", 4.85, 0.6, 2.45, 2.45 * 1200 / 554);
+  shot(s, "counter.png", 4.85, 0.6, 2.45, 2.45 * 1624 / 750);
   tb(s, "The bill, read from the scale's photo", { x: 4.85, y: 6.02, w: 2.6, h: 0.3, bold: true, fontSize: 12 });
-  shot(s, "check.png", 7.6, 0.6, 3.45, 3.45 * 1550 / 1600);
-  tb(s, "One pen stroke, and the checker says Altered", { x: 7.6, y: 4.05, w: 3.6, h: 0.3, bold: true, fontSize: 12 });
+  shot(s, "check.png", 7.6, 0.6, 3.45, 3.45 * 1503 / 1744);
+  tb(s, "One pen stroke, and the checker says Altered", { x: 7.6, y: 3.74, w: 5.45, h: 0.3, bold: true, fontSize: 12 });
   tb(s, lines([
     ["Jury test: ", "open /verify/ on the live demo, tap a printed digit to add a pen stroke, then scan the printout."],
-    ["Every reading in the demo shop is marked SIMULATED. ", "The screens here are the live demo."],
+    ["Every reading in the demo shop is marked SIMULATED. ", "These screens come from the working demo."],
     ["Feature phone? ", "The SMS carries an 8-character receipt code that any phone can check."],
-  ], { color: X.grey }), { x: 7.6, y: 4.45, w: 5.45, h: 1.45, fontSize: 11 });
+  ], { color: X.grey, gap: 8 }), { x: 7.6, y: 4.14, w: 5.45, h: 1.6, fontSize: 12 });
   tb(s, [
     { text: "What it proves", options: { fontFace: HEAD, bold: true, fontSize: 17, breakLine: true, paraSpaceAfter: 6 } },
     { text: "Proves: ", options: { bold: true, color: X.green } },
@@ -76,7 +76,7 @@ original(2);
   tb(s, [{ text: "Bill: ", options: { bold: true } }, { text: "records the sale, not the readings or how the old gold was valued." }], { x: 7.72, y: 6.47, w: 2.4, h: 0.55, fontSize: 10 });
   box(s, { x: 10.35, y: 6.38, w: 2.7, h: 0.68, fill: X.tan });
   tb(s, [{ text: "Raseed: ", options: { bold: true } }, { text: "signed, family-confirmed, evidence-labelled." }], { x: 10.47, y: 6.47, w: 2.5, h: 0.55, fontSize: 10 });
-  s.addNotes("The family's side, as built. The left column is the flow; the screens are the live demo: the itemised bill with the weight read by the on-phone model, and the jury test, where one pen stroke turns the printout into Altered.");
+  s.addNotes("The family's side, as built. The left column is the flow; the screens come from the working demo: the itemised bill with the weight read by the on-phone model, and the jury test, where one pen stroke turns the printout into Altered.");
 }
 
 // 4: the trust boundary, as submitted
@@ -116,7 +116,7 @@ original(6);
   const tiles = [
     ["99.8%", "exact reads on 3,600 held-out displays: LCD and LED scales and meters, and printouts. The 8-bit model is 1.6 MB and runs on the phone."],
     ["97.3%", "of 1,800 simulated phone-at-a-laptop tries lock a reading within 3 seconds, 1 of them wrong. A second set: 96.7%, 2 wrong."],
-    ["199 of 200", "pen-edited printouts caught at normal and moderate angles; the other one asked for a retake. No false alarms in 450 photos."],
+    ["199 of 200", "pen-edited printouts caught at normal and moderate angles; the other one asked for a retake. No false alarms in 450 photos. Run again on new printouts: 400 of 400, no false alarms."],
     ["9 in 7,200", "wrong readings from Capture once nine nearby framings must agree, down from 88."],
   ];
   tiles.forEach(([big, txt], i) => {
@@ -160,16 +160,16 @@ original(6);
   box(s, { x: 0.55, y: 3.05, w: 8.55, h: 0.72, fill: X.goldDeep });
   tb(s, "Live jury test: on raseed-dfym.onrender.com/verify/, tap a printed digit to add a pen stroke and scan. The checker compares the paper with the signed receipt and the shop's enrolled key, and shows “Altered”.", { x: 0.7, y: 3.13, w: 8.3, h: 0.6, fontSize: 12, bold: true, color: X.dark });
   tb(s, lines([
-    ["Built: ", "the counter app (offline, read-aloud in seven languages), the checker with camera scan, the owner's dashboard, simulated instruments to test with, and 49 automated tests."],
-    ["Simulated: ", "every instrument reading in the demo shop (labelled SIMULATED), OTP delivery and HUID checks. The web app keeps its key in the browser's key store; an Android build would use the Keystore."],
+    ["Built: ", "the counter app (offline, read-aloud in seven languages), the checker with camera scan, the owner's dashboard, simulated instruments to test with, and 118 automated tests."],
+    ["Simulated: ", "every instrument reading in the demo shop (labelled SIMULATED), its sample rates (labelled too), OTP delivery and HUID checks. The web app keeps its key in the browser's key store; an Android build would use the Keystore."],
   ], { lead: X.gold, color: X.white, gap: 6 }), { x: 0.55, y: 3.95, w: 8.55, h: 1.15, fontSize: 11 });
-  tb(s, "Risks → mitigations", { x: 0.55, y: 5.18, w: 6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17, color: X.gold });
+  tb(s, "Risks and mitigations", { x: 0.55, y: 5.18, w: 6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17, color: X.gold });
   tb(s, lines([
-    ["False readings → ", "display photos kept, nine framings must agree before a value is taken, re-test before melting"],
-    ["Manual entry → ", "labelled on the receipt, confirmed by the family, reviewed by the owner"],
-    ["Hidden or extra receipts → ", "numbered and chained per phone; gaps show after sync (a deterrent, not a guarantee)"],
-    ["Lost phone → ", "its key is revoked for new receipts; receipts signed before that still verify"],
-    ["Privacy → ", "the public checker shows masked fields only"],
+    ["False readings: ", "display photos kept, nine framings must agree before a value is taken, re-test before melting"],
+    ["Manual entry: ", "labelled on the receipt, confirmed by the family, reviewed by the owner"],
+    ["Hidden or extra receipts: ", "numbered and chained per phone; gaps show after sync (a deterrent, not a guarantee)"],
+    ["Lost phone: ", "its key is revoked for new receipts; receipts signed before that still verify"],
+    ["Privacy: ", "the public checker shows masked fields only"],
   ], { lead: X.white, color: X.soft, gap: 3 }), { x: 0.55, y: 5.58, w: 8.55, h: 1.7, fontSize: 11 });
 
   s.addImage({ path: A("photo_touchstone.jpg"), x: 9.35, y: 0, w: 3.983, h: 3.55, sizing: { type: "cover", w: 3.983, h: 3.55 } });

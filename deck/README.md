@@ -23,14 +23,21 @@ Never overwrite `round1/`.
 Built: `round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` and `.pdf`, 8 slides.
 - Slides 1, 2, 4 and 6 (problem, evidence, trust boundary, business) are the round-1 pages as submitted, placed as
   images because their content still holds.
-- Slide 3 (the family's side) and slide 5 (the jeweller's side) are rebuilt with screens from the live demo.
+- Slide 3 (the family's side) and slide 5 (the jeweller's side) are rebuilt with screens from the working demo
+  (retaken 6 Dec, after the receipts began to add up in whole rupees).
 - Slide 7 is new: the measured results, each from `results/`.
 - Slide 8 (how it's built) says what is built and what is simulated, with a QR code to the live demo.
 
 Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. The .pptx uses Avenir Next
-Condensed and Helvetica Neue, as in round 1. Keynote crashed exporting it on 4 Dec, so the PDF was made with
-LibreOffice from a copy set in Arial Narrow and Arial (LibreOffice can't find the Mac fonts and falls back to a
-serif). Exporting from Keynote or PowerPoint gives the round-1 look.
+Condensed and Helvetica Neue, as in round 1. Since 6 Dec the PDF is exported from Keynote again, in those fonts (how:
+below). From 4 to 6 Dec it was a LibreOffice export of a copy set in Arial Narrow and Arial, because Keynote crashed
+when a script opened the deck and LibreOffice can't find the Mac fonts.
+
+The screens:
+- `node deck/round2/shots.mjs` retakes `today.png` (slide 5, the owner's view) and `check.png` (slide 3, the jury
+  test after one pen stroke on the payout) from the live demo, with headless Chrome. It only reads the demo.
+- `counter.png` (slide 3, the bill) needs an exchange made on the counter app, so it is taken by hand on a local
+  server (`/app/` in a 375 px wide window, at 2x), never on the live demo. Check that its figures add up.
 
 ## The team's style rules
 
@@ -48,5 +55,19 @@ serif). Exporting from Keynote or PowerPoint gives the round-1 look.
 - It rounds half-point font sizes down, so use whole points.
 - It drops text highlights, so draw boxes behind the text instead.
 - It blanks native charts, so draw bars as shapes.
-- Export with `open -b com.apple.Keynote`, then AppleScript open, `export ... as PDF`, and close, from a path under
-  `~`.
+- Export (works on 6 Dec): from the repo root (under `~`), open the .pptx in Keynote Creator Studio 16.0 with
+  `open -g -a`, give it about ten seconds to import, then export through JavaScript for Automation and close the
+  document without saving:
+
+  ```bash
+  open -g -a "/Applications/Keynote Creator Studio.app" deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx
+  osascript -l JavaScript -e "const k = Application('/Applications/Keynote Creator Studio.app');
+    k.export(k.documents[0], { to: Path('$PWD/deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf'),
+      as: 'PDF', withProperties: { pdfImageQuality: 'Best' } }); k.documents[0].close({ saving: 'no' })"
+  ```
+
+- Not these: AppleScript's `open` and `export` crashed Keynote Creator Studio on 6 Dec (a scripted export crashed
+  Keynote on 4 Dec too), and the older Keynote 14.5 (`/Applications/Keynote.app`) shows a file panel at launch that
+  blocks scripts, and its scripting doesn't answer on macOS 27.
+- Keynote sets Helvetica Neue taller than LibreOffice set Arial, so look at every page after an export
+  (`pdftoppm -r 110 -png`). On 6 Dec slide 3's steps ran into its closing line until they went down to 16 and 11 pt.

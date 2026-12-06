@@ -749,3 +749,15 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   server had restarted ...") sat on the New exchange button: it was placed above the bar while the bar was still
   empty. It now moves with the bar (ResizeObserver); checked: bottom edge 731 px, bar top 743. Typed 20.405 g and
   91.42%: shown as 20.405 g, value Rs 2,35,033 - Rs 4,701 = Rs 2,30,332, as shown. sw v48.
+- 6 Dec, Mac (Claude): deployed 0ee2617 on Render: sw v48 live; the counter app, checker, dashboard and core.js it
+  serves match main. Then the round-2 deck, for what changed since 4 Dec. deck/round2/shots.mjs (new): headless
+  Chrome over its DevTools protocol, read-only on the live demo, retakes today.png (the owner's view, now "Rs X for
+  old gold") and check.png (the jury test: one pen stroke turns the payout's 0 into an 8, printed 98875, signed 90875,
+  Altered). counter.png taken by hand on the local server: 20.57 g, Rs 2,36,934 - Rs 4,739 = Rs 2,32,195 (the old
+  one showed Rs 2,31,723 - Rs 4,634 = Rs 2,27,088, a rupee off). Slide 3 says its screens come from the working demo;
+  slide 7 adds the re-run on new printouts (400 of 400 at normal and moderate angles, no false alarms); slide 8: 118
+  tests, the demo's sample rates named, "Risks and mitigations" without arrows. PDF exported from Keynote again
+  (Keynote Creator Studio 16.0, opened with open -g -a and exported through JXA: an AppleScript open crashes it, and
+  Keynote 14.5's scripting doesn't answer on macOS 27). Keynote sets text taller than LibreOffice did: slide 3's
+  steps ran into its closing line until they went to 16/11 pt, and its caption now takes one line. Every page
+  checked. HANDOFF, deck/README.md and SUBMISSION.md (113 tests on CI, the re-run) updated.

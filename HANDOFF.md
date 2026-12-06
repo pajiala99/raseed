@@ -4,15 +4,18 @@ For a teammate, or a new Claude session, picking this up. Read this first, then 
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
 State as of 6 Dec 2026. Everything is pushed; this repository and `results/` agree with each other, and the tests
-pass (113: 110 passed and 3 skipped on Windows, 6 Dec). The live demo still runs commit 2f9fcb1 of 1 Dec (checked 5
-and 6 Dec: every page and script it serves matches that commit byte for byte, `/app/sw.js` says v27, and its server
-has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec is live
-until someone deploys: see "Waiting for a deploy" below.
+pass (118 on the Mac, 6 Dec; CI runs 113 of them). The live demo runs commit 0ee2617 (deployed 6 Dec, sw v48), the
+app as it is on `main`: the commits after it change only the deck and the docs. Render doesn't deploy a push by
+itself: after a push that changes the app or the server, deploy and check it as "Run, test, deploy" says.
 
 Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
-- Deployed 6 Dec: the live demo runs `main` at 7bed249 (sw v46). Checked: `/app/sw.js` v46, a fresh `up_since`, the
-  rate live IBJA ("IBJA 999 PM, 4 Dec 2026" on a Saturday), every served page and script matches `main`
-  (`raseed/ui/package.json` differs only because it isn't served), `/collect/guide.html` answers.
+- Deployed 6 Dec, afternoon: the live demo runs 0ee2617 (sw v48). Checked: `/app/sw.js` v48, `/api/health`
+  answers, and the counter app, checker, dashboard and `shared/core.js` it serves match `main` byte for byte. Since
+  the morning's deploy (7bed249, sw v46) it has: receipts that add up (money signed in whole rupees, weights with the
+  scale's own decimals: decisions 7 and 8 below); the dashboard's "for old gold" and "credited"; the demo shop's
+  made-up rates labelled "Sample rate (simulated)", with its daily exchanges at the server's live IBJA rate; a "This
+  demo has been changed" card on Today, with the reset, when an earlier visitor marked alerts reviewed, revoked a
+  demo phone or edited the policy; and the counter app's start-up notice no longer covering New exchange.
 - Deadline: the prototype round closes 13 Dec, 11:59 PM; the finale is 27 Dec (see "What it is").
 - New: `/collect/guide.html`, the photo guide for a shop visit: what to ask the owner (English and Hindi), what the
   scale's and the purity meter's readings look like, framing, saving. Linked from `/collect/`.
@@ -20,8 +23,10 @@ Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
 - Native speakers available: Kannada, Marathi, Bengali (no Tamil or Telugu yet). The review sheets are done:
   `docs/voice-review/` (one per language, every spoken line numbered beside the English; README = the workflow).
   Next: send them out, then apply the corrections ("For a Claude session", step 2) and deploy.
-- The submission needs the deck too: update `deck/round2/` before 13 Dec (real-photo numbers if any, anything changed
-  since 4 Dec), re-export the PDF from Keynote or PowerPoint, push. `deck/round1/` stays untouched.
+- Deck: done 6 Dec. `deck/round2/` has new screens from the working demo (`deck/round2/shots.mjs` retakes two of
+  them), slide 7 adds the checker's re-run on new printouts, slide 8 says 118 tests, and the PDF is exported from
+  Keynote again, in the round-1 fonts (`deck/README.md` says how). Rebuild and re-export it only if real-photo
+  numbers come in ("For a Claude session", step 1). `deck/round1/` stays untouched.
 - Lyzr (a hackathon partner; the team has credits): not integrated. Problem 2.1 is an Applied AI System judged on
   measured performance; a cloud agent in the counter flow would break offline use, low-cost phones and privacy, and
   nothing in it could be measured by then. Only if the Rules require partner technology: an optional, online-only
@@ -165,11 +170,8 @@ For Hardik and the team (a session can't do these):
    Hindi speaker check those too. One more to fix while they're at it: the answer to "Which rate?" says the rate was
    published at the time the server read it (English, Kannada, Tamil, Telugu and Bengali say "published"). On a
    weekend it says "IBJA 999 PM, 4 Dec 2026, published at 11:40" on 5 Dec; "as of 11:40", or no time, would be true.
-3. Re-export the round-2 deck PDF with the right fonts:
-   - open `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` in Keynote or PowerPoint;
-   - export it as PDF over `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf`;
-   - push.
-   The current PDF uses Arial, because Keynote crashed when it was exported by script.
+3. Done 6 Dec: the round-2 deck PDF is exported from Keynote again, in Avenir Next Condensed and Helvetica Neue
+   (Keynote Creator Studio, through JavaScript for Automation; `deck/README.md` has the commands).
 4. Record the demo video from `submission/demo_video_script.md`.
 5. Fill in the submission form from `submission/SUBMISSION.md`.
 6. Test on a real Android phone. Note anything odd in PLAN.md or tell the next session. The steps:
@@ -235,13 +237,13 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 113 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 118 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
-  `.venv\Scripts\python -m pytest -q tests`. Checked 5 Dec with Python 3.13 and Node 22: 110 passed, 3 skipped. The three
+  `.venv\Scripts\python -m pytest -q tests`. Checked 5 Dec with Python 3.13 and Node 22: 110 passed, 3 skipped (of 113 then). The three
   skipped tests in `test_synth.py` need the macOS fonts `model/synth.py` draws with, so they only run on a Mac.
-- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 108 run.
+- CI installs `requirements.txt` only, so all of `test_synth.py` (5 tests) skips there and 113 run.
 - The model scripts need `requirements-model.txt` (torch, opencv, onnxruntime). They are listed under "Run it" in the
   README.
 - CI (`.github/workflows/ci.yml`) runs the tests on every push. Keep it green.
@@ -368,6 +370,19 @@ The measurement scripts:
   reviewed, Counter 2's phone revoked, by you or an earlier visitor") with a "Reset the demo shop" button
   (`seed.demo_changes()`, in `/api/dashboard`). Nothing resets by itself, so visitors' receipts stay until someone
   chooses to. A timed nightly reset is still possible later; the manual check before judging (Claude step 4) stays.
+
+## Changes on 6 Dec 2026
+
+- Receipts add up: money is signed in whole rupees, so value - melting loss = payout on every screen, the printout,
+  the SMS and the read-aloud; a weight shows the scale's own decimals (20.405 g).
+- Dashboard: "Rs X for old gold", "credited to a new piece", and the receipts table's "Bought for".
+- Demo shop: its made-up rates say "Sample rate (simulated)"; its daily exchanges take the server's live IBJA rate.
+- Today says when an earlier visitor changed the demo shop, and offers the reset.
+- Counter app: the notice shown during the start-up sync no longer covers New exchange.
+- The checker run again on new printouts (whole rupees, three-decimal weights): no misses, no false alarms
+  (`results/tamper_check.json`, "rerun_6dec").
+- `/collect/guide.html`, the photo guide for a shop visit; `docs/voice-review/`, a review sheet per language.
+- The round-2 deck: new screens, the re-run, 118 tests, and a Keynote export again.
 
 ## Changes on 1-5 Dec 2026
 
