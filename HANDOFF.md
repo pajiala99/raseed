@@ -9,7 +9,7 @@ and 6 Dec: every page and script it serves matches that commit byte for byte, `/
 has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec is live
 until someone deploys: see "Waiting for a deploy" below.
 
-Where the Mac session stopped (6 Dec, afternoon). Claimed by the Mac (6 Dec): the native-speaker review pack (`docs/voice-review/`).
+Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
 - Deployed 6 Dec: the live demo runs `main` at 7bed249 (sw v46). Checked: `/app/sw.js` v46, a fresh `up_since`, the
   rate live IBJA ("IBJA 999 PM, 4 Dec 2026" on a Saturday), every served page and script matches `main`
   (`raseed/ui/package.json` differs only because it isn't served), `/collect/guide.html` answers.
@@ -17,9 +17,9 @@ Where the Mac session stopped (6 Dec, afternoon). Claimed by the Mac (6 Dec): th
 - New: `/collect/guide.html`, the photo guide for a shop visit: what to ask the owner (English and Hindi), what the
   scale's and the purity meter's readings look like, framing, saving. Linked from `/collect/`.
 - Hardik is trying to get a shop's purity-meter readings; photos may come in any day: "For a Claude session", step 1.
-- Native speakers available: Kannada, Marathi, Bengali (no Tamil or Telugu yet). Next session task: a review pack
-  per language from `raseed/ui/app/voice.js` (each line in English and the language, a sample receipt filled in), the
-  speakers' corrections applied, a listening check on a phone; then deploy. See team step 2.
+- Native speakers available: Kannada, Marathi, Bengali (no Tamil or Telugu yet). The review sheets are done:
+  `docs/voice-review/` (one per language, every spoken line numbered beside the English; README = the workflow).
+  Next: send them out, then apply the corrections ("For a Claude session", step 2) and deploy.
 - The submission needs the deck too: update `deck/round2/` before 13 Dec (real-photo numbers if any, anything changed
   since 4 Dec), re-export the PDF from Keynote or PowerPoint, push. `deck/round1/` stays untouched.
 - Lyzr (a hackathon partner; the team has credits): not integrated. Problem 2.1 is an Applied AI System judged on
@@ -161,7 +161,7 @@ For Hardik and the team (a session can't do these):
      deploy: before it, every phone names its photos `20.40_scale_1.jpg` from 1, so when copying from two phones,
      don't let one file replace another of the same name.
 2. A native speaker for each of Kannada, Tamil, Telugu, Marathi and Bengali checks the read-aloud lines in
-   `raseed/ui/app/voice.js` and sends corrections. The sentences for an exchange with a new piece (each language's
+   `raseed/ui/app/voice.js` and sends corrections: send each one their sheet from `docs/voice-review/` (made 6 Dec; its README has the workflow). The sentences for an exchange with a new piece (each language's
    `end`: credit, new piece's price, then pay or receive) were written on 4 Dec by Claude, Hindi included: have a
    Hindi speaker check those too. One more to fix while they're at it: the answer to "Which rate?" says the rate was
    published at the time the server read it (English, Kannada, Tamil, Telugu and Bengali say "published"). On a

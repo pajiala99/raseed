@@ -721,4 +721,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   served page and script matches main. Added /collect/guide.html (shop visit: what to ask in English and Hindi,
   what the readings look like, framing, saving). HANDOFF: the 13 Dec 11:59 PM deadline, where the Mac stopped,
   the deck reminder, the Lyzr call (not integrated), native speakers for kn, mr, bn.
+- 6 Dec, Mac (Claude): docs/voice-review/: make.mjs writes a review sheet per language (kn, mr, bn, ta, te, hi) from
+  voice.js through its exports: the read-aloud of the tests' sample exchange (plain, new piece cheaper, new piece
+  dearer), the four questions with the words the app listens for, the four answers, the piece names, every line
+  numbered beside the English. README: the workflow. Claim cleared.
 
