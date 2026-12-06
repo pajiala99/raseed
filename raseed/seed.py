@@ -27,6 +27,12 @@ ITEMS = [("Chain", 9160, "22K916"), ("Bangle", 9160, "22K916"), ("Ring", 7500, "
 B32 = R.B32
 
 
+# The demo shop's week of history is signed when the server starts, before it has read IBJA, so those rates are made
+# up, and they say so. They were labelled "IBJA 999 AM" every day, weekends included, when IBJA publishes none (found
+# 5 Dec). The exchanges it adds as the day goes on take the server's own IBJA rate instead, as a counter phone does.
+SAMPLE_RATE_SRC = "Sample rate (simulated)"
+
+
 def half_up(num: int, den: int) -> int:
     """Math.round(num / den) exactly as the phone computes it (Python's round() goes to even on .5)."""
     return (2 * num + den) // (2 * den)
@@ -125,7 +131,7 @@ def seed(reset: bool = True):
         payload = build_payload(
             kid=kid, shop=SHOP, seq=st["seq"], prev=st["prev"], ts=t.isoformat(), staff=staff, desc=desc, huid=h,
             hallmark=hallmark, hallmark_bp=hall_bp, gross_mg=gross, stones_mg=stones, meter_bp=meter,
-            rate_paise=rate, rate_src="IBJA 999 AM", rate_at=rate_day.isoformat(), cut_bp=cut, approved=approved,
+            rate_paise=rate, rate_src=SAMPLE_RATE_SRC, rate_at=rate_day.isoformat(), cut_bp=cut, approved=approved,
             conf_by="in_person" if rng.random() < 0.2 else "otp",
             status="disputed" if i == special_dispute else "confirmed",
             phone=f"+91******{rng.randint(10, 99)}")
@@ -144,12 +150,18 @@ def shop_day(day) -> list[datetime]:
                   for _ in range(rng.randint(4, 7)))
 
 
-def top_up(now: datetime | None = None, max_days: int = 7) -> int:
+def top_up(now: datetime | None = None, max_days: int = 7, rate: dict | None = None) -> int:
     """Keep the demo shop trading while the server stays up for weeks. Signs the exchanges its counter phones made
     since the last demo receipt (at most `max_days` back), continuing each phone's numbering and chain, so "today" and
     the 7-day figures never go stale. Nothing is deleted, so receipts made by visitors stay. A revoked demo phone signs
-    nothing. Returns how many receipts it added."""
+    nothing. Returns how many receipts it added.
+
+    `rate` is the server's current rate (rates.current()). An exchange made after the server read a live IBJA rate,
+    and within 6 hours of that read (the shop's stale limit), uses it with its own name and time, as a counter phone
+    would; any other exchange gets a made-up rate labelled SAMPLE_RATE_SRC."""
     now = (now or datetime.now(store.IST)).replace(microsecond=0)
+    live = rate if rate and rate.get("live") else None
+    read_at = R.parse_ts(live["at"]) if live else None
     devs = {}
     for staff, key in demo_keys().items():
         d = store.device(R.key_id(R.jwk_of(key)))
@@ -172,14 +184,17 @@ def top_up(now: datetime | None = None, max_days: int = 7) -> int:
             dev = store.device(kid)
             desc, hall_bp, hallmark = rng.choice(ITEMS)
             cut = policy + rng.choice([100, 150, 180, 200, 100]) if staff == "Counter 2" else policy
+            made_up = 1250000 + rng.randint(-9000, 9000)   # drawn either way: the other figures never depend on the rate used
+            use_live = live and read_at <= t <= read_at + timedelta(hours=6)
             payload = build_payload(
                 kid=kid, shop=SHOP, seq=int(dev["last_seq"] or 0) + 1, prev=dev["last_hash"] or R.ZERO, ts=t.isoformat(),
                 staff=staff, desc=desc, huid=huid(rng), hallmark=hallmark, hallmark_bp=hall_bp,
                 gross_mg=rng.choice([rng.randint(3000, 9000), rng.randint(9000, 25000), rng.randint(25000, 48000)]),
                 stones_mg=rng.choice([0, 0, 0, rng.randint(100, 600)]),
                 meter_bp=min(hall_bp + rng.randint(-35, 25), 9995),
-                rate_paise=1250000 + rng.randint(-9000, 9000), rate_src="IBJA 999 AM",
-                rate_at=t.replace(hour=11, minute=30).isoformat(), cut_bp=cut, policy_bp=policy,
+                rate_paise=live["g24_paise"] if use_live else made_up,
+                rate_src=live["src"] if use_live else SAMPLE_RATE_SRC,
+                rate_at=live["at"] if use_live else t.replace(hour=11, minute=30).isoformat(), cut_bp=cut, policy_bp=policy,
                 approved="owner PIN" if cut > policy and rng.random() < 0.2 else None,
                 conf_by="in_person" if rng.random() < 0.2 else "otp", phone=f"+91******{rng.randint(10, 99)}")
             synced = min(now, t + timedelta(minutes=rng.randint(1, 30)))

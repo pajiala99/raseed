@@ -67,6 +67,37 @@ def test_demo_shop_keeps_trading_without_breaking_its_chains():
     assert store.receipts(seed.SHOP, limit=1)[0]["staff"] == "Counter 1"   # a revoked phone signs nothing
 
 
+def test_demo_shop_labels_made_up_rates_and_takes_the_servers_ibja_rate():
+    """The demo shop's made-up rates were labelled "IBJA 999 AM" every day, weekends included, when IBJA publishes
+    none (5 Dec). The seeded history now says it is a sample; the exchanges added as the day goes on take the server's
+    live IBJA rate, with its own name and time, when it was read before the exchange and at most 6 hours earlier."""
+    from datetime import datetime, timedelta
+
+    from raseed import receipts as R
+    from raseed import seed, store
+
+    seed.seed(reset=True)
+    assert {r["payload"]["rate"]["src"] for r in store.receipts(seed.SHOP)} == {seed.SAMPLE_RATE_SRC}
+    day = (datetime.now(store.IST) + timedelta(days=1)).date()
+    first = seed.shop_day(day)[0]
+    read = first - timedelta(minutes=1)
+    live = {"g24_paise": 1257470, "src": "IBJA 999 PM, 4 Dec 2026 (ibjarates.com)", "at": read.isoformat(), "live": True}
+    end = datetime(day.year, day.month, day.day, 20, 0, tzinfo=store.IST)
+    assert seed.top_up(now=end, rate=live) > 0
+    used = 0
+    for r in store.receipts(seed.SHOP, limit=40):
+        t, rate = R.parse_ts(r["ts"]), r["payload"]["rate"]
+        if read <= t <= read + timedelta(hours=6):
+            assert (rate["src"], rate["g24_paise"], rate["at"]) == (live["src"], 1257470, live["at"])
+            used += 1
+        else:
+            assert rate["src"] == seed.SAMPLE_RATE_SRC
+    assert used >= 1
+    # a sample rate the server serves before it has read IBJA is never signed as IBJA's
+    assert seed.top_up(now=end + timedelta(days=1), rate={**live, "at": end.isoformat(), "live": False}) > 0
+    assert store.receipts(seed.SHOP, limit=1)[0]["payload"]["rate"]["src"] == seed.SAMPLE_RATE_SRC
+
+
 def _get(path: str, with_body: bool = False):
     """One GET straight through the ASGI app (no HTTP client needed): returns (status, headers), and the body if asked."""
     async def run():

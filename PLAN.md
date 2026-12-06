@@ -736,3 +736,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   misses, no false alarms. The 1 Dec table stays the headline (199 of 200); the re-run sits beside it in
   results/tamper_check.json and the README. 116 tests pass (2,000-receipt add-up checks in JS and Python, parity with
   a three-decimal weight). sw v47. Not deployed yet.
+- 6 Dec, Mac (Claude): the demo shop's rates. Its made-up rates said "IBJA 999 AM" every day, weekends too. Seeded
+  history now says "Sample rate (simulated)" (seed.SAMPLE_RATE_SRC); seed.top_up takes the server's rate and uses a
+  live IBJA one, name and time as read, for an exchange after the read and within 6 hours, else the sample label.
+  ibjarates.com's tables of earlier days cover only 4 published days (1-4 Dec on 6 Dec), too few for the seeded
+  week, so the history stays a labelled sample. Test with shop_day's fixed times; 117 tests pass.

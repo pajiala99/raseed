@@ -92,7 +92,7 @@ async def _keep_shop_trading():
     counters keep making simulated exchanges in shop hours instead, so its figures stay current and nothing is wiped."""
     while True:
         try:
-            made = await asyncio.to_thread(seed.top_up)
+            made = await asyncio.to_thread(lambda: seed.top_up(rate=rates.current()))
             if made:
                 log.info("demo shop: %s new simulated exchanges", made)
         except Exception as e:
