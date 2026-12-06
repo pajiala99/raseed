@@ -125,7 +125,7 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; 6 Dec, everything pushed, the work continues on the Mac)
+- Windows laptop: docs/BUSINESS.md, a business proposal beyond transparency (6 Dec; docs only, no app or deck change)
 - Mac: (nothing claimed)
 
 ## Next steps, in order
