@@ -79,4 +79,29 @@ const walk = (v) => { if (typeof v === "number") numbers.push(v); else if (v && 
 walk(dear);
 check("only whole numbers in a signed receipt", numbers.every(Number.isInteger), numbers.filter((n) => !Number.isInteger(n)).join(","));
 
+// 9. money signed in whole rupees, so the figures a family sees add up (decision 7, 6 Dec): with paise kept and each
+// figure rounded on its own, 11 of the 34 demo receipts showed value minus cut one rupee away from the payout
+check("value, cut and payout in whole rupees", plain.value_paise % 100 === 0 && plain.cuts[0].amt % 100 === 0
+  && plain.payout_paise === plain.value_paise - plain.cuts[0].amt, JSON.stringify([plain.value_paise, plain.cuts[0].amt]));
+check("the new piece in whole rupees", [cheap, dear].every((p) => p.buy.value_paise % 100 === 0 && p.buy.making_paise % 100 === 0
+  && p.buy.total_paise === p.buy.value_paise + p.buy.making_paise && p.balance_paise % 100 === 0), JSON.stringify(dear.buy));
+const shown = (paise) => +C.rupees(paise).replace(/,/g, "");
+let off = 0;
+for (let i = 0; i < 2000; i++) {
+  const p = C.buildPayload({ ...base, gross_mg: 1000 + ((i * 7919) % 59000), stones_mg: i % 3 ? 0 : (i * 31) % 900,
+    meter_bp: 8800 + ((i * 13) % 600), rate_paise: 1100000 + ((i * 104729) % 300000), cut_bp: i % 601,
+    buy: i % 4 ? null : { desc: "ring", net_mg: 500 + ((i * 337) % 40000), fine_bp: 9160, making_bp: (i * 17) % 2500 } });
+  const st = C.settlement(p);
+  if (shown(p.value_paise) - shown(p.cuts[0].amt) !== shown(p.payout_paise)) off++;
+  else if (p.buy && Math.abs(shown(p.buy.total_paise) - shown(p.payout_paise)) !== shown(st.paise)) off++;
+  else if (p.buy && shown(p.buy.value_paise) + shown(p.buy.making_paise) !== shown(p.buy.total_paise)) off++;
+}
+check("shown value - shown cut = shown payout, and the balance, on 2,000 receipts", off === 0, `${off} off`);
+
+// 10. a weight shows as many decimals as the scale gave (decision 7): 20.405 g was shown as 20.41 g
+check("grams", ["20.40", "20.405", "20.41", "1.005", "0.50", "0.00", "48.00"].join() ===
+  [20400, 20405, 20410, 1005, 500, 0, 48000].map(C.grams).join(), [20400, 20405, 20410, 1005, 500, 0, 48000].map(C.grams).join());
+const fine = C.buildPayload({ ...base, gross_mg: 20405, stones_mg: 0 });
+check("a three-decimal weight is printed with its three decimals", C.printedFigures(fine)[0].text === "20.405", C.printedFigures(fine)[0].text);
+
 console.log(JSON.stringify({ failures, checked: true }));

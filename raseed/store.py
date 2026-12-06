@@ -322,10 +322,10 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
                 same_piece = other["item"] == item.get("desc") and abs(other["net_mg"] - net_mg) <= max(200, net_mg * 0.03)
                 if not same_piece:
                     flags.append(f"repeated HUID {huid}: also on {other['id']} ({other['item']}, "
-                                 f"{other['net_mg'] / 1000:.2f} g)")
+                                 f"{R.grams(other['net_mg'])} g)")
                     add_alert("repeated_huid", dev["shop"], huid, f"HUID {huid} seen on two different pieces",
-                              f"{payload['id']} ({item.get('desc')}, {net_mg / 1000:.2f} g) and {other['id']} "
-                              f"({other['item']}, {other['net_mg'] / 1000:.2f} g, shop {other['shop']}). Resale or "
+                              f"{payload['id']} ({item.get('desc')}, {R.grams(net_mg)} g) and {other['id']} "
+                              f"({other['item']}, {R.grams(other['net_mg'])} g, shop {other['shop']}). Resale or "
                               "repair can explain it; check the piece before accepting. Official HUID checks: BIS CARE.")
         status = payload.get("status", "confirmed")
         if status == "disputed":

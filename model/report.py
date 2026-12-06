@@ -126,6 +126,21 @@ def section() -> list[str]:
                     "in {a} of the harsh photos, down from {b}.".format(a=t["qr_retry"]["qr_not_found_after"][-1],
                                                                        b=t["qr_retry"]["qr_not_found_before"][-1]) if t.get("qr_retry") else "")
                  + " Details are in `results/tamper_check.json`.", ""]
+        rr = t.get("rerun_6dec")
+        if rr:
+            def tally(runs):
+                return (sum(r["caught"] for r in runs), sum(r["edited"] for r in runs), sum(r["missed"] for r in runs),
+                        sum(r["clean_valid"] for r in runs), sum(r["clean"] for r in runs),
+                        sum(r["clean_false_alarm"] for r in runs), sum(r["qr_not_found"] for r in runs),
+                        sum(r["trials"] for r in runs))
+            dc, de, dm, dv, dn, da, dq, dt = tally(rr["demo_shop_whole_rupees"]["runs"])
+            fc, fe, fm, fv, fn, fa, fq, ft = tally(rr["three_decimal_weights"]["runs"])
+            text += [f"Run again on {rr['date'][8:].lstrip('0')} Dec, after receipts began to be signed in whole rupees and "
+                     "printed with a weight's third decimal when the scale gave one (20.405 g), with the same harness, seeds "
+                     f"and photo conditions on new printouts: the reseeded demo shop's receipts, {dc} of {de} edits caught, "
+                     f"{dv} of {dn} clean printouts Valid, {da or 'no'} false alarms, QR not found in {dq} of {dt}; receipts "
+                     f"with three-decimal weights, {fc} of {fe} caught, {fv} of {fn} Valid, {fa or 'no'} false alarms, QR not "
+                     f"found in {fq} of {ft} (all in the harsh photos). The table above stays the 1 Dec measurement.", ""]
     gs = ROOT / "results/gallery_search.json"
     if gs.exists():
         g = json.loads(gs.read_text())

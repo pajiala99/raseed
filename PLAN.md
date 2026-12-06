@@ -725,4 +725,14 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   voice.js through its exports: the read-aloud of the tests' sample exchange (plain, new piece cheaper, new piece
   dearer), the four questions with the words the app listens for, the four answers, the piece names, every line
   numbered beside the English. README: the workflow. Claim cleared.
-
+- 6 Dec, Mac (Claude): HANDOFF decisions 7 and 8, on Hardik's "do all that you think should be done in order for us
+  to win". Money is signed in whole rupees (value, melting loss, a new piece's value and making, each rounded half up
+  to the rupee in core.js buildPayload and seed.build_payload), so value - cut = payout wherever it is shown; a
+  weight shows as many decimals as the scale gave (core.js grams, receipts.grams for the alerts: 20.405 g, not
+  20.41). Dashboard: "for old gold", "credited to a new piece", "Bought for". The local demo reseeded: 29 receipts, all
+  whole rupees, none a rupee off. bench.js gets threeDecimalCheck (and tamperCheck's loop as penTrials, unchanged);
+  re-run on the reseeded shop and on three-decimal printouts, 150 trials per condition: demo 270 of 270 edits caught,
+  138 of 138 clean Valid, QR not found 42 (harsh); three decimals 277 of 277, 144 of 144, QR not found 29; no
+  misses, no false alarms. The 1 Dec table stays the headline (199 of 200); the re-run sits beside it in
+  results/tamper_check.json and the README. 116 tests pass (2,000-receipt add-up checks in JS and Python, parity with
+  a three-decimal weight). sw v47. Not deployed yet.

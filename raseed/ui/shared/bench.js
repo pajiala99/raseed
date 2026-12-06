@@ -91,6 +91,29 @@ export async function tamperCheck({ variant = "default", trials = 150, seed = 3,
     if (!cache.has(id)) { const res = await fetch("/api/receipt/" + encodeURIComponent(id)); cache.set(id, res.ok ? (await res.json()).payload : null); }
     return cache.get(id);
   };
+  return penTrials(recs, fetchPayload, { variant, trials, seed, from, count });
+}
+// A scale that shows milligrams gives weights like 20.405 g, and since 6 Dec the printout prints all three decimals
+// (core.js grams; before, it printed 20.41). The demo shop's receipts all weigh to two decimals, so these receipts are
+// built here from fixed seeds (2 to 48 g, a third decimal always, the rate, purity and cut varied), signed with a key
+// made for the run, and read back exactly as tamperCheck reads the demo shop's: same photos, same pen strokes.
+export async function threeDecimalCheck({ variant = "default", trials = 150, seed = 5, from = 0, count = trials } = {}) {
+  const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, false, ["sign", "verify"]);
+  const kid = await K.keyId(await K.publicJwk(pair)), recs = [], byId = new Map();
+  for (let i = 0; i < 30; i++) {
+    const r = rand(seed * 7919 + i), gross = 10 * (200 + Math.floor(r() * 4600)) + 1 + Math.floor(r() * 9);   // last digit 1-9
+    const p = K.buildPayload({ kid, seq: i + 1, prev: K.ZERO, shop: "S-DEMO-MANDYA", ts: "2026-12-06T11:00:00+05:30",
+      staff: "Counter 1", desc: "Chain", huid: "", huid_src: "", hallmark: "22K916", hallmark_bp: 9160,
+      gross_mg: gross, stones_mg: r() < 0.7 ? 0 : 10 * Math.floor(r() * 60),
+      w_src: "ai", w_conf: 97, meter_bp: 8900 + Math.floor(r() * 450), p_src: "ai", p_conf: 95,
+      rate_paise: 1150000 + Math.floor(r() * 200000), rate_src: "IBJA 999 PM", rate_at: "2026-12-04T15:30:00+05:30",
+      cut_bp: 100 + Math.floor(r() * 400), policy_bp: 200, conf_by: "otp", conf_at: "2026-12-06T11:00:00+05:30", phone: "",
+      lang: "hi", heard: true, status: "confirmed" });
+    recs.push({ payload: p, sig: await K.sign(pair.privateKey, p) }); byId.set(p.id, p);
+  }
+  return penTrials(recs, async (id) => byId.get(id) || null, { variant, trials, seed, from, count });
+}
+async function penTrials(recs, fetchPayload, { variant, trials, seed, from, count }) {
   const out = { variant, trials: 0, clean: 0, clean_valid: 0, clean_unclear: 0, clean_false_alarm: 0, edited: 0, caught: 0,
     caught_read_exactly: 0, unclear: 0, missed: 0, qr_not_found: 0, other_error: 0, missed_cases: [], false_alarm_cases: [] };
   for (let i = from; i < Math.min(trials, from + count); i++) {

@@ -36,8 +36,7 @@ Where the Windows session stopped (6 Dec). Superseded by the Mac's notes above; 
   karat 22K, three decimals), the counter app, `/collect/` and `bench.py` must accept that format first:
   `validReading` in `raseed/ui/app/app.js`, `valid` in `raseed/ui/collect/index.html`, `ACCEPT` in `model/bench.py`,
   with tests. Ask the team how purity should appear on the receipt before changing it.
-- Still the team's calls: decisions 7 and 8 under "Next steps", the "published at" wording (team step 2), and two
-  ideas at the end of this file (the demo shop's made-up "IBJA 999 AM" labels, a nightly reset).
+- Still the team's calls: the "published at" wording (team step 2) and two ideas at the end of this file (the demo shop's made-up "IBJA 999 AM" labels, a nightly reset).
 
 ## What it is
 
@@ -119,9 +118,7 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 
 Claimed now:
 - Windows laptop: (nothing claimed; 6 Dec, everything pushed, the work continues on the Mac)
-- Mac (6 Dec): decisions 7 and 8 under "Next steps": money rounded to whole rupees when a receipt is built, a
-  weight shown with three decimals when the scale gave three, the dashboard's "paid" for an old-gold credit.
-  Hardik, 6 Dec: "do all that you think should be done in order for us to win"; so the recommended options.
+- Mac: (nothing claimed)
 
 ## Next steps, in order
 
@@ -189,37 +186,19 @@ For Hardik and the team (a session can't do these):
    instead, and reports differ on whether current iOS takes `?body=` (searched 4 Dec, not changed blind). If the
    message comes up empty on an iPhone, the OTP is still on the app's screen, and Share still sends the receipt.
 
-7. Decide (found 4 Dec evening, not changed): the rupee figures shown don't always add up. The signed receipt keeps
-   exact paise (payout = value - cut), but every screen, the printout, the OTP SMS and the read-aloud round each figure to whole
-   rupees on its own (`rupees()` in `core.js`, mirrored in `receipts.py`). In 11 of the 34 demo receipts the shown
-   figures are 1 rupee off: RS-KTNVW27Z-000001 shows value 3,52,174 - cut 7,043 = payout 3,45,130 (3,45,131 by
-   subtraction). A judge who checks the arithmetic on one receipt has about a one-in-three chance of seeing it.
-   Options:
-   - (a) round the money when the receipt is built: value and cut to whole rupees (`core.js` receipt builder and
-     `seed.py`), so every shown figure is exact. The printed figures keep their format. Re-run the parity and voice
-     tests and the tamper check (`bench.js`) after.
-   - (b) show paise on screens and say paise aloud: no signing change, but longer numbers everywhere and on paper.
-   Recommended: (a), since a jeweller settles in whole rupees. It changes how receipts are signed, so it's the team's
-   call before the deadline.
-   Same root, also found 4 Dec: a scale that shows three decimals (0.001 g).
-   - Done 4 Dec night (sw v45): typing and photographing one display now sign the same weight. Typed 20.405 was
-     signed as 20.41 g (`(+v).toFixed(2)` in `manual()`, app.js) while the same display photographed was signed as
-     20.405 g, as read; a typed weight now keeps its three decimals too. The choice below still stands, for both.
-   - Still to decide: every screen, the printout and the read-aloud show 20.41 g (`grams()` in core.js).
-     Photographed or typed, the value shown is Rs 2,34,090, but 20.41 g x 91.60% x Rs 12,524.20 is Rs 2,34,147: Rs 57
-     short of what the shown weight gives, against the family (computed with core.js; typed in the app at 360 px).
-   - Options: show three decimals wherever the scale gave three (printout too, then re-run the parity, voice and
-     tamper checks), or sign every weight at two decimals, rounding the milligrams as integers
-     (`Math.round(mg / 10) * 10`). Not with `toFixed`, which rounds 1.005 to 1.00 and 2.675 to 2.67.
-   The printed check is unaffected: the paper prints `grams()` of the signed weight and the checker compares with the
-   same, so the third decimal alone can't make the paper disagree with the record.
-8. Decide (found 4 Dec, not changed): the dashboard calls an old-gold credit "paid". For an exchange with a new piece
-   it shows "Rs 2,23,843 paid" under Latest receipts, the same under "Paid" in the receipts table, and adds it to
-   "Exchanges today ... paid out", though the family received Rs 95,354 (or paid the balance). The receipt's own page,
-   the CSV, the checker, the SMS and the read-aloud say "Old gold credited" and what changed hands. The demo shop's
-   own receipts have no new piece, so only a visitor's exchange shows it. Options: (a) say "credited" on those rows
-   and call the figure "old gold bought" (its value, whatever the settlement); (b) show what changed hands. Either
-   is a small change in `raseed/ui/dashboard/index.html`; it's the team's wording.
+7. Done 6 Dec (sw v47; Hardik: "do all that you think should be done in order for us to win"): the figures shown
+   now always add up. A receipt's money is signed in whole rupees: the gold value, the melting loss, and a new
+   piece's value and making charge are each rounded half up to the rupee when the receipt is built (`buildPayload` in
+   `core.js`, `build_payload` in `seed.py`), so value - cut = payout on every screen, the printout, the SMS and the
+   read-aloud. Before, 11 of the 34 demo receipts showed a figure a rupee off. A weight now shows as many decimals as
+   the scale gave: 20.405 g is shown, printed and read aloud as 20.405, not 20.41 (`grams()` in `core.js`, mirrored in
+   `receipts.py` for the alerts). The server never recomputes money, so receipts signed before (paise) still sync and
+   check. Tests: 2,000 receipts each side add up; JS/Python parity with a three-decimal weight. The checker on
+   three-decimal printouts and on the reseeded demo shop: `results/tamper_check.json` "rerun_6dec" (no misses, no
+   false alarms; `bench.js threeDecimalCheck`).
+8. Done 6 Dec (same go-ahead): the dashboard no longer calls an old-gold credit "paid". Today's figure reads "Rs X for
+   old gold"; a latest-receipts row with a new piece says "credited to a new piece"; the receipts table's column is
+   "Bought for", with "credited" under a credit. The receipt's own page, the CSV and the checker already said it right.
 
 For a Claude session:
 1. When photos are in `data/real/`:

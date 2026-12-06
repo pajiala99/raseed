@@ -39,8 +39,9 @@ def build_payload(*, kid, shop, seq, prev, ts, staff, desc, huid, hallmark, hall
     net = gross_mg - stones_mg
     agree = abs(meter_bp - hallmark_bp) <= 50
     used = hallmark_bp if agree else meter_bp
-    value = half_up(net * used * rate_paise, 10_000_000)
-    cut_amt = half_up(value * cut_bp, 10_000)
+    # whole rupees, as the phone signs them since 6 Dec (core.js buildPayload says why)
+    value = half_up(net * used * rate_paise, 1_000_000_000) * 100
+    cut_amt = half_up(value // 100 * cut_bp, 10_000) * 100
     return {
         "v": 1, "kind": "exchange", "id": f"RS-{kid}-{seq:06d}", "seq": seq, "prev": prev, "kid": kid, "shop": shop,
         "ts": ts, "staff": staff,

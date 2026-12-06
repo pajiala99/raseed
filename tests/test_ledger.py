@@ -30,11 +30,35 @@ def enrolled():
 
 
 def test_value_arithmetic_matches_the_deck():
-    # 20.00 g x 91.60% x Rs 14,214/g = Rs 2,60,400.48; a 2% melting loss (Rs 5,208.01) leaves Rs 2,55,192.47
+    # 20.00 g x 91.60% x Rs 14,214/g = Rs 2,60,400.48, signed as Rs 2,60,400 (whole rupees since 6 Dec); a 2% melting
+    # loss of Rs 5,208 leaves Rs 2,55,192, so the three figures the family sees add up
     key, kid = enrolled()
     p, _ = make(key, kid, 1, R.ZERO, rate_paise=1421400)
-    assert p["value_paise"] == 26_040_048 and p["cuts"][0]["amt"] == 520_801 and p["payout_paise"] == 25_519_247
-    assert (R.rupees(p["value_paise"]), R.rupees(p["payout_paise"])) == ("2,60,400", "2,55,192")
+    assert p["value_paise"] == 26_040_000 and p["cuts"][0]["amt"] == 520_800 and p["payout_paise"] == 25_519_200
+    assert (R.rupees(p["value_paise"]), R.rupees(p["cuts"][0]["amt"]), R.rupees(p["payout_paise"])) == \
+        ("2,60,400", "5,208", "2,55,192")
+
+
+def test_the_figures_a_family_sees_add_up_on_every_receipt():
+    """Decision 7 (6 Dec): money is signed in whole rupees. While the record kept paise, every screen rounded each figure
+    on its own, and 11 of the 34 demo receipts showed a value minus the cut one rupee away from the payout."""
+    import random
+
+    rng = random.Random(7)
+    shown = lambda paise: int(R.rupees(paise).replace(",", ""))  # noqa: E731
+    for _ in range(2000):
+        p = seed.build_payload(kid="KTESTKEY", shop=seed.SHOP, seq=1, prev=R.ZERO, ts="2026-12-06T11:00:00+05:30",
+                               staff="Counter 1", desc="Chain", huid="", hallmark="22K916", hallmark_bp=9160,
+                               gross_mg=rng.randint(1000, 60000), stones_mg=rng.choice([0, rng.randint(1, 900)]),
+                               meter_bp=rng.randint(8800, 9400), rate_paise=rng.randint(1_100_000, 1_400_000),
+                               rate_src="IBJA 999 AM", rate_at="2026-12-06T11:30:00+05:30", cut_bp=rng.randint(0, 600))
+        assert p["value_paise"] % 100 == 0 and p["cuts"][0]["amt"] % 100 == 0
+        assert shown(p["value_paise"]) - shown(p["cuts"][0]["amt"]) == shown(p["payout_paise"])
+
+
+def test_a_weight_shows_as_many_decimals_as_the_scale_gave():
+    """The alerts' text, like the phone's screens (core.js grams): 20.405 g was shown as 20.41 g."""
+    assert [R.grams(m) for m in (20400, 20405, 20410, 1005, 500, 0)] == ["20.40", "20.405", "20.41", "1.005", "0.50", "0.00"]
 
 
 def test_signed_receipt_is_accepted_and_any_change_is_refused():

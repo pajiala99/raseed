@@ -95,7 +95,13 @@ export function rupees(paise) {
   }
   return (r < 0 ? "-" : "") + s;
 }
-export const grams = (mg) => (mg / 1000).toFixed(2);
+/** A weight as the scale showed it: two decimals, or three when it gave three (20405 mg -> "20.405"; 20400 -> "20.40").
+ *  Built from the integer, never toFixed: two decimals showed 20.405 g as 20.41 g while the value was worked out on
+ *  20.405 g, so the shown weight and the money didn't agree (found 4 Dec). Mirrored by grams() in raseed/receipts.py. */
+export function grams(mg) {
+  const a = Math.abs(Math.round(mg)), s = `${Math.floor(a / 1000)}.${String(a % 1000).padStart(3, "0")}`;
+  return (mg < 0 ? "-" : "") + (a % 10 ? s : s.slice(0, -1));
+}
 export const pct = (bp) => (bp / 100).toFixed(2);
 export const ratePerG = (paise) => (paise / 100).toFixed(2);   // printed figure: digits and a point only, for the reader
 /** How many decimals a display reading shows: "39.51" has 2. */
@@ -127,8 +133,11 @@ export function buildPayload(r) {
   const net = r.gross_mg - r.stones_mg;
   const agree = r.hallmark_bp > 0 && Math.abs(r.meter_bp - r.hallmark_bp) <= (r.agree_bp ?? 50);
   const used = agree ? r.hallmark_bp : r.meter_bp;
-  const value = Math.round((net * used * r.rate_paise) / 10_000_000);
-  const cutAmt = Math.round((value * r.cut_bp) / 10_000);
+  // Money is signed in whole rupees (since 6 Dec): a jeweller settles in rupees, and every figure the family sees or
+  // hears then adds up exactly. When the record kept paise and each screen rounded each figure on its own, 11 of the
+  // 34 demo receipts showed a value minus the cut one rupee away from the payout. Mirrored in seed.build_payload.
+  const value = Math.round((net * used * r.rate_paise) / 1_000_000_000) * 100;
+  const cutAmt = Math.round((value / 100) * r.cut_bp / 10_000) * 100;
   const p = {
     v: 1, kind: "exchange", id: `RS-${r.kid}-${String(r.seq).padStart(6, "0")}`, seq: r.seq, prev: r.prev, kid: r.kid,
     shop: r.shop, ts: r.ts, staff: r.staff,
@@ -143,8 +152,8 @@ export function buildPayload(r) {
     status: r.status, sim: true,
   };
   if (r.buy && r.buy.net_mg > 0) {
-    const bv = Math.round((r.buy.net_mg * r.buy.fine_bp * r.rate_paise) / 10_000_000);
-    const making = Math.round((bv * r.buy.making_bp) / 10_000);
+    const bv = Math.round((r.buy.net_mg * r.buy.fine_bp * r.rate_paise) / 1_000_000_000) * 100;
+    const making = Math.round((bv / 100) * r.buy.making_bp / 10_000) * 100;
     p.buy = { desc: r.buy.desc, net_mg: r.buy.net_mg, fine_bp: r.buy.fine_bp, making_bp: r.buy.making_bp,
               value_paise: bv, making_paise: making, total_paise: bv + making };
     p.balance_paise = p.buy.total_paise - p.payout_paise;   // >0: family pays; <0: family receives

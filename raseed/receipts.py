@@ -105,6 +105,13 @@ def rupees(paise: int) -> str:
     return ("-" if r < 0 else "") + s
 
 
+def grams(mg: int) -> str:
+    """A weight as the scale showed it, as the phone shows it (core.js grams): 20405 mg -> "20.405", 20400 -> "20.40"."""
+    a = abs(int(mg))
+    s = f"{a // 1000}.{a % 1000:03d}"
+    return ("-" if mg < 0 else "") + (s if a % 10 else s[:-1])
+
+
 def masked(payload: dict) -> dict:
     """What the public verifier may show: no full phone number, no photos, no names."""
     conf = dict(payload.get("conf") or {})

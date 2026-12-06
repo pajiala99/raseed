@@ -31,7 +31,8 @@ def js(mode: str, data: dict) -> dict:
 
 
 @pytest.mark.parametrize("over", [{}, {"gross_mg": 7425, "stones_mg": 0, "meter_bp": 8790, "cut_bp": 275},
-                                  {"gross_mg": 33333, "stones_mg": 1250, "rate_paise": 1252920, "cut_bp": 150}])
+                                  {"gross_mg": 33333, "stones_mg": 1250, "rate_paise": 1252920, "cut_bp": 150},
+                                  {"gross_mg": 20405, "stones_mg": 0, "rate_paise": 1257470, "cut_bp": 225}])
 def test_phone_signed_receipt_checks_out_on_the_server(over):
     out = js("sign", {**ARGS, **JS_EXTRA, **over})
     p, sig, jwk = out["payload"], out["sig"], out["jwk"]

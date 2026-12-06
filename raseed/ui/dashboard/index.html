@@ -233,7 +233,7 @@ function today() {
       <p>Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. About two minutes.</p></div>
       <div class="paths"><a class="btn primary" href="/app/" target="_blank" rel="noopener">Make an exchange</a><a class="btn" href="/verify/#test" target="_blank" rel="noopener">Try the jury test</a><button class="btn link" id="dismiss">Dismiss</button></div></div>`}
     <div class="kpis">
-      <div class="kpi"><div class="l">Exchanges today</div><div class="n">${s.today.n}</div><div class="s">${rs(s.today.payout_paise)} paid out</div></div>
+      <div class="kpi"><div class="l">Exchanges today</div><div class="n">${s.today.n}</div><div class="s">${rs(s.today.payout_paise)} for old gold</div></div>
       <div class="kpi ${w.avg_cut_bp > w.policy_bp ? "warn" : ""}"><div class="l">Average melting loss, 7 days</div><div class="n">${K.pct(w.avg_cut_bp)}%</div><div class="s">posted policy ${K.pct(w.policy_bp)}%</div></div>
       <div class="kpi"><div class="l">Confirmed by OTP</div><div class="n">${Math.round(w.otp_share * 100)}%</div><div class="s">the rest in person, after the read-aloud</div></div>
       <div class="kpi ${w.disputes ? "warn" : ""}"><div class="l">Held for re-test</div><div class="n">${w.disputes}</div><div class="s">the family disagreed; keep unmelted</div></div>
@@ -244,7 +244,7 @@ function today() {
         ${D.alerts.length > 5 ? `<div class="wrow"><a class="elink" href="#/alerts">All ${D.alerts.length} alerts</a><span></span></div>` : ""}</div>
       <div class="worklist"><div class="wh"><h2>Latest receipts</h2><a class="aside elink" href="#/receipts">All receipts</a></div>
         ${D.receipts.slice(0, 6).map((r) => `<div class="wrow"><div><div class="t1"><a class="elink" href="#/receipts/${encodeURIComponent(r.id)}">${esc(r.code)}</a> · ${esc(r.item)}, ${K.grams(r.net_mg)} g</div>
-          <div class="t2">${rs(r.payout_paise)} paid · melting loss ${K.pct(r.cut_bp)}% · ${esc(r.staff)} · <span class="mono">${when(r.ts)}</span></div></div>${stat(r)}</div>`).join("")}</div>
+          <div class="t2">${rs(r.payout_paise)} ${r.payload?.buy ? "credited to a new piece" : "paid"} · melting loss ${K.pct(r.cut_bp)}% · ${esc(r.staff)} · <span class="mono">${when(r.ts)}</span></div></div>${stat(r)}</div>`).join("")}</div>
     </div><div>
       <div class="panel side-card"><div class="card-h"><h2>Day's rate, 24K</h2><span class="aside">${D.rate.live ? "live" : "sample"}</span></div>
         <div class="card-b"><div class="bigrate">Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span class="faint" style="font:400 15px var(--sans)">a gram</span></div>
@@ -303,11 +303,11 @@ function receipts() {
   const draw = () => {
     const rows = shown();
     $("#qcount").textContent = `Showing ${rows.length} of ${all.length}`;
-    $("#qt").innerHTML = `<div class="qrow head rq"><span>Status</span><span>Piece</span><span class="num">Net</span><span class="num">Purity</span><span class="num">Cut</span><span class="num">Paid</span><span>Counter</span><span>Signed</span></div>
+    $("#qt").innerHTML = `<div class="qrow head rq"><span>Status</span><span>Piece</span><span class="num">Net</span><span class="num">Purity</span><span class="num">Cut</span><span class="num">Bought for</span><span>Counter</span><span>Signed</span></div>
       ${rows.map((r) => `<a class="qrow rq" href="#/receipts/${encodeURIComponent(r.id)}"><span class="cell">${stat(r)}</span>
         <span class="cell"><b style="font-weight:500">${esc(r.item)}</b><span class="sub">${esc(r.payload.item.hallmark || "no hallmark")}${r.huid ? " · " + esc(r.huid) : ""} · ${esc(r.code)}</span></span>
         <span class="cell num">${K.grams(r.net_mg)} g</span><span class="cell num">${K.pct(r.payload.p.used_bp)}%</span><span class="cell num" style="${r.cut_bp > D.shop.policy.melting_loss_bp ? "color:var(--bad)" : ""}">${K.pct(r.cut_bp)}%</span>
-        <span class="cell num">${rs(r.payout_paise)}</span><span class="cell">${esc(r.staff)}</span><span class="cell mono">${when(r.ts)}</span></a>`).join("")
+        <span class="cell num">${rs(r.payout_paise)}${r.payload?.buy ? `<span class="sub">credited</span>` : ""}</span><span class="cell">${esc(r.staff)}</span><span class="cell mono">${when(r.ts)}</span></a>`).join("")
         || `<div class="state"><b>No receipts match</b><p>Clear the search or pick another filter.</p></div>`}`;
   };
   $$("[data-show]").forEach((b) => b.onclick = () => { RF.show = b.dataset.show; $$("[data-show]").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });

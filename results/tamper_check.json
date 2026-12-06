@@ -120,5 +120,115 @@
       0,
       38
     ]
+  },
+  "rerun_6dec": {
+    "date": "2026-12-06",
+    "why": "Since 6 Dec a receipt's money is signed in whole rupees and a weight is shown and printed with three decimals when the scale gave three (core.js buildPayload, grams). The demo shop was reseeded with the new code on a local server and both checks run with the same harness, seeds and photo conditions as the runs above. A reseed signs every receipt afresh (ECDSA signatures differ each time, so every QR differs), so these are new printouts, a second sample beside the 1 Dec runs, not a replacement for them.",
+    "demo_shop_whole_rupees": {
+      "what": "shared/bench.js tamperCheck, seed 3: the reseeded demo shop's 29 receipts in whole rupees",
+      "runs": [
+        {
+          "variant": "jury test default (the checker's own tilt and 0.8 px blur)",
+          "trials": 150,
+          "clean": 50,
+          "clean_valid": 50,
+          "clean_unclear": 0,
+          "clean_false_alarm": 0,
+          "edited": 100,
+          "caught": 100,
+          "caught_read_exactly": 100,
+          "unclear": 0,
+          "missed": 0,
+          "qr_not_found": 0,
+          "missed_cases": [],
+          "false_alarm_cases": []
+        },
+        {
+          "variant": "moderate: random angle, 60-100% size, 0.5-1.5 px blur, JPEG 60-90",
+          "trials": 150,
+          "clean": 50,
+          "clean_valid": 50,
+          "clean_unclear": 0,
+          "clean_false_alarm": 0,
+          "edited": 100,
+          "caught": 100,
+          "caught_read_exactly": 100,
+          "unclear": 0,
+          "missed": 0,
+          "qr_not_found": 0,
+          "missed_cases": [],
+          "false_alarm_cases": []
+        },
+        {
+          "variant": "harsh: 45-60% size, steeper angle, 1.0-1.6 px blur, JPEG 40",
+          "trials": 150,
+          "clean": 38,
+          "clean_valid": 38,
+          "clean_unclear": 0,
+          "clean_false_alarm": 0,
+          "edited": 70,
+          "caught": 70,
+          "caught_read_exactly": 70,
+          "unclear": 0,
+          "missed": 0,
+          "qr_not_found": 42,
+          "missed_cases": [],
+          "false_alarm_cases": []
+        }
+      ]
+    },
+    "three_decimal_weights": {
+      "what": "shared/bench.js threeDecimalCheck, seed 5: 30 receipts built and signed in the browser, net weights 2 to 48 g with a third decimal always (20.405), purity, rate and cut varied; the NET figure prints all three decimals",
+      "runs": [
+        {
+          "variant": "jury test default (the checker's own tilt and 0.8 px blur)",
+          "trials": 150,
+          "clean": 50,
+          "clean_valid": 50,
+          "clean_unclear": 0,
+          "clean_false_alarm": 0,
+          "edited": 100,
+          "caught": 100,
+          "caught_read_exactly": 100,
+          "unclear": 0,
+          "missed": 0,
+          "qr_not_found": 0,
+          "missed_cases": [],
+          "false_alarm_cases": []
+        },
+        {
+          "variant": "moderate: random angle, 60-100% size, 0.5-1.5 px blur, JPEG 60-90",
+          "trials": 150,
+          "clean": 50,
+          "clean_valid": 50,
+          "clean_unclear": 0,
+          "clean_false_alarm": 0,
+          "edited": 100,
+          "caught": 100,
+          "caught_read_exactly": 100,
+          "unclear": 0,
+          "missed": 0,
+          "qr_not_found": 0,
+          "missed_cases": [],
+          "false_alarm_cases": []
+        },
+        {
+          "variant": "harsh: 45-60% size, steeper angle, 1.0-1.6 px blur, JPEG 40",
+          "trials": 150,
+          "clean": 44,
+          "clean_valid": 44,
+          "clean_unclear": 0,
+          "clean_false_alarm": 0,
+          "edited": 77,
+          "caught": 77,
+          "caught_read_exactly": 77,
+          "unclear": 0,
+          "missed": 0,
+          "qr_not_found": 29,
+          "missed_cases": [],
+          "false_alarm_cases": []
+        }
+      ]
+    }
   }
 }
