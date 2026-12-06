@@ -9,9 +9,26 @@ and 6 Dec: every page and script it serves matches that commit byte for byte, `/
 has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec is live
 until someone deploys: see "Waiting for a deploy" below.
 
-Where the Windows session stopped (6 Dec). The work continues on the Mac. Claimed by the Mac (6 Dec): the deploy to Render and its checks.
-- Waiting on the team, in this order: a deploy on Render (Manual Deploy, "Deploy latest commit"; not done yet), then
-  real photos from a jeweller's shop (team step 1 under "Next steps" says what to collect and how).
+Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
+- Deployed 6 Dec: the live demo runs `main` at 7bed249 (sw v46). Checked: `/app/sw.js` v46, a fresh `up_since`, the
+  rate live IBJA ("IBJA 999 PM, 4 Dec 2026" on a Saturday), every served page and script matches `main`
+  (`raseed/ui/package.json` differs only because it isn't served), `/collect/guide.html` answers.
+- Deadline: the prototype round closes 13 Dec, 11:59 PM; the finale is 27 Dec (see "What it is").
+- New: `/collect/guide.html`, the photo guide for a shop visit: what to ask the owner (English and Hindi), what the
+  scale's and the purity meter's readings look like, framing, saving. Linked from `/collect/`.
+- Hardik is trying to get a shop's purity-meter readings; photos may come in any day: "For a Claude session", step 1.
+- Native speakers available: Kannada, Marathi, Bengali (no Tamil or Telugu yet). Next session task: a review pack
+  per language from `raseed/ui/app/voice.js` (each line in English and the language, a sample receipt filled in), the
+  speakers' corrections applied, a listening check on a phone; then deploy. See team step 2.
+- The submission needs the deck too: update `deck/round2/` before 13 Dec (real-photo numbers if any, anything changed
+  since 4 Dec), re-export the PDF from Keynote or PowerPoint, push. `deck/round1/` stays untouched.
+- Lyzr (a hackathon partner; the team has credits): not integrated. Problem 2.1 is an Applied AI System judged on
+  measured performance; a cloud agent in the counter flow would break offline use, low-cost phones and privacy, and
+  nothing in it could be measured by then. Only if the Rules require partner technology: an optional, online-only
+  owner's summary on the dashboard, written from the shop's own numbers and labelled as AI-written. Hardik's call.
+
+Where the Windows session stopped (6 Dec). Superseded by the Mac's notes above; kept for its detail.
+- Waiting on the team: (the deploy is done, 6 Dec) real photos from a jeweller's shop (team step 1 under "Next steps" says what to collect and how).
 - When someone says the deploy is done, check it as "Run, test, deploy" says; the last check there lists any page
   or script that isn't `main`'s. A deploy starts the demo on a fresh disk, so receipt codes change.
 - When photos are in `data/real/`: "For a Claude session", step 1.
@@ -52,7 +69,7 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v46, pushed 4 Dec night from the Windows laptop. The live demo still runs v27. Deploy before anyone records
+- sw v46, pushed 4 Dec night from the Windows laptop, deployed 6 Dec by the Mac. Before that the live demo ran v27; the list below is what v27 did, all fixed and live now. Deploy before anyone records
   the video or the jury opens the camera, and before the team collects real photos. What the live demo still does:
   - Counter app: the camera's aiming frame is a solid lilac box hiding the display being read; Capture is cut off
     on narrow phones; after a reading the page is wider than a 360 px phone (Itemise half off-screen); every notice

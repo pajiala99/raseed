@@ -716,3 +716,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   karat or three decimals need an app change), each instrument's make and model, and no WhatsApp (it renames the
   files, losing the readings). Handed over to the Mac: HANDOFF's "Where the Windows session stopped". Everything
   pushed, nothing claimed; 113 tests, 110 passed and 3 skipped here.
+- 6 Dec, Mac (Claude): pulled main (the Windows session's 25 commits, sw v46); 113 tests pass on the Mac. Deployed
+  7bed249 on Render: sw v46 live in ~40 s, fresh up_since, rate live IBJA (999 PM, 4 Dec, on a Saturday), every
+  served page and script matches main. Added /collect/guide.html (shop visit: what to ask in English and Hindi,
+  what the readings look like, framing, saving). HANDOFF: the 13 Dec 11:59 PM deadline, where the Mac stopped,
+  the deck reminder, the Lyzr call (not integrated), native speakers for kn, mr, bn.
+
