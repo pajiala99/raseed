@@ -9,7 +9,7 @@ and 6 Dec: every page and script it serves matches that commit byte for byte, `/
 has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec is live
 until someone deploys: see "Waiting for a deploy" below.
 
-Where the Windows session stopped (6 Dec). The work continues on the Mac; nothing is claimed.
+Where the Windows session stopped (6 Dec). The work continues on the Mac. Claimed by the Mac (6 Dec): the deploy to Render and its checks.
 - Waiting on the team, in this order: a deploy on Render (Manual Deploy, "Deploy latest commit"; not done yet), then
   real photos from a jeweller's shop (team step 1 under "Next steps" says what to collect and how).
 - When someone says the deploy is done, check it as "Run, test, deploy" says; the last check there lists any page
@@ -33,7 +33,10 @@ checker says Altered. The problem is judged as an Applied AI System, on measured
 - Live demo: <https://raseed-dfym.onrender.com> (owner's view PIN `2468`)
 - Pages: `/` landing, `/app/` counter app, `/verify/` checker and jury test, `/dashboard/` owner's view,
   `/instrument/` simulated scale and meter for a laptop, `/collect/` real test photos
-- Timeline from the round-1 notes: prototype round to 15 Dec 2026, finale 27 Dec 2026. Confirm on the HackCulture page.
+- Timeline (HackCulture schedule, seen 6 Dec): the prototype round closes 13 Dec 2026, 11:59 PM. The grand finale
+  is on 27 Dec 2026, 9 AM to 6 PM, offline at Bengaluru Palace, judged on technical merit and entrepreneurial
+  potential. The brief asks for solutions that work for people with low literacy, limited connectivity and
+  low-cost phones, with a realistic path to becoming a venture.
 
 ## Two machines, one branch
 
