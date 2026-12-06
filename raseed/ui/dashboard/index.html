@@ -229,6 +229,9 @@ function today() {
   $("#view").innerHTML = `
     <div class="pagehead"><div><h1>Today</h1><p>What needs you: alerts to review, receipts that were flagged, and each counter's cuts against your posted policy.</p></div>
       <div class="acts"><a class="btn primary" href="/app/" target="_blank" rel="noopener">${ico("plus")}New exchange</a></div></div>
+    ${D.demo_changes?.length ? `<div class="guide" id="changed"><div><h2>This demo has been changed</h2>
+      <p>${esc(D.demo_changes.join(", ").replace(/^./, (c) => c.toUpperCase()))}, by you or an earlier visitor. Reset it to see the shop as it starts: a week of simulated receipts, four open alerts and both counter phones signing.</p></div>
+      <div class="paths"><button class="btn primary" id="resetNow">Reset the demo shop</button></div></div>` : ""}
     ${dismissed ? "" : `<div class="guide" id="guide"><div><h2>New here? Follow one exchange from the counter to the check.</h2>
       <p>Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. About two minutes.</p></div>
       <div class="paths"><a class="btn primary" href="/app/" target="_blank" rel="noopener">Make an exchange</a><a class="btn" href="/verify/#test" target="_blank" rel="noopener">Try the jury test</a><button class="btn link" id="dismiss">Dismiss</button></div></div>`}
@@ -260,6 +263,7 @@ function today() {
     </div></div>`;
   bindResolve();
   const dm = $("#dismiss"); if (dm) dm.onclick = () => { try { localStorage.setItem("raseed-guide", "off"); } catch {} $("#guide").remove(); };
+  const rn = $("#resetNow"); if (rn) rn.onclick = resetDemo;
 }
 
 // ---------------------------------------------------------------- receipts
@@ -428,12 +432,13 @@ function policy() {
     if (r?.ok) { toast("Policy saved"); return load(); }
     await refused(r, "save the policy");
   };
-  $("#reset").onclick = async () => {
-    if (!(await ask({ title: "Reset the demo shop?", text: "This replaces the week of simulated receipts and clears the alerts.", ok: "Reset", danger: true }))) return;
-    const r = await post("/api/demo/reset", {});
-    if (r?.ok) { toast("Demo shop reset"); return load(); }
-    await refused(r, "reset the demo shop");
-  };
+  $("#reset").onclick = resetDemo;
+}
+async function resetDemo() {
+  if (!(await ask({ title: "Reset the demo shop?", text: "This replaces the week of simulated receipts and clears the alerts.", ok: "Reset", danger: true }))) return;
+  const r = await post("/api/demo/reset", {});
+  if (r?.ok) { toast("Demo shop reset"); return load(); }
+  await refused(r, "reset the demo shop");
 }
 
 // ---------------------------------------------------------------- how well it works

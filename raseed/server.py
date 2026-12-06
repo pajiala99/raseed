@@ -388,7 +388,8 @@ def dashboard(shop: str = seed.SHOP):
         r.pop("sig", None)
     return {"shop": s, "summary": store.summary(shop), "alerts": store.alerts(shop),
             "reviewed": store.reviewed_alerts(shop), "receipts": rows,
-            "huid_register": store.huid_register(shop), "devices": store.devices(shop), "rate": rates.current()}
+            "huid_register": store.huid_register(shop), "devices": store.devices(shop), "rate": rates.current(),
+            "demo_changes": seed.demo_changes() if shop == seed.SHOP else []}
 
 
 @app.get("/api/receipts/{ref}/full")

@@ -741,3 +741,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   live IBJA one, name and time as read, for an exchange after the read and within 6 hours, else the sample label.
   ibjarates.com's tables of earlier days cover only 4 published days (1-4 Dec on 6 Dec), too few for the seeded
   week, so the history stays a labelled sample. Test with shop_day's fixed times; 117 tests pass.
+- 6 Dec, Mac (Claude): the dashboard names what earlier visitors changed in the demo shop (alerts marked reviewed, a
+  demo phone revoked, the posted policy edited: seed.demo_changes(), sent in /api/dashboard) and offers "Reset the
+  demo shop" at the top of Today. Checked on the local server: marked an alert reviewed and revoked Counter 2 by
+  the API, the card listed both, Reset brought back 4 open alerts and removed the card. Test; 118 tests pass.

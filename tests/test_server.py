@@ -98,6 +98,28 @@ def test_demo_shop_labels_made_up_rates_and_takes_the_servers_ibja_rate():
     assert store.receipts(seed.SHOP, limit=1)[0]["payload"]["rate"]["src"] == seed.SAMPLE_RATE_SRC
 
 
+def test_the_dashboard_says_when_an_earlier_visitor_changed_the_demo():
+    """The two-minute test invites marking alerts reviewed and revoking Counter 2, after which the next judge found
+    "Nothing open" and one phone signing (4-5 Dec). The dashboard now names what changed and offers the reset."""
+    import json
+
+    from raseed import seed, store
+
+    seed.seed(reset=True)
+    assert seed.demo_changes() == []
+    alerts = store.alerts(seed.SHOP)
+    for a in alerts[:2]:
+        assert store.resolve_alert(a["id"], "checked")
+    counter2 = next(d for d in store.devices(seed.SHOP) if d["staff"] == "Counter 2")
+    store.revoke(counter2["kid"])
+    store.set_policy(seed.SHOP, {"melting_loss_bp": 150})
+    assert seed.demo_changes() == ["2 alerts marked reviewed", "Counter 2's phone revoked", "the posted policy edited"]
+    status, _, body = _get("/api/dashboard", with_body=True)
+    assert status == 200 and json.loads(body)["demo_changes"] == seed.demo_changes()
+    seed.seed(reset=True)
+    assert seed.demo_changes() == []
+
+
 def _get(path: str, with_body: bool = False):
     """One GET straight through the ASGI app (no HTTP client needed): returns (status, headers), and the body if asked."""
     async def run():

@@ -79,6 +79,25 @@ def demo_kids() -> list[str]:
     return [R.key_id(R.jwk_of(key)) for key in demo_keys().values()]
 
 
+def demo_changes() -> list[str]:
+    """What earlier visitors changed in the demo shop that the next one would miss: alerts marked reviewed, a demo
+    phone revoked, the posted policy edited. The dashboard's two-minute test invites the first two, so the next judge
+    found "Nothing open" and one phone signing (4-5 Dec). The dashboard names these and offers the reset; nothing is
+    reset by itself, so visitors' own receipts stay until someone chooses to."""
+    out = []
+    n = len(store.reviewed_alerts(SHOP, limit=100))
+    if n:
+        out.append(f"{n} alert{'s' if n != 1 else ''} marked reviewed")
+    for kid in demo_kids():
+        d = store.device(kid)
+        if d and d["shop"] == SHOP and d["revoked_at"]:
+            out.append(f"{d['staff']}'s phone revoked")
+    pol = (store.shop(SHOP) or {}).get("policy") or {}
+    if any(pol.get(k) != v for k, v in store.DEFAULT_POLICY.items()):
+        out.append("the posted policy edited")
+    return out
+
+
 def huid(rng) -> str:
     return "".join(rng.choice("ABCDEFGHJKLMNPQRSTUVWXYZ0123456789") for _ in range(6))
 

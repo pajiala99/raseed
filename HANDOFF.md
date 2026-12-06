@@ -36,7 +36,7 @@ Where the Windows session stopped (6 Dec). Superseded by the Mac's notes above; 
   karat 22K, three decimals), the counter app, `/collect/` and `bench.py` must accept that format first:
   `validReading` in `raseed/ui/app/app.js`, `valid` in `raseed/ui/collect/index.html`, `ACCEPT` in `model/bench.py`,
   with tests. Ask the team how purity should appear on the receipt before changing it.
-- Still the team's calls: the "published at" wording (team step 2) and two ideas at the end of this file (the demo shop's made-up "IBJA 999 AM" labels, a nightly reset).
+- Still the team's call: the "published at" wording (team step 2).
 
 ## What it is
 
@@ -363,11 +363,11 @@ The measurement scripts:
   with its own name and time, when it was read before the exchange and within 6 hours (`seed.top_up(rate=...)`,
   called with `rates.current()` from `_keep_shop_trading`). So the jury test's printout, the newest demo receipt,
   carries a real rate once the shop has traded after a deploy.
-- A nightly reset of the demo shop while judging runs (say 3 AM IST, in `_keep_shop_trading`): a judge who revokes
-  Counter 2 or marks the four alerts reviewed, as the two-minute test invites, leaves the next judge a demo with no
-  alerts and one phone signing, until someone presses Reset. The cost: a reset also forgets visitors' phones and
-  receipts, so a judge's receipt from the day before would say "Not found yet" (their phone re-sends it at its next
-  sync). A team call; the manual check before judging (Claude step 4) covers it meanwhile.
+- Done 6 Dec, instead of a nightly reset: when the demo shop's alerts were marked reviewed, a demo phone revoked or
+  the posted policy edited, the dashboard's Today page says so ("This demo has been changed: 1 alert marked
+  reviewed, Counter 2's phone revoked, by you or an earlier visitor") with a "Reset the demo shop" button
+  (`seed.demo_changes()`, in `/api/dashboard`). Nothing resets by itself, so visitors' receipts stay until someone
+  chooses to. A timed nightly reset is still possible later; the manual check before judging (Claude step 4) stays.
 
 ## Changes on 1-5 Dec 2026
 
