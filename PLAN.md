@@ -745,3 +745,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   demo phone revoked, the posted policy edited: seed.demo_changes(), sent in /api/dashboard) and offers "Reset the
   demo shop" at the top of Today. Checked on the local server: marked an alert reviewed and revoked Counter 2 by
   the API, the card listed both, Reset brought back 4 open alerts and removed the card. Test; 118 tests pass.
+- 6 Dec, Mac (Claude): counter app at 375 px on the local server. A notice shown during the sync at start ("The demo
+  server had restarted ...") sat on the New exchange button: it was placed above the bar while the bar was still
+  empty. It now moves with the bar (ResizeObserver); checked: bottom edge 731 px, bar top 743. Typed 20.405 g and
+  91.42%: shown as 20.405 g, value Rs 2,35,033 - Rs 4,701 = Rs 2,30,332, as shown. sw v48.
