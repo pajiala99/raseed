@@ -9,7 +9,7 @@ and 6 Dec: every page and script it serves matches that commit byte for byte, `/
 has been up since 2 Dec 01:44 IST). Render doesn't deploy a push by itself, so nothing pushed since 1 Dec is live
 until someone deploys: see "Waiting for a deploy" below.
 
-Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
+Where the Mac session stopped (6 Dec, afternoon). Claimed by the Mac (6 Dec): the native-speaker review pack (`docs/voice-review/`).
 - Deployed 6 Dec: the live demo runs `main` at 7bed249 (sw v46). Checked: `/app/sw.js` v46, a fresh `up_since`, the
   rate live IBJA ("IBJA 999 PM, 4 Dec 2026" on a Saturday), every served page and script matches `main`
   (`raseed/ui/package.json` differs only because it isn't served), `/collect/guide.html` answers.
