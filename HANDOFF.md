@@ -9,6 +9,9 @@ app as it is on `main`: the commits after it change only the deck and the docs. 
 itself: after a push that changes the app or the server, deploy and check it as "Run, test, deploy" says.
 
 Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
+- Left before 13 Dec, in "Next steps, in order": the team sends the voice-review sheets (2), records the demo video
+  (4), fills in the submission form (5) and tests on a real Android phone (6); a Claude session applies the voice
+  corrections and any real-photo numbers when they come ("For a Claude session", 1 and 2).
 - Deployed 6 Dec, afternoon: the live demo runs 0ee2617 (sw v48). Checked: `/app/sw.js` v48, `/api/health`
   answers, and the counter app, checker, dashboard and `shared/core.js` it serves match `main` byte for byte. Since
   the morning's deploy (7bed249, sw v46) it has: receipts that add up (money signed in whole rupees, weights with the
@@ -128,15 +131,14 @@ Claimed now:
 ## Next steps, in order
 
 To start a new Claude session on this: open Claude Code in this folder and say "Pull, read HANDOFF.md (start with
-'Where the Windows session stopped'), then carry on. Push to GitHub after each step." Keep that session small: one
+'Where the Mac session stopped'), then carry on. Push to GitHub after each step." Keep that session small: one
 task at a time, and push as you go.
 
-Deadline check first: the prototype round closes 15 Dec 2026 and the finale is 27 Dec, from the round-1 notes.
-Confirm the exact date and the submission format on the HackCulture page; both were still unknown on 4 Dec.
-- Checked 4 Dec, evening: the organisers' timeline (<https://thegavshackathon.com/timeline>) confirms the finale on
-  27 Dec at Bangalore Palace, Bengaluru, but still says the submission deadline is "to be announced".
-- One unofficial schedule tracker on GitHub lists the Tech4Bharat prototype as due 13 Dec, 23:59 IST: two days before
-  our 15 Dec. Until HackCulture says otherwise, plan to finish by 13 Dec.
+Deadline: the prototype round closes 13 Dec 2026, 11:59 PM, and the finale is 27 Dec (HackCulture schedule, seen 6
+Dec; see "What it is"). Check the submission format on the HackCulture page before filling in the form.
+- How it was settled: on 4 Dec the organisers' timeline (<https://thegavshackathon.com/timeline>) had the finale on
+  27 Dec at Bangalore Palace, Bengaluru, and the deadline "to be announced", while the round-1 notes said 15 Dec and
+  an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
 1. Real photos, the biggest gap in the measurements. A jeweller's counter is best; a pocket scale will do.
@@ -207,7 +209,7 @@ For a Claude session:
    - run `.venv/bin/python model/bench.py && .venv/bin/python model/report.py`;
    - update `docs/MODEL_CARD.md` ("Not yet measured");
    - update deck slide 7 (`deck/round2/build_deck.js`, the "Not yet measured" box), rebuild the deck, re-export the
-     PDF;
+     PDF (the commands are in `deck/README.md`; look at every page after);
    - update the real-photo line in `submission/SUBMISSION.md`;
    - push, then deploy (Render: Manual Deploy, "Deploy latest commit").
    Report the real numbers honestly, whatever they are. If wrong readings get past the app's checks, look at those
