@@ -209,15 +209,14 @@ For Hardik and the team (a session can't do these):
    - Keep them .jpg, .png or .webp: `bench.py` can't read .heic (an iPhone's usual format). Since 5 Dec it names
      every file it didn't read, so convert those and run it again.
    - Each phone puts three letters of its own before the number (`20.40_scale_k7q-1.jpg`), so two phones' photos
-     don't replace each other in one folder. That is in the code since 4 Dec but not on the live demo until the next
-     deploy: before it, every phone names its photos `20.40_scale_1.jpg` from 1, so when copying from two phones,
-     don't let one file replace another of the same name.
+     don't replace each other in one folder (live since 6 Dec).
 2. Done 7 Dec: native speakers of each language have tested the read-aloud (Hardik). Also fixed 7 Dec: the answer to
    "Which rate?" no longer says "published at" the time the server read the rate; it names the IBJA session and its
    date only. The voice-review sheets are regenerated (line 31).
 3. Done 6 Dec: the round-2 deck PDF is exported from Keynote again, in Avenir Next Condensed and Helvetica Neue
    (Keynote Creator Studio, through JavaScript for Automation; `deck/README.md` has the commands).
-4. Record the demo video from `submission/demo_video_script.md`.
+4. Record the demo video from `submission/demo_video_script.md` (updated 9 Dec: the owner's segment shows Melt
+   match, an optional XRF report line, the Gold loan counter in the close; follow the screen where a name differs).
 5. Fill in the submission form from `submission/SUBMISSION.md`.
 6. Test on a real Android phone. Note anything odd in PLAN.md or tell the next session. The steps:
    - enrol;
@@ -227,7 +226,10 @@ For Hardik and the team (a session can't do these):
    - OTP;
    - Share to WhatsApp;
    - Print;
-   - the jury test on `/verify/`.
+   - the jury test on `/verify/`;
+   - More at this counter > Gold loan counter: a pledge, then its release with the code on the certificate;
+   - the floating button tray over the live camera (spatial UI, 9 Dec): if the live reading is slow to lock on a
+     cheap phone, note it; the fix is to drop the tray's blur while the camera is open.
    If anyone has an iPhone, also try "Send OTP by SMS" and the receipt's SMS button there: Messages should open with
    the text filled in. The app writes `sms:+91...?body=` (`app.js`), which Android fills in; iOS has needed `&body=`
    instead, and reports differ on whether current iOS takes `?body=` (searched 4 Dec, not changed blind). If the
@@ -268,7 +270,7 @@ For a Claude session:
    - `/api/health` should show a long `up_since`;
    - the demo shop signs a few new receipts each day by itself;
    - never put test data on the live demo;
-   - the owner's PIN is public, so anyone can mark the four built-in alerts reviewed, and the next judge then sees
+   - the owner's PIN is public, so anyone can mark the five built-in alerts reviewed (since 7 Dec one is Melt short), and the next judge then sees
      none. Anyone can also revoke the demo shop's two phones under "Phones and keys": a revoked demo phone stops
      signing its daily receipts. Before judging, open the dashboard. If "Needs your attention" is empty, or a demo
      phone shows Revoked, use Posted policy, "Reset the demo shop" (it starts the database again, keys included).
