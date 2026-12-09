@@ -137,7 +137,8 @@ Claimed now:
   the deck's and README's screenshots)
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
   below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
-  new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and is updating the private demo walkthrough. It made two small dashboard edits (see the 1cf11e7
+  new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and updated the private demo walkthrough.
+  Nothing else is claimed; it keeps reviewing and deploying. It made two small dashboard edits (see the 1cf11e7
   note); claim raseed/ui again before editing it, so the two machines don't collide.
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
