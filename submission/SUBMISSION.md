@@ -106,8 +106,8 @@ opens with the OTP), HUID checks (BIS CARE is not connected).
 
 Counter app: installable web app (PWA), plain JavaScript, works offline (service worker, IndexedDB), WebCrypto
 ECDSA P-256, onnxruntime-web, Web Speech API. Server: Python, FastAPI, SQLite. Model: PyTorch, exported to ONNX and
-quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 113 tests on every push, including JavaScript/Python
-signature parity and the seven-language read-aloud.
+quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 206 of the 211 tests on every push (the synthetic-data
+generator's 5 need OpenCV, which CI doesn't install), including JavaScript/Python signature parity and the seven-language read-aloud.
 
 ## Two-minute test for a judge
 

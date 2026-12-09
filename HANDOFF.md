@@ -4,7 +4,8 @@ For a teammate, or a new Claude session, picking this up. Read this first, then 
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
 State as of 9 Dec 2026. Everything is pushed and deployed, including the 7 and 8 Dec work below that is described as
-on the Mac only: the live demo runs the 9 Dec push (sw v59), and 211 tests pass on the Mac. Pledge mode is back on
+on the Mac only: the live demo runs a6ce722 (deployed 9 Dec, 19:05 IST, sw v59). 211 tests pass on the Mac; CI runs
+206 of them (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.

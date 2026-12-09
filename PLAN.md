@@ -1017,5 +1017,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   GitHub and where we have deployed": pledge mode is back on (`PLEDGES = true`, sw v59), and README gained "More at
   the counter" (spot readings, photo fingerprints, the payment step, the scale's certificate, the helpline, pledge
   mode). A 30.00 g pledge at 91.60% was valued, read aloud in English and signed on the scratch server (Rs 3,53,670;
-  the RBI tiers allowed Rs 2,82,936). 211 tests pass. Everything from 7 to 9 Dec committed, pushed and deployed.
+  the RBI tiers allowed Rs 2,82,936). 211 tests pass. Everything from 7 to 9 Dec committed, pushed and deployed:
+  a6ce722 (rebased on the Windows laptop's HANDOFF claim), CI green (206 passed; test_synth skipped, no OpenCV on CI),
+  live at 19:05 IST with sw v59 and PLEDGES true; the live dashboard's Melt match, /verify/ and /instrument/'s XRF
+  report mode load with no console errors. Two cell values in tests/js_xrf.mjs that matched the jeweller's real
+  figures were replaced with made-up ones before the push.
   - Not committed, pushed or deployed.
