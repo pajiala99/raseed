@@ -133,8 +133,9 @@ the XRF results card) at 19:28, a8cd053 (sw v62, the retest fixes) at 21:17. The
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; 9 Dec, 21:30, the retest fixes are pushed, d189fda, sw v62, for the Mac to
-  review and deploy)
+- Windows laptop: (10 Dec) claims raseed/seed.py and tests/test_melt.py. The demo shop's melts are seeded from the
+  date, and on 10 Dec Counter 2 reads "unclear" instead of "within" (live too; test_the_demo_shop_names_counter_1_and_
+  leaves_counter_2_alone fails). Making the demo clear Counter 2 on every date.
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
   below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
   new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and updated the private demo walkthrough.
