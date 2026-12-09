@@ -1043,3 +1043,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
 - 9 Dec night, Mac (Claude): retook the deck's screenshots in the spatial look (melt.png and check.png from the live
   demo with shots.mjs, counter.png by hand on a local server), rebuilt the deck and exported it from Keynote (8 pages,
   same fonts, every page looked at); the README's four screens retaken too (Today and one receipt from the live demo).
+- 9 Dec, Windows (Claude): full retest of every flow on a local server; fixed hidden camera buttons, the release's
+  step line and the home list's credit label (d189fda, sw v62). 208 tests pass.

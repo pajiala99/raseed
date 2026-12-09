@@ -133,9 +133,8 @@ the XRF results card) at 19:28. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (9 Dec, 21:15) three small counter app fixes found in a full retest: hidden buttons that still
-  show (the camera's Simulated button on the XRF and hallmark cameras), the release's first screen has no step line,
-  the home list's old-gold credit isn't labelled. Touches shared/raseed.css and app/app.js, sw v62. Quick.
+- Windows laptop: (nothing claimed; 9 Dec, 21:30, the retest fixes are pushed, d189fda, sw v62, for the Mac to
+  review and deploy)
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
   below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
   new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and updated the private demo walkthrough.
@@ -143,6 +142,23 @@ Claimed now:
   note); claim raseed/ui again before editing it, so the two machines don't collide.
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
+- d189fda (sw v62), from a full retest of 676c83b on a local server with a fresh database. Fixed: `[hidden]` now
+  always hides (shared/raseed.css). `.btn`'s display beat the attribute, so the camera's Simulated button showed on
+  the XRF report and hallmark cameras, and Capture then read a simulated meter as a report and failed. This was
+  there before the spatial UI too. Also: the release's pick screen says Step 1 of 4; the home list says "credited"
+  under an exchange with a new piece (its amount is the old-gold credit, as on the owner's view) and keeps each amount
+  on one line. Retested, all working: enrol; the server-restart re-enrol; simulated scale and meter read live; HUID;
+  stones; a cut above policy (wrong PIN refused, 2468 approves); new piece; a canned question; cash and PAN
+  warnings; wrong OTP refused, right OTP signs; repeated-HUID flag; typed weight plus two touchstone estimates;
+  dispute (held for re-test); settle on the bar, then Melt and settle (bar figures right); pledge (above the RBI limit
+  refused, read-aloud required, a new amount must be read again), release (wrong code refused, 0.80 g light
+  blocked, right code and weight released); scale certificate (lapsed flagged and opens More, then valid); checker
+  (codes Genuine, unknown "Not found yet", jury test Valid flat and tilted, pen stroke Altered with the payout digit
+  named); owner's view (every page, alerts for re-test and repeated HUID, Mark reviewed with a note, revoke: the
+  phone can't sign and pledges are disabled, its receipts still check, re-enrol); every page and read API answers.
+  Every bill's arithmetic checked by hand. Not testable here: a real camera, the XRF reader on a real report photo
+  (tests/test_xrf.py covers it), read-aloud audio, Print, Share. 208 tests pass on Windows. The live demo
+  (b95e5ca, sw v61) answers /api/health and every page (read-only GETs).
 - 1cf11e7, owner's view on a phone (at 760 px and under): every table stacks as cards, each value with its column's
   name beside it (`labelRows` labels cells from the header row whenever a page or a filtered list is drawn), so no
   page scrolls sideways and a phone's Revoke button is in view. Checked at 375 px: Phones and keys, Receipts (and its
