@@ -133,8 +133,9 @@ the XRF results card) at 19:28. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; 9 Dec, the UI work is finished and pushed, last 1cf11e7; the Mac can retake
-  the deck's and README's screenshots)
+- Windows laptop: (9 Dec, 21:15) three small counter app fixes found in a full retest: hidden buttons that still
+  show (the camera's Simulated button on the XRF and hallmark cameras), the release's first screen has no step line,
+  the home list's old-gold credit isn't labelled. Touches shared/raseed.css and app/app.js, sw v62. Quick.
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
   below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
   new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and updated the private demo walkthrough.
