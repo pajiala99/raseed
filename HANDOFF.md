@@ -125,7 +125,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (nothing claimed; 6 Dec, everything pushed, the work continues on the Mac)
+- Windows laptop: test every page and flow on a local server, fix bugs, make the UI simpler to follow (9 Dec;
+  touches raseed/ui, maybe server.py; not the model, results/ or the deck)
 - Mac: (nothing claimed)
 
 ## Next steps, in order
