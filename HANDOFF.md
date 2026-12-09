@@ -137,6 +137,8 @@ Claimed now:
 - Windows laptop: (10 Dec) claims raseed/seed.py and tests/test_melt.py. The demo shop's melts are seeded from the
   date, and on 10 Dec Counter 2 reads "unclear" instead of "within" (live too; test_the_demo_shop_names_counter_1_and_
   leaves_counter_2_alone fails). Making the demo clear Counter 2 on every date.
+  Next, also claimed: all of raseed/ui (Hardik asked for a visionOS-style spatial UI from a design prompt: dark glass
+  windows over a blurred room, floating ornaments, a saffron-to-coral accent). Don't edit raseed/ui until this clears.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
