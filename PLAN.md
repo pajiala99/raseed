@@ -1040,3 +1040,6 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   or 345 px; Lighthouse accessibility 100 (Receipts, phone). Fixed the melt page's summary boxes at 360 px. How well
   it works now shows the XRF report reader on the 21 real photos (/api/metrics serves results/xrf_real.json); About
   this demo lists it. 211 tests pass.
+- 9 Dec night, Mac (Claude): retook the deck's screenshots in the spatial look (melt.png and check.png from the live
+  demo with shots.mjs, counter.png by hand on a local server), rebuilt the deck and exported it from Keynote (8 pages,
+  same fonts, every page looked at); the README's four screens retaken too (Today and one receipt from the live demo).

@@ -53,11 +53,14 @@ when a script opened the deck and LibreOffice can't find the Mac fonts.
 The screens:
 - `node deck/round2/shots.mjs` retakes `melt.png` (slide 5, the owner's melt page) and `check.png` (slide 3, the
   jury test after one pen stroke on the payout) from the live demo, with headless Chrome. It only reads the demo.
-  Name one to take only that: `node deck/round2/shots.mjs http://127.0.0.1:8792 melt` took `melt.png` on 7 Dec
-  from a local server on a fresh database (the live demo doesn't have the melt page yet). `today.png`, the Today
+  Name one to take only that, or give a local server: `node deck/round2/shots.mjs http://127.0.0.1:8792 melt`.
+  Both were retaken from the live demo on 9 Dec, in the spatial look. `today.png`, the Today
   page that slide 5 showed until then, stays in `assets/`.
 - `counter.png` (slide 3, the bill) needs an exchange made on the counter app, so it is taken by hand on a local
-  server (`/app/` in a 375 px wide window, at 2x), never on the live demo. Check that its figures add up.
+  server (`/app/` in a 375 px wide window, at 2x), never on the live demo. Check that its figures add up. On 9 Dec:
+  Chrome emulating 375 x 812 at 2x, enrol Counter 1, New exchange, Photograph and then Simulated for the scale
+  (34.95 g) and the meter (91.74%), Itemise: Rs 4,12,026 less Rs 8,241 is Rs 4,03,785. The README's four screens in
+  `docs/screens/` are these two plus the owner's Today page and one receipt (1280 x 940 at 1.25x, scrollbar hidden).
 
 ## The team's style rules
 

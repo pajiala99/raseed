@@ -136,8 +136,8 @@ Claimed now:
 - Windows laptop: (nothing claimed; 9 Dec, the UI work is finished and pushed, last 1cf11e7; the Mac can retake
   the deck's and README's screenshots)
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
-  below. With the Windows claim cleared, it is retaking the deck's screenshots (slides 3 and 5) and the README's in
-  the new look, then updating the private demo walkthrough. It made two small dashboard edits (see the 1cf11e7
+  below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
+  new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and is updating the private demo walkthrough. It made two small dashboard edits (see the 1cf11e7
   note); claim raseed/ui again before editing it, so the two machines don't collide.
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
@@ -157,8 +157,8 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   gold loans and the scale's certificate fold under "More at this counter" on the home screen (open by itself when
   the certificate has lapsed or is being edited). Checked on a local server at 375 px and 1280 px: landing, counter
   app (enrol, simulated scale and meter, cut above policy with the PIN, new piece, cash, OTP, signed), checker
-  (code, jury test Valid), owner's view. The deck's screenshots now show the old look: retake them only if the team
-  wants the new one in the deck. sw v61.
+  (code, jury test Valid), owner's view. The deck's and README's screenshots were retaken in the new look on 9 Dec
+  (the Mac). sw v61.
 - Tested 9 Dec on a6ce722 + ab9dc71, all on a local server: enrol, live lock on the simulated scale and meter, typed
   weight and purity, a cut above policy (owner PIN), a new piece, payment (cash warning), OTP, dispute, receipt
   code, jury test Valid then Altered (payout digit), owner's view (every tab, Mark reviewed, revoke a phone: the
