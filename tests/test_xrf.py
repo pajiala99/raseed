@@ -12,9 +12,17 @@ def test_the_reader_rules_in_node():
     assert r.returncode == 0 and "xrf ok" in r.stdout, r.stdout + r.stderr
 
 
-def test_a_receipt_may_carry_the_xrf_report():
+def test_a_receipt_may_carry_the_xrf_report_and_the_measurements_show_it():
     from raseed import receipts
     assert receipts.SHAPE["p"]["xrf"] == "text"
+    # the owner's How well it works shows the real-photo outcomes (9 Dec): /api/metrics serves results/xrf_real.json
+    import json
+    from raseed import server
+    x = json.loads(server.metrics().body)["xrf_real"]
+    for part in ("purity_and_karat", "table"):
+        assert sum(v for v in x[part].values()) == x["photos"]
+    page = (ROOT / "raseed/ui/dashboard/index.html").read_text(encoding="utf-8")
+    assert '${m.xrf_real ? xrfResults(m.xrf_real) : ""}' in page
     # and the checker shows the report's karat and other metals in their own row, escaped like every other row
     html = (ROOT / "raseed/ui/verify/index.html").read_text()
     assert '...(p.p.xrf ? [["XRF report", p.p.xrf]] : [])' in html

@@ -93,6 +93,9 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .runbtn{width:auto;margin:0}.sidenav{flex-direction:row;flex-wrap:wrap}.sidenav .grp{display:none}.sidefoot{flex-direction:row;flex-wrap:wrap;margin:0;padding:0;border:0}.sidefoot .pin{display:none}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.qhead,.two{grid-template-columns:1fr}}
 @media (max-width:760px){.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:72px 1fr 1fr 1fr 84px}.container{padding:24px 16px 48px}.stepper{overflow-x:auto}
+  /* two even summary boxes a row: a long figure (7112.804 g) pushed the pair into a 360 px phone's right margin,
+     and past the edge of a desktop window that narrow (9 Dec) */
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:16px 14px}.kpi .n{font-size:28px}
   /* tables become stacked cards: no sideways scrolling, each value named by its column (labelRows) */
   .qrow.head{display:none}
   .qrow:not(.head){display:block;min-height:0;padding:14px 16px}
@@ -663,6 +666,15 @@ function meltResults(mt) {
     ${[150, 300, 100, 50, -150].map((off) => `<div class="qrow mmq"><span>${lab(off)}${off === 50 ? ", the tolerance" : ""}</span><span class="num">${pc0(row(2, 14, off).found)}</span><span class="num">${pc0(row(4, 30, off).found)}</span><span class="num">${off === 50 ? "-" : toName(off)}</span></div>`).join("")}
     <div class="card-b"><p class="muted" style="margin:0;font-size:14px">Simulated melts, not a real shop's: every day's old pieces melted together, 0 to 5 pieces a counter a day; honest counters' pieces lose up to 0.2% of their fine gold, counter 1's come up short (or over) by the amount shown on average, most pieces a little and a few a lot, and the bar's own test is off by 0.15%${row(2, 14, 150, 30).found != null ? ` (at 0.30%, 1.5% short is named after 14 melts in ${pc0(row(2, 14, 150, 30).found)} of two-counter shops)` : ""}. Re-run after every melt for 90 days, an honest counter was named in ${q2 ? of(q2.honest_counter_ever_named) : "-"} two-counter shops and ${q4 ? of(q4.honest_counter_ever_named) : "-"} four-counter shops. When every counter's pieces came up 1% short alike, as a meter reading high makes them, the meter was blamed in ${mc ? of(mc.meter_blamed) : "-"} four-counter shops, and a counter named instead in ${mc ? of(mc.a_counter_named_instead) : "-"}. The split is the server's own (<span class="mono">model/melt_sim.py</span>).</p></div></div>`;
 }
+// The XRF report reader on real photos: results/xrf_real.json, from model/xrf_bench.mjs (outcomes only; 8 Dec)
+function xrfResults(x) {
+  const n = x.photos, pk = x.purity_and_karat, tb = x.table, settled = tb.right_with_a_cell_the_total_settled || 0;
+  return `<div class="panel side-card"><div class="card-h"><h2>Reading an XRF report: real photos</h2><span class="aside">${n} photos of one jeweller's report</span></div>
+    <div class="qrow head mmq" style="border-radius:0"><span>What is read</span><span class="num">Right</span><span class="num">Declined</span><span class="num">Wrong</span></div>
+    <div class="qrow mmq"><span>Gold purity, kept only with a karat that matches it</span><span class="num">${pk.right} of ${n}</span><span class="num">${pk.declined}</span><span class="num">${pk.wrong}</span></div>
+    <div class="qrow mmq"><span>The other metals, kept only when they add to 99.99</span><span class="num">${tb.right + settled} of ${n}</span><span class="num">${tb.declined}</span><span class="num">${tb.wrong}</span></div>
+    <div class="card-b"><p class="muted" style="margin:0;font-size:14px">Photos of the report on the shop's computer screen, sent by one jeweller on 7 and 8 Dec, read by the same 8-bit model, not retrained. In ${settled} of the tables the exact 99.99 total settled one cell from among its crops' own reads or 0.00. The rules were set while looking at these photos, so this is not a held-out test, and it is one machine's layout. The photos stay private: a report can carry a customer's name.</p></div></div>`;
+}
 async function results() {
   if (!M) {   // offline it kept showing the page before, under the "How well it works" tab (4 Dec and before)
     $("#view").innerHTML = `<div class="state"><b>Loading the measurements</b></div>`;
@@ -673,7 +685,7 @@ async function results() {
   }
   const m = M, mt = m.melt_match, v = m.synthetic_validation || {}, q = m.int8, t = m.tamper_check, sc = m.screen_test, cf = m.confidence, sp = m.screen_photo_validation, pv = m.previous, pc = (x) => (x * 100).toFixed(1) + "%";
   const names = { scale_lcd: "Scale, LCD", meter_lcd: "Purity meter, LCD", led: "LED display", receipt_print: "Raseed printout", receipt_pen_edit: "Printout with a pen edit", meter_screen_font: "Meter screen, plain font" };
-  $("#view").innerHTML = `<div class="pagehead"><div><h1>How well it works</h1><p>The display reader runs on the counter phone, offline. These numbers come from images it never saw in training. Real photos of shop instruments haven't been tested yet: <a class="elink" href="/collect/">collect some</a> with a phone and a real scale.</p></div></div>
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>How well it works</h1><p>The display reader runs on the counter phone, offline. These numbers come from images it never saw in training. The only real photos tested so far are 21 of one jeweller's XRF report, below; real scales and meters are next: <a class="elink" href="/collect/">collect some</a> with a phone and a real scale.</p></div></div>
     <div class="kpis"><div class="kpi"><div class="l">Exact reads, all display styles</div><div class="n">${m.synthetic_validation_overall_exact ? pc(m.synthetic_validation_overall_exact) : "-"}</div><div class="s">every digit and the point right</div></div>
       <div class="kpi"><div class="l">Model on the phone</div><div class="n">${q && q.ship === "int8" ? (q.onnx_bytes / 1e6).toFixed(1) : (m.onnx_bytes / 1e6).toFixed(1)} MB</div><div class="s">${q && q.ship === "int8" ? `8-bit; ${(m.onnx_bytes / 1e6).toFixed(1)} MB at full precision` : "full precision"}</div></div>
       <div class="kpi"><div class="l">Speed in this browser</div><div class="n" id="speed">...</div><div class="s">median per display crop</div></div>
@@ -683,6 +695,7 @@ async function results() {
       ${Object.entries(v).map(([k, r]) => `<div class="qrow mq"><span>${names[k] || k}</span><span class="num">${r.n}</span><span class="num">${pc(r.exact)}</span><span class="num">${(r.char_acc * 100).toFixed(2)}%</span><span class="num">${q ? pc(q.synthetic_validation[k].exact) : "-"}</span></div>`).join("")}
       ${sp ? `<div class="qrow mq"><span>Framed in its instrument, often with moire</span><span class="num">${sp.n}</span><span class="num">${pc(sp.exact)}</span><span class="num">${(sp.char_acc * 100).toFixed(2)}%</span><span class="num">${q && q.screen_photo_validation ? pc(q.screen_photo_validation.exact) : "-"}</span></div>` : ""}
       ${pv ? `<div class="card-b"><p class="muted" style="margin:0;font-size:14px">Version ${m.version}, ${esc(pv.replaced)}: ${esc(pv.why)}. Framed displays at 8-bit went from ${pc(pv.screen_photo_exact_int8)} to ${q && q.screen_photo_validation ? pc(q.screen_photo_validation.exact) : "-"}; the six sets above from ${pc(pv.synthetic_validation_overall_exact_int8)} to ${q ? pc(q.synthetic_validation_overall_exact) : "-"}.</p></div>` : ""}</div>
+    ${m.xrf_real ? xrfResults(m.xrf_real) : ""}
     ${t ? `<div class="panel side-card"><div class="card-h"><h2>Catching a changed digit</h2><span class="aside">the verifier's whole pipeline, simulated photos</span></div>
       <div class="qrow head tq" style="border-radius:0"><span>Photo conditions</span><span class="num">Caught</span><span class="num">Retake</span><span class="num">Missed</span><span class="num">Clean, Valid</span><span class="num">False alarms</span><span class="num">QR not found</span></div>
       ${t.runs.map((r, i) => `<div class="qrow tq"><span>${["Jury-test default", "Moderate: angle, scale, blur, JPEG", "Harsh: steep, small, heavy blur"][i] || esc(r.variant)}</span><span class="num">${r.caught} of ${r.edited}</span><span class="num">${r.unclear}</span><span class="num">${r.missed}</span><span class="num">${r.clean_valid} of ${r.clean}</span><span class="num">${r.clean_false_alarm}</span><span class="num">${r.qr_not_found} of ${r.trials}</span></div>`).join("")}</div>` : ""}
@@ -709,11 +722,13 @@ function about() {
       <h2>What is real</h2><ul><li>The display reader: trained by the team, it runs on the counter phone with no connection.</li>
         <li>The signatures: each counter phone makes its own P-256 key, and the server checks every receipt it syncs.</li>
         <li>The checks behind every alert on this dashboard, and the day's rate, fetched live from IBJA when the server can reach it.</li>
-        <li>The checker: it reads the printed figures off a photo and compares them with the signed record.</li></ul>
+        <li>The checker: it reads the printed figures off a photo and compares them with the signed record.</li>
+        <li>The XRF report reader: it reads a photo of an XRF machine's report with the same model, and keeps the purity only when the report's own karat matches it.</li></ul>
       <h2>What is simulated</h2><ul><li>Every instrument reading in the demo shop. The scale and meter screens are drawn by the app, and every receipt prints SIMULATED.</li>
         <li>The demo shop's melts: each day's pieces are melted at 20:30 in the simulation, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters on the Melt match page are real.</li>
         <li>The demo shop's receipts: a week of history from two demo phones, which keep trading a few times a day in shop hours, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
-        <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li></ul>
+        <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li>
+        <li>The XRF report on the simulated instrument page, drawn in the layout of a real one, for the counter app to photograph.</li></ul>
       <h2>Try it</h2><p>Open the <a href="/app/" target="_blank" rel="noopener">counter app</a> on a phone and make an exchange, point it at the <a href="/instrument/" target="_blank" rel="noopener">simulated scale</a> on a laptop, then check the receipt in the <a href="/verify/" target="_blank" rel="noopener">checker</a>. Its jury test lets you add a pen stroke to a printed digit.</p>
       <h2>Team</h2><p>Team Lightfos for Tech4Bharat 2026 (Theme 2 Jeweltech, Problem 2.1): Aahuti Chawla, Hardik Pajiala, Daksh Sharma, Ehsan Fazli. Code and measurements: <a href="https://github.com/pajiala99/raseed">github.com/pajiala99/raseed</a>.</p></div>`;
 }

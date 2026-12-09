@@ -135,9 +135,9 @@ Claimed now:
 - Windows laptop: (nothing claimed; 9 Dec, the UI work is finished and pushed, last 1cf11e7; the Mac can retake
   the deck's and README's screenshots)
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
-  below, for the Windows laptop to fix in raseed/ui. The Mac makes no edits in raseed/ui while the claim above
-  stands. Its 9 Dec push (a6ce722) changed raseed/ui and server.py a lot: the melt check, the XRF report reader,
-  the 7 Dec counter additions, pledge mode back on.
+  below. With the Windows claim cleared, it is retaking the deck's screenshots (slides 3 and 5) and the README's in
+  the new look, then updating the private demo walkthrough. It made two small dashboard edits (see the 1cf11e7
+  note); claim raseed/ui again before editing it, so the two machines don't collide.
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
 - 1cf11e7, owner's view on a phone (at 760 px and under): every table stacks as cards, each value with its column's
@@ -165,6 +165,14 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   camera, read-aloud audio, Print and Share (the browser pane has none of them).
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
+- 1cf11e7 (owner's view on a phone): checked, works. At 360 px, and at 345 (a desktop browser's scrollbar), no page
+  of the owner's view scrolls sideways; the receipt's stepper still scrolls inside its own box. Every value carries
+  its column's name, and a row's extra note (the melt book's bar number) shows as a note. Lighthouse on Receipts,
+  phone: accessibility 100. One fix from the Mac (dashboard only, so no cache bump): the melt page's summary boxes
+  (7112.804 g at 32 px) ran into a 360 px phone's right margin and past the edge at 345; on a phone they are now
+  two even columns with 28 px figures. Also from the Mac: How well it works shows the XRF report reader on the 21
+  real photos (results/xrf_real.json, served by /api/metrics), and About this demo lists the reader as real and
+  the instrument page's report as simulated.
 - 09546de (spatial UI; the simpler counter app): checked, nothing to fix. 211 tests pass. Lighthouse accessibility
   100 on the counter app and the checker (mobile), the dashboard (desktop) and the landing page (mobile); the one
   Best Practices miss is onnxruntime-web's SharedArrayBuffer notice, as before. No page is wider than 360 px. The

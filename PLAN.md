@@ -1036,3 +1036,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   of node -e (35,147 characters, over Windows' 32,767 limit; the Windows laptop saw it fail there). 211 pass on the Mac.
 - 9 Dec, Windows (Claude): owner's view tables stack as labelled cards on a phone (1cf11e7); no page scrolls
   sideways. 208 tests pass on Windows. UI claim cleared, so the Mac can retake the screenshots in the new look.
+- 9 Dec night, Mac (Claude): reviewed 1cf11e7 (the owner's view as cards on a phone): no page scrolls sideways at 360
+  or 345 px; Lighthouse accessibility 100 (Receipts, phone). Fixed the melt page's summary boxes at 360 px. How well
+  it works now shows the XRF report reader on the 21 real photos (/api/metrics serves results/xrf_real.json); About
+  this demo lists it. 211 tests pass.
