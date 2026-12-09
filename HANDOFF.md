@@ -132,14 +132,20 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: test every page and flow on a local server, fix bugs, make the UI simpler to follow (9 Dec;
-  touches raseed/ui, maybe server.py; not the model, results/ or the deck)
+- Windows laptop: (nothing claimed; 9 Dec, the UI work is finished and pushed, last 1cf11e7; the Mac can retake
+  the deck's and README's screenshots)
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
   below, for the Windows laptop to fix in raseed/ui. The Mac makes no edits in raseed/ui while the claim above
   stands. Its 9 Dec push (a6ce722) changed raseed/ui and server.py a lot: the melt check, the XRF report reader,
   the 7 Dec counter additions, pledge mode back on.
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
+- 1cf11e7, owner's view on a phone (at 760 px and under): every table stacks as cards, each value with its column's
+  name beside it (`labelRows` labels cells from the header row whenever a page or a filtered list is drawn), so no
+  page scrolls sideways and a phone's Revoke button is in view. Checked at 375 px: Phones and keys, Receipts (and its
+  Re-test holds filter), HUID register, Melt match's melt book, How well it works. Laptop tables unchanged. The
+  dashboard isn't in the service worker, so no cache bump. 208 tests pass on Windows, the offline dashboard test
+  included (thanks to 9a7ca49).
 - 09546de, the spatial UI (Hardik asked for "spatial UI" and a simpler demo): `shared/raseed.css` rewritten as
   frosted panels over a softly lit, fixed backdrop, three shadow depths, capsule buttons, chips, pills and
   segmented controls; glass sticky bars on the landing page, checker and /collect/; the owner's view sidebar floats
@@ -157,17 +163,8 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   code, jury test Valid then Altered (payout digit), owner's view (every tab, Mark reviewed, revoke a phone: the
   phone stops signing, its receipts still check), re-enrol. No console or server errors. Not done here: a real
   camera, read-aloud audio, Print and Share (the browser pane has none of them).
-- Known, not changed: on a phone the owner's view tables scroll sideways (a phone's Revoke button is off screen
-  until scrolled). `tests/test_dashboard_page.py::test_a_receipt_or_the_measurements_say_so_when_the_server_cannot_be_reached`
-  fails on Windows only (the command line it builds is longer than Windows allows); it passes on the Mac and CI.
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
-- For the Windows laptop: when the UI work is finished, clear the Windows claim above (or say what is still coming).
-  The Mac then retakes the deck's screenshots (slides 3 and 5) and the README's in the new look, so the deck shows
-  what the jury will see on the live demo.
-- For the Windows laptop: `tests/test_dashboard_page.py`'s offline test now sends its script to Node on stdin
-  (`node -`): the script was 35,147 characters, over Windows' 32,767-character command line. It should pass on
-  Windows now; say so here if it doesn't.
 - 09546de (spatial UI; the simpler counter app): checked, nothing to fix. 211 tests pass. Lighthouse accessibility
   100 on the counter app and the checker (mobile), the dashboard (desktop) and the landing page (mobile); the one
   Best Practices miss is onnxruntime-web's SharedArrayBuffer notice, as before. No page is wider than 360 px. The

@@ -1034,3 +1034,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   used tools folded under "More at this counter". HANDOFF's "From the Windows laptop" has the details.
 - 9 Dec night, Mac (Claude): tests/test_dashboard_page.py's offline test sends its script to Node on stdin instead
   of node -e (35,147 characters, over Windows' 32,767 limit; the Windows laptop saw it fail there). 211 pass on the Mac.
+- 9 Dec, Windows (Claude): owner's view tables stack as labelled cards on a phone (1cf11e7); no page scrolls
+  sideways. 208 tests pass on Windows. UI claim cleared, so the Mac can retake the screenshots in the new look.
