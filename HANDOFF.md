@@ -124,59 +124,24 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
   Mac's fonts, and the deck is exported from Keynote there.
 
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
-- sw v46, pushed 4 Dec night from the Windows laptop, deployed 6 Dec by the Mac. Before that the live demo ran v27; the list below is what v27 did, all fixed and live now. Deploy before anyone records
-  the video or the jury opens the camera, and before the team collects real photos. What the live demo still does:
-  - Counter app: the camera's aiming frame is a solid lilac box hiding the display being read; Capture is cut off
-    on narrow phones; after a reading the page is wider than a 360 px phone (Itemise half off-screen); every notice
-    is squeezed into half the screen's width; on a 320 px phone a signed receipt's Print button is off the screen;
-    the Simulated display's live reading is printed over its label; stones typed as "." or "-" give a bill of Rs NaN
-    that can't be signed; the new piece and the melting loss take "12,5" as 12 without a word; a gallery photo the
-    phone can't open does nothing at all; a revoked phone isn't told until a family's signed receipt is refused,
-    and a refused receipt then stays "1 to sync" for good; a refused or rate-limited enrolment shows raw JSON; a
-    phone back after days offline sends every queued receipt in one request (refused as too large over 25 MB, at
-    every retry; past the 200th they wait for another sync); a double tap on "Family agrees in person" signs two
-    receipts with the same number, the second stored over the first; a receipt signed while an earlier sync is on
-    its way stays queued until something else starts a sync; a typed 3-decimal weight is rounded to 2 (20.405 to
-    20.41, 1.005 to 1.00); a double tap on Enrol makes two keys, two phones on the owner's view; after a reset or
-    a deploy, a phone that was set up again with a new key (its old one revoked) re-enrols, says "The server had
-    restarted" and re-sends every receipt at every sync, and its old key's receipts stay "to sync" for good.
-  - Read-aloud (counter app and checker): with a new piece bought in the same visit it says "you receive" the
-    old-gold credit (Rs 2,23,843 spoken where the family receives Rs 95,354; "receive" even when the family pays).
-  - Checker: its tabs make the family's link page wider than a 360 px phone; it keeps showing the first receipt when
-    a second link opens in the same tab; a printout's QR link opens with its result out of sight below the scanning
-    instructions on a phone (and a result scrolled to has its heading under the top bar); a photo the browser can't
-    open (an iPhone's HEIC in Chrome) leaves "Reading..." up for good; with no connection Check does nothing, and a
-    scan says the receipt "is not on the server yet". The jury test prints the newest clean receipt from any phone,
-    so a visitor's hand-signed one, with any text as the piece and dated up to a day ahead, is the printout every
-    judge draws on until then; offline, or with the server restarting, it shows a blank printout that does nothing.
-  - Dashboard: the "key revoked" alert for a phone enrolled from the counter app reads "Counter phone (Counter 3)
-    (Counter 3) ... signed before 2026-12-04T16:37:55+05:30"; Posted policy accepts an owner-approval threshold
-    below the posted melting loss, after which every receipt at the posted rate is flagged. Its receipts CSV writes
-    a piece or staff name typed as =HYPERLINK(...) as a live formula, which Excel runs when the owner opens it.
-    "Mark reviewed" says the note is kept with the alert, but a reviewed alert is on no page, and when the server
-    refuses (an alert already reviewed in another tab) the button does nothing; so does Revoke; "Reset the demo
-    shop" says "Demo shop reset" even when the server refused; with no connection every button fails silently.
-    Opened while the server is restarting (a minute after a deploy) or with no connection, it stays on "Loading the
-    shop" for good, with no way but a reload; so does a receipt's page ("Opening the receipt", or "Receipt not
-    found" while the server restarts), and How well it works keeps showing the page before.
-  - Server: enrolment stores a 1 MB phone label, or a phone for a shop that doesn't exist, and every counter app and
-    checker downloads all the labels at each sync; a label sent as an object, or a sync of anything but a list of
-    receipts, gives 500. Anyone can enrol a key and sign a receipt by hand: one with no "item" empties the owner's
-    receipts list for everyone until a reset, and one dated 31 Dec 9999 stays at the top of every list. A second,
-    different receipt with a number it already has is answered "ok, already synced" with its own code, so a phone
-    that signed twice (the double tap above) shows the family a code the server never kept. On weekends and
-    holidays it can't read IBJA's rate (ibjarates.com shows none for the day): it keeps the last rate it read, shown
-    as stale 6 hours later, and if it restarts then (a deploy) it serves the 30 Nov sample, "not live", until IBJA
-    publishes again. Seen 5 Dec, a Saturday: the live demo still had Friday's PM rate, read at 04:11.
-  - `/collect/`: every phone names its photos the same way from 1 (see team step 1).
+- Nothing. On 9 Dec night the Mac checks each push from the Windows laptop (tests, the changed flows in a browser)
+  and deploys `main` when it passes; 821b126 (sw v60) was deployed at 19:10 IST. The list of what the v27 demo got
+  wrong, fixed by 6 Dec, is in git history (this file before 9 Dec).
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
 - Windows laptop: test every page and flow on a local server, fix bugs, make the UI simpler to follow (9 Dec;
   touches raseed/ui, maybe server.py; not the model, results/ or the deck)
-- Mac: (nothing claimed). Its 9 Dec push, after the Windows claim above, changes raseed/ui and server.py a lot
-  (the melt check, the XRF report reader, the 7 Dec counter additions, pledge mode back on): pull it before starting.
+- Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
+  below, for the Windows laptop to fix in raseed/ui. The Mac makes no edits in raseed/ui while the claim above
+  stands. Its 9 Dec push (a6ce722) changed raseed/ui and server.py a lot: the melt check, the XRF report reader,
+  the 7 Dec counter additions, pledge mode back on.
+
+Review notes from the Mac (newest first; delete a note once it is fixed):
+- ab9dc71 (one dialog at a time; old gold credited on the bill): checked. 211 tests pass; a typed weight still
+  goes through the queued dialog; every way out of a dialog (OK, Cancel, Escape) answers it, so the queue can't
+  stall. Deployed with 821b126.
 
 ## Next steps, in order
 
