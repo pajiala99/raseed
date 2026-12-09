@@ -4,8 +4,8 @@ For a teammate, or a new Claude session, picking this up. Read this first, then 
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
 State as of 9 Dec 2026. Everything is pushed and deployed, including the 7 and 8 Dec work below that is described as
-on the Mac only: the live demo runs `main` as of a8cd053 (deployed 9 Dec, 21:17 IST, sw v62, with the Windows
-laptop's spatial UI, its phone layout for the owner's view and its retest fixes); the Mac deploys each push it has checked. 211 tests pass on the Mac; CI runs
+on the Mac only: the live demo runs `main` as of 7b429ec (deployed 10 Dec, 00:25 IST, sw v63, with the Windows
+laptop's spatial UI, its phone layout for the owner's view, its retest fixes and the Mac's step and code fixes); the Mac deploys each push it has checked. 211 tests pass on the Mac; CI runs
 206 of them (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
@@ -127,7 +127,8 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
 - Nothing. On 9 Dec night the Mac checks each push from the Windows laptop (tests, the changed flows in a browser)
   and deploys `main` when it passes: 821b126 (sw v60) at 19:10 IST, 13b57b4 (sw v61, the spatial UI) at 19:16, b95e5ca (the owner's view on a phone,
-the XRF results card) at 19:28, a8cd053 (sw v62, the retest fixes) at 21:17. The list of what the v27 demo got
+the XRF results card) at 19:28, a8cd053 (sw v62, the retest fixes) at 21:17; on 10 Dec, 7b429ec (sw v63, three steps for a pledge and a
+release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   wrong, fixed by 6 Dec, is in git history (this file before 9 Dec).
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
@@ -185,8 +186,8 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   camera, read-aloud audio, Print and Share (the browser pane has none of them).
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
-- The Mac's own change in the counter app (9 Dec, 23:10, sw v63; app.js claimed first, then cleared), both found
-  checking d189fda at 360 px:
+- The Mac's own change in the counter app (9 Dec, 23:10, sw v63; app.js claimed first, then cleared; deployed
+  with 7b429ec on 10 Dec, 00:25 IST, every served file the same as `main`'s), both found checking d189fda at 360 px:
   - A receipt code stays whole on a narrow phone. The home list, the release list, and the code lines on the receipt
     and the pledge certificate (the pledge's id too) no longer break at a hyphen (LEUF- / 2NVB).
   - A pledge and a release show three steps, not four. Each had a step with no screen of its own (the borrower
