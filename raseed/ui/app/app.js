@@ -108,7 +108,15 @@ let newVersion = false;
 function reloadIfIdle() { if (newVersion && (step === "home" || step === "setup")) { newVersion = false; location.reload(); } }
 function go(s) { step = s; render(); window.scrollTo(0, 0); reloadIfIdle(); }
 function render() { ({ setup, home, capture, itemise, confirm, receipt, melt: meltStep, pledge: pledgeTerms, pledgeDone, release: releaseCheck, releaseDone }[step])(); }
-const stepsBar = (n) => `<div class="steps">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>`;
+// the four steps, named, so staff always see where they are and what comes next (9 Dec)
+const STEP_NAMES = { exchange: ["Readings", "The bill, read aloud", "The family confirms", "Signed receipt"],
+  pledge: ["Readings", "Loan terms", "The borrower confirms", "Pledge certificate"],
+  release: ["Pick the pledge", "Weigh it again", "Release code", "Released"] };
+const stepsBar = (n) => {
+  const names = STEP_NAMES[STEP_NAMES[S?.mode] ? S.mode : "exchange"];
+  return `<div class="steps" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>
+    <p class="stepname">Step ${n} of 4: <b>${names[n - 1]}</b>${n < 4 ? ` · next: ${names[n].toLowerCase()}` : ""}</p>`;
+};
 
 // ------------------------------------------------------------------ setup: enrol this phone's key
 function setup() {
@@ -178,8 +186,11 @@ async function home() {
     </div>
     <div class="note">Try the jury test after making a receipt: print it, change any digit with a pen, and scan it in the
       <a href="/verify/">verifier</a>.</div>
-    ${PLEDGES ? await loanCard() : ""}
-    ${await scaleCard()}`;
+    ${await (async () => {   // the counter's less frequent tools, folded so the home screen leads to New exchange (9 Dec)
+      const scale = await scaleCard(), lapsed = scaleRec && scaleRec.until < IST().slice(0, 10);
+      return `<details class="more"${scaleEdit || lapsed ? " open" : ""}><summary>More at this counter<span class="small faint">${PLEDGES ? "gold loans, " : ""}the scale's certificate</span></summary>
+        ${PLEDGES ? await loanCard() : ""}${scale}</details>`;
+    })()}`;
   view.querySelectorAll(".rec").forEach((el) => {
     el.onclick = () => { const r = all.find((x) => x.payload.id === el.dataset.id); S = { done: r }; go("receipt"); };
     el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.onclick(); } };
@@ -225,11 +236,12 @@ function capture() {
     </div>
     <div class="card sec"><h2>Scale display <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. The model on this phone reads the digits.</p>`}
+      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
       <label class="f" for="stones">Stones and non-gold parts (declared, grams)</label><input class="t mono" id="stones" inputmode="decimal" value="${esc(S.stones)}">
     </div>
     <div class="card sec"><h2>Purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
       ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen (XRF or karatmeter). No meter? Tap <b>No meter: touchstone</b> and type the jeweller's estimate: the receipt calls it a touchstone estimate, not a meter reading.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type weight</button><button class="btn small" id="manualP">Type purity</button><button class="btn small" id="stoneP">No meter: touchstone</button><button class="btn small" id="xrfP">XRF report</button></div>${xrfNote()}
+      <div class="row" style="margin-top:8px"><button class="btn small" id="manualP">Type the purity</button><button class="btn small" id="stoneP">No meter: touchstone</button><button class="btn small" id="xrfP">XRF report</button></div>${xrfNote()}
       ${spotBlock(r)}
     </div>`;
   chips("#items", (b) => (S.desc = b.textContent));
@@ -747,12 +759,12 @@ function meltStep() {
       <p class="note">Melt the piece alone, in front of the family. Then weigh the bar and test it on the meter, the same way the piece was.</p></div>
     <div class="card sec"><h2>The bar on the scale <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display with the bar on it, or type the weight.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type weight</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
       <label class="f" for="grains">Hard grains taken out of the melt, grams (0 if none)</label><input class="t mono" id="grains" inputmode="decimal" placeholder="0" value="${esc(S.grains)}">
       <p class="small faint" style="margin:6px 0 0">Grains of metal that would not melt into the gold, such as iridium, weighed apart. They are recorded, not paid for.</p></div>
     <div class="card sec"><h2>The bar on the purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
       ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen with the bar on it, or type the purity.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualP">Type purity</button></div></div>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="manualP">Type the purity</button></div></div>
     ${m ? `<div class="card sec"><h2>What the bar gives <span class="pill sim">SIMULATED READINGS</span></h2><table class="bill">
       <tr><td>Bar weight</td><td>${K.grams(m.bar.mg)} g</td></tr>
       <tr><td>Bar purity</td><td>${K.pct(m.bar.bp)}%</td></tr>
@@ -1118,7 +1130,7 @@ async function releaseCheck() {
       ${S.w ? `<div class="reading"><img src="${S.w.crop}" alt="scale display"><div><div class="val">${esc(S.w.text)} <span class="small faint">g</span></div>
         <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI from photo · ${Math.round(S.w.conf * 100)}%</span>` : `<span class="pill gold">Manual entry</span>`}<span class="pill sim">SIMULATED</span></div></div></div>`
         : `<p class="muted small">Photograph the scale's display with the borrower watching, or type the weight.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type weight</button></div>
+      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
       ${diff === null ? "" : match
         ? `<p class="note" style="margin-top:10px;border-color:var(--ok);background:var(--ok-tint)"><b>Matches the certificate.</b> ${K.grams(now)} g now, ${K.grams(p.w.gross_mg)} g at pledge (allowed difference ${K.grams(RELEASE_TOL_MG)} g).</p>`
         : `<p class="note" style="margin-top:10px;border-color:var(--bad);background:var(--bad-tint)"><b>Differs by ${K.grams(Math.abs(diff))} g</b> from the certificate (${K.grams(now)} g now, ${K.grams(p.w.gross_mg)} g at pledge). Don't release yet: weigh again, and the branch manager checks the piece with the borrower.</p>`}
