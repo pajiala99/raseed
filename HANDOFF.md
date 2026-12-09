@@ -162,6 +162,9 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   fails on Windows only (the command line it builds is longer than Windows allows); it passes on the Mac and CI.
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
+- For the Windows laptop: when the UI work is finished, clear the Windows claim above (or say what is still coming).
+  The Mac then retakes the deck's screenshots (slides 3 and 5) and the README's in the new look, so the deck shows
+  what the jury will see on the live demo.
 - For the Windows laptop: `tests/test_dashboard_page.py`'s offline test now sends its script to Node on stdin
   (`node -`): the script was 35,147 characters, over Windows' 32,767-character command line. It should pass on
   Windows now; say so here if it doesn't.
