@@ -161,6 +161,14 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   fails on Windows only (the command line it builds is longer than Windows allows); it passes on the Mac and CI.
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
+- 09546de (spatial UI; the simpler counter app): checked, nothing to fix. 211 tests pass. Lighthouse accessibility
+  100 on the counter app and the checker (mobile), the dashboard (desktop) and the landing page (mobile); the one
+  Best Practices miss is onnxruntime-web's SharedArrayBuffer notice, as before. No page is wider than 360 px. The
+  landing, dashboard and checker changes are style only, so no new claims. Gold loans and the scale's certificate
+  are under More at this counter; the step names show for exchange, pledge and release. README and the video
+  script now say where the Gold loan counter is. Still to check on a real Android phone (team step 6): the
+  floating tray's blur sits over the live camera; if the live reading slows on a cheap phone, drop the blur on
+  .bar while the camera is open.
 - ab9dc71 (one dialog at a time; old gold credited on the bill): checked. 211 tests pass; a typed weight still
   goes through the queued dialog; every way out of a dialog (OK, Cancel, Escape) answers it, so the queue can't
   stall. Deployed with 821b126.

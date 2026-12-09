@@ -96,7 +96,7 @@ Open **Melt match**.
 
 ## 2:50 to 3:10 · Close
 
-Phone: the home screen, with **Gold loan counter** under the receipts, for two seconds.
+Phone: the home screen; open **More at this counter** to show the **Gold loan counter**, for two seconds.
 
 > "The same phone also signs gold-loan pledges, with a release code only the borrower holds. Everything an
 > instrument says in this demo is simulated and labelled so, and so are the demo shop's melts. The signatures, the

@@ -90,7 +90,7 @@ Each of these is optional in the signed receipt, so every earlier receipt still 
 - **The scale's certificate.** The shop declares its scale's Legal Metrology verification; it is signed into each
   receipt and flagged when it has lapsed.
 - **After a dispute.** The receipt points the family to the National Consumer Helpline (1915) and e-Daakhil.
-- **Pledge mode** (Gold loan counter, on the home screen). The same valuation as an exchange, a loan within the RBI
+- **Pledge mode** (Gold loan counter, under More at this counter on the home screen). The same valuation as an exchange, a loan within the RBI
   2025 Directions' tiers, and a signed pledge certificate with a release code printed on the borrower's copy (the
   phone keeps only a PBKDF2 fingerprint of it). The terms are read aloud in the same seven languages before signing.
   At release the gold is weighed again against the certificate (within 0.01 g) and signed as released or disputed;
