@@ -177,7 +177,9 @@ Review notes from the Mac (newest first; delete a note once it is fixed):
   the instrument page's report as simulated.
 - 09546de (spatial UI; the simpler counter app): checked, nothing to fix. 211 tests pass. Lighthouse accessibility
   100 on the counter app and the checker (mobile), the dashboard (desktop) and the landing page (mobile); the one
-  Best Practices miss is onnxruntime-web's SharedArrayBuffer notice, as before. No page is wider than 360 px. The
+  Best Practices miss is onnxruntime-web's SharedArrayBuffer notice, as before. No page is wider than 360 px;
+  on a 360 px phone the counter app's exchange steps 1 to 3 (Cash and its warnings included) and a pledge's steps 1
+  and 2 fit too (checked 9 Dec, 19:50, on a local server). The
   landing, dashboard and checker changes are style only, so no new claims. Gold loans and the scale's certificate
   are under More at this counter; the step names show for exchange, pledge and release. README and the video
   script now say where the Gold loan counter is. Still to check on a real Android phone (team step 6): the
