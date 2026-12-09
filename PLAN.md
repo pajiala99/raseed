@@ -1052,3 +1052,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   instead of jumping from step 2 to step 4. Checked at 360 px on a local server; 211 tests pass.
 - 10 Dec, 04:00, Mac (Claude): handed over to the Windows laptop (usage limit): the live state, the melt demo's date
   sweep (`tools/sweep_demo_dates.py`) and its results, and the review routine, in HANDOFF. Nothing claimed.
+- 10 Dec, 05:00, Windows (Claude): the melt demo tells its story at any date and hour: each counter's pieces melted in
+  a bar of their own, a 0.1% bar test, melting burns off only what isn't gold (a 24K coin's bar no longer tests over
+  100%), and the settled piece is the same at any hour (missing in the mornings; in the afternoons it stopped the
+  seed). 360 of 360 starts over 30 dates tell it; the Mac's date sweep finds 0 starts not as intended to 31 Dec. New
+  test seeds at six fixed clocks. 214 tests pass. Needs a deploy.

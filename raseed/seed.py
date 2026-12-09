@@ -6,7 +6,8 @@ receipts over the past week. Every reading is marked simulated. Built in:
   - HUID XY9Z8W on a 22K bangle and on a different piece (a repeated-HUID flag)
   - a missing receipt number from Counter 2 (a numbering gap)
   - one family that disagreed and asked for a re-test (a hold)
-  - Melt match (7 Dec): the shop melts each day's pieces at 20:30, and the pieces Counter 1 buys give back about 1.5%
+  - Melt match (7 Dec): from 20:30 each day the shop melts each counter's pieces in a bar of their own (10 Dec), and
+    the pieces Counter 1 buys give back about 1.5%
     less fine gold than was counted (a melt alert); one family of Counter 2's settled after melting, on the bar
 Every receipt goes through store.ingest, and every melt through store.record_batch or store.ingest_melt, so the checks
 above are the same ones live receipts and melts get.
@@ -122,34 +123,48 @@ def build_melt(*, kid, shop, seq, prev, ts, staff, receipt: dict, receipt_hash: 
 # How far short each demo counter's pieces come up in the melt, in bp of the fine gold counted: Counter 2 only the
 # small loss any melt has, Counter 1 about 1.5% more (its readings run high). Simulated, and labelled so.
 MELT_SHORT_BP = {"Counter 1": 150, "Counter 2": 15}
-MELT_NOISE_BP = 15    # spread between bars from the same mix (the bar's own test)
-MELT_HOUR = (20, 30)  # the shop melts each day's pieces after closing
+MELT_NOISE_BP = 10    # spread between bars from the same mix (the bar's own test: a bench XRF on a clean bar, about
+#                       0.1%). At 0.15% a week of bars left Counter 2 "Unclear" on about one start in eight (10 Dec)
+MELT_HOUR = (20, 30)  # the shop melts each day's pieces after closing, each counter's in a bar of its own
 
 
 def simulated_bar(pot: list[dict], rng) -> tuple[int, int]:
-    """The bar a pot of pieces gives in the simulation: weight (mg) and purity (bp)."""
+    """The bar a pot of pieces gives in the simulation: weight (mg) and purity (bp). Melting burns off dirt, solder and
+    the oxides of base metals, never the gold, so the weight lost comes out of what isn't gold, and a pot of 24K coins
+    loses almost none. Taken as a share of the whole weight, a bar of one 24K coin tested over 100% gold, was cut to
+    99.99%, and its counter's pieces looked 0.4% short (10 Dec, once each counter's pieces were melted apart)."""
     fine = sum(p["fine_mg"] * (1 - MELT_SHORT_BP.get(p["staff"], 0) / 10_000) for p in pot)
     fine *= 1 + rng.gauss(0, MELT_NOISE_BP) / 10_000
-    bar_mg = round(sum(p["net_mg"] for p in pot) * (1 - rng.uniform(0.003, 0.008)))   # dirt, solder, oxides burn off
+    net = sum(p["net_mg"] for p in pot)
+    burnt = min(net * rng.uniform(0.003, 0.008), (net - fine) * 0.9)   # dirt, solder, oxides
+    bar_mg = round(net - max(burnt, 0))
     return bar_mg, min(9999, round(fine * 10_000 / bar_mg))
 
 
 def melt_days(now: datetime, max_days: int = 7, check: bool = True) -> int:
     """The demo shop's daily melts: each past day's pieces (not today's: those wait for tonight) that are not held,
-    melted at 20:30 that day, unless a simulated melt of that day is already in the book. Returns how many it made."""
+    melted from 20:30 that day, each counter's in a bar of its own, ten minutes apart, unless a simulated melt of that
+    day is already in the book. Returns how many bars it made.
+
+    Each counter's pieces go in their own bar, as a shop that keeps each counter's old gold in its own packet melts
+    them. One pot a day mixed the two counters in much the same shares every day, so a week of melts could not tell
+    them apart: Counter 2 read "Unclear" on about half the dates and hours tried, where the demo says it is within the
+    tolerance (found 10 Dec). The split is the same calculation either way; model/melt_sim.py measures mixed pots."""
     have = {m["ts"][:10] for m in store.melts(SHOP, limit=500) if m["sim"] and m["kind"] == "batch"}
     made = 0
     for back in range(max_days, 0, -1):
         day = (now - timedelta(days=back)).replace(hour=MELT_HOUR[0], minute=MELT_HOUR[1], second=0, microsecond=0)
         if day.date().isoformat() in have:
             continue
-        pot = [p for p in store.unmelted(SHOP, until=day.isoformat()) if not p["held"]]
-        if not pot:
-            continue
-        bar_mg, bar_bp = simulated_bar(pot, random.Random(f"{SHOP}:melt:{day.date().isoformat()}"))
-        store.record_batch(SHOP, bar_mg, bar_bp, src="xrf", note="Simulated melt", ts=day.isoformat(), sim=True,
-                           check=False)
-        made += 1
+        staff = sorted({p["staff"] for p in store.unmelted(SHOP, until=day.isoformat()) if not p["held"]})
+        for i, who in enumerate(staff):
+            at = (day + timedelta(minutes=10 * i)).isoformat()
+            pot = [p for p in store.unmelted(SHOP, until=at) if not p["held"] and p["staff"] == who]   # what
+            # record_batch melts, so the bar is made from the same pieces it is checked against
+            bar_mg, bar_bp = simulated_bar(pot, random.Random(f"{SHOP}:melt:{day.date().isoformat()}:{who}"))
+            store.record_batch(SHOP, bar_mg, bar_bp, src="xrf", note="Simulated melt", ts=at, staff=who, sim=True,
+                               check=False)
+            made += 1
     if made and check:
         store.melt_check(SHOP)
     return made
@@ -218,7 +233,12 @@ def seed(reset: bool = True):
     plan.sort()
     special_clone = len(plan) - 9
     special_dispute = len(plan) - 4
-    settled = None   # Counter 2's first exchange two days ago settles after melting (chosen without drawing anything)
+    # Counter 2's first exchange of the week settles after melting (chosen without drawing anything), unless it is a
+    # 24K coin. The week's first days never hold the special receipts, which move as today's exchanges come in, so it
+    # is the same piece at any hour. "Two days ago", counted in hours from now and kept clear of the specials, was
+    # missing in the mornings, and in the afternoons it was a 24K coin whose bar tested over 100% gold and stopped the
+    # seed (10 Dec)
+    settled = None
     for i, t in enumerate(plan):
         staff = "Counter 2" if rng.random() < 0.45 else "Counter 1"
         kid, key = devs[staff]
@@ -242,7 +262,8 @@ def seed(reset: bool = True):
         if cut > 200 and rng.random() < 0.2:
             approved = "owner PIN"
         settle = None
-        if settled is None and staff == "Counter 2" and (now - t).days == 2 and i < special_clone - 6:
+        if (settled is None and staff == "Counter 2" and (now.date() - t.date()).days >= 2
+                and i not in (special_clone, special_clone - 6, special_dispute) and not hallmark.startswith("24K")):
             settle, cut, approved = "melt", 0, None
         rate_day = t.replace(hour=11, minute=30)
         rate = 1250000 + rng.randint(-9000, 9000) + (6 - (now - t).days) * 1500
@@ -267,8 +288,8 @@ def seed(reset: bool = True):
         bar_mg = round(payload["w"]["net_mg"] * 0.996)
         melt = build_melt(kid=kid, shop=SHOP, seq=1, prev=R.ZERO, ts=when.isoformat(), staff=staff, receipt=payload,
                           receipt_hash=R.digest(payload), receipt_code=code, bar_mg=bar_mg,
-                          bar_bp=round(R.half_up(payload["w"]["net_mg"] * payload["p"]["used_bp"], 10_000) * 0.9985
-                                       * 10_000 / bar_mg), lang=payload["conf"]["lang"])
+                          bar_bp=min(9999, round(R.half_up(payload["w"]["net_mg"] * payload["p"]["used_bp"], 10_000)
+                                                 * 0.9985 * 10_000 / bar_mg)), lang=payload["conf"]["lang"])
         res = store.ingest_melt(melt, R.sign(melt, key), synced_at=(when + timedelta(minutes=5)).isoformat())
         assert res["ok"], res
         melted += 1

@@ -36,7 +36,7 @@ sheets gained lines H1 to H5 for it, marked as written after the native-speaker 
 of the pot (`MB-<date>-<n>`, undone with the PIN); the server matches the bar with the fine gold the counters counted
 in and splits a shortfall across counters by least squares, naming a counter when its 95% band (Student's t) clears
 the posted tolerance (0.50%). When every counter is off alike it says to check the meter instead. Alerts: Melt short,
-Melt over, Check the meter. The demo shop's melts are simulated (each day's pieces at 20:30, Counter 1's about 1.5%
+Melt over, Check the meter. The demo shop's melts are simulated (each counter's pieces in a bar of their own, 20:30 daily; Counter 1's about 1.5%
 short), with one piece settled on its own bar. `model/melt_sim.py` measures the split on simulated shops
 (`results/melt_match.json`, shown in README's Measured section, the dashboard's How well it works and deck slide 7).
 208 tests pass; sw v56. Deck slides 5 to 8 are updated and exported (slide 5's screen is now the melt page). Not built:
@@ -134,12 +134,33 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec) claims raseed/seed.py and tests/test_melt.py. The demo shop's melts are seeded from the
-  date, and on 10 Dec Counter 2 reads "unclear" instead of "within" (live too; test_the_demo_shop_names_counter_1_and_
-  leaves_counter_2_alone fails). Making the demo clear Counter 2 on every date.
-  Next, also claimed: all of raseed/ui (Hardik asked for a visionOS-style spatial UI from a design prompt: dark glass
-  windows over a blurred room, floating ornaments, a saffron-to-coral accent). Don't edit raseed/ui until this clears.
+- Windows laptop: (10 Dec, 05:00) claims all of raseed/ui: Hardik asked for a visionOS-style spatial UI from a design
+  prompt (dark glass windows over a blurred room, floating ornaments, a saffron-to-coral accent). Don't edit raseed/ui
+  until this clears. The melt demo fix is pushed and needs a deploy: see "From the Windows laptop, 10 Dec".
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
+
+From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
+- The melt demo now tells its story at any date and hour (raseed/seed.py, tests/test_melt.py). Four causes, all
+  found by seeding the demo at every second hour over 30 dates (360 starts):
+  1. One pot a day mixed both counters in much the same shares, so a week of melts couldn't tell them apart. Each
+     counter's pieces are now melted in a bar of their own (`melt_days`), as a shop that keeps each counter's old gold
+     in its own packet does. The split is the same calculation; model/melt_sim.py still measures one mixed pot a day.
+  2. The bar's simulated test spread is 0.1% (`MELT_NOISE_BP` 10, a bench XRF on a clean bar); at 0.15% Counter 2
+     still read "unclear" on about one start in eight.
+  3. `simulated_bar` burnt off a share of the whole weight, so a bar of one 24K coin tested over 100% gold, was cut
+     to 99.99%, and looked 0.4% short. The weight lost now comes out of what isn't gold.
+  4. The piece settled on its bar was picked "two days ago" in hours from now and clear of specials that move as
+     today's exchanges come in: it was missing every morning, and between about 13:00 and 17:00 it was a 24K coin
+     whose bar tested over 100% and stopped the seed outright (a server starting or a demo reset then failed). It is
+     now Counter 2's first exchange of the week that isn't a 24K coin, the same piece at any hour.
+  Checked: 360 of 360 starts (30 dates, every second hour) read Counter 1 short, Counter 2 within, with the settled
+  piece; the worst start uses 0.29% of the 0.50% tolerance. `tools/sweep_demo_dates.py` with DAYS=10..31 and
+  TIMES=00:30,06:00,09:30,12:00,14:30,17:00,20:00,23:30: "starts not as intended: 0". Ten days of `top_up` after a
+  seed: still short and within. New test `test_the_demo_shop_tells_the_same_story_at_any_hour` seeds at six fixed
+  clocks (mornings, afternoons, evenings, bad dates of the old seed); the old demo-shop test runs at a fixed evening
+  clock (before the day's first exchange it had no pot to melt and divided by zero). 214 tests pass on Windows.
+  Still to do: deploy (Hardik's Render sign-in), then `/api/melts` on the live demo should show Counter 1 short and
+  Counter 2 within. Every deploy reseeds, so check right after it. Then the video's Melt match part can be recorded.
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
 - d189fda (sw v62), from a full retest of 676c83b on a local server with a fresh database. Fixed: `[hidden]` now
@@ -257,6 +278,7 @@ The melt demo problem, measured, for the Windows claim on `raseed/seed.py` and `
   hours), the test checks more than today's date and hour, CI is green, then a deploy and `/api/melts` on the live
   demo shows Counter 1 short and Counter 2 within. Every deploy reseeds, so check right after it.
 - Until then the owner's view shows Counter 2 as unclear: don't record the video's Melt match part yet.
+- Fixed on the Windows laptop, 10 Dec: see "From the Windows laptop, 10 Dec". It still needs a deploy.
 
 Tonight the Mac reviewed d189fda (works, deployed with a8cd053, sw v62) and made 7b429ec (sw v63: receipt codes stay
 whole on a narrow phone; a pledge and a release show three steps). Both are in the review notes below.

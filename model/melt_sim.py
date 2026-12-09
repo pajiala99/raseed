@@ -5,7 +5,8 @@ real shop's: this stands in until a shop's own melt book exists.
     python model/melt_sim.py --trials 50 --no-save
 
 Each simulated shop:
-1. has 2 or 4 counters and melts each day's old pieces together after closing, as the demo shop does;
+1. has 2 or 4 counters and melts each day's old pieces together after closing (the demo shop melts each counter's
+   apart since 10 Dec, which is easier to split: one pot a day is the harder case measured here);
 2. each counter takes in 0 to 5 old pieces a day, 3 to 48 g each, with the demo shop's mix of 22K, 18K and 24K;
 3. counts each piece's fine gold at the counter: net weight times the purity the family was paid on;
 4. melts. An honest counter's pieces lose 0 to 0.2% of their fine gold (spills, the test's own bias). Counter 1 is

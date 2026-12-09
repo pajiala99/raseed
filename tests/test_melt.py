@@ -325,8 +325,22 @@ def test_the_owner_records_and_undoes_a_melt_with_the_pin(fresh):
     assert e.value.status_code == 400
 
 
-def test_the_demo_shop_names_counter_1_and_leaves_counter_2_alone():
-    seed.seed()
+def set_clock(monkeypatch, clock: str):
+    """The seed and the store read the time as if it were `clock` (IST)."""
+    fake = datetime.fromisoformat(clock).replace(tzinfo=store.IST)
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return fake
+
+    monkeypatch.setattr(seed, "datetime", Clock)
+    monkeypatch.setattr(store, "datetime", Clock)
+
+
+def test_the_demo_shop_names_counter_1_and_leaves_counter_2_alone(monkeypatch):
+    set_clock(monkeypatch, "2026-12-10T21:17")   # an evening: today's pieces wait in the pot (before the first
+    seed.seed()                                    # exchange of the day there were none, and the melt below failed)
     mm = store.melt_match(seed.SHOP)
     assert verdicts(mm["attribution"]) == {"Counter 1": "short", "Counter 2": "within"}
     assert mm["attribution"]["meter"] is None and mm["tolerance_bp"] == 50
@@ -343,6 +357,22 @@ def test_the_demo_shop_names_counter_1_and_leaves_counter_2_alone():
     net, fine = sum(p["net_mg"] for p in pot), sum(p["fine_mg"] for p in pot)
     store.record_batch(seed.SHOP, round(net * 0.995), round(fine * 9990 / net / 0.995))
     assert "1 melt recorded on the dashboard" in seed.demo_changes()
+
+
+@pytest.mark.parametrize("clock", ["2026-12-10T09:17", "2026-12-10T15:17", "2026-12-10T21:17", "2026-11-16T15:17",
+                                   "2026-11-22T22:17", "2026-12-28T06:17"])
+def test_the_demo_shop_tells_the_same_story_at_any_hour(monkeypatch, clock):
+    """The demo shop is seeded when the server starts, at whatever hour that is. Before 10 Dec its one settled piece
+    was missing in the mornings, the seed stopped in the afternoons (a 24K coin's bar tested over 100% gold), and
+    Counter 2 read "Unclear" on about half the dates and hours, where the demo says it is within the tolerance."""
+    set_clock(monkeypatch, clock)
+    seed.seed()
+    mm = store.melt_match(seed.SHOP)
+    assert verdicts(mm["attribution"]) == {"Counter 1": "short", "Counter 2": "within"}
+    assert mm["attribution"]["meter"] is None
+    assert len([x for x in mm["book"] if x["kind"] == "piece"]) == 1
+    bars = [x for x in mm["book"] if x["kind"] == "batch"]
+    assert bars and all(len(x["by_staff"]) == 1 for x in bars)   # each counter's pieces in a bar of their own
 
 
 def test_the_results_page_gets_the_simulated_measurements():

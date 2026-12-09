@@ -540,7 +540,7 @@ function meltPage() {
             <span class="cell num" style="${bad ? `color:var(--${mm.short_bp > 0 ? "bad" : "warn"})` : ""}">${offText(mm.short_bp)}</span>
             <span class="sub bkline">${esc(mm.id)}${mm.sim ? ", simulated" : ""}, ${when(mm.ts)} · bar ${K.grams(mm.bar_mg)} g at ${K.pct(mm.bar_bp)}%, ${esc(m.sources[mm.src] || (mm.src === "ai" ? "read by AI" : "typed"))}${mm.note && !mm.sim ? " · " + esc(mm.note) : ""}</span></div>`; }).join("")
           || `<div class="state"><b>No melts yet</b><p>Record the first one on the right when the pieces are melted.</p></div>`}</div>
-      <div class="note">In the demo shop the melts are simulated: each day's pieces are melted at 20:30, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters are the real calculation. Measured on simulated shops: <a class="elink" href="#/results">How well it works</a>.</div>
+      <div class="note">In the demo shop the melts are simulated: each day at 20:30 each counter's pieces are melted in a bar of their own, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters are the real calculation. Measured on simulated shops: <a class="elink" href="#/results">How well it works</a>.</div>
     </div><div>
       <div class="panel side-card"><div class="card-h"><h2>Record a melt</h2></div><div class="card-b">
         <p class="muted" style="margin:0 0 6px;font-size:14px">${pot.n ? `${pot.n} piece${pot.n === 1 ? "" : "s"} waiting: ${K.grams(pot.fine_mg)} g fine gold counted, ${K.grams(pot.net_mg)} g net.` : "Nothing waiting: every piece bought has been melted or is held."}</p>
@@ -725,7 +725,7 @@ function about() {
         <li>The checker: it reads the printed figures off a photo and compares them with the signed record.</li>
         <li>The XRF report reader: it reads a photo of an XRF machine's report with the same model, and keeps the purity only when the report's own karat matches it.</li></ul>
       <h2>What is simulated</h2><ul><li>Every instrument reading in the demo shop. The scale and meter screens are drawn by the app, and every receipt prints SIMULATED.</li>
-        <li>The demo shop's melts: each day's pieces are melted at 20:30 in the simulation, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters on the Melt match page are real.</li>
+        <li>The demo shop's melts: each day at 20:30 each counter's pieces are melted in a bar of their own, in the simulation, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters on the Melt match page are real.</li>
         <li>The demo shop's receipts: a week of history from two demo phones, which keep trading a few times a day in shop hours, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
         <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li>
         <li>The XRF report on the simulated instrument page, drawn in the layout of a real one, for the counter app to photograph.</li></ul>
