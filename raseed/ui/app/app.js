@@ -23,7 +23,16 @@ if (typeof ResizeObserver === "function") new ResizeObserver(() => placeToast())
 
 // a small dialog in place of prompt() and confirm(), which look foreign and which some in-app browsers block.
 // Resolves to the typed text (input given), true (no input), or null when cancelled.
-function ask({ title, text = "", input = "", value = "", mode = "decimal", secret = false, ok = "OK", danger = false }) {
+// One dialog at a time: a melting loss above policy, typed and then left by tapping "Also buying new jewellery",
+// opened the owner's PIN and the new piece's weight together; the second replaced the first, whose answer never came
+// (9 Dec). A dialog asked for while one is open now waits for it to close.
+let asking = Promise.resolve();
+function ask(o) {
+  const turn = asking.then(() => askNow(o));
+  asking = turn.catch(() => null);
+  return turn;
+}
+function askNow({ title, text = "", input = "", value = "", mode = "decimal", secret = false, ok = "OK", danger = false }) {
   return new Promise((done) => {
     $("#dlgT").textContent = title; $("#dlgP").textContent = text;
     $("#dlgIn").innerHTML = input ? `<label class="f" for="dlgV">${esc(input)}</label><input class="t mono" id="dlgV" inputmode="${mode}" autocomplete="off" value="${esc(value)}"${secret ? ' type="password"' : ""}>` : "";
@@ -552,6 +561,7 @@ async function itemise() {
       <tr><td>Gold value<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
       ${p.settle ? `<tr><td>Melting loss<span class="sub">none: settled on the melted bar</span></td><td>Rs 0</td></tr>`
         : `<tr><td>Melting loss ${K.pct(cut.bp)}%<span class="sub">posted policy ${K.pct(pol.melting_loss_bp)}%${over ? (S.approved ? " · approved by owner" : " · above policy: owner must approve") : ""}</span></td><td>- Rs ${K.rupees(cut.amt)}</td></tr>`}
+      ${p.buy ? `<tr><td>Old gold credited<span class="sub">${p.settle ? "estimated, until the bar is weighed" : "gold value minus the melting loss"}</span></td><td>Rs ${K.rupees(p.payout_paise)}</td></tr>` : ""}
       ${p.buy ? `<tr><td>New ${esc(p.buy.desc)}<span class="sub">${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}% + making ${K.pct(p.buy.making_bp)}% (Rs ${K.rupees(p.buy.making_paise)})</span></td><td>Rs ${K.rupees(p.buy.total_paise)}</td></tr>` : ""}
       <tr class="total"><td>${K.settlement(p).label}</td><td>Rs ${K.rupees(K.settlement(p).paise)}</td></tr>
     </table>
