@@ -28,6 +28,7 @@
   color-scheme:light;
 }
 *{box-sizing:border-box}
+[hidden]{display:none!important}   /* the hidden attribute wins over .btn, .caption and the like: the camera hides its Simulated button for a report or a hallmark */
 /* the backdrop: warm light from the top left, a cool lilac and a sage glow, fixed behind everything */
 html{min-height:100%;background:
   radial-gradient(1100px 720px at 6% -8%,rgba(222,186,110,.30),transparent 62%),

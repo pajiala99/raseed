@@ -180,8 +180,8 @@ async function home() {
       ${all.length ? all.slice(0, 30).map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
         <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.net_mg)} g</span></div>
         <div class="small faint mono">${r.payload.id.slice(-6)} · ${r.payload.ts.slice(11, 16)} · ${r.code}</div></div>
-        <div style="text-align:right"><div class="mono">Rs ${K.rupees(r.melt ? r.melt.payload.value_paise : r.payload.payout_paise)}</div>
-        ${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.payload.settle === "melt" && !r.melt ? `<span class="pill gold">melt pending</span>` : r.synced ? `<span class="pill ok">synced</span>` : r.refused ? `<span class="pill bad">refused</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
+        <div style="text-align:right"><div class="mono" style="white-space:nowrap">Rs ${K.rupees(r.melt ? r.melt.payload.value_paise : r.payload.payout_paise)}</div>
+        ${r.payload.buy && !r.melt ? `<div class="small faint">credited</div>` : ""}${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.payload.settle === "melt" && !r.melt ? `<span class="pill gold">melt pending</span>` : r.synced ? `<span class="pill ok">synced</span>` : r.refused ? `<span class="pill bad">refused</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
         : `<p class="muted">No receipts yet. Start the first exchange below.</p>`}
     </div>
     <div class="note">Try the jury test after making a receipt: print it, change any digit with a pen, and scan it in the
@@ -1078,7 +1078,7 @@ async function releaseCheck() {
   const all = await pledges();
   if (!S.pick) {
     const open = all.filter((r) => !r.released).sort((a, b) => b.payload.ts.localeCompare(a.payload.ts));
-    view.innerHTML = `<div class="sec"><h1 style="font-size:26px">Release a pledge</h1>
+    view.innerHTML = `${stepsBar(1)}<div class="sec"><h1 style="font-size:26px">Release a pledge</h1>
       <p class="muted small">Pick the pledge. The gold is weighed again and checked against its signed certificate before it goes back.</p></div>
       <div class="card sec">${open.length ? open.map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
         <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.gross_mg)} g</span></div>
