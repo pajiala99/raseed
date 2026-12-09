@@ -135,6 +135,9 @@ the XRF results card) at 19:28, a8cd053 (sw v62, the retest fixes) at 21:17. The
 Claimed now:
 - Windows laptop: (nothing claimed; 9 Dec, 21:30, the retest fixes are pushed, d189fda, sw v62, for the Mac to
   review and deploy)
+- Mac: (9 Dec, 23:05) claims raseed/ui/app/app.js and app/sw.js for the one small fix in its d189fda note: a
+  receipt code no longer breaks at its hyphen on a narrow phone (the home list, the release list, the receipt's and
+  the pledge's code line). sw v63. Quick.
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
   below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
   new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and updated the private demo walkthrough.
