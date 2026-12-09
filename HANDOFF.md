@@ -137,11 +137,7 @@ Claimed now:
 - Windows laptop: (10 Dec) claims raseed/seed.py and tests/test_melt.py. The demo shop's melts are seeded from the
   date, and on 10 Dec Counter 2 reads "unclear" instead of "within" (live too; test_the_demo_shop_names_counter_1_and_
   leaves_counter_2_alone fails). Making the demo clear Counter 2 on every date.
-- Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
-  below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
-  new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and updated the private demo walkthrough.
-  Nothing else is claimed; it keeps reviewing and deploying. It made two small dashboard edits (see the 1cf11e7
-  note); claim raseed/ui again before editing it, so the two machines don't collide.
+- Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, for the Mac to review (9 Dec, newest first):
 - d189fda (sw v62), from a full retest of 676c83b on a local server with a fresh database. Fixed: `[hidden]` now
@@ -226,6 +222,50 @@ Review notes from the Mac (newest first; delete a note once it is fixed):
 - ab9dc71 (one dialog at a time; old gold credited on the bill): checked. 211 tests pass; a typed weight still
   goes through the queued dialog; every way out of a dialog (OK, Cancel, Escape) answers it, so the queue can't
   stall. Deployed with 821b126.
+
+### Handover from the Mac, 10 Dec, 04:00 IST (its session reached its usage limit)
+
+The Mac's Claude session has stopped. Everything it knew is here; the Windows laptop carries on alone until Hardik
+starts a new Mac session. Nothing is claimed by the Mac.
+
+Live now: `main` as of 7b429ec (sw v63), deployed 10 Dec, 00:25 IST. Every served UI file is byte for byte `main`'s
+(20 files, checked by 03:45). `/api/health` ok; demo shop: 5 open alerts, no demo changes, both phones active; the
+IBJA rate is live. Commits since then (ec5173e, f42ebed and this one) are HANDOFF, PLAN and `tools/` only: no deploy
+needed for them.
+
+CI is red since ec5173e, only because `test_the_demo_shop_names_counter_1_and_leaves_counter_2_alone` depends on the
+date (205 pass, 1 fails, 1 skips on ec5173e). f42ebed fails the same one test.
+
+The melt demo problem, measured, for the Windows claim on `raseed/seed.py` and `tests/test_melt.py`:
+- `tools/sweep_demo_dates.py` (new, not a test) seeds the demo shop as a server starting at 00:30, 12:00 and 23:30 on
+  each date to 31 Dec (`datetime.now` patched in seed.py and store.py) and prints both counters' verdicts. It exits
+  1 if any start is not Counter 1 short and Counter 2 within. `DAYS=` and `TIMES=` pick other starts.
+- On the current seed only 11 of the 66 starts from 10 to 31 Dec tell the story, all of them at 23:30. Ten starts
+  name no counter at all (both read "shop"): noon on 11, 18, 23 and 24 Dec; 00:30 on 20 and 28 Dec; both on 26 and
+  31 Dec. Every other start reads Counter 2 "unclear", including noon on 13 Dec (the deadline) and 27 Dec (the
+  finale). Starts in the morning or at noon on 7 and 8 Dec, and at noon on 9 Dec, fail too: the test passed on 9 Dec
+  because CI ran it in the evening (IST).
+- The live demo, started at 00:25, matches the sweep's 10 Dec 00:30 row: Counter 1 short (+1.54% +/- 0.25%),
+  Counter 2 unclear (-0.04% +/- 0.46%, against the 0.50% tolerance).
+- Likely causes, from reading seed.py (not tested): the disputed (held) and cloned receipts are picked by their place
+  in the plan (`len(plan) - 4` and `- 9`), and the plan grows through the day as today's exchanges join it, so the
+  held piece moves between a past day's melt and today; each day's melt noise is keyed to its calendar date
+  (`{SHOP}:melt:{date}`). `MELT_WINDOW_DAYS` is 30, so the window is not it.
+- Done means: the sweep prints "starts not as intended: 0" through 28 Dec at least (say `DAYS=10,...,31`, several
+  hours), the test checks more than today's date and hour, CI is green, then a deploy and `/api/melts` on the live
+  demo shows Counter 1 short and Counter 2 within. Every deploy reseeds, so check right after it.
+- Until then the owner's view shows Counter 2 as unclear: don't record the video's Melt match part yet.
+
+Tonight the Mac reviewed d189fda (works, deployed with a8cd053, sw v62) and made 7b429ec (sw v63: receipt codes stay
+whole on a narrow phone; a pledge and a release show three steps). Both are in the review notes below.
+
+How the Mac reviewed and deployed, for whoever does it next:
+- `git pull`, then `.venv/bin/python -m pytest -q tests` and `node tests/js_xrf.mjs`.
+- Run each changed flow on a local server with a fresh database (never the live demo), at 360 px as well.
+- Any change under `raseed/ui/app/` or `raseed/ui/shared/` bumps `CACHE` in `app/sw.js`.
+- Deploy needs Hardik's Render sign-in: Render dashboard, service raseed, Manual Deploy, "Deploy latest commit".
+  Then the checks under "Run, test, deploy" below, the byte-for-byte loop included.
+- Commit messages stay plain, with no co-author lines. `mentor/` and `field/` never go to GitHub.
 
 ## Next steps, in order
 

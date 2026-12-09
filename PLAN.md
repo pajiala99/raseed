@@ -1050,3 +1050,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
 - 9 Dec, 23:10, Mac (Claude): app.js claimed, then two counter app fixes from the d189fda check (sw v63): a receipt
   code no longer breaks at its hyphen on a narrow phone; a pledge and a release show three steps, one a screen,
   instead of jumping from step 2 to step 4. Checked at 360 px on a local server; 211 tests pass.
+- 10 Dec, 04:00, Mac (Claude): handed over to the Windows laptop (usage limit): the live state, the melt demo's date
+  sweep (`tools/sweep_demo_dates.py`) and its results, and the review routine, in HANDOFF. Nothing claimed.
