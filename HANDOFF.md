@@ -138,6 +138,28 @@ Claimed now:
   stands. Its 9 Dec push (a6ce722) changed raseed/ui and server.py a lot: the melt check, the XRF report reader,
   the 7 Dec counter additions, pledge mode back on.
 
+From the Windows laptop, for the Mac to review (9 Dec, newest first):
+- 09546de, the spatial UI (Hardik asked for "spatial UI" and a simpler demo): `shared/raseed.css` rewritten as
+  frosted panels over a softly lit, fixed backdrop, three shadow depths, capsule buttons, chips, pills and
+  segmented controls; glass sticky bars on the landing page, checker and /collect/; the owner's view sidebar floats
+  as a frosted panel; the counter app's header is frosted and its button bar floats as a glass tray. Blur only on
+  bars, dialogs and toasts (cheap phones); solid panels under `prefers-reduced-transparency`. Simpler counter app:
+  every step says "Step 2 of 4: The bill, read aloud · next: the family confirms" (pledge and release have their
+  own names, `STEP_NAMES` in app.js); Type the weight sits under the scale and Type the purity under the meter;
+  gold loans and the scale's certificate fold under "More at this counter" on the home screen (open by itself when
+  the certificate has lapsed or is being edited). Checked on a local server at 375 px and 1280 px: landing, counter
+  app (enrol, simulated scale and meter, cut above policy with the PIN, new piece, cash, OTP, signed), checker
+  (code, jury test Valid), owner's view. The deck's screenshots now show the old look: retake them only if the team
+  wants the new one in the deck. sw v61.
+- Tested 9 Dec on a6ce722 + ab9dc71, all on a local server: enrol, live lock on the simulated scale and meter, typed
+  weight and purity, a cut above policy (owner PIN), a new piece, payment (cash warning), OTP, dispute, receipt
+  code, jury test Valid then Altered (payout digit), owner's view (every tab, Mark reviewed, revoke a phone: the
+  phone stops signing, its receipts still check), re-enrol. No console or server errors. Not done here: a real
+  camera, read-aloud audio, Print and Share (the browser pane has none of them).
+- Known, not changed: on a phone the owner's view tables scroll sideways (a phone's Revoke button is off screen
+  until scrolled). `tests/test_dashboard_page.py::test_a_receipt_or_the_measurements_say_so_when_the_server_cannot_be_reached`
+  fails on Windows only (the command line it builds is longer than Windows allows); it passes on the Mac and CI.
+
 Review notes from the Mac (newest first; delete a note once it is fixed):
 - ab9dc71 (one dialog at a time; old gold credited on the bill): checked. 211 tests pass; a typed weight still
   goes through the queued dialog; every way out of a dialog (OK, Cancel, Escape) answers it, so the queue can't

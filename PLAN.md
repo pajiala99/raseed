@@ -1027,3 +1027,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   match (Counter 1 named short, Counter 2 within, as the seed sets up; the melts are simulated), an optional XRF
   report line after the meter, and a two-second Gold loan counter shot in the close (3 min 10 s). Revoking a phone
   is dropped from the video. Button names are as of 9 Dec; recheck them after the Windows laptop's simpler UI.
+- 9 Dec, Windows (Claude): full test pass on a local server (counter app, checker, jury test, owner's view, revoke
+  and re-enrol): two bugs fixed (a dialog opened while one was open replaced it, losing the owner's PIN prompt; the
+  bill skipped "Old gold credited" before a new piece), ab9dc71, sw v60. Then the spatial UI (09546de, sw v61):
+  frosted panels, depth, capsule controls, floating sidebar and button tray; named steps in the counter app; less
+  used tools folded under "More at this counter". HANDOFF's "From the Windows laptop" has the details.
