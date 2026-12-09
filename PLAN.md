@@ -1045,3 +1045,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   same fonts, every page looked at); the README's four screens retaken too (Today and one receipt from the live demo).
 - 9 Dec, Windows (Claude): full retest of every flow on a local server; fixed hidden camera buttons, the release's
   step line and the home list's credit label (d189fda, sw v62). 208 tests pass.
+- 9 Dec night, Mac (Claude): reviewed d189fda (the Windows retest fixes, sw v62): works on a local server (cameras,
+  captions, the release's step line, "credited" at 360 px, the checker's tabs); deployed a8cd053 at 21:17 IST.

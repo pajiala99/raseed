@@ -4,8 +4,8 @@ For a teammate, or a new Claude session, picking this up. Read this first, then 
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
 State as of 9 Dec 2026. Everything is pushed and deployed, including the 7 and 8 Dec work below that is described as
-on the Mac only: the live demo runs `main` as of b95e5ca (deployed 9 Dec, 19:28 IST, sw v61, with the Windows
-laptop's spatial UI and its phone layout for the owner's view); the Mac deploys each push it has checked. 211 tests pass on the Mac; CI runs
+on the Mac only: the live demo runs `main` as of a8cd053 (deployed 9 Dec, 21:17 IST, sw v62, with the Windows
+laptop's spatial UI, its phone layout for the owner's view and its retest fixes); the Mac deploys each push it has checked. 211 tests pass on the Mac; CI runs
 206 of them (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
@@ -127,7 +127,7 @@ A Mac and a Windows laptop both work on this repository and both push to `main`.
 Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check `/app/sw.js` shows the new CACHE):
 - Nothing. On 9 Dec night the Mac checks each push from the Windows laptop (tests, the changed flows in a browser)
   and deploys `main` when it passes: 821b126 (sw v60) at 19:10 IST, 13b57b4 (sw v61, the spatial UI) at 19:16, b95e5ca (the owner's view on a phone,
-the XRF results card) at 19:28. The list of what the v27 demo got
+the XRF results card) at 19:28, a8cd053 (sw v62, the retest fixes) at 21:17. The list of what the v27 demo got
   wrong, fixed by 6 Dec, is in git history (this file before 9 Dec).
 - When checking a page at phone width, compare against `screen.width`: phone emulation widens the page to fit what
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
@@ -184,6 +184,14 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   camera, read-aloud audio, Print and Share (the browser pane has none of them).
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
+- d189fda (sw v62, the retest fixes): checked, works; deployed with a8cd053 at 21:17 IST. 211 tests pass. On a local
+  server: the scale camera keeps Simulated, the XRF report and hallmark cameras hide it; the read-aloud caption stays
+  hidden until reading starts, then shows; the release's pick screen says "Step 1 of 4: Pick the pledge"; an exchange
+  with a new piece shows its amount, "credited" and "synced" at 360 px, each amount on one line. The global `[hidden]`
+  rule reaches only the counter app, the checker (its three tabs switch, the live scan box stays hidden) and
+  /collect/; the landing page, owner's view and instrument page have no hidden elements. One small thing, not a
+  blocker: below about 400 px the home list's receipt code breaks at its hyphen (LEUF- / 2NVB); `white-space:nowrap`
+  on the code would move it whole to the next line.
 - 1cf11e7 (owner's view on a phone): checked, works. At 360 px, and at 345 (a desktop browser's scrollbar), no page
   of the owner's view scrolls sideways; the receipt's stepper still scrolls inside its own box. Every value carries
   its column's name, and a row's extra note (the melt book's bar number) shows as a note. Lighthouse on Receipts,
