@@ -1,4 +1,4 @@
-# Raseed: demo video script (about 3 minutes)
+# Raseed: demo video script (about 3 minutes 10 seconds)
 
 In the public repo since 4 Dec so the whole team has it; nothing in it is secret. Record the phone screen (Android: Quick Settings > Screen record, with audio) and,
 separately, the laptop screen. Speak in Hindi or English; the lines below are what to say, not to read word for word.
@@ -10,6 +10,8 @@ separately, the laptop screen. Speak in Hindi or English; the lines below are wh
   so the model is cached, then turn on airplane mode to show offline reading.
 - Phone volume up. Check the Hindi voice once (Settings > Text-to-speech > Google, Hindi installed).
 - Laptop brightness up, the instrument page in full screen.
+- Button names below are as of 9 Dec. The Windows laptop is making the screens simpler that night, so if a screen
+  reads differently, follow the screen.
 
 ## 0:00 to 0:15 · The problem
 
@@ -34,6 +36,11 @@ Do the same for the meter: switch the instrument page to Purity meter, type 91.4
 otherwise shows a random purity, often far from 91.6).
 
 > "The meter says 91.42. That's within half a percent of the 916 hallmark, so the hallmark grade is used."
+
+Optional, five seconds: point at **XRF report** under the meter.
+
+> "A shop with an XRF machine photographs the report on its computer instead. The purity is kept only when the
+> report's own karat matches it."
 
 Itemise. Point at each line: net weight, purity, IBJA rate with its time, melting loss against the posted 2%, payout.
 
@@ -72,32 +79,41 @@ Remove the stroke and scan again: Valid. Then open the link from the family's SM
 
 > "No printout? The link in the family's message opens the same signed record."
 
-## 2:15 to 2:50 · The owner's dashboard
+## 2:15 to 2:50 · The owner's view: the melt check
 
 Laptop: `/dashboard/`.
 
-> "The owner sees every receipt as it syncs, and alerts: one staff member averaging 3% against a 2% policy, the same
-> HUID on two different pieces, receipt 9 missing from a phone, and a family that asked for a re-test."
+> "The owner sees every receipt as it syncs, with alerts: cuts above the posted policy, the same HUID on two
+> different pieces, a missing receipt, and a family that asked for a re-test."
 
-Phones and keys: revoke Counter 2 (the demo sends the owner's PIN, 2468, by itself).
+Open **Melt match**.
 
-> "A lost phone is revoked. Old receipts stay valid; new ones from it are refused."
+> "Every shop melts the old gold it buys, and the melt shows what was really in it. Raseed matches each bar with the
+> fine gold the counters paid for. Counter 1's pieces keep coming up about one and a half percent short, so it is
+> named; Counter 2 is within the shop's tolerance. If every counter were short alike, it would say: check the meter."
 
-How well it works: the accuracy table and the live speed test.
+(The demo shop's melts are simulated: say so if asked, and don't quote its grams as results.)
 
-## 2:50 to 3:00 · Close
+## 2:50 to 3:10 · Close
 
-> "Everything an instrument says in this demo is simulated and labelled so. The signatures, the checks, the model and
-> the IBJA rate are real. Raseed. Team Lightfos."
+Phone: the home screen, with **Gold loan counter** under the receipts, for two seconds.
+
+> "The same phone also signs gold-loan pledges, with a release code only the borrower holds. Everything an
+> instrument says in this demo is simulated and labelled so, and so are the demo shop's melts. The signatures, the
+> checks, the model and the IBJA rate are real. Raseed. Team Lightfos."
 
 ## After recording
 
-On the live demo, Posted policy > **Reset the demo shop**. Recording revoked Counter 2 (a revoked demo phone signs
-no more daily receipts) and may have marked alerts reviewed; the reset brings back both phones, the week of receipts
-and the four alerts for the judges. The phone used for the video enrols again by itself.
+On the live demo, Posted policy > **Reset the demo shop**. Recording adds a receipt and may have marked alerts
+reviewed; the reset brings back both phones, the week of receipts, the melts and the alerts for the judges. The phone
+used for the video enrols again by itself.
 
 ## Lines to avoid
 
 - Don't say the AI checks purity. It reads the meter's screen.
 - Don't call the demo shop real or quote its numbers as results.
 - Don't promise BIS integration. HUID checks stay with BIS CARE.
+- Don't present the melt figures as a real shop's: the melts are simulated, and the split was measured on
+  simulated shops only. Don't say warnings across shops are built.
+- Don't say Raseed sells to lenders: pledge mode is a feature of the shop's phone, and lenders are outside the
+  revenue plan.

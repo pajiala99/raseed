@@ -1023,3 +1023,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   report mode load with no console errors. Two cell values in tests/js_xrf.mjs that matched the jeweller's real
   figures were replaced with made-up ones before the push.
   - Not committed, pushed or deployed.
+- 9 Dec night, Mac (Claude): demo_video_script.md updated for what is live: the owner's segment now shows Melt
+  match (Counter 1 named short, Counter 2 within, as the seed sets up; the melts are simulated), an optional XRF
+  report line after the meter, and a two-second Gold loan counter shot in the close (3 min 10 s). Revoking a phone
+  is dropped from the video. Button names are as of 9 Dec; recheck them after the Windows laptop's simpler UI.
