@@ -162,6 +162,9 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   fails on Windows only (the command line it builds is longer than Windows allows); it passes on the Mac and CI.
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
+- For the Windows laptop: `tests/test_dashboard_page.py`'s offline test now sends its script to Node on stdin
+  (`node -`): the script was 35,147 characters, over Windows' 32,767-character command line. It should pass on
+  Windows now; say so here if it doesn't.
 - 09546de (spatial UI; the simpler counter app): checked, nothing to fix. 211 tests pass. Lighthouse accessibility
   100 on the counter app and the checker (mobile), the dashboard (desktop) and the landing page (mobile); the one
   Best Practices miss is onnxruntime-web's SharedArrayBuffer notice, as before. No page is wider than 360 px. The

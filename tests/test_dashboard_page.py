@@ -139,8 +139,9 @@ def test_a_receipt_or_the_measurements_say_so_when_the_server_cannot_be_reached(
   process.stdout.write(JSON.stringify(out));
 })();
 """)
-    out = json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", check=True,
-                                    timeout=30).stdout)
+    # the script goes in on stdin: as a command-line argument it is longer than Windows allows (9 Dec)
+    out = json.loads(subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8",
+                                    check=True, timeout=30).stdout)
     for case in (out["offline"][0], out["restarting"]):
         assert "Couldn't open the receipt" in case and 'href="#/receipts"' in case and 'id="retry"' in case
     assert out["offline"][1] == "function"

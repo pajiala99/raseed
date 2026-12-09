@@ -1032,3 +1032,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   bill skipped "Old gold credited" before a new piece), ab9dc71, sw v60. Then the spatial UI (09546de, sw v61):
   frosted panels, depth, capsule controls, floating sidebar and button tray; named steps in the counter app; less
   used tools folded under "More at this counter". HANDOFF's "From the Windows laptop" has the details.
+- 9 Dec night, Mac (Claude): tests/test_dashboard_page.py's offline test sends its script to Node on stdin instead
+  of node -e (35,147 characters, over Windows' 32,767 limit; the Windows laptop saw it fail there). 211 pass on the Mac.
