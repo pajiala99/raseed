@@ -92,7 +92,20 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 .about h2{font:600 22px var(--serif);margin:32px 0 8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .runbtn{width:auto;margin:0}.sidenav{flex-direction:row;flex-wrap:wrap}.sidenav .grp{display:none}.sidefoot{flex-direction:row;flex-wrap:wrap;margin:0;padding:0;border:0}.sidefoot .pin{display:none}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.qhead,.two{grid-template-columns:1fr}}
-@media (max-width:760px){.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:72px 1fr 1fr 1fr 84px}.container{padding:24px 16px 48px}.qtable,.panel.side-card{overflow-x:auto}.qrow{min-width:760px}.stepper{overflow-x:auto}}
+@media (max-width:760px){.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:72px 1fr 1fr 1fr 84px}.container{padding:24px 16px 48px}.stepper{overflow-x:auto}
+  /* tables become stacked cards: no sideways scrolling, each value named by its column (labelRows) */
+  .qrow.head{display:none}
+  .qrow:not(.head){display:block;min-height:0;padding:14px 16px}
+  .qrow:not(.head) > *{display:block;white-space:normal;overflow:visible;text-overflow:clip;text-align:right;padding:3px 0;min-height:24px}
+  .qrow:not(.head) > *::before{content:attr(data-label);float:left;margin-right:12px;color:var(--ink3);font:400 13px/1.6 var(--sans);text-transform:none;letter-spacing:0}
+  .qrow:not(.head) > *:first-child{text-align:left;font-size:15px;padding-bottom:6px}
+  .qrow:not(.head) > *:first-child::before{content:none}
+  .qrow:not(.head) > [data-label=""]::before,.qrow:not(.head) > :not([data-label])::before{content:none}
+  .qrow:not(.head) > :not([data-label]){text-align:left;font-size:13px;color:var(--ink3)}
+  .qrow:not(.head) > *:empty{display:none}
+  .qtable{background:transparent;border:0;box-shadow:none;overflow:visible}
+  .qtable > .qrow:not(.head){background:var(--glass);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:var(--lift),0 0 0 1px var(--hair),var(--depth1);margin-bottom:10px}
+  .qtable > .qrow:not(.head):last-child{border-bottom:1px solid rgba(255,255,255,.7)}}
 </style>
 </head>
 <body>
@@ -213,6 +226,18 @@ function route() {
   (PAGES[page] || today)();
 }
 window.addEventListener("hashchange", () => D && route());
+// On a phone every table row stacks as a card (9 Dec), so each value needs its column's name beside it: label every
+// cell from its table's header row, whenever a page or a filtered list is drawn.
+function labelRows() {
+  $$(".qrow.head").forEach((head) => {
+    const names = [...head.children].map((c) => c.textContent.trim());
+    for (let row = head.nextElementSibling; row && row.classList.contains("qrow") && !row.classList.contains("head"); row = row.nextElementSibling)
+      [...row.children].forEach((c, i) => { if (names[i] !== undefined && c.dataset.label !== names[i]) c.dataset.label = names[i]; });
+  });
+}
+let labelling = 0;
+new MutationObserver(() => { cancelAnimationFrame(labelling); labelling = requestAnimationFrame(labelRows); })
+  .observe(document.body, { childList: true, subtree: true });
 
 // ---------------------------------------------------------------- shared bits
 const ALERT = { dispute: ["Re-test", "bad"], repeated_huid: ["Repeated HUID", "bad"], chain_break: ["Chain break", "bad"],
