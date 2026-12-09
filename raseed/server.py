@@ -16,11 +16,15 @@ API
   POST /api/devices               enrol a counter phone's public key        {shop, label, staff, jwk}
   POST /api/devices/{kid}/revoke  stop a lost phone signing new receipts    {pin}
   GET  /api/keys                  every enrolled public key, with enrolment and revocation times
-  POST /api/sync                  receipts signed on a phone                {receipts: [{payload, sig, photos}]}
+  POST /api/sync                  receipts signed on a phone                {receipts: [{payload, sig, photos}],
+                                                                             melts: [{payload, sig}]}
   GET  /api/receipt/{ref}         one receipt by id or SMS code, masked for the public
   GET  /api/dashboard             the owner's figures, alerts, receipts, HUID register, phones
   POST /api/alerts/{id}/resolve   {pin, note}
-  POST /api/policy                {pin, melting_loss_bp, owner_approval_above_bp}
+  POST /api/policy                {pin, melting_loss_bp, owner_approval_above_bp, melt_tolerance_bp}
+  GET  /api/melts                 Melt match: the melt book, each counter's shortfall, the pot not melted yet
+  POST /api/melts                 record a melt of the pot                  {pin, bar_mg, bar_bp, src, note, staff, sure}
+  POST /api/melts/{id}/undo       take back a melt typed wrong              {pin}
   GET  /api/metrics               the display reader's measured accuracy
   POST /api/demo/reset            reseed the demo shop                      {pin}
 """
@@ -344,14 +348,34 @@ def sync(body: dict = Body(...)):
     sent = body.get("receipts", [])
     if not isinstance(sent, list):   # an object or text here gave 500 (4 Dec and before)
         raise HTTPException(400, "receipts must be a list")
-    out = []
+    melts = body.get("melts", [])   # a piece settled after melting: the signed melt record (7 Dec)
+    if not isinstance(melts, list):
+        raise HTTPException(400, "melts must be a list")
+    out, melted = [], []
     for r in sent[:200]:
         try:
             out.append(store.ingest(r["payload"], r["sig"], r.get("photos")))
         except Exception as e:  # one bad receipt never blocks the rest, whatever was sent in its place
             p = r.get("payload") if isinstance(r, dict) else None
             out.append({"ok": False, "id": p.get("id") if isinstance(p, dict) else None, "errors": [f"could not read: {e}"]})
-    return {"results": out, "keys": store.public_keys(), "rate": rates.current()}
+    for r in melts[:50]:   # after the receipts, so a melt can settle a receipt sent in the same sync
+        try:
+            melted.append(store.ingest_melt(r["payload"], r["sig"]))
+        except Exception as e:
+            p = r.get("payload") if isinstance(r, dict) else None
+            melted.append({"ok": False, "id": p.get("id") if isinstance(p, dict) else None, "errors": [f"could not read: {e}"]})
+    return {"results": out, "melts": melted, "keys": store.public_keys(), "rate": rates.current()}
+
+
+def _melt_for(receipt_id: str) -> dict | None:
+    """The signed melt record that settled a receipt, checked against its phone's key, for the checker and the owner."""
+    m = store.piece_melt(receipt_id)
+    if not m:
+        return None
+    dev = store.device(m["kid"])
+    return {"payload": m["payload"], "sig": m["sig"], "status": m["status"], "flags": m["flags"],
+            "signature_valid": R.verify(m["payload"], m["sig"], dev["jwk"]),
+            "key": {"kid": dev["kid"], "label": dev["label"], "revoked_at": dev["revoked_at"]}}
 
 
 @app.get("/api/receipt/{ref}")
@@ -364,7 +388,7 @@ def public_receipt(ref: str):
     return {"payload": R.masked(r["payload"]), "sig": r["sig"], "code": r["code"], "synced_at": r["synced_at"],
             "signature_valid": valid, "key": {"kid": dev["kid"], "label": dev["label"], "enrolled_at": dev["enrolled_at"],
                                                "revoked_at": dev["revoked_at"]},
-            "shop": store.shop(r["shop"]), "status": r["status"]}
+            "shop": store.shop(r["shop"]), "status": r["status"], "melt": _melt_for(r["id"])}
 
 
 @app.get("/api/sample")
@@ -389,7 +413,7 @@ def dashboard(shop: str = seed.SHOP):
     return {"shop": s, "summary": store.summary(shop), "alerts": store.alerts(shop),
             "reviewed": store.reviewed_alerts(shop), "receipts": rows,
             "huid_register": store.huid_register(shop), "devices": store.devices(shop), "rate": rates.current(),
-            "demo_changes": seed.demo_changes() if shop == seed.SHOP else []}
+            "melt": store.melt_match(shop), "demo_changes": seed.demo_changes() if shop == seed.SHOP else []}
 
 
 @app.get("/api/receipts/{ref}/full")
@@ -400,6 +424,11 @@ def full_receipt(ref: str):
     dev = store.device(r["kid"])
     r["signature_valid"] = R.verify(r["payload"], r["sig"], dev["jwk"])
     r["key"] = {"kid": dev["kid"], "label": dev["label"], "revoked_at": dev["revoked_at"]}
+    r["melt"] = _melt_for(r["id"])
+    r["melted_in"] = store.melted_in(r["id"])
+    if r["melted_in"]:
+        r["melted_in"].pop("sig", None)
+        r["melted_in"].pop("payload", None)
     return r
 
 
@@ -426,12 +455,43 @@ def policy(body: dict = Body(...)):
         raise HTTPException(400, str(e))
 
 
+@app.get("/api/melts")
+def melt_book(shop: str = seed.SHOP):
+    if not store.shop(shop):
+        raise HTTPException(404, "no such shop")
+    return store.melt_match(shop)
+
+
+@app.post("/api/melts")
+def record_melt(body: dict = Body(...)):
+    """The owner records a melt of the pot. The dashboard sends the bar's weight in mg and purity in bp."""
+    _pin(body)
+    shop = body.get("shop", seed.SHOP)
+    try:
+        m = store.record_batch(shop, body.get("bar_mg"), body.get("bar_bp"), body.get("src", "xrf"), body.get("note", ""),
+                               staff=body.get("staff") or None, sure=body.get("sure") is True)
+    except KeyError:
+        raise HTTPException(404, "no such shop")
+    except ValueError as e:
+        raise HTTPException(400, str(e))
+    return {"melt": m, "match": store.melt_match(shop)}
+
+
+@app.post("/api/melts/{mid}/undo")
+def undo_melt(mid: str, body: dict = Body(...)):
+    _pin(body)
+    if not store.undo_batch(mid):
+        raise HTTPException(404, "No melt recorded on the dashboard has that number")
+    return {"ok": True}
+
+
 @app.get("/api/metrics")
 def metrics():
     res = store.ROOT / "results"
     p = res / "model_metrics.json"
     out = json.loads(p.read_text()) if p.exists() else {"status": "model not trained yet"}
-    for key, name in (("tamper_check", "tamper_check.json"), ("screen_test", "screen_test.json"), ("confidence", "confidence.json")):
+    for key, name in (("tamper_check", "tamper_check.json"), ("screen_test", "screen_test.json"), ("confidence", "confidence.json"),
+                      ("melt_match", "melt_match.json")):
         if (res / name).exists():
             out[key] = json.loads((res / name).read_text())
     return JSONResponse(out)

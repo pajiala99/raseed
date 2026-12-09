@@ -72,7 +72,7 @@ Nothing here is a real customer's data: the sample exchange is made up.
 
 | # | English | Bengali (what the app says now) |
 |---|---|---|
-| 31 | The rate is from IBJA 999 AM, published at 11:30. | দর IBJA 999 AM থেকে, 11:30-এ প্রকাশিত। |
+| 31 | The rate is from IBJA 999 AM. | দর IBJA 999 AM থেকে প্রকাশিত। |
 | 32 | It is the price of pure, 24 carat gold per gram, before tax. | এটা 24 ক্যারেট খাঁটি সোনার প্রতি গ্রামের দাম, করের আগে। |
 
 ### E3. Answer to: How was purity checked?
@@ -102,4 +102,80 @@ Nothing here is a real customer's data: the sample exchange is made up.
 | 43 | Mangalsutra | মঙ্গলসূত্র |
 | 44 | Coin | মুদ্রা |
 | 45 | Anklet chain | নূপুর |
+
+### G1. Answer to: How was purity checked? The weight typed, the purity read by the app (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 46 | The purity meter was photographed and read by the app, not typed. | বিশুদ্ধতা যন্ত্রের ছবি তোলা হয়েছে এবং অ্যাপ সংখ্যাটি পড়েছে; হাতে লেখা হয়নি। |
+| 47 | The hallmark grade is used only when the meter agrees within half a percent; otherwise the meter reading is used. | যন্ত্রের মাপ হলমার্কের সাথে আধা শতাংশের মধ্যে মিললে তবেই হলমার্কের গ্রেড নেওয়া হয়; না হলে যন্ত্রের মাপ। |
+| 48 | The photos are kept with the receipt. | ছবিগুলো রসিদের সঙ্গে রাখা হয়। |
+
+### G2. Answer to: How was purity checked? The purity typed by hand from the meter (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 49 | The purity was typed by hand from the meter, and the receipt marks it as typed. | বিশুদ্ধতা যন্ত্রের সংখ্যাটি হাতে লেখা হয়েছে, আর রসিদে তা উল্লেখ করা আছে। |
+| 50 | The hallmark grade is used only when the meter agrees within half a percent; otherwise the meter reading is used. | যন্ত্রের মাপ হলমার্কের সাথে আধা শতাংশের মধ্যে মিললে তবেই হলমার্কের গ্রেড নেওয়া হয়; না হলে যন্ত্রের মাপ। |
+| 51 | The photos are kept with the receipt. | ছবিগুলো রসিদের সঙ্গে রাখা হয়। |
+
+### G3. Answer to: How was purity checked? No meter in the shop: the jeweller's touchstone estimate (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 52 | The shop has no purity meter, so the purity is the jeweller's touchstone estimate, typed by hand. | দোকানে বিশুদ্ধতা যন্ত্র নেই, তাই বিশুদ্ধতা হলো স্বর্ণকারের কষ্টিপাথরে করা অনুমান; হাতে লেখা হয়েছে। |
+| 53 | The hallmark grade is used only when the estimate agrees within half a percent; otherwise the estimate is used. | অনুমান হলমার্কের সাথে আধা শতাংশের মধ্যে মিললে তবেই হলমার্কের গ্রেড নেওয়া হয়; না হলে অনুমান। |
+| 54 | The photos are kept with the receipt. | ছবিগুলো রসিদের সঙ্গে রাখা হয়। |
+
+### H1. Settled after melting: the read-aloud at the counter, an estimate with no cut (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 55 | Your chain weighs 20.40 grams. | আপনার চেন-এর মোট ওজন 20.40 গ্রাম। |
+| 56 | Taking off 0.40 grams of stones and other parts, the gold weighs 20.00 grams. | পাথর ও অন্যান্য অংশের 0.40 গ্রাম বাদ দিলে সোনা 20.00 গ্রাম। |
+| 57 | Purity used is 91.60 percent. | বিশুদ্ধতা 91.60 শতাংশ ধরা হয়েছে। |
+| 58 | Today's rate is 14214.00 rupees per gram of pure gold, so the gold is worth 260400 rupees. | আজকের দর খাঁটি সোনার প্রতি গ্রাম 14214.00 টাকা, তাই সোনার দাম 260400 টাকা। |
+| 59 | Nothing is deducted for melting loss: your piece will be melted alone, in front of you, and you will be paid for the pure gold in the bar at this same rate. | গলানোর ক্ষতি বাবদ কিছুই কাটা হবে না: আপনার গয়না আপনার সামনেই আলাদা করে গলানো হবে, আর বাটে যতটা খাঁটি সোনা থাকবে, তার দাম এই দরেই পাবেন। |
+| 60 | Until then, the estimate is 260400 rupees. | ততক্ষণ আনুমানিক অঙ্ক 260400 টাকা। |
+| 61 | If any figure looks wrong, you can ask for a re-test before the gold is melted. | কোনো সংখ্যা ভুল মনে হলে, সোনা গলানোর আগে আবার পরীক্ষা চাইতে পারেন। |
+
+### H2. Settled after melting: answer to: Why this cut? (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 62 | There is no cut on this receipt. | এই রসিদে কোনো কাটা নেই। |
+| 63 | Your piece will be melted alone, in front of you, and the gold in the bar is paid at this same rate, so you lose only what melting really takes. | আপনার গয়না আপনার সামনেই আলাদা করে গলানো হবে, আর বাটের সোনার দাম এই দরেই পাবেন; গলানোর সময় সত্যিই যতটা যায়, শুধু ততটাই কমবে। |
+
+### H3. At the melt: the bar's figures, with grains picked out and weighed apart (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 64 | The bar from your piece weighs 19.90 grams and tests 91.71 percent, so it holds 18.25 grams of pure gold. | আপনার গয়না গলিয়ে তৈরি বাটের ওজন 19.90 গ্রাম, বিশুদ্ধতা 91.71 শতাংশ; অর্থাৎ এতে 18.25 গ্রাম খাঁটি সোনা আছে। |
+| 65 | At the counter, 18.32 grams were counted. | কাউন্টারে 18.32 গ্রাম গোনা হয়েছিল। |
+| 66 | 0.12 grams of hard grains that did not melt into the gold were taken out and weighed apart. | সোনার সঙ্গে না মেশা 0.12 গ্রাম শক্ত দানা বের করে আলাদা ওজন করা হয়েছে। |
+| 67 | At your receipt's rate of 14214.00 rupees a gram, the bar is worth 259400 rupees. | আপনার রসিদের দরে, প্রতি গ্রাম 14214.00 টাকা, বাটের দাম 259400 টাকা। |
+| 68 | Nothing is cut for melting loss. | গলানোর ক্ষতি বাবদ কিছুই কাটা হয়নি। |
+| 69 | You receive 259400 rupees. | আপনি 259400 টাকা পাবেন। |
+
+### H4. At the melt, with a new piece bought, dearer than the old gold (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 70 | The bar from your piece weighs 19.90 grams and tests 91.71 percent, so it holds 18.25 grams of pure gold. | আপনার গয়না গলিয়ে তৈরি বাটের ওজন 19.90 গ্রাম, বিশুদ্ধতা 91.71 শতাংশ; অর্থাৎ এতে 18.25 গ্রাম খাঁটি সোনা আছে। |
+| 71 | At the counter, 18.32 grams were counted. | কাউন্টারে 18.32 গ্রাম গোনা হয়েছিল। |
+| 72 | At your receipt's rate of 14214.00 rupees a gram, the bar is worth 259400 rupees. | আপনার রসিদের দরে, প্রতি গ্রাম 14214.00 টাকা, বাটের দাম 259400 টাকা। |
+| 73 | Nothing is cut for melting loss. | গলানোর ক্ষতি বাবদ কিছুই কাটা হয়নি। |
+| 74 | Your old gold is credited at 259400 rupees. | আপনার পুরনো সোনার জন্য 259400 টাকা জমা হয়েছে। |
+| 75 | The new piece costs 300000 rupees, so you pay 40600 rupees. | নতুন গয়নার দাম 300000 টাকা, তাই আপনাকে 40600 টাকা দিতে হবে। |
+
+### H5. At the melt, when the family disagrees with the bar's reading (added 7 Dec)
+
+| # | English | Bengali (what the app says now) |
+|---|---|---|
+| 76 | The bar from your piece weighs 19.90 grams and tests 91.71 percent, so it holds 18.25 grams of pure gold. | আপনার গয়না গলিয়ে তৈরি বাটের ওজন 19.90 গ্রাম, বিশুদ্ধতা 91.71 শতাংশ; অর্থাৎ এতে 18.25 গ্রাম খাঁটি সোনা আছে। |
+| 77 | At the counter, 18.32 grams were counted. | কাউন্টারে 18.32 গ্রাম গোনা হয়েছিল। |
+| 78 | At your receipt's rate of 14214.00 rupees a gram, the bar is worth 259400 rupees. | আপনার রসিদের দরে, প্রতি গ্রাম 14214.00 টাকা, বাটের দাম 259400 টাকা। |
+| 79 | Nothing is cut for melting loss. | গলানোর ক্ষতি বাবদ কিছুই কাটা হয়নি। |
+| 80 | You receive 259400 rupees. | আপনি 259400 টাকা পাবেন। |
+| 81 | The shop keeps the bar until it is re-tested at a BIS-recognised centre. | BIS স্বীকৃত কেন্দ্রে বাটটি আবার পরীক্ষা না হওয়া পর্যন্ত দোকান সেটি রেখে দেবে। |
 

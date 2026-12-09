@@ -47,7 +47,8 @@ Version 2 adds two things to about a third of display images (printouts are left
   printed label.
 - **Moire:** the beat pattern a camera makes with a screen's pixel grid.
 
-Real photos are kept for testing only (`model/bench.py`). None have been tested yet.
+Real photos are kept for testing only (`model/bench.py`). No real scale or meter photos have been tested yet. The
+first real photos are of an XRF report: see "XRF report photos" below.
 
 ## Training
 
@@ -142,9 +143,24 @@ These come from the wrong locks above:
   the meter's own reading otherwise. Only a re-test at a BIS-recognised assaying and hallmarking centre settles
   purity.
 
+## XRF report photos
+
+`shared/xrf.js` uses this model, unchanged, to read a photo of an XRF machine's report on a shop's computer: the red
+Gold Purity line, then the table of other metals. Two checks guard it. The karat has to match the purity (karat =
+purity x 24 / 100, to the cent), so a misread of more than about 0.04% can't get through. The table is kept only if the
+parts add to exactly 99.99: when the crops' majority reads don't, the total may settle one cell, with one of its
+crops' own reads (or 0.00), and only when exactly one way adds up; a table with no such way, or two, is declined. One
+cell only, because for two the total fixes just their sum: on a harsh simulated photo two misreads cancelled (3.53
+read as 3.59 and 0.06 as 0.00), and the one-cell rule declined that table. Every cell has two decimals, so a crop read
+with its dot missed (260) is taken as 2.60. On 21 photos of one jeweller's reports (`model/xrf_bench.mjs`,
+`results/xrf_real.json`), the purity and karat were 21 of 21 right and the table 17 of 21 right (in 3 the total
+settled a cell), 4 declined, 0 wrong. The declined tables have a
+faint cell no crop read, a confident misread the total can't pin down, or heavy screen moire. The rules were set while looking at these photos, so this is not a held-out test, and it is one
+machine's layout.
+
 ## Not yet measured
 
-Photos of real shop instruments. `model/bench.py` is ready for them: name each photo by what the display shows (for
+Photos of real shop scales and meters. `model/bench.py` is ready for them: name each photo by what the display shows (for
 example `20.40.jpg`; the live demo's `/collect/` page names them on the phone), put it in `data/real/`, and run the
 script. Until then, every number here comes from
 synthetic or simulated images.

@@ -1,5 +1,6 @@
-// Raseed deck for the prototype round: 8 slides. Slides 1, 2, 4 and 6 are the round-1 pages exactly as submitted
-// (still true, so unchanged); 3, 5, 7 and 8 are rebuilt for what was built and measured. Run:
+// Raseed deck for the prototype round: 8 slides. Slides 1, 2 and 4 are the round-1 pages exactly as submitted
+// (still true, so unchanged); 3, 5, 6, 7 and 8 are rebuilt for what was built and measured (6 since 7 Dec, and
+// on 7 Dec night 5 to 8 for the melt check: slide 5's screen is now the owner's melt page). Run:
 //   NODE_PATH=<a node_modules with pptxgenjs> node deck/round2/build_deck.js
 const path = require("path");
 const pptxgen = require("pptxgenjs");
@@ -69,7 +70,7 @@ original(2);
     { text: "Proves: ", options: { bold: true, color: X.green } },
     { text: "the record hasn't changed since the family confirmed it.", options: { breakLine: true, paraSpaceAfter: 8 } },
     { text: "Doesn't prove: ", options: { bold: true, color: X.red } },
-    { text: "that the scale or meter showed the truth. Display photos, owner alerts and a re-test before melting cover that." },
+    { text: "that the scale or meter showed the truth. The scale's Legal Metrology certificate, display photos, owner alerts and a re-test before melting cover that." },
   ], { x: 11.3, y: 0.6, w: 1.8, h: 3.5, fontSize: 11 });
   tb(s, "Why not just a bill?", { x: 7.6, y: 5.98, w: 3.5, h: 0.3, fontFace: HEAD, bold: true, fontSize: 15 });
   box(s, { x: 7.6, y: 6.38, w: 2.6, h: 0.68, fill: X.white });
@@ -86,26 +87,81 @@ original(4);
 {
   const s = pres.addSlide();
   s.background = { color: X.paper };
-  title(s, "Turn transparent exchanges into repeat trust.", { x: 0.6, y: 0.42, w: 12, h: 0.6 });
+  title(s, "Know every gram that came in, at every counter.", { x: 0.6, y: 0.42, w: 12, h: 0.6 });
   tb(s, "Chains' share of jewellery sales grew from 22% to 36–38%. Raseed gives independent shops evidence at their own counter.", { x: 0.6, y: 1.08, w: 12, h: 0.35, fontSize: 13, color: X.grey });
-  tb(s, lines([
-    ["Family-confirmed records: ", "every exchange, with photos attached for any dispute review."],
-    ["Cuts follow the posted policy; ", "exceptions need owner approval."],
-    ["HUID register: ", "every piece in and out, on one list."],
-    ["Rule-based staff alerts ", "flag unusual cuts for the owner."],
-    ["Repeated HUIDs ", "within Raseed shops are flagged for review."],
-    ["The shop's books: ", "a CSV of every receipt, and a lost receipt sent again as a link."],
-  ], { gap: 12 }), { x: 0.6, y: 1.75, w: 3.9, h: 4.2, fontSize: 13 });
-  box(s, { x: 0.6, y: 6.1, w: 3.9, h: 0.62, fill: X.tan });
-  tb(s, [{ text: "To prove in the pilot: ", options: { bold: true } }, { text: "fewer revisits, faster dispute resolution, repeat customers." }], { x: 0.72, y: 6.2, w: 3.7, h: 0.5, fontSize: 11 });
+  // one text box per point: Keynote's import drops the space after a paragraph, so the gaps are set by position
+  let y = 1.75;
+  [["Every melt checks the counters: ", "the bar is matched to the gold each counter counted in; a counter that keeps coming up short is named.", 3],
+   ["Family-confirmed records, ", "with the photos sealed into the signature: a swapped photo shows.", 2],
+   ["Cuts follow the posted policy; ", "exceptions need the owner, and unusual cuts raise an alert.", 2],
+   ["A second purity reading ", "only when the meter and hallmark differ by over 0.5%, or there's no hallmark. If the two disagree: an expert check before melting.", 3],
+   ["HUID register: ", "every piece in and out; repeated HUIDs across Raseed shops are flagged.", 2],
+   ["Cash, PAN and the books: ", "tax-limit warnings before signing; a CSV of every receipt.", 2],
+   ["Built on government checks: ", "BIS hallmark and HUID, the scale's Legal Metrology certificate on the receipt, and the consumer helpline (1915).", 3],
+  ].forEach(([lead, rest, n]) => {
+    tb(s, [{ text: lead, options: { bold: true } }, { text: rest }], { x: 0.6, y, w: 3.9, h: n * 0.21, fontSize: 12 });
+    y += n * 0.21 + 0.13;
+  });
+  box(s, { x: 0.6, y: 6.25, w: 3.9, h: 0.62, fill: X.tan });
+  tb(s, [{ text: "To prove in the pilot: ", options: { bold: true } }, { text: "fewer revisits, faster dispute resolution, repeat customers." }], { x: 0.72, y: 6.35, w: 3.7, h: 0.5, fontSize: 11 });
   tb(s, "Chains' share of jewellery sales, FY19–FY25: Multibagg (Oct 2026)", { x: 0.6, y: 7.0, w: 4, h: 0.2, fontSize: 8, color: X.grey });
-  shot(s, "today.png", 5.25, 1.6, 7.3, 7.3 * 1175 / 1600);
-  tb(s, "The owner's view in the live demo: the day's exchanges, alerts to review, the rate, and each counter's cuts against the posted policy. Demo shop; readings simulated.", { x: 5.25, y: 7.05, w: 7.3, h: 0.3, fontSize: 9, color: X.grey });
-  s.addNotes("The jeweller's side, as built: the owner's view in the live demo. Everything on the left is in the dashboard today, including the CSV export and re-sending a receipt link.");
+  shot(s, "melt.png", 5.25, 1.6, 7.3, 7.3 * 1175 / 1600);
+  tb(s, "The owner's melt page in the demo: every bar matched to the gold the counters counted into it. Demo shop: readings and melts simulated, with Counter 1's pieces set to come up about 1.5% short; the split across counters is the real calculation.", { x: 5.25, y: 7.05, w: 7.3, h: 0.3, fontSize: 9, color: X.grey });
+  s.addNotes("The jeweller's side, as built. The screen is the owner's melt page: when the shop melts what it bought, the bar's weight and purity are matched to the fine gold each counter counted in. Over a few weeks of melts, a counter whose pieces keep coming up short is named; when every counter comes up short alike, the meter or the melting is blamed instead of the staff. Everything on the left is in the app and the dashboard, including the second purity reading and its expert-check flag, the photo fingerprints signed with each receipt, the cash and PAN warnings, the CSV export and re-sending a receipt link. The last point leans on government checks without claiming any approval: the BIS hallmark and HUID, the scale's Legal Metrology certificate as the shop declares it, and the National Consumer Helpline after a dispute.");
 }
 
-// 6: the business, as submitted
-original(6);
+// 6: who pays, and why each would (7 Dec: lenders taken back out; PS 2.1 is about jewellers and the families they serve)
+{
+  const s = pres.addSlide();
+  s.background = { color: X.paper };
+  title(s, "₹999 a month from the jeweller. Free for the family.", { x: 0.6, y: 0.42, w: 12.2, h: 0.6 });
+  tb(s, "The record the family trusts is the record the owner checks.", { x: 0.6, y: 1.08, w: 12, h: 0.35, fontSize: 13, color: X.grey });
+
+  tb(s, "Who pays", { x: 0.6, y: 1.6, w: 6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
+  [["Families", "Free: every receipt, the SMS link and the checker.", X.white],
+   ["Jewellers", "₹999 a month for the owner: the dashboard, alerts, the melt check, the HUID register and the CSV.", X.tan],
+  ].forEach(([who, what, fill], i) => {
+    const y = 2.0 + i * 0.66;
+    box(s, { x: 0.6, y, w: 6.1, h: 0.58, fill });
+    tb(s, who, { x: 0.75, y: y + 0.17, w: 1.7, h: 0.3, bold: true, fontSize: 12, color: X.goldDeep });
+    tb(s, what, { x: 2.45, y: y + 0.08, w: 4.15, h: 0.45, fontSize: 11, valign: "middle" });
+  });
+  tb(s, "Lenders stay outside this plan. They would value the same signed record later, shared only with the family's consent.", { x: 0.6, y: 3.36, w: 6.1, h: 0.5, fontSize: 11, color: X.grey });
+  [["Revenue TAM", "₹249 cr a year, upper bound"], ["SAM", "to size in the pilot district"], ["SOM, year 1", "100 retained shops ≈ ₹12 lakh ARR"]].forEach(([k, v], i) => {
+    const x = 0.6 + i * 2.07;
+    box(s, { x, y: 4.05, w: 1.96, h: 0.7, fill: X.white });
+    tb(s, [{ text: k, options: { bold: true, fontSize: 10, color: X.goldDeep, breakLine: true, paraSpaceAfter: 2 } }, { text: v, options: { bold: true, fontSize: 11 } }], { x: x + 0.12, y: 4.12, w: 1.76, h: 0.6 });
+  });
+  tb(s, [{ text: "Context, not revenue: ", options: { bold: true } }, { text: "~₹1.6–2 lakh cr of old gold is recycled a year." }], { x: 0.6, y: 4.85, w: 6.1, h: 0.4, fontSize: 11, color: X.grey });
+
+  box(s, { x: 7.0, y: 1.6, w: 5.73, h: 1.55, fill: X.white });
+  tb(s, [
+    { text: "Exchange is where the next sale is made", options: { fontFace: HEAD, bold: true, fontSize: 16, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "About 35% of Tanishq's sales come through old-gold exchange, and 38–40% during its 2025 festive offer. Raseed lets an independent shop show the same family a record they can check.", options: { fontSize: 11 } },
+  ], { x: 7.18, y: 1.72, w: 5.4, h: 1.35 });
+  box(s, { x: 7.0, y: 3.27, w: 5.73, h: 1.85, fill: X.white });
+  tb(s, [
+    { text: "The record protects the shop too", options: { fontFace: HEAD, bold: true, fontSize: 16, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "If a family disputes a deal months later, the shop has a receipt the family confirmed, with the scale and meter photos fingerprinted inside it.", options: { fontSize: 11, breakLine: true, paraSpaceAfter: 6 } },
+    { text: "When two purity readings of a piece disagree, as plating or mixed metal can make them, the piece is priced on the lower one and flagged for an expert check before it is melted.", options: { fontSize: 11 } },
+  ], { x: 7.18, y: 3.39, w: 5.4, h: 1.7 });
+
+  [["Billing software", "a bill, not proof", X.white], ["Chain-store karatmeter reports", "trusted only inside that chain", X.white],
+   ["BIS CARE app", "the official HUID check; Raseed works alongside it", X.white], ["Raseed", "proves the deal", X.tan],
+  ].forEach(([h, t, fill], i) => {
+    const x = 0.6 + i * 3.04;
+    box(s, { x, y: 5.27, w: 2.93, h: 0.62, fill });
+    tb(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: t }], { x: x + 0.12, y: 5.33, w: 2.72, h: 0.52, fontSize: 10, valign: "middle" });
+  });
+  tb(s, lines([
+    ["Moat, if pilots work: ", "each shop's signed receipts, with every melt matched back to them. A billing vendor can copy a receipt, not that history."],
+    ["Across shops: ", "hidden metal found at one shop's melt, or the HUID of a melted piece turning up again, could warn every Raseed shop in the district."],
+    ["Go to market: ", "a 10-shop pilot proves the workflow; one district proves retention; then jewellers' associations and billing-software partners."],
+    ["Pilot pass marks, 10 shops: ", "≥ 90% of display photos read correctly; under 90 seconds added per exchange; ≥ 70% of families can explain the cuts; 20% fewer dispute revisits."],
+  ], { gap: 3 }), { x: 0.6, y: 6.0, w: 12.13, h: 0.88, fontSize: 10 });
+  tb(s, "TAM is an upper bound: 2.08 lakh jewellers (Millennium Post) × ₹999 × 12 ≈ ₹249 cr. SOM: 100 × ₹999 × 12 ≈ ₹12 lakh. Context: 125–150 t (Deccan Herald) × ₹13,020 per g (ClearTax, 29 Oct 2026). Tanishq: Tata newsroom, Oct 2025. Prices, SAM, SOM and pass marks are targets to test in pilots.", { x: 0.6, y: 6.93, w: 12.13, h: 0.42, fontSize: 8, color: X.grey });
+  s.addNotes("Who pays, and why each would. Families never pay. The owner pays 999 rupees a month for the dashboard and alerts, and for each melt checked against the counters; the 249 crore ceiling is that price for every jeweller. The Tanishq figure shows that exchange is where a chain makes its next sale, which is the moment Raseed covers for an independent shop. The record also protects the shop: a dispute later meets a receipt the family confirmed, and a piece whose two readings disagree is priced on the lower one and checked by an expert before melting. Lenders stay outside the plan: the problem statement names them only among the other players, and they would value the same record later, with the family's consent. The moat is each shop's signed receipts with every melt matched back to them. Across shops, the same records could warn a district about hidden metal found at a melt, or a melted piece's HUID turning up again; that part is not built.");
+}
 
 // 7: measured performance (the problem is judged on it)
 {
@@ -135,11 +191,12 @@ original(6);
   tb(s, lines([
     ["About 19 ms a display ", "in Chrome on a laptop, and about 105 ms on a phone six times slower."],
     ["A live value locks ", "in about 0.6 seconds on the laptop test, and the nine-box check takes about a second on that slower phone."],
-  ], { gap: 8 }), { x: 7.1, y: 4.65, w: 5.6, h: 1.4, fontSize: 11 });
+  ], { gap: 8 }), { x: 7.1, y: 4.65, w: 5.6, h: 0.8, fontSize: 11 });
+  tb(s, [{ text: "The melt check, on simulated shops: ", options: { bold: true } }, { text: "after 14 melts, a counter whose pieces came up 1.5% short was named in 91% of 300 two-counter shops. With every counter honest and the check re-run after each melt for 90 days, a counter was wrongly named in 1 of 600 shops." }], { x: 7.1, y: 5.5, w: 5.6, h: 0.65, fontSize: 11 });
   box(s, { x: 0.6, y: 6.3, w: 12.13, h: 0.58, fill: X.tan });
-  tb(s, [{ text: "Not yet measured: ", options: { bold: true } }, { text: "photos of real shop instruments. Our /collect/ page names them on a phone, and model/bench.py measures them. Until then, every number here comes from synthetic or simulated images." }], { x: 0.75, y: 6.4, w: 11.9, h: 0.45, fontSize: 11 });
-  tb(s, "Sources: the results folder of github.com/pajiala99/raseed (model_metrics, screen_test, tamper_check, capture_test, confidence), each with the script that made it.", { x: 0.6, y: 7.05, w: 12.1, h: 0.2, fontSize: 8, color: X.grey });
-  s.addNotes("Problem 2.1 is judged on measured performance. Every number here is in the repository's results folder with the script that produced it. The honest gap: no real shop photos yet.");
+  tb(s, [{ text: "First real photos: ", options: { bold: true } }, { text: "21 of one jeweller's XRF report on the shop's computer. The same reader, not retrained, read the purity and karat in all 21 and the table of other metals in 17 (4 declined, none wrong). " }, { text: "Not yet measured: ", options: { bold: true } }, { text: "photos of shop scales and meters, and a real shop's melts." }], { x: 0.75, y: 6.4, w: 11.9, h: 0.45, fontSize: 11 });
+  tb(s, "Sources: the results folder of github.com/pajiala99/raseed (model_metrics, screen_test, tamper_check, capture_test, confidence, melt_match, xrf_real), each with the script that made it.", { x: 0.6, y: 7.05, w: 12.1, h: 0.2, fontSize: 8, color: X.grey });
+  s.addNotes("Problem 2.1 is judged on measured performance. Every number here is in the repository's results folder with the script that produced it. The melt check is measured on simulated shops with the server's own split: model/melt_sim.py, 300 shops a setting, one melt a day. The first real photos are 21 of one jeweller's XRF report screen: the purity and karat were right in all 21, the table of other metals in 17, and the other 4 tables were declined, none wrong. The rules were set while looking at these photos, so it is not a held-out test. The honest gap: no real photos of shop scales or meters, and no real melts, yet.");
 }
 
 // 8: how it's built, and where to try it
@@ -150,7 +207,7 @@ original(6);
   const cols = [
     ["Counter phone, no data", "Reads the displays with the 1.6 MB model in the browser, builds and numbers the receipt, signs it with a P-256 key that can't be copied out, and queues it."],
     ["SMS and WhatsApp", "The OTP to the family; then the receipt image, with a link that opens the check, or an 8-character code."],
-    ["Server, when connected", "Checks every signature, number and chain, flags repeated HUIDs and unusual cuts, sends the day's IBJA rate, hosts the checker."],
+    ["Server, when connected", "Checks every signature, number and chain, flags repeated HUIDs and unusual cuts, matches each melt to the counters, sends the day's IBJA rate, hosts the checker."],
   ];
   cols.forEach(([h, t], i) => {
     const x = 0.55 + i * 2.9;
@@ -160,12 +217,12 @@ original(6);
   box(s, { x: 0.55, y: 3.05, w: 8.55, h: 0.72, fill: X.goldDeep });
   tb(s, "Live jury test: on raseed-dfym.onrender.com/verify/, tap a printed digit to add a pen stroke and scan. The checker compares the paper with the signed receipt and the shop's enrolled key, and shows “Altered”.", { x: 0.7, y: 3.13, w: 8.3, h: 0.6, fontSize: 12, bold: true, color: X.dark });
   tb(s, lines([
-    ["Built: ", "the counter app (offline, read-aloud in seven languages), the checker with camera scan, the owner's dashboard, simulated instruments to test with, and 118 automated tests."],
-    ["Simulated: ", "every instrument reading in the demo shop (labelled SIMULATED), its sample rates (labelled too), OTP delivery and HUID checks. The web app keeps its key in the browser's key store; an Android build would use the Keystore."],
+    ["Built: ", "the counter app (offline, read-aloud in seven languages, reads a shop's XRF report from a photo), the checker with camera scan, the owner's dashboard with the melt check, simulated instruments to test with, and 211 automated tests."],
+    ["Simulated: ", "every instrument reading in the demo shop (labelled SIMULATED), its melts and sample rates (labelled too), OTP delivery and HUID checks. The web app keeps its key in the browser's key store; an Android build would use the Keystore."],
   ], { lead: X.gold, color: X.white, gap: 6 }), { x: 0.55, y: 3.95, w: 8.55, h: 1.15, fontSize: 11 });
   tb(s, "Risks and mitigations", { x: 0.55, y: 5.18, w: 6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17, color: X.gold });
   tb(s, lines([
-    ["False readings: ", "display photos kept, nine framings must agree before a value is taken, re-test before melting"],
+    ["False readings: ", "display photos kept, nine framings must agree before a value is taken, re-test before melting; a meter that reads high shows up at the melt"],
     ["Manual entry: ", "labelled on the receipt, confirmed by the family, reviewed by the owner"],
     ["Hidden or extra receipts: ", "numbered and chained per phone; gaps show after sync (a deterrent, not a guarantee)"],
     ["Lost phone: ", "its key is revoked for new receipts; receipts signed before that still verify"],

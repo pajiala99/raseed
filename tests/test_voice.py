@@ -1,7 +1,7 @@
 """The read-aloud in all seven languages carries the receipt's own figures, and spoken questions reach the right answer.
 
-Runs the counter app's voice module (raseed/ui/app/voice.js) under Node. Native speakers should still review the
-Kannada, Tamil, Telugu, Marathi and Bengali wording; this checks the figures and the question matching, not the prose.
+Runs the counter app's voice module (raseed/ui/app/voice.js) under Node. Native speakers of each language have
+tested the wording (7 Dec); this checks the figures and the question matching, not the prose.
 """
 import json
 import re
@@ -42,7 +42,8 @@ def test_explanation_carries_the_receipts_figures(out, lang):
         assert figure in text, f"{lang} explanation is missing {figure}"
     every = [text, *out[lang]["answers"], *out[lang]["questions"]]
     assert not any(bad in t for t in every for bad in ("undefined", "null", "NaN", "${"))
-    assert "IBJA 999 AM" in out[lang]["answers"][1] and "11:30" in out[lang]["answers"][1]
+    # the source and its session; never the time the server read the rate (7 Dec: it was said as "published at")
+    assert "IBJA 999 AM" in out[lang]["answers"][1] and "11:30" not in out[lang]["answers"][1]
 
 
 @pytest.mark.parametrize("lang", LANGS)
@@ -74,3 +75,43 @@ def test_each_question_button_matches_its_own_answer(out, lang):
 
 def test_spoken_questions_reach_the_right_answer(out):
     assert out["spoken"] == [expected for _, _, expected in SPOKEN]
+
+
+# "How was purity checked?" (7 Dec): "not typed" only when the app read the purity, and a touchstone estimate named as one
+NOT_TYPED = {"hi": "हाथ से नहीं लिख", "en": "not typed", "kn": "ಕೈಯಿಂದ ಬರೆದಿಲ್ಲ", "ta": "கையால் எழுதப்படவில்லை",
+             "te": "చేతితో రాయలేదు", "mr": "हाताने लिहिल[ेा] नाही", "bn": "হাতে লেখা হয়নি"}
+TOUCHSTONE = {"hi": "कसौटी", "en": "touchstone", "kn": "ಒರೆಗಲ್ಲ", "ta": "உரைகல்", "te": "గీటురాయి", "mr": "कसोटी",
+              "bn": "কষ্টিপাথর"}
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_the_purity_answer_says_how_the_figures_were_taken(out, lang):
+    a = out[lang]["purity"]   # both read by the app, the weight typed, the purity typed, no meter, both typed
+    said = {k: re.search(NOT_TYPED[lang], v) is not None for k, v in a.items()}
+    assert said == {"both": True, "wTyped": True, "pTyped": False, "stone": False, "allTyped": False}
+    assert a["both"] == out[lang]["answers"][2] and len(set(a.values())) == 5
+    assert TOUCHSTONE[lang] in a["stone"] and TOUCHSTONE[lang] in a["allTyped"]
+    assert TOUCHSTONE[lang] not in a["both"] + a["wTyped"] + a["pTyped"]
+    if lang == "en":   # read by the app, it is word for word what it was before 7 Dec
+        assert a["both"] == ("The scale and the purity meter were photographed and read by the app, not typed. The "
+                             "hallmark grade is used only when the meter agrees within half a percent; otherwise the meter "
+                             "reading is used. The photos are kept with the receipt.")
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_piece_settled_after_melting_is_read_as_an_estimate_then_as_its_bar(out, lang):
+    """Settled after melting (7 Dec): at the counter no cut is taken and the amount is an estimate (260400 here); at
+    the melt the bar's own figures are read: 19.90 g at 91.71% holds 18.25 g of pure gold, 18.32 g was counted, and
+    the family receives 259400, or pays 40600 for a new piece of 300000."""
+    s = out[lang]["settle"]
+    assert "260400" in s["explain"] and "5208" not in s["explain"] and "255192" not in s["explain"]
+    assert s["why"] != s["plainWhy"] and "5208" not in s["why"]   # "why the cut?" says there is none
+    for figure in ("19.90", "91.71", "18.25", "18.32", "14214.00", "259400"):
+        assert figure in s["melt"], f"{lang} melt read-aloud is missing {figure}"
+    assert "0.12" in s["grains"] and "0.12" not in s["melt"]   # grains picked out are weighed apart, and said
+    assert s["disputed"].startswith(s["melt"]) and "BIS" in s["disputed"]   # the shop keeps the bar for a re-test
+    for figure in ("259400", "300000", "40600"):
+        assert figure in s["buyPays"], f"{lang}: {figure} missing when the family pays for a new piece"
+    for figure in ("260400", "300000", "39600"):
+        assert figure in s["buyEstimate"], f"{lang}: {figure} missing from the estimate with a new piece"
+    assert not any(bad in t for t in s.values() for bad in ("undefined", "null", "NaN", "${"))

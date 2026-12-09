@@ -21,10 +21,27 @@ built:
 Never overwrite `round1/`.
 
 Built: `round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` and `.pdf`, 8 slides.
-- Slides 1, 2, 4 and 6 (problem, evidence, trust boundary, business) are the round-1 pages as submitted, placed as
-  images because their content still holds.
+- Slides 1, 2 and 4 (problem, evidence, trust boundary) are the round-1 pages as submitted, placed as images because
+  their content still holds.
+- Slide 6 (business) was the round-1 page too until 7 Dec. It is rebuilt with who pays (free for families, ₹999 a
+  month for the owner; since the evening of 7 Dec lenders are one grey line outside the plan), the Tanishq exchange
+  figure (Tata newsroom, Oct 2025) and why the record protects the shop too; the ₹249 cr ceiling, competitors, go to market and
+  pass marks are kept from round 1. Slide 5's points cover the 7 Dec build (second purity reading, photo
+  fingerprints, cash and PAN warnings) and the government checks Raseed leans on (BIS hallmark and HUID, the
+  scale's Legal Metrology certificate, the consumer helpline). Slide 3 names the certificate among what covers the scale.
+- Late on 7 Dec, slides 5 to 8 took in the melt check (the dashboard's Melt match page; the deck says it in plain
+  words, as the style rules below ask). Slide 5 leads with "Every melt checks the counters" and its screen is now the
+  owner's melt page (`melt.png`) instead of the Today page; the cash and books points became one. Slide 6 adds the
+  melt check to what the owner pays for, a moat line (each shop's signed receipts with every melt matched back to
+  them) and an "Across shops" line that says "could": hidden metal found at one shop's melt, or a melted piece's
+  HUID turning up again, warning the district's shops. That part is not built. Slide 7 adds the melt check on
+  simulated shops (`results/melt_match.json`): after 14 melts, a counter 1.5% short named in 91% of 300 two-counter
+  shops; with every counter honest for 90 days, a counter wrongly named in 1 of 600 shops. Slide 8 says 211 tests and that the counter app reads a shop's XRF report from a photo (8 Dec),
+  that the server matches each melt to the counters, and that the demo shop's melts are simulated. The live demo
+  needs the 7 Dec code before this deck goes out. On 8 Dec slide 7's bottom box gained the first real photos: 21 of
+  one jeweller's XRF report (purity and karat 21 of 21, the table of other metals 17, 4 declined, none wrong).
 - Slide 3 (the family's side) and slide 5 (the jeweller's side) are rebuilt with screens from the working demo
-  (retaken 6 Dec, after the receipts began to add up in whole rupees).
+  (retaken 6 Dec, after the receipts began to add up in whole rupees; slide 5's melt page taken 7 Dec).
 - Slide 7 is new: the measured results, each from `results/`.
 - Slide 8 (how it's built) says what is built and what is simulated, with a QR code to the live demo.
 
@@ -34,8 +51,11 @@ below). From 4 to 6 Dec it was a LibreOffice export of a copy set in Arial Narro
 when a script opened the deck and LibreOffice can't find the Mac fonts.
 
 The screens:
-- `node deck/round2/shots.mjs` retakes `today.png` (slide 5, the owner's view) and `check.png` (slide 3, the jury
-  test after one pen stroke on the payout) from the live demo, with headless Chrome. It only reads the demo.
+- `node deck/round2/shots.mjs` retakes `melt.png` (slide 5, the owner's melt page) and `check.png` (slide 3, the
+  jury test after one pen stroke on the payout) from the live demo, with headless Chrome. It only reads the demo.
+  Name one to take only that: `node deck/round2/shots.mjs http://127.0.0.1:8792 melt` took `melt.png` on 7 Dec
+  from a local server on a fresh database (the live demo doesn't have the melt page yet). `today.png`, the Today
+  page that slide 5 showed until then, stays in `assets/`.
 - `counter.png` (slide 3, the bill) needs an exchange made on the counter app, so it is taken by hand on a local
   server (`/app/` in a 375 px wide window, at 2x), never on the live demo. Check that its figures add up.
 

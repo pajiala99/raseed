@@ -1,0 +1,124 @@
+{
+ "what": "The counter app's XRF report reader (raseed/ui/shared/xrf.js) on photos of one jeweller's XRF machine report, run in headless Chrome by model/xrf_bench.mjs. The display reader was not retrained for this report. The reader's rules were set while looking at these photos, so this is not a held-out test. A table counts as right with a cell the total settled when the crops' majority reads didn't add to 99.99 and exactly one way of changing one cell, to one of its crops' own reads (or 0.00), did (resolveTable).",
+ "when": "2026-12-08",
+ "photos": 21,
+ "purity_and_karat": {
+  "right": 21,
+  "declined": 0,
+  "wrong": 0
+ },
+ "table": {
+  "right": 14,
+  "right_with_a_cell_the_total_settled": 3,
+  "declined": 4,
+  "wrong": 0
+ },
+ "ms_median": 1025,
+ "per_photo": [
+  {
+   "photo": "photo_01",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_02",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_03",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "photo_04",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_05",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_06",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "photo_07",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_08",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "photo_09",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_10",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_11",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "photo_12",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_13",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_14",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "photo_15",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_16",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "photo_17",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "photo_18",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_19",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "photo_20",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "2026-12-07_xrf_report",
+   "purity": "right",
+   "table": "right"
+  }
+ ]
+}

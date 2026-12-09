@@ -5,7 +5,7 @@ import * as V from "../../raseed/ui/app/voice.js";
 
 const NAMES = { hi: "Hindi", kn: "Kannada", ta: "Tamil", te: "Telugu", mr: "Marathi", bn: "Bengali" };
 // the sample receipts of tests/js_voice.mjs: 20.40 g chain, 400 mg stones, 22K (91.60%), IBJA rate, 2% melting loss
-const p = { item: { desc: "Chain" }, w: { gross_mg: 20400, stones_mg: 400, net_mg: 20000 }, p: { used_bp: 9160 },
+const p = { item: { desc: "Chain" }, w: { gross_mg: 20400, stones_mg: 400, net_mg: 20000, src: "ai" }, p: { used_bp: 9160, src: "ai" },
   cuts: [{ k: "melting_loss", bp: 200, amt: 520801, approved: null }], value_paise: 26040048, payout_paise: 25519247 };
 const rate = { g24_paise: 1421400, src: "IBJA 999 AM (ibjarates.com)", at: "2026-11-30T11:30:00+05:30" };
 const pol = { melting_loss_bp: 200 };
@@ -43,6 +43,23 @@ for (const lang of ["kn", "mr", "bn", "ta", "te", "hi"]) {
     L.push(...table(`E${i + 1}. Answer to: ${V.questions("en")[i]}`, V.answer("en", i, p, rate, pol), V.answer(lang, i, p, rate, pol), lang)));
   if (T.items) L.push("### F. Names of the pieces", "", `| # | English | ${NAMES[lang]} |`, "|---|---|---|",
     ...Object.entries(T.items).map(([k, v]) => `| ${++n} | ${k} | ${v} |`), "");
+  // G (7 Dec): the purity answer when a figure was typed, or the shop has no meter. After F, so the numbers above stay.
+  const as = (w, pp) => ({ ...p, w: { ...p.w, src: w }, p: { ...p.p, src: pp } });
+  [["G1. Answer to: How was purity checked? The weight typed, the purity read by the app (added 7 Dec)", as("manual", "ai")],
+   ["G2. Answer to: How was purity checked? The purity typed by hand from the meter (added 7 Dec)", as("ai", "manual")],
+   ["G3. Answer to: How was purity checked? No meter in the shop: the jeweller's touchstone estimate (added 7 Dec)", as("ai", "touchstone")]]
+    .forEach(([title, q]) => L.push(...table(title, V.answer("en", 2, q, rate, pol), V.answer(lang, 2, q, rate, pol), lang)));
+  // H (7 Dec, after the native-speaker review, written by an AI): a piece settled on its own melted bar. No cut at the
+  // counter and an estimate until the melt; at the melt, the bar's figures. After G, so the numbers above stay.
+  const settled = { ...p, rate, settle: "melt", cuts: [{ ...p.cuts[0], bp: 0, amt: 0 }], payout_paise: 26040000 };
+  const melt = { bar: { mg: 19900, bp: 9171, grains_mg: 120 }, fine: { counted_mg: 18320, got_mg: 18250 }, value_paise: 25940000, status: "confirmed" };
+  const dearer = { ...settled, buy: withBuy(30000000).buy };
+  [["H1. Settled after melting: the read-aloud at the counter, an estimate with no cut (added 7 Dec)", (l) => V.explain(l, settled, rate, pol)],
+   ["H2. Settled after melting: answer to: Why this cut? (added 7 Dec)", (l) => V.answer(l, 0, settled, rate, pol)],
+   ["H3. At the melt: the bar's figures, with grains picked out and weighed apart (added 7 Dec)", (l) => V.meltText(l, melt, settled)],
+   ["H4. At the melt, with a new piece bought, dearer than the old gold (added 7 Dec)", (l) => V.meltText(l, { ...melt, bar: { ...melt.bar, grains_mg: 0 } }, dearer)],
+   ["H5. At the melt, when the family disagrees with the bar's reading (added 7 Dec)", (l) => V.meltText(l, { ...melt, bar: { ...melt.bar, grains_mg: 0 }, status: "disputed" }, settled)]]
+    .forEach(([title, f]) => L.push(...table(title, f("en"), f(lang), lang)));
   writeFileSync(new URL(`./${lang}.md`, import.meta.url), L.join("\n") + "\n");
   console.log(lang, n, "lines");
 }

@@ -123,13 +123,14 @@ function hearBlock(p) {
   return `<div class="hear" data-lang="${lang}"><div class="chips">${V.ORDER.map((l) => `<button class="chip ${l === lang ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
     <button class="btn gold" data-say>Read this receipt aloud</button> <button class="btn ghost" data-stop>Stop</button><div class="caption" hidden></div></div>`;
 }
-function wireHear(root, p) {
+function wireHear(root, p, melt = null) {   // melt: a signature-valid melt record that settled p (7 Dec)
   const box = root.querySelector(".hear"); if (!box) return;
   let lang = box.dataset.lang;
   box.querySelectorAll("[data-l]").forEach((b) => b.onclick = () => { lang = b.dataset.l; box.querySelectorAll("[data-l]").forEach((x) => x.classList.toggle("on", x === b)); V.stop(); });
   box.querySelector("[data-stop]").onclick = () => V.stop();
   box.querySelector("[data-say]").onclick = () => {
-    const text = V.explain(lang, p, p.rate, { melting_loss_bp: p.cuts[0].policy_bp ?? p.cuts[0].bp });
+    // what the family heard at the counter, then, for a piece settled after melting, what they heard at the melt
+    const text = V.explain(lang, p, p.rate, { melting_loss_bp: p.cuts[0].policy_bp ?? p.cuts[0].bp }) + (melt ? " " + V.meltText(lang, melt, p) : "");
     const how = V.say(lang, text), cap = box.querySelector(".caption");
     cap.hidden = false; cap.lang = V.LANGS[lang].tag;
     cap.innerHTML = `<p style="margin:0">${esc(text)}</p>${how === "ok" ? "" : `<p class="small faint" lang="en" style="margin:6px 0 0">${how === "fallback" ? "Read with the Hindi voice: this device has no " + esc(V.LANGS[lang].name) + " voice." : "This device has no " + esc(V.LANGS[lang].name) + " voice, so the text is shown."}</p>`}`;
@@ -313,16 +314,39 @@ $("#lookup").onclick = async () => {
   }
   if (!r.ok) { v.className = "verdict show info"; v.innerHTML = `<h2>${r.status === 404 ? "Not found yet" : "Couldn't check it"}</h2><p>${esc(d.detail)}</p>`; return; }
   const p = d.payload, s = await checkSigned(p, d.sig);
+  // settled after melting (7 Dec): the melt record that set the amount, checked against its own phone's key
+  const mp = d.melt?.payload, ms = mp ? await checkSigned(mp, d.melt.sig) : null, mOk = !!ms?.ok, st = K.settlement(p, mOk ? mp : null);
   if (!asked()) return;
   v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
   v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
-    <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %"],
-      ["Rate (24K)", "Rs " + K.rateText(p.rate.g24_paise) + "/g, " + p.rate.src], ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)], ...(p.buy ? [["Old gold credited", "Rs " + K.rupees(p.payout_paise)], ["New piece", `${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)} %, Rs ${K.rupees(p.buy.total_paise)}`]] : []), [K.settlement(p).label, "Rs " + K.rupees(K.settlement(p).paise)],
+    <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %" + (p.p.spot2_bp || (p.p.src && p.p.src !== "ai") ? `: ${K.purityFigures(p.p)}${p.p.check === "expert" ? "; expert check before melting" : ""}` : "")],
+      ...(p.p.xrf ? [["XRF report", p.p.xrf]] : []),   // what else the photographed report showed (8 Dec)
+      ["Rate (24K)", "Rs " + K.rateText(p.rate.g24_paise) + "/g, " + p.rate.src], p.settle ? ["Melting loss", "none: settled on the melted bar"] : ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)],
+      ...(mp ? [["Melted alone", mOk ? `${K.when(mp.ts)}: bar ${K.grams(mp.bar.mg)} g at ${K.pct(mp.bar.bp)} %, ${K.grams(mp.fine.got_mg)} g fine gold (counted ${K.grams(mp.fine.counted_mg)} g)${mp.bar.grains_mg ? `, ${K.grams(mp.bar.grains_mg)} g of grains taken out` : ""}; ${mp.status === "disputed" ? "the family disputed the bar: re-test" : "the family agreed in person"}`
+        : "a melt record is on file, but its signature does not match: ask the shop"]] : p.settle && p.status === "confirmed" ? [["Melt", "not yet: the piece is melted alone, in front of the family, and the amount is set by the bar"]] : []),
+      ...(p.buy ? [["Old gold credited", "Rs " + K.rupees(mOk ? mp.value_paise : p.payout_paise)], ["New piece", `${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)} %, Rs ${K.rupees(p.buy.total_paise)}`]] : []), [st.label, "Rs " + K.rupees(st.paise)],
+      ...(p.lm ? [["Scale", `Legal Metrology certificate ${p.lm.cert}, ${K.lmLapsed(p) ? "had lapsed on" : "valid to"} ${K.dateText(p.lm.until)} (declared by the shop)`]] : []),
+      ...(p.pay ? [["Paid by", K.payText(p.pay) + (/cash_/.test(p.pay.warn || "") ? "; the counter was warned the cash is over a tax limit" : "")]] : []),
+      ...(p.ph ? [["Photos", `${Object.keys(p.ph).length} fingerprinted inside the signature (the shop keeps the photos)`]] : []),
       ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", K.when(p.ts)]]
       .map(([a, b]) => `<tr><td>${a}</td><td class="m">${esc(b)}</td></tr>`).join("")}</table>
+    ${p.status === "disputed" ? `<p class="small" style="border-left:3px solid #B42318;padding:6px 10px;margin:10px 0">${esc(K.HELPLINE)}</p>` : ""}
     <p class="small faint">Compare these with the paper the family was given. Phone numbers are masked; photos are never shown here.</p>${s.ok ? hearBlock(p) : ""}`;
-  if (s.ok) wireHear(v, p);
+  if (s.ok) wireHear(v, p, mOk ? mp : null);
 };
+
+// A piece settled after melting (7 Dec): the printout's payout was the estimate at the counter. The QR only names the
+// receipt, so the melt record that set the amount is fetched and checked against its own phone's key, as the code
+// lookup does.
+async function meltNote(p, id) {
+  const d = await fetch("/api/receipt/" + encodeURIComponent(id)).then((x) => x.ok ? x.json() : null).catch(() => null);
+  const mp = d?.melt?.payload, ok = mp ? (await checkSigned(mp, d.melt.sig)).ok : false;
+  const box = (t) => `<p class="small" style="border-left:3px solid #B8860B;padding:6px 10px;margin:10px 0">${t}</p>`;
+  if (!mp) return { html: box("Settled on the melted bar: the payout on this paper is an estimate until the piece is melted alone, in front of the family, and the bar sets the amount."), melt: null };
+  if (!ok) return { html: box("Settled on the melted bar. A melt record is on file, but its signature does not match: ask the shop."), melt: null };
+  const st = K.settlement(p, mp);
+  return { melt: mp, html: box(`Settled on the melted bar: the payout on this paper was the estimate at the counter. The piece was melted alone ${esc(K.when(mp.ts))}; the bar held ${K.grams(mp.fine.got_mg)} g of pure gold (${K.grams(mp.fine.counted_mg)} g was counted at the counter), so the family ${st.pays ? "pays" : "receives"} Rs ${K.rupees(st.paise)}${mp.status === "disputed" ? ", once the bar is re-tested: the family disputed its reading" : ""}. The shop's phone signed the melt too.`) };
+}
 
 // What the address asks for: the jury test (#test), the receipt in the family's SMS or WhatsApp message (#c=), or a
 // printout's QR (#i=). Read when the page opens and again whenever only the part after # changes: a second link
@@ -344,10 +368,12 @@ async function fromLink() {
   else if (s.missing) { v.className = "verdict show info"; v.innerHTML = `<h2>Not synced yet</h2><p>Receipt ${esc(s.id)} appears here after the shop's phone syncs.</p>`; }
   else {
     const r = await checkSigned(s.payload, s.sig); if (location.hash !== hash) return;
+    const settled = r.ok && s.payload.settle === "melt" ? await meltNote(s.payload, s.id) : { html: "", melt: null };
+    if (location.hash !== hash) return;
     v.className = `verdict show ${r.ok ? "ok" : "bad"}`;
     v.innerHTML = `<h2>${r.ok ? "Signature valid" : "Not valid"}</h2><p>${r.ok ? "These are the signed figures. Compare them with the paper, or scan a photo of the printout to compare automatically." : esc(r.why)}</p>
-      <table class="cmp">${K.printedFigures(s.payload).map((f) => `<tr><td>${f.label}</td><td class="m">${f.text}</td></tr>`).join("")}</table>${r.ok ? hearBlock(s.payload) : ""}`;
-    if (r.ok) wireHear(v, s.payload);
+      <table class="cmp">${K.printedFigures(s.payload).map((f) => `<tr><td>${f.label}</td><td class="m">${f.text}</td></tr>`).join("")}</table>${settled.html}${r.ok ? hearBlock(s.payload) : ""}`;
+    if (r.ok) wireHear(v, s.payload, settled.melt);
   }
   // A family scanning the printout's QR with the phone's camera lands here. On a phone the result was below the
   // scanning instructions, out of sight, as if the QR had done nothing (708 px down on a 320 x 700 screen).

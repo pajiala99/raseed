@@ -138,15 +138,70 @@ INTS = {("w", "gross_mg"): 10_000_000, ("w", "stones_mg"): 10_000_000, ("w", "ne
 # checker read these without checking, so one hand-made receipt with no "item" emptied the owner's receipts list for
 # everyone, and a time that was a number broke every page that showed it (4 Dec and before).
 SHAPE = {"": {"v": "int", "kind": "text", "prev": "text", "kid": "text", "shop": "text", "staff": "text",
-              "sim": "bool", "balance_paise": "int"},
+              "sim": "bool", "balance_paise": "int", "settle": "text"},   # settle: "melt" since 7 Dec
          "item": {"desc": "text", "huid": "text", "huid_src": "text", "hallmark": "text"},
          "w": {"src": "text", "conf": "int", "sim": "bool"},
-         "p": {"basis": "text", "src": "text", "conf": "int", "sim": "bool"},
+         "p": {"basis": "text", "src": "text", "conf": "int", "sim": "bool",
+               "spot2_bp": "int", "spot2_src": "text", "spot2_conf": "int", "check": "text",   # spot readings, 7 Dec
+               "xrf": "text"},   # what a photographed XRF report showed besides gold, 8 Dec
          "rate": {"src": "text", "at": "text", "stale": "bool"},
          "conf": {"by": "text", "at": "text", "phone": "text", "lang": "text", "heard": "bool"},
          "buy": {"desc": "text", "net_mg": "int", "fine_bp": "int", "making_bp": "int", "value_paise": "int",
-                 "making_paise": "int", "total_paise": "int"}}
+                 "making_paise": "int", "total_paise": "int"},
+         "pay": {"mode": "text", "warn": "text", "pan": "text"},   # how the money moved, 7 Dec
+         "lm": {"cert": "text", "until": "text"}}   # the scale's Legal Metrology verification, as declared, 7 Dec
 KIND_WORDS = {"text": "text", "int": "a whole number", "bool": "true or false"}
+# Added 7 Dec, all optional, so every receipt made before still passes: the second purity reading, the photos'
+# fingerprints (SHA-256 of each photo's bytes, signed with the receipt) and how the money moved.
+HEX64 = re.compile(r"^[0-9a-f]{64}$")
+PAY_MODES, PAN_TICKS = ("set_off", "upi", "bank", "cash"), ("", "pan", "form97")
+PAY_WARN = re.compile(r"^(?:[a-z0-9_]{1,24}(?:,[a-z0-9_]{1,24}){0,7})?$")   # core.js payWarnings codes, comma-joined
+
+
+def _added_fields(payload: dict) -> list[str]:
+    out = []
+    p = payload.get("p") if isinstance(payload.get("p"), dict) else {}
+    s2 = p.get("spot2_bp")
+    if s2 is not None and not (isinstance(s2, int) and not isinstance(s2, bool) and 0 < s2 <= 10_000):
+        out.append("p.spot2_bp must be a whole number from 1 to 10000")
+    if p.get("check") not in (None, "", "expert"):
+        out.append('p.check must be "expert" when it is there')
+    ph = payload.get("ph")
+    if ph is not None and not (isinstance(ph, dict) and 0 < len(ph) <= 6 and all(
+            isinstance(k, str) and k.isalnum() and len(k) <= 12 and isinstance(v, str) and HEX64.match(v)
+            for k, v in ph.items())):
+        out.append("ph must give each photo's SHA-256 as 64 hex characters")
+    pay = payload.get("pay")
+    if pay is not None:
+        if isinstance(pay, dict) and not set(pay) <= {"mode", "warn", "pan"}:
+            out.append("pay holds only mode, warn and pan: never the PAN itself")
+        elif not isinstance(pay, dict) or pay.get("mode", "") not in ("",) + PAY_MODES:
+            out.append("pay.mode must be set_off, upi, bank, cash or empty")
+        elif pay.get("pan", "") not in PAN_TICKS:
+            out.append('pay.pan must be "pan", "form97" or empty')
+        elif not isinstance(pay.get("warn", ""), str) or not PAY_WARN.match(pay.get("warn", "")):
+            out.append("pay.warn must be warning codes joined by commas")
+        elif not pay.get("mode") and not pay.get("pan"):
+            out.append("pay must note how it was paid or the PAN tick")
+    lm = payload.get("lm")
+    if lm is not None and not (isinstance(lm, dict) and set(lm) == {"cert", "until"} and isinstance(lm["cert"], str)
+                               and 0 < len(lm["cert"].strip()) <= 40 and _is_date(lm["until"])):
+        out.append("lm must give the scale's certificate (1 to 40 characters) and the date it is valid until, like 2027-03-31")
+    settle = payload.get("settle")   # settled on the melted bar (7 Dec): no blanket melting-loss cut on the receipt
+    if settle is not None:
+        cut = (payload.get("cuts") or [{}])[0] if isinstance(payload.get("cuts"), list) else {}
+        if settle != "melt":
+            out.append('settle must be "melt" when it is there')
+        elif not isinstance(cut, dict) or cut.get("bp") != 0 or cut.get("amt") != 0:
+            out.append("a receipt settled after melting takes no melting-loss cut: the melted bar decides the amount")
+    return out
+
+
+def _is_date(s) -> bool:
+    try:
+        return isinstance(s, str) and bool(re.fullmatch(r"\d{4}-\d{2}-\d{2}", s)) and bool(datetime.strptime(s, "%Y-%m-%d"))
+    except ValueError:
+        return False
 
 
 def _holds(v, kind: str) -> bool:
@@ -219,10 +274,102 @@ def problems(payload) -> list[str]:
         out.append("ts must be the time in India to the second, like 2026-12-04T10:30:00+05:30")
     if payload.get("status", "confirmed") not in ("confirmed", "disputed"):
         out.append('status must be "confirmed" or "disputed"')
-    return out
+    if payload.get("pay") is not None and not isinstance(payload.get("pay"), dict):
+        out.append("pay must be an object")
+    return out + _added_fields(payload)
+
+
+def photo_sha(data_url: str) -> str:
+    """The fingerprint the phone signs for a photo (core.js photoPrints): SHA-256 of the image's own bytes."""
+    return hashlib.sha256(base64.b64decode(data_url.split(",", 1)[1])).hexdigest()
 
 
 def photo_ok(kind, data_url) -> bool:
     """A display photo the phone took: a short kind and a plain base64 JPEG, PNG or WebP under 400 KB."""
     return (isinstance(kind, str) and kind.isalnum() and len(kind) <= 12 and isinstance(data_url, str)
             and len(data_url) < 400_000 and bool(PHOTO_RE.match(data_url)))
+
+
+def half_up(num: int, den: int) -> int:
+    """Math.round(num / den) exactly as the phone computes it, for num >= 0 (Python's round() goes to even on .5)."""
+    return (2 * num + den) // (2 * den)
+
+
+# ------------------------------------------------------------------ melts (7 Dec): what the melted bar gave back
+# A piece settled after melting is melted alone, in front of the family, and a counter phone signs what the bar weighed
+# and tested: a second signed record, numbered and chained on its own ("MT-"), pointing at the receipt it settles.
+MELT_ID_RE = re.compile(r"^MT-[A-Z2-9]{8}-\d{6}$")
+CODE_RE = re.compile(r"^[A-Z2-9]{4}-[A-Z2-9]{4}$")
+MELT_FIELDS = {"v", "kind", "id", "seq", "prev", "kid", "shop", "ts", "staff", "of", "bar", "fine", "rate",
+               "value_paise", "payout_paise", "conf", "status", "sim"}
+
+
+def melt_value(bar_mg: int, bar_bp: int, g24_paise: int) -> int:
+    """The bar's gold at the receipt's rate, in whole rupees (as paise), rounded as core.js meltValue rounds it."""
+    return half_up(bar_mg * bar_bp * g24_paise, 1_000_000_000) * 100
+
+
+def melt_problems(payload) -> list[str]:
+    """Why a synced melt record is not one a counter phone could have made (empty when it is fine)."""
+    if not isinstance(payload, dict):
+        return ["the melt record is not a JSON object"]
+    out = []
+    if len(canonical(payload)) > MAX_PAYLOAD_BYTES:
+        out.append(f"the melt record is larger than {MAX_PAYLOAD_BYTES} bytes")
+
+    def whole(v, lo, hi):
+        return isinstance(v, int) and not isinstance(v, bool) and lo <= v <= hi
+
+    def part(name):
+        return payload.get(name) if isinstance(payload.get(name), dict) else {}
+
+    mid, kid, seq = payload.get("id"), payload.get("kid"), payload.get("seq")
+    if payload.get("v") != 1 or payload.get("kind") != "melt":
+        out.append('a melt record has v 1 and kind "melt"')
+    if not (isinstance(mid, str) and MELT_ID_RE.match(mid) and whole(seq, 1, 10**6) and mid == f"MT-{kid}-{seq:06d}"):
+        out.append("the melt id is not MT-<key>-<6-digit number> matching its key and number")
+    if not (isinstance(payload.get("prev"), str) and HEX64.match(payload["prev"])):
+        out.append("prev must be the SHA-256 of this phone's previous melt record")
+    for f in ("shop", "staff"):
+        if not (isinstance(payload.get(f), str) and 0 < len(payload[f]) <= MAX_TEXT):
+            out.append(f"{f} must be text")
+    for where, ts in (("ts", payload.get("ts")), ("conf.at", part("conf").get("at"))):
+        try:
+            if not (isinstance(ts, str) and TS_RE.match(ts) and parse_ts(ts)):
+                raise ValueError
+        except ValueError:
+            out.append(f"{where} must be the time in India to the second, like 2026-12-04T10:30:00+05:30")
+    of = part("of")
+    if not (set(of) == {"id", "hash", "code"} and isinstance(of["id"], str) and ID_RE.match(of["id"])
+            and isinstance(of["hash"], str) and HEX64.match(of["hash"]) and isinstance(of["code"], str) and CODE_RE.match(of["code"])):
+        out.append("of must name the receipt it settles: its id, SHA-256 and code")
+    bar = part("bar")
+    if not (set(bar) == {"mg", "bp", "src", "grains_mg", "sim"} and whole(bar["mg"], 1, 10_000_000)
+            and whole(bar["bp"], 1, 10_000) and bar["src"] in ("ai", "manual") and whole(bar["grains_mg"], 0, 10_000_000)
+            and isinstance(bar["sim"], bool)):
+        out.append("bar must give the melted bar's weight (mg), purity (bp), how they were taken, grains removed (mg) and sim")
+    fine = part("fine")
+    if not (set(fine) == {"counted_mg", "got_mg"} and whole(fine["counted_mg"], 0, 10_000_000) and whole(fine["got_mg"], 0, 10_000_000)):
+        out.append("fine must give the fine gold counted at the counter and got from the bar, in mg")
+    rate = part("rate")
+    if not (set(rate) == {"g24_paise"} and whole(rate["g24_paise"], 1, 100_000_000)):
+        out.append("rate must give the receipt's 24K rate in paise")
+    conf = part("conf")
+    if not (set(conf) == {"by", "at", "lang", "heard"} and conf["by"] == "in_person" and isinstance(conf["lang"], str)
+            and len(conf["lang"]) <= 8 and isinstance(conf["heard"], bool)):
+        out.append("conf must say the family agreed in person, when, in which language and whether it was read aloud")
+    if payload.get("status") not in ("confirmed", "disputed"):
+        out.append('status must be "confirmed" or "disputed"')
+    if not isinstance(payload.get("sim"), bool):
+        out.append("sim must be true or false")
+    if not (whole(payload.get("value_paise"), 0, 10**12) and payload.get("payout_paise") == payload.get("value_paise")):
+        out.append("value_paise must be a whole number and the payout must equal it: no cut is taken after melting")
+    extra = set(payload) - MELT_FIELDS
+    if extra:
+        out.append(f"a melt record holds no {', '.join(sorted(map(str, extra)))}")
+    if not out:   # the arithmetic, as the phone does it
+        if fine["got_mg"] != half_up(bar["mg"] * bar["bp"], 10_000):
+            out.append("fine.got_mg must be the bar's weight times its purity")
+        elif payload["value_paise"] != melt_value(bar["mg"], bar["bp"], rate["g24_paise"]):
+            out.append("value_paise must be the bar's gold at the receipt's rate, in whole rupees")
+    return out

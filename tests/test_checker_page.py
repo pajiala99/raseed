@@ -14,7 +14,8 @@ def test_a_second_link_in_the_same_tab_is_checked_too():
     # an earlier, slower lookup must not overwrite a later one
     assert "const asked = () => $(\"#code\").value.trim().toUpperCase() === code;" in PAGE
     assert PAGE.count("if (!asked()) return;") == 2
-    assert PAGE.count("location.hash !== hash) return;") == 2
+    # one after each wait for the server: the signed record, its signature, and (7 Dec) the melt that settled it
+    assert PAGE.count("location.hash !== hash) return;") == 3
 
 
 def test_a_photo_the_browser_cannot_open_gets_an_answer():

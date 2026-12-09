@@ -761,3 +761,261 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   Keynote 14.5's scripting doesn't answer on macOS 27). Keynote sets text taller than LibreOffice did: slide 3's
   steps ran into its closing line until they went to 16/11 pt, and its caption now takes one line. Every page
   checked. HANDOFF, deck/README.md and SUBMISSION.md (113 tests on CI, the re-run) updated.
+- 7 Dec, Mac (Claude): four additions after the mentor review, built only on the Mac (not committed, pushed or
+  deployed). Each is optional in the signed payload, so old receipts and the JS/Python parity are unchanged.
+  1. Spot readings: one meter reading is the normal case. A second, at another spot, is asked for when the meter and
+     the hallmark differ by more than the shop's purity_agree_bp (0.5%) or there is no hallmark. Hallmarked: a
+     second reading within 0.5% of the hallmark keeps the hallmark; otherwise the lower reading is used and p.check
+     is "expert". No hallmark: two readings within 0.5% of each other give their average (rounded down); otherwise
+     the lower one, with "expert". "Expert check before melting" on the bill, the receipt, the checker and the
+     dashboard, and an expert_check alert (core.js secondReason and secondReading, seed.second_reading).
+  2. Photo fingerprints: payload.ph holds the SHA-256 of each photo's bytes (core.js photoPrints,
+     receipts.photo_sha). The server keeps only photos that match, and flags a mismatched or missing one, with a
+     photo_mismatch alert. The dashboard shows "fingerprint matches", or "Changed" for a refused photo.
+  3. Pledge mode, on the counter app's home: the same valuation as an exchange; a loan up to the RBI 2025
+     Directions' para 19 tiers (core.js maxLoan and ltvFor; for a bullet loan the limit covers interest too, so the
+     note says so); a signed pledge certificate (para 27); and at release a re-weigh against it within 0.01 g, signed
+     as released or disputed (para 36). Pledges stay on the phone (kv "pledges"), numbered PL-<key>-n on their own
+     chain, so exchange numbering, the KPIs and the server are untouched. An expert check blocks signing.
+  4. Payment step on the confirm screen, optional with no default: set off in full (only when nothing changes
+     hands), UPI, bank or cash, and above Rs 2 lakh a PAN tick (PAN seen, or Form No. 97 signed). The number is never
+     kept: the server refuses any other key in pay. core.js payWarnings signs these warnings with the receipt:
+     - cash of Rs 2 lakh or more from one person in a day: a penalty of the same amount on whoever takes it;
+     - cash above Rs 10,000 paid to one person in a day: not deductible for the shop;
+     - this phone's earlier cash with the same mobile number that day counts too.
+     The server flags these and raises a cash_limit alert. The dashboard gets a check row and three CSV columns at
+     the end, and the checker a "Paid by" row. Every warning says it is a record, not tax advice. Rule 159 of the
+     Income-tax Rules 2026 keeps the Rs 2 lakh PAN line (Khaitan & Co, 13 Apr 2026); Form No. 97 replaces Form 60.
+  Checked on the local scratch server at 375 px:
+  - 20.40 g with the meter at 90.00% asked for a second reading. 91.40% agreed, so the hallmark's 91.60% was used:
+    Rs 2,30,276.
+  - Cash with PAN seen showed both cash warnings. The receipt image read "Paid by Cash, PAN seen". The server's
+    flag, the dashboard's "Over a cash limit" row and alert, and the checker's row all showed.
+  - A pledge of 30.00 g at 91.60% was valued at Rs 3,45,553, and the tiers allowed at most Rs 2,76,442 (80%). The
+    certificate was signed, and a release at 29.99 g matched it.
+  - Two photo receipts, made by a script, behaved as expected: matching photos read "fingerprint matches", and a
+    swapped one read "Changed" and was not kept.
+  Tests: test_spot_readings, test_photo_prints, test_pledge, test_payment; 147 pass. sw v49.
+  Deck:
+  - Slide 5 is now "Know every gram that came in, at every counter.", with the new points.
+  - Slide 6 is rebuilt: who pays (families free, Rs 999 a month for the owner, a licence per branch for lenders),
+    the Tanishq figure (about 35% of sales through exchange, 38-40% in the 2025 festive offer; Tata newsroom, Oct
+    2025), and the RBI's Sep 2024 findings with its 2025 Directions. The Rs 249 cr ceiling stays.
+  - Slide 8 now says 147 tests.
+  - Exported from Keynote; pages 5 and 6 checked.
+  - No roadmap line: the deck rules forbid one, so pledge mode is stated as built instead.
+  Mentor PDF (git-excluded): the Income-tax row now says "unless the shop agrees or the law requires it".
+- 7 Dec, Mac (Claude), later: two more additions on Hardik's "Yes, add both", after he asked how anyone will trust
+  Raseed without the government. Raseed leans on government checks without claiming any approval, logo or tie-up.
+  Still not committed, pushed or deployed.
+  1. Scale verification: on the counter app's home, the shop saves its weighing scale's Legal Metrology
+     certificate number (up to 40 characters), its valid-until date and a photo of the certificate (kept on the
+     phone only, shrunk to 640 px). Each receipt, pledge and release then signs lm {cert, until}. The receipt shows
+     "Scale verified", and the checker a "Scale" row with "(declared by the shop)", since Raseed can't check a
+     government register. A lapsed date shows on the capture screen and reads LAPSED on the receipt; the server
+     flags it and raises one scale_lapsed alert per phone and date. The dashboard has a "Scale" check row and a
+     "Scale verified to" CSV column.
+  2. Dispute path: after a disagreement, the confirm dialog, the receipt screen, the receipt image ("If
+     unresolved: Consumer Helpline 1915 · edaakhil.nic.in") and the checker all say the family can call the
+     National Consumer Helpline (1915) or file at edaakhil.nic.in, with the receipt as evidence (core.js HELPLINE).
+  Checked on the local scratch server at 375 px: a certificate valid to 1 Dec 2026 showed as lapsed on home and
+  capture. A 10.00 g exchange signed as disputed (Rs 1,12,880) printed both new lines. The checker showed the Scale
+  row and the helpline. The server kept both flags and raised the scale_lapsed alert.
+  Tests: test_scale_check (3); 150 pass. sw v50.
+  Deck: slide 3's "Doesn't prove" names the certificate; slide 5 adds "Built on government checks: BIS hallmark
+  and HUID, the scale's Legal Metrology certificate on the receipt, and the consumer helpline (1915) after a
+  dispute."; slide 8 says 150 tests. Exported from Keynote; pages 3 and 5 checked.
+- 7 Dec, Mac (Claude), last: the two additions Hardik asked for after "how are we confirming the loan... a two-way
+  lock... we are building this for illiterate people": a release that needs the borrower's half, and read-aloud for
+  pledges. Still not committed, pushed or deployed.
+  1. Release code: signing a pledge makes a 10-character code (B32, 50 bits). The certificate prints it with a QR in
+     a dashed "keep this paper" block. The pledge signs only rk, a PBKDF2-SHA256 fingerprint (100,000 rounds, salted
+     with the pledge id); the code is never stored on the phone, and the screen warns that it shows only once. At
+     release the borrower hands over the paper: the staff scan its QR (a photo, read by jsQR, now in the app's
+     offline cache) or type the code. A clean release needs the code to match. Without it, the branch manager picks
+     a reason (paper lost, or a legal heir) and types the PIN; the release then signs key {by: "manager", why} and
+     shows as an exception on the result and on the home card. A matched release signs key {by: "code", code}: the
+     code is spent by then, so an auditor can check it against rk. Pledges signed before this have no rk and
+     release as before, with a note.
+  2. Read-aloud for pledges, in the same seven languages (voice.js pledgeText and releaseText): the terms before
+     signing (weights, purity, rate, value, the RBI limit, the loan, and "keep this paper"); the check at release;
+     and the result. Signing a pledge, and a matched release, wait until it has been read aloud; a new loan amount
+     or a new weight has to be read again. The language is signed as heard. A disputed release also says the
+     borrower can complain to the RBI Ombudsman, and that the RBI's free line 14448 explains how (digits spaced
+     for the voice). On screen: cms.rbi.org.in and 14448. Checked against the RBI's 2026 Integrated Ombudsman
+     scheme FAQ: the line guides on the procedure; complaints go through CMS after the lender has had its chance.
+  Limits: this locks the record, not the vault. Staff who copy the code while printing could still use it; a lender
+  would send it from its own SMS system instead. The SMS is not built, because an SMS sent from the branch phone
+  would leave the code in its sent messages.
+  Checked on the local scratch server at 375 px:
+  - A 30.00 g pledge read aloud in Kannada enabled signing. Its QR decoded to the right id and code, and the stored
+    pledges held only the fingerprint.
+  - At release, a wrong code was refused and a photo of the certificate matched. 29.99 g, read aloud, released with
+    "Borrower's code: matched".
+  - A 12.00 g pledge released with the manager's PIN ("lost the paper") showed as an exception, and home counted it.
+  - An 8.00 g pledge weighed at 7.50 g was recorded as disputed, with the RBI line on screen and in the Hindi
+    read-aloud.
+  - No console errors. Not checked in the browser: a pledge from before release codes (none was open).
+  Tests: test_release_code (11: the code format and typing, the PBKDF2 fingerprint checked against Python's
+  hashlib, the signed fields, and the read-aloud figures in all seven languages); 161 pass. sw v51.
+  Deck: slide 6's pledge line now says the gold "goes back only against the code on the borrower's copy", and
+  slide 8 says 161 tests. Exported from Keynote; page 6 checked.
+- 7 Dec, Mac (Claude): native-speaker review closed. Hardik says the read-aloud has been tested with native speakers
+  of each language (Kannada, Tamil, Telugu, Marathi and Bengali: checked by a native speaker, 7 Dec 2026), so no review
+  step is left; no corrections were passed on. The caveats are gone from the README, HANDOFF, voice.js, the test
+  docstrings, docs/voice-review and the mentor docs. Still open from HANDOFF's team step 2: the "Which rate?" answer
+  says "published at" the time the server read the rate.
+- 7 Dec, Mac (Claude): fixed the "Which rate?" answer, left open since 5 Dec. In all seven languages it said the rate
+  was "published at" (Hindi, Marathi: "of") a time that was really when the server read it: on 5 Dec it said "IBJA
+  999 PM, 4 Dec 2026, published at 11:40". The time is gone; the answer names the IBJA session and its date, which
+  the source already carries (or the sample rate's own label). Only the time phrase was removed, so the wording the
+  native speakers tested is otherwise unchanged. voice.js no longer reads rate.at. tests/test_voice.py now checks the
+  answer never carries the server's time; docs/voice-review sheets regenerated (line 31 only). 161 pass. sw v52.
+- 7 Dec, Mac (Claude): how the purity figure was taken is now named everywhere, after Hardik asked whether Raseed uses
+  touchstones instead of readings ("Yes, fix it"). It doesn't: the meter's screen, read by the model, comes first. But
+  the counter's hint promised a touchstone estimate "is labelled so", and the type dialog promised a typed reading "is
+  marked as typed on the receipt", and neither was true: the bill, the certificate, both printouts, the dashboard and
+  the checker all said "meter 91.40%", and the read-aloud said "photographed and read by the app, not typed" on every
+  receipt. Now:
+  - The purity card has "No meter: touchstone" beside "Type purity". It records p.src "touchstone" (a typed meter
+    figure stays "manual"), drops any meter photo, and the second spot is typed the same way (no camera button).
+  - The basis names it: "touchstone estimate", "hallmark, touchstone estimate within 0.50%", "lower of two
+    touchstone estimates" and so on (core.js purityBasis and secondReading, mirrored in seed.py). Receipts read by the
+    app or typed from the meter sign exactly what they did; how a figure was taken never changes the purity used.
+  - core.js purityFigures gives the wording every surface uses: "meter 91.42% (typed by hand)", "touchstone estimate
+    91.40% (typed by hand; the shop has no meter)"; short on the printouts ("touchstone 91.40, typed"). The second
+    reading's prompt, the expert-check notes and the owner's alert (store.py) say "touchstone estimates" too.
+  - "How was purity checked?" says how the figures were taken, in all seven languages. With both read by the app it is
+    word for word as before (checked against the old output); otherwise it says the purity was typed from the meter,
+    or that the shop has no meter and the purity is the jeweller's touchstone estimate, and drops "the photos are
+    kept" when nothing was photographed. Four new sentences per language; docs/voice-review section G (lines 46 to
+    54) lists them, after the existing lines so their numbers stay.
+  Tests: test_purity_source (12: the basis for each source, phone and server building the same receipt, the wording
+  of every surface, the owner's alert) and a read-aloud test per language; 180 pass. sw v53. Checked in the browser
+  on the local server, with a receipt signed from two touchstone estimates that disagree: the touchstone button and
+  dialog, the capture card, the second-estimate prompt, the bill and its expert note, the read-aloud in English and
+  Hindi, the printout ("88.20 %  (touchstone 90.50, 88.20, typed)", clear of its label), the checker page, and the
+  dashboard's purity line, spot-readings row and expert-check alert. The checker shows the figures after a colon, not
+  in brackets, so the "(typed by hand; ...)" isn't nested. A receipt signed earlier with a typed meter figure now
+  shows "meter 90.00% (typed by hand)" from the p.src it already carried. The pledge terms say "hallmark,
+  touchstone estimate within 0.50%; touchstone estimate 91.60% (typed by hand; the shop has no meter)". Not checked in
+  the browser: the signed pledge certificate, which prints the same short form as the exchange printout.
+- 7 Dec, Mac (Claude): pledge mode switched off and taken out of the deck, on Hardik's "Yes, drop it" after a call with
+  a jeweller. PS 2.1 is about jewellers and the families they serve, and names gold-loan lenders only among the other
+  players. app.js has `const PLEDGES = false`, so the home screen no longer shows the gold-loan counter; the pledge
+  code, its read-aloud and its tests stay, so it can come back (for example as a jeweller's own girvi book, if
+  jewellers say they lend against gold). Slide 6 drops the lender row, the RBI box, the pilot lender and the gold-loan
+  figures: one grey line keeps lenders outside the plan, and the box beside it now says the record protects the shop
+  too (a receipt the family confirmed, photo fingerprints, and the lower reading plus an expert check when two
+  readings disagree). README, the landing page and SUBMISSION.md already kept lenders outside the plan. The mentor
+  plan (git-excluded) carries a note that its lender parts are 6 Dec thinking. sw v54; 180 tests pass.
+- 7 Dec, Mac (Claude): Melt match, on Hardik's "Yes, build it" (he asked for a differentiator that scales, after the
+  mentor said other teams build the same thing). Local only: not committed, pushed or deployed.
+  - Settle after melting, one piece: the receipt carries `settle: "melt"` (optional, so every earlier receipt still
+    verifies), takes no cut, and its payout is the estimate. The counter phone then signs a melt record,
+    `MT-<key>-<number>`, chained per phone, naming the receipt's id, SHA-256 and code: the bar's weight, purity and
+    grains, the fine gold got against what was counted, and the bar's value at the receipt's rate (core.js
+    `settlement`, `buildMelt`, `meltValue`; receipts.py `melt_problems`, `melt_value`; seed.py `build_melt`). Sync
+    carries `melts`; the server refuses a record that doesn't fit its receipt or comes twice (README lists the
+    checks). The checker's link and code paths say "Settled on the melted bar" (a third hash guard in `fromLink`),
+    the home list shows the final amount, and the read-aloud adds the melt in seven languages (voice.js
+    `meltText`; voice sheets H1 to H5, marked as written after the native-speaker review).
+  - The melt book: `POST /api/melts` records a melt of the pot (`MB-<date>-<n>`, owner's PIN; a bar more than 5%
+    off what was counted needs `sure`), `POST /api/melts/{id}/undo`, `GET /api/melts`. The Melt match page has the
+    totals, each counter against the melts with its band, the melt book, the melt form, pieces kept out of the pot
+    and how the split works; Today has a side card, a receipt says which melt it went into, and How well it works
+    has the simulated results.
+  - The split (`store.attribute`): each melt's shortfall in bp, fitted by least squares to each counter's share of
+    the fine gold counted into it; sigma = max(sqrt(RSS/(n-k)), 10 bp); band = Student's t × SE at `MELT_SURE` 0.95;
+    it needs n >= k + 2 melts. The meter answer: when every counter's estimate is beyond the tolerance on the same
+    side and the pooled band clears it, the owner is told to check the meter, and a counter is then named only when
+    its gap from the other free counters, less that gap's band, exceeds the tolerance (clearest first, the meter
+    re-checked on the rest). Verdicts: short, over, within, unclear, wait, and "Like the rest" while the meter answer
+    stands. A one-counter shop gets only the meter answer. Alerts: `melt_short`, `melt_over` (ref the counter) and
+    `melt_meter`, with the gap and the band in the text.
+  - Why this rule: the first one (±2 SE, each counter tested alone) named a counter instead of the meter in 45% of
+    four-counter meter cases and an honest counter in 7.5% of four-counter quarters (a 40-trial run); always asking a
+    counter to stand out from the rest found a 1.5%-short counter in only 19%; at 0.99 honest counters were no safer
+    and the 1.5%-short, two-counter, 14-melt case fell from 91% to 73%.
+  - `model/melt_sim.py` (seed 7, 300 shops a setting, about 8.5 s) writes `results/melt_match.json`; model/report.py
+    now writes it into README's Measured section (it reproduced the README byte for byte before the change). Headline,
+    simulated: after 14 melts a counter 1.5% short is named in 91% of two-counter shops (98% of four-counter shops
+    after 30); with every counter honest for 90 days, re-checked after each melt, a counter was named in 0 of 300
+    two-counter and 1 of 300 four-counter shops; when every counter was 1% short alike, the meter was blamed in 300 of
+    300 and 298 of 300.
+  - Demo seed: each day's pieces melted at 20:30 (simulated, `sim` on each record), Counter 1's set to come up about
+    1.5% short, and one piece settled on its own bar. Its only melt alert is Counter 1's "Melt short".
+  - Tests: tests/test_melt.py (21), and additions to test_voice.py, test_checker_page.py, js_sign.mjs (a melt mode)
+    and js_voice.mjs. 208 pass. sw v56.
+  - Browser check on a local scratch server (`raseed-scratch`, port 8791, its own database): the Melt match page, the
+    "Record this melt anyway?" dialog, record and undo, the results panel, a settled receipt on the dashboard and in
+    the checker, and the counter app end to end (enrol, the settle toggle, agreement in person, sync, the melt step
+    with grains, the Hindi read-aloud, sync, the home list). Late fixes: the melt book overflowed its card at every
+    desktop width (seven columns needing 886 px in a 610 px card), so it is now four, with the counters under the
+    melt's name and the bar's details on a line across the row (undo checked again); and the grains field starts
+    empty with a 0 placeholder, so typing 0.02 no longer gives 00.02 (checked by the code and the app loading on v56,
+    not by another melt step).
+  - Deck: slides 5 to 8 (deck/README.md). Slide 5's screen is the melt page, `melt.png`, taken with
+    `node deck/round2/shots.mjs http://127.0.0.1:8792 melt` from `raseed-deck` (port 8792, a fresh database).
+  - Docs: README ("Melts against counters", the Measured part through report.py, real and simulated, limits, the
+    files table), HANDOFF, deck/README.md, and SUBMISSION.md (the longer description, a measured bullet, real and
+    simulated, the judge's step 3). Like the deck, SUBMISSION.md now needs the live demo to have the 7 Dec code.
+  - Not built: the XRF report reader (it waits for the jeweller's photos; built 8 Dec, see below) and warnings across
+    shops (slide 6 says "could"). Known, from before: the English read-aloud says "Your earrings weighs" for a plural item.
+- 8 Dec, Mac (Claude): the XRF report reader, from 21 photos of one jeweller's XRF report on the shop's computer
+  (private: field/xrf/, git-excluded, with NOTES.md and the typed labels; never publish them: Party Name can hold a
+  customer's name).
+  - The report: Excel, two layouts (gold 6 x 3, pure gold 3 x 3): a red Gold Purity and Karat line, the table of other
+    metals, a red note. On all 21, karat = purity x 24 / 100 to the cent and the parts add to exactly 99.99. The sheet's
+    Date & Time cell is when the file was opened, not when the piece was tested (the test time is in the file name).
+  - shared/xrf.js: red mask, parts, an angle sweep for the line, words; the purity and karat read by the display model
+    (not retrained) and kept only as a matching pair; the table straightened, thresholded, cell borders removed,
+    words by dilation, value columns from six-word rows, five nudged crops a cell (three must agree), kept only if it
+    adds to 99.99 (up to two unread cells taken as 0.00 when the rest already add up). simReport makes reports for
+    /instrument/.
+  - App: "XRF report" button; S.p.src "xrf" (pill "Read from the XRF report"; receipt "read from a photo of the XRF
+    report"); p.xrf in the signed payload (receipts.py SHAPE); a hidden-metal warning; the melt step's bar_src and the
+    read-aloud count it as read by the app; the thumbnail is the purity figure.
+  - /instrument/: an "XRF report" mode, the jeweller's layout with made-up figures, labelled SIMULATED.
+  - model/xrf_bench.mjs -> results/xrf_real.json (outcomes only): purity and karat 21/21 right, the table 14/21 (2 with
+    implied zeros), 7 declined, 0 wrong; median about 1 s a photo in headless Chrome. Not a held-out test.
+  - Browser check (raseed-scratch, 8791): the simulated screen read in full 30 of 30 as drawn; tilted, blurred and
+    shrunk copies: purity and karat 30 of 30, the table 23 of 30, 7 declined, 0 wrong. A gallery photo of it went
+    through to a signed receipt ("meter <purity> XRF report") with the hidden-metal warning on another.
+  - Tests: tests/js_xrf.mjs and tests/test_xrf.py; 211 pass; sw v57. Docs: README (One exchange, Measured through
+    report.py, real and simulated, limits), MODEL_CARD, SUBMISSION, deck slides 7 and 8 (re-exported), deck/README.
+  - Later 8 Dec (cap raised to 40-50% of the 5-hour window): resolveTable in shared/xrf.js. When the crops' majority
+    reads don't add to 99.99, the total picks, for at most two doubtful cells, the one way among the crops' own reads
+    (or 0.00) that does; none or two ways: declined. His photos: the table 14 -> 17 of 21 right, 4 declined, 0 wrong.
+    60 harsh simulated photos of /instrument/ (tilt to 5 degrees, 0.45-0.75 scale, blur, JPEG 0.5-0.8): purity and
+    karat 60/60; table right 6 -> 8, wrong 0 under both. tests/js_xrf.mjs now uses made-up figures only (it had
+    copied whole reports from his photos) and tests resolveTable. English read-aloud: "Your earrings weigh" (a plural
+    item; js_voice.mjs checks it). Docs, deck slide 7 (re-exported) and the mentor page carry 17 of 21; slide 8's
+    Built line says the counter app reads a shop's XRF report from a photo. The checker (/verify/) shows the report's
+    karat and other metals in an "XRF report" row (checked on the scratch server with a signed XRF receipt).
+  - Later still 8 Dec (to 90% of the weekly limit): a crop read with its dot missed (260) is read as 2.60, since every
+    cell has two decimals (cellText). resolveTable now settles at most ONE cell. A new seeded set of 60 harsh simulated
+    photos (seed 23): the two-cell rule read 21 tables right and 1 wrong (3.53 read 3.59 and 0.06 read 0.00 cancel in
+    the sum), the one-cell rule 16 right and 0 wrong, the plain 99.99 check 10 right and 0 wrong; the reader returned
+    no table in 14. His photos: still 17 of 21 (14 read outright, 3 with a settled cell), 4 declined, 0 wrong; the
+    two-cell rule would have read 18. tests/js_xrf.mjs checks the cancelling case. MODEL_CARD, HANDOFF and README (via
+    report.py) reworded; the mentor page's melt note no longer says the reader waits for the photos (PDF re-exported).
+    Review fix: a report purity the counter refuses (under 30%, a plated piece) left the reading it had and then labelled
+    it as read from this report (or, with none, said "Reader failed"); readReport now says so and stops (test_xrf.py
+    checks the order). The checker's XRF row shows the report text alone (it said "besides gold: karat ...").
+    Review fix (melt book, 7 Dec code): a batch melt's number counted the day's melts, so once one was undone the next
+    took a number still in use and POST /api/melts failed with a database clash (a 500); it is now numbered after the
+    day's highest (test_melt.py checks it). Known, left: an alert raised from a melt that is later undone stays open
+    until the owner resolves it, like every alert. Reviewed and fine: the server's melt endpoints and sync, the melt
+    record's checks, the public receipt's masking, escaping on the melt page.
+- 9 Dec: mentor/Raseed_mentor_script.html and .pdf (private, git-excluded, like the other mentor pages): a script Hardik
+  reads line by line to the mentor, covering round one, what was built, each of the mentor's notes and what changed,
+  the call with one jeweller, the melt check, the XRF report reader, the measured numbers, lessons, what is open and
+  three asks; then likely questions with answers and a numbers card. About 18 minutes (parts 2, 5, 7 and 12: about 8).
+  Every number is from results/, SUBMISSION.md or the deck's sources; the jeweller is not named.
+- 9 Dec, Mac (Claude): on Hardik's "Pledge mode should be added. Add everything that you have built so far to the
+  GitHub and where we have deployed": pledge mode is back on (`PLEDGES = true`, sw v59), and README gained "More at
+  the counter" (spot readings, photo fingerprints, the payment step, the scale's certificate, the helpline, pledge
+  mode). A 30.00 g pledge at 91.60% was valued, read aloud in English and signed on the scratch server (Rs 3,53,670;
+  the RBI tiers allowed Rs 2,82,936). 211 tests pass. Everything from 7 to 9 Dec committed, pushed and deployed.
+  - Not committed, pushed or deployed.

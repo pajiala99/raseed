@@ -1,8 +1,8 @@
 // Raseed service worker: the app, its model and libraries work with no data connection once loaded.
-const CACHE = "raseed-v48";
-const SHELL = ["/app/", "/app/app.js", "/app/voice.js", "/app/manifest.webmanifest", "/app/icon.svg", "/app/icon-192.png", "/shared/core.js",
+const CACHE = "raseed-v59";
+const SHELL = ["/app/", "/app/app.js", "/app/voice.js", "/app/manifest.webmanifest", "/app/icon.svg", "/app/icon-192.png", "/shared/core.js", "/shared/xrf.js",
   "/shared/raseed.css", "/vendor/ort.wasm.min.js", "/vendor/ort-wasm-simd-threaded.wasm", "/vendor/ort-wasm-simd-threaded.mjs",
-  "/vendor/qrcode.js", "/app/model/reader_int8.onnx"];
+  "/vendor/qrcode.js", "/vendor/jsQR.js", "/app/model/reader_int8.onnx"];   // jsQR: scanning a release code offline (7 Dec)
 // cache: "reload" fetches every file fresh from the server, so a new version never stores a copy the browser kept
 self.addEventListener("install", (e) => e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.map((u) => new Request(u, { cache: "reload" })))).then(() => self.skipWaiting())));
 self.addEventListener("activate", (e) => e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())));

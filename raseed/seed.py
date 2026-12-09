@@ -6,7 +6,10 @@ receipts over the past week. Every reading is marked simulated. Built in:
   - HUID XY9Z8W on a 22K bangle and on a different piece (a repeated-HUID flag)
   - a missing receipt number from Counter 2 (a numbering gap)
   - one family that disagreed and asked for a re-test (a hold)
-Every receipt goes through store.ingest, so the checks above are the same ones live receipts get.
+  - Melt match (7 Dec): the shop melts each day's pieces at 20:30, and the pieces Counter 1 buys give back about 1.5%
+    less fine gold than was counted (a melt alert); one family of Counter 2's settled after melting, on the bar
+Every receipt goes through store.ingest, and every melt through store.record_batch or store.ingest_melt, so the checks
+above are the same ones live receipts and melts get.
 """
 from __future__ import annotations
 
@@ -38,22 +41,49 @@ def half_up(num: int, den: int) -> int:
     return (2 * num + den) // (2 * den)
 
 
+def second_reading(hallmark_bp: int, meter_bp: int, spot2_bp: int, agree_bp: int = 50, src: str = "ai") -> dict | None:
+    """With a second purity reading, the purity used and why (core.js secondReading, which says why). src is how the
+    figures were taken: a touchstone estimate (no meter in the shop) is named as one, since 7 Dec."""
+    if not spot2_bp or spot2_bp <= 0:
+        return None
+    within = f"within {agree_bp / 100:.2f}%"
+    one = "touchstone estimate" if src == "touchstone" else "meter reading"
+    if hallmark_bp > 0:
+        if abs(spot2_bp - hallmark_bp) <= agree_bp:
+            return {"used_bp": hallmark_bp, "basis": f"hallmark, second {one} {within}", "check": ""}
+        return {"used_bp": min(meter_bp, spot2_bp), "basis": f"lower of two {one}s", "check": "expert"}
+    if abs(meter_bp - spot2_bp) <= agree_bp:
+        return {"used_bp": (meter_bp + spot2_bp) // 2, "basis": f"average of two {one}s {within}", "check": ""}
+    return {"used_bp": min(meter_bp, spot2_bp), "basis": f"lower of two {one}s", "check": "expert"}
+
+
+def purity_basis(agree: bool, src: str) -> str:
+    """Why the purity used is what it is, a touchstone estimate named as one (core.js purityBasis, since 7 Dec)."""
+    if src == "touchstone":
+        return "hallmark, touchstone estimate within 0.50%" if agree else "touchstone estimate"
+    return "hallmark, meter within 0.50%" if agree else "meter reading"
+
+
 def build_payload(*, kid, shop, seq, prev, ts, staff, desc, huid, hallmark, hallmark_bp, gross_mg, stones_mg,
                   meter_bp, rate_paise, rate_src, rate_at, cut_bp, policy_bp=200, approved=None, conf_by="otp",
-                  status="confirmed", lang="hi", phone="+91******12", w_src="ai", p_src="ai"):
+                  status="confirmed", lang="hi", phone="+91******12", w_src="ai", p_src="ai",
+                  spot2_bp=None, spot2_src="ai", spot2_conf=95, settle=None):
     """The same receipt the counter app builds (raseed/ui/shared/receipt.js); integers only."""
     net = gross_mg - stones_mg
     agree = abs(meter_bp - hallmark_bp) <= 50
     used = hallmark_bp if agree else meter_bp
+    spot = second_reading(hallmark_bp, meter_bp, spot2_bp, src=p_src)
+    if spot:
+        used = spot["used_bp"]
     # whole rupees, as the phone signs them since 6 Dec (core.js buildPayload says why)
     value = half_up(net * used * rate_paise, 1_000_000_000) * 100
     cut_amt = half_up(value // 100 * cut_bp, 10_000) * 100
-    return {
+    payload = {
         "v": 1, "kind": "exchange", "id": f"RS-{kid}-{seq:06d}", "seq": seq, "prev": prev, "kid": kid, "shop": shop,
         "ts": ts, "staff": staff,
         "item": {"desc": desc, "huid": huid, "huid_src": "manual", "hallmark": hallmark},
         "w": {"gross_mg": gross_mg, "stones_mg": stones_mg, "net_mg": net, "src": w_src, "conf": 97, "sim": True},
-        "p": {"meter_bp": meter_bp, "used_bp": used, "basis": "hallmark, meter within 0.50%" if agree else "meter reading",
+        "p": {"meter_bp": meter_bp, "used_bp": used, "basis": purity_basis(agree, p_src),
               "src": p_src, "conf": 95, "sim": True},
         "rate": {"g24_paise": rate_paise, "src": rate_src, "at": rate_at, "stale": False},
         "cuts": [{"k": "melting_loss", "bp": cut_bp, "amt": cut_amt, "policy_bp": policy_bp, "approved": approved}],
@@ -61,6 +91,68 @@ def build_payload(*, kid, shop, seq, prev, ts, staff, desc, huid, hallmark, hall
         "conf": {"by": conf_by, "at": ts, "phone": phone, "lang": lang, "heard": True},
         "status": status, "sim": True,
     }
+    if spot:
+        payload["p"].update(basis=spot["basis"], spot2_bp=spot2_bp, spot2_src=spot2_src, spot2_conf=spot2_conf)
+        if spot["check"]:
+            payload["p"]["check"] = spot["check"]
+    if settle:   # settled after melting (7 Dec): no cut at the counter, the melted bar decides the amount
+        assert cut_bp == 0, "a receipt settled after melting takes no melting-loss cut"
+        payload["settle"] = settle
+    return payload
+
+
+def build_melt(*, kid, shop, seq, prev, ts, staff, receipt: dict, receipt_hash: str, receipt_code: str, bar_mg: int,
+               bar_bp: int, grains_mg: int = 0, bar_src="ai", lang="hi", status="confirmed", heard=True):
+    """The melt record a counter phone signs when a piece settled after melting is melted alone, in front of the
+    family (core.js buildMelt): what the bar weighed and tested, and the final amount at the receipt's own rate."""
+    counted = R.half_up(receipt["w"]["net_mg"] * receipt["p"]["used_bp"], 10_000)
+    value = R.melt_value(bar_mg, bar_bp, receipt["rate"]["g24_paise"])
+    return {
+        "v": 1, "kind": "melt", "id": f"MT-{kid}-{seq:06d}", "seq": seq, "prev": prev, "kid": kid, "shop": shop,
+        "ts": ts, "staff": staff, "of": {"id": receipt["id"], "hash": receipt_hash, "code": receipt_code},
+        "bar": {"mg": bar_mg, "bp": bar_bp, "src": bar_src, "grains_mg": grains_mg, "sim": True},
+        "fine": {"counted_mg": counted, "got_mg": R.half_up(bar_mg * bar_bp, 10_000)},
+        "rate": {"g24_paise": receipt["rate"]["g24_paise"]},
+        "value_paise": value, "payout_paise": value,
+        "conf": {"by": "in_person", "at": ts, "lang": lang, "heard": heard},
+        "status": status, "sim": True,
+    }
+
+
+# How far short each demo counter's pieces come up in the melt, in bp of the fine gold counted: Counter 2 only the
+# small loss any melt has, Counter 1 about 1.5% more (its readings run high). Simulated, and labelled so.
+MELT_SHORT_BP = {"Counter 1": 150, "Counter 2": 15}
+MELT_NOISE_BP = 15    # spread between bars from the same mix (the bar's own test)
+MELT_HOUR = (20, 30)  # the shop melts each day's pieces after closing
+
+
+def simulated_bar(pot: list[dict], rng) -> tuple[int, int]:
+    """The bar a pot of pieces gives in the simulation: weight (mg) and purity (bp)."""
+    fine = sum(p["fine_mg"] * (1 - MELT_SHORT_BP.get(p["staff"], 0) / 10_000) for p in pot)
+    fine *= 1 + rng.gauss(0, MELT_NOISE_BP) / 10_000
+    bar_mg = round(sum(p["net_mg"] for p in pot) * (1 - rng.uniform(0.003, 0.008)))   # dirt, solder, oxides burn off
+    return bar_mg, min(9999, round(fine * 10_000 / bar_mg))
+
+
+def melt_days(now: datetime, max_days: int = 7, check: bool = True) -> int:
+    """The demo shop's daily melts: each past day's pieces (not today's: those wait for tonight) that are not held,
+    melted at 20:30 that day, unless a simulated melt of that day is already in the book. Returns how many it made."""
+    have = {m["ts"][:10] for m in store.melts(SHOP, limit=500) if m["sim"] and m["kind"] == "batch"}
+    made = 0
+    for back in range(max_days, 0, -1):
+        day = (now - timedelta(days=back)).replace(hour=MELT_HOUR[0], minute=MELT_HOUR[1], second=0, microsecond=0)
+        if day.date().isoformat() in have:
+            continue
+        pot = [p for p in store.unmelted(SHOP, until=day.isoformat()) if not p["held"]]
+        if not pot:
+            continue
+        bar_mg, bar_bp = simulated_bar(pot, random.Random(f"{SHOP}:melt:{day.date().isoformat()}"))
+        store.record_batch(SHOP, bar_mg, bar_bp, src="xrf", note="Simulated melt", ts=day.isoformat(), sim=True,
+                           check=False)
+        made += 1
+    if made and check:
+        store.melt_check(SHOP)
+    return made
 
 
 def demo_keys() -> dict:
@@ -95,6 +187,9 @@ def demo_changes() -> list[str]:
     pol = (store.shop(SHOP) or {}).get("policy") or {}
     if any(pol.get(k) != v for k, v in store.DEFAULT_POLICY.items()):
         out.append("the posted policy edited")
+    typed = sum(1 for m in store.melts(SHOP, limit=500) if m["kind"] == "batch" and not m["sim"])
+    if typed:   # Melt match (7 Dec): a melt a visitor recorded takes the pot the next visitor would have melted
+        out.append(f"{typed} melt{'s' if typed != 1 else ''} recorded on the dashboard")
     return out
 
 
@@ -123,6 +218,7 @@ def seed(reset: bool = True):
     plan.sort()
     special_clone = len(plan) - 9
     special_dispute = len(plan) - 4
+    settled = None   # Counter 2's first exchange two days ago settles after melting (chosen without drawing anything)
     for i, t in enumerate(plan):
         staff = "Counter 2" if rng.random() < 0.45 else "Counter 1"
         kid, key = devs[staff]
@@ -145,6 +241,9 @@ def seed(reset: bool = True):
             desc, hall_bp, hallmark, h, gross, stones = "Bangle", 9160, "22K916", "XY9Z8W", 18650, 0
         if cut > 200 and rng.random() < 0.2:
             approved = "owner PIN"
+        settle = None
+        if settled is None and staff == "Counter 2" and (now - t).days == 2 and i < special_clone - 6:
+            settle, cut, approved = "melt", 0, None
         rate_day = t.replace(hour=11, minute=30)
         rate = 1250000 + rng.randint(-9000, 9000) + (6 - (now - t).days) * 1500
         payload = build_payload(
@@ -153,12 +252,28 @@ def seed(reset: bool = True):
             rate_paise=rate, rate_src=SAMPLE_RATE_SRC, rate_at=rate_day.isoformat(), cut_bp=cut, approved=approved,
             conf_by="in_person" if rng.random() < 0.2 else "otp",
             status="disputed" if i == special_dispute else "confirmed",
-            phone=f"+91******{rng.randint(10, 99)}")
+            phone=f"+91******{rng.randint(10, 99)}", settle=settle)
         sig = R.sign(payload, key)
         res = store.ingest(payload, sig, synced_at=(t + timedelta(minutes=rng.randint(1, 90))).isoformat())
         assert res["ok"], res
         st["prev"] = R.digest(payload)
-    return {"shop": SHOP, "receipts": len(plan), "devices": {s: d[0] for s, d in devs.items()}}
+        if settle:
+            settled = (payload, sig, res["code"], staff)
+    melted = 0
+    if settled:   # melted alone an hour later, in front of the family: the bar tests a little under the meter
+        payload, sig, code, staff = settled
+        kid, key = devs[staff]
+        when = R.parse_ts(payload["ts"]) + timedelta(hours=1)
+        bar_mg = round(payload["w"]["net_mg"] * 0.996)
+        melt = build_melt(kid=kid, shop=SHOP, seq=1, prev=R.ZERO, ts=when.isoformat(), staff=staff, receipt=payload,
+                          receipt_hash=R.digest(payload), receipt_code=code, bar_mg=bar_mg,
+                          bar_bp=round(R.half_up(payload["w"]["net_mg"] * payload["p"]["used_bp"], 10_000) * 0.9985
+                                       * 10_000 / bar_mg), lang=payload["conf"]["lang"])
+        res = store.ingest_melt(melt, R.sign(melt, key), synced_at=(when + timedelta(minutes=5)).isoformat())
+        assert res["ok"], res
+        melted += 1
+    melted += melt_days(now)
+    return {"shop": SHOP, "receipts": len(plan), "melts": melted, "devices": {s: d[0] for s, d in devs.items()}}
 
 
 def shop_day(day) -> list[datetime]:
@@ -220,6 +335,7 @@ def top_up(now: datetime | None = None, max_days: int = 7, rate: dict | None = N
             if store.ingest(payload, R.sign(payload, key), synced_at=synced.isoformat())["ok"]:
                 made += 1
         day += timedelta(days=1)
+    melt_days(now, max_days=max_days)   # yesterday's pieces, melted after closing (7 Dec)
     return made
 
 

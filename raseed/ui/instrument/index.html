@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="A simulated scale and purity-meter display for testing the Raseed counter app's reader with a real phone camera.">
+<meta name="description" content="A simulated scale, purity meter and XRF report for testing the Raseed counter app's reader with a real phone camera.">
 <title>Raseed · simulated instrument</title>
 <link rel="icon" href="/app/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,6 +39,7 @@ main{flex:1;display:grid;place-items:center;padding:18px}
     <button data-m="scale" aria-pressed="true">Scale, LCD</button>
     <button data-m="led" aria-pressed="false">Scale, LED</button>
     <button data-m="meter" aria-pressed="false">Purity meter</button>
+    <button data-m="xrf" aria-pressed="false">XRF report</button>
   </div>
   <input id="val" inputmode="decimal" aria-label="Reading to show" placeholder="20.40">
   <button class="btn" id="show">Show this</button>
@@ -48,27 +49,93 @@ main{flex:1;display:grid;place-items:center;padding:18px}
 <div class="help">
   <canvas id="qr" width="132" height="132" aria-label="QR code that opens the counter app"></canvas>
   <div>Open the counter app on a phone (scan this, or go to <span class="mono" id="appUrl"></span>), start an exchange and
-    tap <b>Photograph</b> for the scale or the meter. Fit these digits inside the white frame and hold still: the phone reads
-    them live and locks the value once it is sure. It should read <b class="mono" id="expect"></b>. Every reading on this page is made up, and the
+    <span id="how"></span> It should read <b class="mono" id="expect"></b>. Every reading on this page is made up, and the
     device says SIMULATED: nothing here is a real weight or purity.</div>
 </div>
 <script src="/vendor/qrcode.js"></script>
 <script type="module">
 import { drawSeg } from "/shared/core.js";
+import { LAYOUTS, simReport } from "/shared/xrf.js";
 const STYLES = {
   scale: { body: "#2a2826", screen: "#B9C4A8", digit: "#262a22", ghost: "#a7b296", unit: "g", name: "SIMULATED SCALE", lo: 2, hi: 48 },
   led:   { body: "#121212", screen: "#0a0606", digit: "#ff4a36", ghost: "#2a0f0c", unit: "g", name: "SIMULATED SCALE", lo: 2, hi: 48 },
   meter: { body: "#22282b", screen: "#0d1512", digit: "#6CF0A8", ghost: "#16241e", unit: "Au %", name: "SIMULATED PURITY METER", lo: 75, hi: 99.5 },
+  xrf:   { name: "SIMULATED XRF REPORT" },
 };
-let mode = "scale", text = "20.40";
+const HOW = {
+  dev: "tap <b>Photograph</b> for the scale or the meter. Fit these digits inside the white frame and hold still: the phone reads them live and locks the value once it is sure.",
+  xrf: "tap <b>XRF report</b> and take one photo of this report, straight on, with the red Gold Purity line and the table under it in view.",
+};
+let mode = "scale", text = "20.40", report = null;
 const cv = document.getElementById("dev"), x = cv.getContext("2d");
 function rand() {
   const s = STYLES[mode];
+  if (mode === "xrf") {   // mostly the usual karats (22, 21, 20, 18) and now and then fine gold
+    const k = [91.6, 91.6, 91.6, 87.5, 83.5, 75.5, 99.5][Math.floor(Math.random() * 7)];
+    return Math.min(99.96, k + (Math.random() - 0.6) * 1.6).toFixed(2);
+  }
   if (mode === "meter") return (Math.random() < 0.6 ? 91.6 + (Math.random() - 0.65) * 1.2 : s.lo + Math.random() * (s.hi - s.lo)).toFixed(2);
   return (s.lo + Math.random() * (s.hi - s.lo)).toFixed(2);
 }
 function rr(x0, y0, w, h, r, fill) { x.fillStyle = fill; x.beginPath(); x.roundRect(x0, y0, w, h, r); x.fill(); }
+// The jeweller's report sheet: a header, the red purity row, the table of other metals in three groups of name, colon
+// and value columns, then the red note. Every figure is made up (simReport); the frame says SIMULATED.
+const XF = "Calibri, Carlito, 'Segoe UI', Arial, sans-serif", RED = "#e8141b", INK = "#1f1f1f", BLUE = "#2a6fa8";
+function T(s, px, py, font, color, align = "left") {
+  x.font = font; x.fillStyle = color; x.textAlign = align; x.fillText(s, px, py); x.textAlign = "left"; return x.measureText(s).width;
+}
+function drawXrf() {
+  const r = report, gold = r.layout === "gold", rows = LAYOUTS[r.layout];
+  x.fillStyle = "#151311"; x.fillRect(0, 0, cv.width, cv.height);
+  rr(40, 16, 1120, 568, 22, "#1d1f22");
+  T(STYLES.xrf.name, 76, 50, "600 20px Inter, sans-serif", "#8e877d");
+  T("Raseed test display · not a measurement", 1124, 50, "500 16px Inter, sans-serif", "#6f6a62", "right");
+  const top = 66, bot = 566, L = 100, G = 330, N = 170, C = 36, RH = 38, col = (g, k) => L + g * G + [0, N, N + C, G][k];
+  const y1 = top + 12, y3 = y1 + 80, yt = y3 + 60, ye = yt + rows.length * RH, yn = gold ? ye : ye + RH;
+  x.fillStyle = "#fff"; x.fillRect(70, top, 1060, bot - top);
+  const hs = [y1, y1 + 40, y3, yt, ...rows.map((_, i) => yt + (i + 1) * RH), ...(gold ? [] : [ye + RH])];
+  for (let y = yn + 36; y < bot; y += 34) hs.push(y);
+  x.strokeStyle = "#e3e3e3"; x.lineWidth = 1; x.beginPath();
+  for (const y of hs) { x.moveTo(70, y + 0.5); x.lineTo(1130, y + 0.5); }
+  for (const v of [L - 26, col(0, 1), col(0, 2), col(1, 0), col(1, 1), col(1, 2), col(2, 0), col(2, 1), col(2, 2), L + 3 * G, L + 3 * G + 120])
+    for (const [a, b] of [[top, y1], [yt, bot]]) { x.moveTo(v + 0.5, a); x.lineTo(v + 0.5, b); }
+  x.stroke();
+  x.strokeStyle = "#7a7a7a"; x.lineWidth = 1.5; x.beginPath();
+  x.rect(L, y1, 3 * G, ye - y1);
+  for (const y of [y3, yt]) { x.moveTo(L, y); x.lineTo(L + 3 * G, y); }
+  if (gold) for (const g of [1, 2]) { x.moveTo(L + g * G, yt); x.lineTo(L + g * G, ye); }   // his pure-gold sheet has none
+  x.stroke();
+  const hf = `bold 22px ${XF}`, d = new Date(), p2 = (n) => String(n).padStart(2, "0");
+  const when = `${p2(d.getDate())}/${p2(d.getMonth() + 1)}/${d.getFullYear()} ${d.getHours() % 12 || 12}:${p2(d.getMinutes())} ${d.getHours() < 12 ? "AM" : "PM"}`;
+  T(gold ? "Party Name :" : "Party Name", L + 6, y1 + 28, hf, BLUE);
+  T("Test, simulated", col(0, 2) + 8, y1 + 28, `20px ${XF}`, "#555");
+  T("Date & Time", col(1, 1) + 4, y1 + 28, hf, BLUE); T((gold ? ": " : "") + when, col(2, 0) + 4, y1 + 28, hf, BLUE);
+  T("Sample Type  :", L + 6, y1 + 68, hf, BLUE); T(gold ? "Sample Weight :" : "Sample Weight", col(1, 1) + 4, y1 + 68, hf, BLUE);
+  const it = gold ? "" : "italic ", big = `${it}bold 34px ${XF}`, by = y3 + 42;
+  const px = Math.max(col(0, 2) + 6, L + 30 + T("Gold Purity :", L + 6, by, big, RED)), pw = T(r.purity, px, by, big, RED);
+  if (!gold) T("%", px + pw + 16, by, big, RED);
+  T("Karat :", col(2, 2) - 8, by, big, RED, "right"); T(r.karat, col(2, 2) + 14, by, `bold 34px ${XF}`, RED);
+  const tf = `bold 21px ${XF}`;
+  rows.forEach((row, i) => row.forEach((name, g) => {
+    const y = yt + i * RH + 26;
+    T(name, col(g, 0) + 6, y, tf, INK); T(":", col(g, 1) + C / 2, y, tf, INK, "center");
+    T(r.cells[name], (col(g, 2) + col(g, 3)) / 2, y, tf, INK, "center");
+  }));
+  const note = "Note: The report pertains to specific point and not responsible for other point or melting issue.";
+  let nf = 16; x.font = `bold ${nf}px ${XF}`;
+  while (nf > 11 && x.measureText(note).width > col(2, 2) - L - 30) x.font = `bold ${--nf}px ${XF}`;
+  T(note, L + 4, yn + 25, `bold ${nf}px ${XF}`, RED);
+  T(gold ? "Max diff. +/- 0.25" : "Max diff. +/- 0", col(2, 2) + 6, yn + 25, `bold ${nf}px ${XF}`, RED);
+  const shown = rows.flat().map((n) => `${n} ${r.cells[n]}`).join(", ");
+  cv.setAttribute("aria-label", `Simulated XRF report: gold purity ${r.purity}, karat ${r.karat}; ${shown}`);
+  document.getElementById("expect").textContent = `${r.purity}, karat ${r.karat}` +
+    (r.hidden.length ? `, with a warning for ${r.hidden.map((n) => `${n} ${r.cells[n]}`).join(", ")}` : "");
+}
 function draw() {
+  const H = mode === "xrf" ? 600 : 520;
+  if (cv.height !== H) cv.height = H;
+  document.getElementById("how").innerHTML = HOW[mode === "xrf" ? "xrf" : "dev"];
+  if (mode === "xrf") return drawXrf();
   const s = STYLES[mode];
   x.fillStyle = "#151311"; x.fillRect(0, 0, cv.width, cv.height);
   rr(40, 30, 1120, 460, 38, s.body);
@@ -80,18 +147,20 @@ function draw() {
   const x0 = 90 + (1020 - w - 110) / 2, y0 = 110 + (300 - h) / 2;
   drawSeg(x, text, x0, y0, h, { color: s.digit, ghost: s.ghost });
   x.fillStyle = s.digit; x.font = "600 40px Inter, sans-serif"; x.fillText(s.unit, x0 + w + 24, y0 + h - 6);
+  cv.setAttribute("aria-label", `${s.name.charAt(0)}${s.name.slice(1).toLowerCase()} showing ${text} ${s.unit}`);
   document.getElementById("expect").textContent = text;
 }
-function set(t) { text = t; draw(); }
+function set(t) { text = t; if (mode === "xrf") report = simReport(t); draw(); }
 document.querySelectorAll(".seg button").forEach((b) => b.onclick = () => {
   mode = b.dataset.m; document.querySelectorAll(".seg button").forEach((o) => o.setAttribute("aria-pressed", o === b)); set(rand());
 });
 document.getElementById("next").onclick = () => set(rand());
 document.getElementById("show").onclick = () => {
   const el = document.getElementById("val"), v = el.value.trim();
-  const ok = mode === "meter" ? /^\d{2}(\.\d{1,2})?$/.test(v) && +v >= 30 && +v < 100 : /^\d{1,4}(\.\d{1,3})?$/.test(v) && +v > 0;
-  if (!ok) { el.setCustomValidity(mode === "meter" ? "A purity like 91.60" : "A weight like 20.40"); el.reportValidity(); return; }
-  set(mode === "meter" || !/\.\d{3}$/.test(v) ? (+v).toFixed(2) : v);   // like a real display: 20.4 shows as 20.40
+  const pur = mode === "meter" || mode === "xrf";
+  const ok = pur ? /^\d{2}(\.\d{1,2})?$/.test(v) && +v >= 30 && +v < 100 : /^\d{1,4}(\.\d{1,3})?$/.test(v) && +v > 0;
+  if (!ok) { el.setCustomValidity(pur ? "A purity like 91.60" : "A weight like 20.40"); el.reportValidity(); return; }
+  set(pur || !/\.\d{3}$/.test(v) ? (+v).toFixed(2) : v);   // like a real display: 20.4 shows as 20.40
 };
 document.getElementById("val").oninput = (e) => e.target.setCustomValidity("");
 document.getElementById("full").onclick = () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.());

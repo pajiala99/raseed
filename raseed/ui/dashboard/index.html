@@ -43,7 +43,24 @@ aside.side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--sag
 .tq{grid-template-columns:minmax(200px,1.8fr) 110px 90px 70px 110px 90px 110px}
 .sq{grid-template-columns:minmax(220px,2fr) 120px 90px 80px 110px}
 .cq{grid-template-columns:minmax(200px,2fr) 80px 70px 90px 170px}
+.mmq{grid-template-columns:minmax(170px,1.4fr) 140px 140px 170px}
 .num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums}
+.bk{grid-template-columns:minmax(0,1fr) 84px 84px 108px;row-gap:2px}   /* four columns fit the card beside the melt
+   form: the counters sit under the melt's name, and the bar's details on a line of their own across the row */
+.bk .cell:first-child{white-space:normal}.bk .bkline{grid-column:1/-1;white-space:nowrap}
+/* Melt match (7 Dec): each counter's shortfall with its uncertainty, against the shop's tolerance */
+.mchart{padding:6px 20px 16px}
+.mline{display:grid;grid-template-columns:96px minmax(0,1fr) 92px;gap:12px;align-items:center;font-size:14px;margin:12px 0 2px}
+.mtrack{position:relative;height:22px}
+.mtrack .band{position:absolute;top:3px;bottom:3px;background:var(--ok-tint);border-radius:4px}
+.mtrack .axis{position:absolute;left:0;right:0;top:10px;height:2px;background:var(--neutral-tint)}
+.mtrack .zero{position:absolute;top:0;bottom:0;width:1px;background:var(--ink3)}
+.mtrack .mw{position:absolute;top:10px;height:2px;background:var(--ink2)}
+.mtrack .dot{position:absolute;top:5px;width:12px;height:12px;border-radius:50%;margin-left:-6px;background:var(--ink2)}
+.mtrack .bad{background:var(--bad)}.mtrack .warn{background:var(--warn)}.mtrack .ok{background:var(--ok)}
+.mtext{font-size:13px;color:var(--ink3);margin:0 0 6px 108px}
+.mscale{display:grid;grid-template-columns:96px 1fr 1fr 1fr 92px;gap:0 12px;font-size:12px;color:var(--ink3);margin:10px 0 8px}
+.mscale span:nth-child(3){text-align:center}.mscale span:nth-child(4){text-align:right}
 /* receipt detail */
 .bill{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;margin:0}
 .bill dt{padding:8px 0;border-bottom:1px dashed var(--border);color:var(--ink)}
@@ -74,7 +91,7 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 .about h2{font:600 22px var(--serif);margin:32px 0 8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 16px}.side .brand{padding:0}.side .shopline{display:none}.side .runbtn{width:auto;margin:0}.sidenav{flex-direction:row;flex-wrap:wrap}.sidenav .grp{display:none}.sidefoot{flex-direction:row;flex-wrap:wrap;margin:0;padding:0;border:0}.sidefoot .pin{display:none}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.qhead,.two{grid-template-columns:1fr}}
-@media (max-width:760px){.container{padding:24px 16px 48px}.qtable,.panel.side-card{overflow-x:auto}.qrow{min-width:760px}.stepper{overflow-x:auto}}
+@media (max-width:760px){.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:72px 1fr 1fr 1fr 84px}.container{padding:24px 16px 48px}.qtable,.panel.side-card{overflow-x:auto}.qrow{min-width:760px}.stepper{overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -91,6 +108,7 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
+  <symbol id="i-melt" viewBox="0 0 24 24"><path d="M4.5 9.5h15l-1.6 8.2a2 2 0 0 1-2 1.6H8.1a2 2 0 0 1-2-1.6z"/><path d="M9 3.5c-.8 1.2.8 1.8 0 3M12.5 3.5c-.8 1.2.8 1.8 0 3M16 3.5c-.8 1.2.8 1.8 0 3"/></symbol>
 </svg>
 <div class="shell">
 <aside class="side" aria-label="Raseed">
@@ -103,6 +121,7 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
     <a href="#/receipts" data-tab="receipts"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>Receipts</a>
     <a href="#/alerts" data-tab="alerts"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>Alerts<span class="count" id="nAlerts"></span></a>
     <div class="grp">Prove</div>
+    <a href="#/melt" data-tab="melt"><svg class="ico" aria-hidden="true"><use href="#i-melt"/></svg>Melt match</a>
     <a href="#/huid" data-tab="huid"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg>HUID register</a>
     <a href="/verify/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg>Check a receipt</a>
     <div class="grp">Set up</div>
@@ -180,8 +199,8 @@ async function load() {
   $("#nAlerts").textContent = D.alerts.length || "";
   route();
 }
-const PAGES = { today, receipts, alerts, huid, phones, policy, results, about };
-const TITLES = { today: "Today", receipts: "Receipts", alerts: "Alerts", huid: "HUID register", phones: "Phones and keys", policy: "Posted policy", results: "How well it works", about: "About this demo" };
+const PAGES = { today, receipts, alerts, melt: meltPage, huid, phones, policy, results, about };
+const TITLES = { today: "Today", receipts: "Receipts", alerts: "Alerts", melt: "Melt match", huid: "HUID register", phones: "Phones and keys", policy: "Posted policy", results: "How well it works", about: "About this demo" };
 function route() {
   let h = location.hash.replace(/^#\/?/, "") || "today";
   if (h === "model") h = "results";
@@ -196,20 +215,25 @@ window.addEventListener("hashchange", () => D && route());
 
 // ---------------------------------------------------------------- shared bits
 const ALERT = { dispute: ["Re-test", "bad"], repeated_huid: ["Repeated HUID", "bad"], chain_break: ["Chain break", "bad"],
-  numbering_gap: ["Missing receipt", "warn"], staff_over_policy: ["Above policy", "gold"], key_revoked: ["Key revoked", ""] };
+  numbering_gap: ["Missing receipt", "warn"], staff_over_policy: ["Above policy", "gold"], key_revoked: ["Key revoked", ""],
+  expert_check: ["Expert check", "bad"], photo_mismatch: ["Photo changed", "bad"], cash_limit: ["Cash limit", "warn"], scale_lapsed: ["Scale lapsed", "warn"],
+  melt_short: ["Melt short", "bad"], melt_over: ["Melt over", "warn"], melt_meter: ["Check the meter", "warn"] };   // Melt match, 7 Dec
+// where an alert points: its receipt, or the Melt match page for a counter's melts or a melt record
+const alertLink = (a) => /^RS-/.test(a.ref) ? `<a class="btn small" href="#/receipts/${encodeURIComponent(a.ref)}">Open receipt</a>`
+  : a.kind.startsWith("melt_") || /^M[TB]-/.test(a.ref) ? `<a class="btn small" href="#/melt">Open Melt match</a>` : "";
 const alertRow = (a) => {
-  const [lab, cls] = ALERT[a.kind] || ["Check", ""], isRec = /^RS-/.test(a.ref);
+  const [lab, cls] = ALERT[a.kind] || ["Check", ""];
   return `<div class="wrow"><div><div class="t1"><span class="status ${cls}">${lab}</span> ${esc(a.title)}</div>
     <div class="t2">${esc(a.detail)} · <span class="mono">${when(a.created_at)}</span></div></div>
-    <div class="row">${isRec ? `<a class="btn small" href="#/receipts/${encodeURIComponent(a.ref)}">Open receipt</a>` : ""}<button class="btn small primary" data-resolve="${a.id}">Mark reviewed</button></div></div>`;
+    <div class="row">${alertLink(a)}<button class="btn small primary" data-resolve="${a.id}">Mark reviewed</button></div></div>`;
 };
 // a reviewed alert, with when and the owner's note (alerts reviewed before 4 Dec carry the note in their text)
 const reviewedRow = (a) => {
-  const [lab] = ALERT[a.kind] || ["Check"], isRec = /^RS-/.test(a.ref);
+  const [lab] = ALERT[a.kind] || ["Check"];
   return `<div class="wrow"><div><div class="t1"><span class="status">${lab}</span> ${esc(a.title)}</div>
     <div class="t2">${esc(a.detail)} · <span class="mono">${when(a.created_at)}</span></div>
     <div class="t2">Reviewed${a.resolved_at ? ` <span class="mono">${when(a.resolved_at)}</span>${a.note ? `: ${esc(a.note)}` : ", no note"}` : ""}</div></div>
-    <div class="row">${isRec ? `<a class="btn small" href="#/receipts/${encodeURIComponent(a.ref)}">Open receipt</a>` : ""}</div></div>`;
+    <div class="row">${alertLink(a)}</div></div>`;
 };
 function bindResolve() {
   $$("[data-resolve]").forEach((b) => b.onclick = async () => {
@@ -220,7 +244,11 @@ function bindResolve() {
     await refused(r, "mark it reviewed");   // a note too long, or an alert reviewed meanwhile in another tab
   });
 }
-const stat = (r) => r.status === "disputed" ? `<span class="status bad">Re-test hold</span>` : r.flags.length ? `<span class="status gold">Flagged</span>` : `<span class="status ok">Confirmed</span>`;
+const stat = (r) => r.status === "disputed" ? `<span class="status bad">Re-test hold</span>` : r.payload?.p?.check === "expert" ? `<span class="status bad">Expert check</span>`
+  : r.payload?.settle === "melt" && !SETTLED()[r.id] ? `<span class="status gold">Settles on melt</span>` : r.flags.length ? `<span class="status gold">Flagged</span>` : `<span class="status ok">Confirmed</span>`;
+// pieces settled after melting that have been melted: receipt id -> what the bar paid (from the melt book)
+const SETTLED = () => Object.fromEntries((D.melt?.book || []).filter((m) => m.kind === "piece").map((m) => [m.of_id, m.value_paise]));
+const paidOf = (r) => r.payload?.settle === "melt" && SETTLED()[r.id] != null ? SETTLED()[r.id] : r.payout_paise;
 
 // ---------------------------------------------------------------- today
 function today() {
@@ -230,7 +258,7 @@ function today() {
     <div class="pagehead"><div><h1>Today</h1><p>What needs you: alerts to review, receipts that were flagged, and each counter's cuts against your posted policy.</p></div>
       <div class="acts"><a class="btn primary" href="/app/" target="_blank" rel="noopener">${ico("plus")}New exchange</a></div></div>
     ${D.demo_changes?.length ? `<div class="guide" id="changed"><div><h2>This demo has been changed</h2>
-      <p>${esc(D.demo_changes.join(", ").replace(/^./, (c) => c.toUpperCase()))}, by you or an earlier visitor. Reset it to see the shop as it starts: a week of simulated receipts, four open alerts and both counter phones signing.</p></div>
+      <p>${esc(D.demo_changes.join(", ").replace(/^./, (c) => c.toUpperCase()))}, by you or an earlier visitor. Reset it to see the shop as it starts: a week of simulated receipts and melts, five open alerts and both counter phones signing.</p></div>
       <div class="paths"><button class="btn primary" id="resetNow">Reset the demo shop</button></div></div>` : ""}
     ${dismissed ? "" : `<div class="guide" id="guide"><div><h2>New here? Follow one exchange from the counter to the check.</h2>
       <p>Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. About two minutes.</p></div>
@@ -247,7 +275,7 @@ function today() {
         ${D.alerts.length > 5 ? `<div class="wrow"><a class="elink" href="#/alerts">All ${D.alerts.length} alerts</a><span></span></div>` : ""}</div>
       <div class="worklist"><div class="wh"><h2>Latest receipts</h2><a class="aside elink" href="#/receipts">All receipts</a></div>
         ${D.receipts.slice(0, 6).map((r) => `<div class="wrow"><div><div class="t1"><a class="elink" href="#/receipts/${encodeURIComponent(r.id)}">${esc(r.code)}</a> · ${esc(r.item)}, ${K.grams(r.net_mg)} g</div>
-          <div class="t2">${rs(r.payout_paise)} ${r.payload?.buy ? "credited to a new piece" : "paid"} · melting loss ${K.pct(r.cut_bp)}% · ${esc(r.staff)} · <span class="mono">${when(r.ts)}</span></div></div>${stat(r)}</div>`).join("")}</div>
+          <div class="t2">${rs(paidOf(r))} ${r.payload?.buy ? "credited to a new piece" : "paid"} · ${r.payload?.settle === "melt" ? "settled on the melted bar" : `melting loss ${K.pct(r.cut_bp)}%`} · ${esc(r.staff)} · <span class="mono">${when(r.ts)}</span></div></div>${stat(r)}</div>`).join("")}</div>
     </div><div>
       <div class="panel side-card"><div class="card-h"><h2>Day's rate, 24K</h2><span class="aside">${D.rate.live ? "live" : "sample"}</span></div>
         <div class="card-b"><div class="bigrate">Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span class="faint" style="font:400 15px var(--sans)">a gram</span></div>
@@ -257,6 +285,7 @@ function today() {
           return `<div class="barrow"><span>${esc(b.staff)}</span><div class="track"><i class="${hi ? "hi" : ""}" style="width:${(b.avg_cut_bp / maxCut) * 100}%"></i><b style="left:${(w.policy_bp / maxCut) * 100}%" title="posted policy"></b></div>
             <span class="num" style="${hi ? "color:var(--bad)" : ""}">${K.pct(b.avg_cut_bp)}% · ${b.n}</span></div>`; }).join("")}
         <div class="small faint">Gold line: posted policy, ${K.pct(w.policy_bp)}%. Red: above policy by more than ${K.pct(D.shop.policy.staff_alert_margin_bp)}%.</div></div></div>
+      ${meltCard()}
       <div class="panel side-card"><div class="card-h"><h2>Exchanges, last 7 days</h2><span class="aside">${s.week.n} in all</span></div>
         <div class="days">${s.by_day.map((d) => `<div style="height:${(d.n / maxDay) * 100}%" title="${d.n} on ${d.day}"></div>`).join("")}</div>
         <div class="dayl">${s.by_day.map((d) => `<span>${d.day.slice(8)}</span>`).join("")}</div></div>
@@ -291,13 +320,15 @@ function receipts() {
     // formula in Excel or Google Sheets: an apostrophe first makes it text. A number stays a number.
     const cell = (v) => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t) && !/^-?\d+(\.\d+)?$/.test(t)) t = "'" + t; return /[",\r\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t; };
     const head = ["Receipt", "Code", "Signed (IST)", "Counter", "Piece", "Hallmark", "HUID", "Net g", "Purity used %", "Rate 24K Rs/g",
-      "Gold value Rs", "Melting loss %", "Melting loss Rs", "New piece Rs", "Family receives Rs", "Family pays Rs", "Confirmed", "Status", "Flags"];
+      "Gold value Rs", "Melting loss %", "Melting loss Rs", "New piece Rs", "Family receives Rs", "Family pays Rs", "Confirmed", "Status", "Flags",
+      "Paid by", "PAN", "Payment warnings", "Scale verified to"];   // the last three since 7 Dec, after the columns a sheet may already read
     const lines = shown().map((r) => {
-      const p = r.payload, c = p.cuts[0], st = K.settlement(p);
+      const p = r.payload, c = p.cuts[0], st = K.settlement(p, p.settle === "melt" && SETTLED()[r.id] != null ? { value_paise: SETTLED()[r.id] } : null);
       return [r.id, r.code, p.ts.slice(0, 16).replace("T", " "), r.staff, p.item.desc, p.item.hallmark, p.item.huid, K.grams(p.w.net_mg),
         K.pct(p.p.used_bp), K.ratePerG(p.rate.g24_paise), (p.value_paise / 100).toFixed(2), K.pct(c.bp), (c.amt / 100).toFixed(2),
         p.buy ? (p.buy.total_paise / 100).toFixed(2) : "", st.pays ? "" : (st.paise / 100).toFixed(2), st.pays ? (st.paise / 100).toFixed(2) : "",
-        p.conf.by === "otp" ? "OTP" : "in person", r.status, r.flags.join("; ")].map(cell).join(",");
+        p.conf.by === "otp" ? "OTP" : "in person", r.status, r.flags.join("; "),
+        p.pay ? K.PAY_NAME[p.pay.mode || ""] : "", p.pay ? K.PAN_NAME[p.pay.pan || ""] : "", p.pay ? payWarns(p.pay).join(" ") : "", p.lm ? p.lm.until : ""].map(cell).join(",");
     });
     const blob = new Blob(["\ufeff" + [head.join(","), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
@@ -310,8 +341,9 @@ function receipts() {
     $("#qt").innerHTML = `<div class="qrow head rq"><span>Status</span><span>Piece</span><span class="num">Net</span><span class="num">Purity</span><span class="num">Cut</span><span class="num">Bought for</span><span>Counter</span><span>Signed</span></div>
       ${rows.map((r) => `<a class="qrow rq" href="#/receipts/${encodeURIComponent(r.id)}"><span class="cell">${stat(r)}</span>
         <span class="cell"><b style="font-weight:500">${esc(r.item)}</b><span class="sub">${esc(r.payload.item.hallmark || "no hallmark")}${r.huid ? " · " + esc(r.huid) : ""} · ${esc(r.code)}</span></span>
-        <span class="cell num">${K.grams(r.net_mg)} g</span><span class="cell num">${K.pct(r.payload.p.used_bp)}%</span><span class="cell num" style="${r.cut_bp > D.shop.policy.melting_loss_bp ? "color:var(--bad)" : ""}">${K.pct(r.cut_bp)}%</span>
-        <span class="cell num">${rs(r.payout_paise)}${r.payload?.buy ? `<span class="sub">credited</span>` : ""}</span><span class="cell">${esc(r.staff)}</span><span class="cell mono">${when(r.ts)}</span></a>`).join("")
+        <span class="cell num">${K.grams(r.net_mg)} g</span><span class="cell num">${K.pct(r.payload.p.used_bp)}%</span>${r.payload.settle === "melt" ? `<span class="cell num faint">on melt</span>`
+          : `<span class="cell num" style="${r.cut_bp > D.shop.policy.melting_loss_bp ? "color:var(--bad)" : ""}">${K.pct(r.cut_bp)}%</span>`}
+        <span class="cell num">${rs(paidOf(r))}${r.payload?.buy ? `<span class="sub">credited</span>` : r.payload.settle === "melt" && SETTLED()[r.id] == null ? `<span class="sub">estimate</span>` : ""}</span><span class="cell">${esc(r.staff)}</span><span class="cell mono">${when(r.ts)}</span></a>`).join("")
         || `<div class="state"><b>No receipts match</b><p>Clear the search or pick another filter.</p></div>`}`;
   };
   $$("[data-show]").forEach((b) => b.onclick = () => { RF.show = b.dataset.show; $$("[data-show]").forEach((x) => x.setAttribute("aria-pressed", x === b)); draw(); });
@@ -319,6 +351,9 @@ function receipts() {
   $("#fq").oninput = (e) => { RF.q = e.target.value; draw(); };
   draw();
 }
+// the payment step (7 Dec): codes the phone signed with the receipt; cash over a limit outranks a missing PAN tick
+const payWarns = (pay) => String(pay.warn || "").split(",").filter((w) => K.PAY_WARN[w]);
+const payState = (pay) => payWarns(pay).some((w) => w.startsWith("cash_")) ? ["Over a cash limit", "bad"] : payWarns(pay).includes("pan") ? ["PAN not noted", "warn"] : ["Noted", "ok"];
 async function receipt(id) {
   $("#view").innerHTML = `<div class="state"><b>Opening the receipt</b></div>`;
   const at = location.hash, resp = await fetch(`/api/receipts/${encodeURIComponent(id)}/full`).catch(() => null);
@@ -327,23 +362,35 @@ async function receipt(id) {
   // offline it stayed on "Opening the receipt"; a server restarting said the receipt wasn't in the ledger (4 Dec and before)
   if (!resp?.ok) return unreachable("Couldn't open the receipt", () => receipt(id), `<div class="bc"><a href="#/receipts">Receipts</a></div>`);
   const r = await resp.json(), p = r.payload, c = p.cuts[0], disputed = p.status === "disputed";
+  const mp = r.melt?.payload, st = K.settlement(p, mp), mi = r.melted_in;   // Melt match (7 Dec): its melt, if any
   const fl = (word) => r.flags.find((f) => f.includes(word));
   const steps = ["Captured", "AI read", "Itemised", "Read aloud", disputed ? "Re-test" : "Confirmed", "Signed", "Synced"];
   const verifyUrl = await K.packQR(p, r.sig);
+  // photo fingerprints signed with the receipt (7 Dec): every photo kept here must still match the one the phone signed
+  const prints = p.ph ? await K.photoPrints(r.photos || {}) : {}, phKinds = Object.keys(p.ph || {});
+  // a photo that arrived but didn't match is refused by the server (store.ingest), so it is known only by its flag
+  const phBad = phKinds.filter((k) => (prints[k] && prints[k] !== p.ph[k]) || fl(`${k} photo does not match`)), phMissing = phKinds.filter((k) => !prints[k] && !phBad.includes(k));
   const checks = [
     ["Signature", r.signature_valid ? ["Valid", "ok"] : ["Not valid", "bad"], r.signature_valid ? `Signed by ${esc(r.key.label)} (key ${r.key.kid}); nothing has changed since.` : "The record doesn't match its signature."],
     ["Numbering", fl("numbering gap") ? ["Gap before it", "warn"] : ["In order", "ok"], `Receipt #${p.seq} from this phone${fl("numbering gap") ? "; " + esc(fl("numbering gap")) : ""}.`],
     ["Chain", fl("chain break") ? ["Broken", "bad"] : ["Intact", "ok"], `Carries the hash of receipt #${p.seq - 1} from the same phone.`],
     ["HUID", fl("repeated HUID") ? ["Seen before", "bad"] : p.item.huid ? ["First time", "ok"] : ["None", ""], fl("repeated HUID") ? esc(fl("repeated HUID")) + ". Resale or repair can explain it; official checks: BIS CARE." : p.item.huid ? `HUID ${esc(p.item.huid)}, typed at the counter.` : "The piece had no HUID."],
     ["Cut against policy", c.bp > c.policy_bp ? (c.approved ? ["Above, approved", "gold"] : ["Above policy", "bad"]) : ["Within policy", "ok"], `${K.pct(c.bp)}% taken; posted policy ${K.pct(c.policy_bp)}%${c.approved ? "; the owner approved it at the counter" : ""}.`],
+    ...(p.p.spot2_bp ? [["Spot readings", p.p.check === "expert" ? ["Disagree", "bad"] : ["Agree", "ok"], `${p.p.src === "touchstone" ? "Touchstone estimates" : "Meter"} ${K.pct(p.p.meter_bp)}% and ${K.pct(p.p.spot2_bp)}% at two spots${p.p.check === "expert" ? ": keep the piece unmelted until an expert has checked it." : "."}`]] : []),
+    ...(phKinds.length ? [["Photos", phBad.length ? ["Changed", "bad"] : phMissing.length ? ["Missing", "warn"] : ["Match the signature", "ok"],
+      phBad.length ? `The ${esc(phBad.join(", "))} photo doesn't match the fingerprint the phone signed${phBad.some((k) => !prints[k]) ? ", so the server didn't keep it" : ""}.` : phMissing.length ? `The ${esc(phMissing.join(", "))} photo hasn't arrived; the others match.`
+        : `${phKinds.length} photo${phKinds.length > 1 ? "s" : ""} (${esc(phKinds.join(", "))}) fingerprinted inside the signed receipt; each one kept here matches.`]] : []),
+    ...(p.lm ? [["Scale", K.lmLapsed(p) ? ["Lapsed", "warn"] : ["Verified", "ok"], `Legal Metrology certificate ${esc(p.lm.cert)}, valid to ${K.dateText(p.lm.until)}, as the shop declared it (Raseed can't check a government register).${K.lmLapsed(p) ? " It had lapsed when this receipt was signed." : ""}`]] : []),
+    ...(p.pay ? [["Payment", payState(p.pay), `${esc(K.payText(p.pay))}.${payWarns(p.pay).map((w) => " " + esc(K.PAY_WARN[w])).join("")}`]] : []),
     ["Family", disputed ? ["Disagreed", "bad"] : ["Confirmed", "ok"], disputed ? "Hold the piece unmelted for a re-test." : p.conf.by === "otp" ? `By OTP to ${esc(p.conf.phone)}.` : "In person, after the breakdown was read aloud."],
+    ...meltCheck(p, r, mp, mi),
   ];
   const photos = Object.entries(r.photos || {});
   $("#view").innerHTML = `
     <div class="bc"><a href="#/receipts">Receipts</a> / <span class="mono">${esc(p.id)}</span></div>
     <div class="pagehead" style="margin-bottom:8px"><div><h1>${esc(p.item.desc)}, ${K.grams(p.w.net_mg)} g</h1>
       <div class="facts"><div><small>Receipt code</small><b class="mono">${esc(r.code)}</b></div><div><small>Counter</small><b>${esc(p.staff)}</b></div>
-        <div><small>Signed</small><b class="mono">${when(p.ts)}</b></div><div><small>${K.settlement(p).label}</small><b class="mono">${rs(K.settlement(p).paise)}</b></div>
+        <div><small>Signed</small><b class="mono">${when(p.ts)}</b></div><div><small>${st.label}</small><b class="mono">${rs(st.paise)}</b></div>
         <div><small>Status</small>${stat(r)}</div></div></div></div>
     <div class="stepper">${steps.map((s, i) => `<div class="${disputed && i === 4 ? "stop" : "done"}"><span class="dot"></span>${s}</div>`).join("")}</div>
     <div class="cgrid" style="margin-top:24px"><div>
@@ -352,14 +399,18 @@ async function receipt(id) {
           <dt>Gross weight<small>${p.w.src === "ai" ? `read by AI from the scale photo, ${p.w.conf}% sure` : "typed by hand"}</small></dt><dd>${K.grams(p.w.gross_mg)} g</dd>
           <dt>Stones and non-gold<small>declared</small></dt><dd>- ${K.grams(p.w.stones_mg)} g</dd>
           <dt>Net gold</dt><dd>${K.grams(p.w.net_mg)} g</dd>
-          <dt>Purity used<small>${esc(p.p.basis)}; meter ${K.pct(p.p.meter_bp)}%</small></dt><dd>${K.pct(p.p.used_bp)}%</dd>
+          <dt>Purity used<small>${esc(p.p.basis)}; ${esc(K.purityFigures(p.p))}</small></dt><dd>${K.pct(p.p.used_bp)}%</dd>
           <dt>Day's rate, 24K<small>${esc(p.rate.src)} · ${when(p.rate.at)}</small></dt><dd>Rs ${(p.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/g</dd>
           <dt>Gold value<small>net × purity × rate</small></dt><dd>${rs(p.value_paise)}</dd>
-          <dt>Melting loss ${K.pct(c.bp)}%<small>posted policy ${K.pct(c.policy_bp)}%${c.approved ? ", approved by the owner" : ""}</small></dt><dd>- ${rs(c.amt)}</dd>
-          ${p.buy ? `<dt>Old gold credited</dt><dd>${rs(p.payout_paise)}</dd><dt>New piece<small>${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}%, making ${K.pct(p.buy.making_bp)}%</small></dt><dd>- ${rs(p.buy.total_paise)}</dd>` : ""}
-          <dt class="total">${K.settlement(p).label}</dt><dd class="total">${rs(K.settlement(p).paise)}</dd></dl></div></div>
+          ${p.settle === "melt" ? `<dt>Melting loss<small>none: the family chose to settle on the melted bar</small></dt><dd>Rs 0</dd>
+            ${mp ? `<dt>Melted alone<small>${when(mp.ts)}, in front of the family; bar ${mp.bar.src === "ai" ? "read by AI" : "typed by hand"}${mp.bar.grains_mg ? `; ${K.grams(mp.bar.grains_mg)} g of grains taken out` : ""}</small></dt><dd>${K.grams(mp.bar.mg)} g at ${K.pct(mp.bar.bp)}%</dd>
+              <dt>Fine gold<small>counted ${K.grams(mp.fine.counted_mg)} g at the counter</small></dt><dd>${K.grams(mp.fine.got_mg)} g</dd>
+              <dt>Bar's gold value<small>bar × purity × the same rate</small></dt><dd>${rs(mp.value_paise)}</dd>` : ""}`
+          : `<dt>Melting loss ${K.pct(c.bp)}%<small>posted policy ${K.pct(c.policy_bp)}%${c.approved ? ", approved by the owner" : ""}</small></dt><dd>- ${rs(c.amt)}</dd>`}
+          ${p.buy ? `<dt>Old gold credited</dt><dd>${rs(mp ? mp.value_paise : p.payout_paise)}</dd><dt>New piece<small>${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}%, making ${K.pct(p.buy.making_bp)}%</small></dt><dd>- ${rs(p.buy.total_paise)}</dd>` : ""}
+          <dt class="total">${st.label}</dt><dd class="total">${rs(st.paise)}</dd></dl></div></div>
       <div class="panel side-card"><div class="card-h"><h2>Display photos</h2><span class="aside">kept as evidence</span></div>
-        <div class="card-b">${photos.length ? `<div class="photos">${photos.map(([k, v]) => `<figure><img src="${esc(v)}" alt="${esc(k)} display"><figcaption>${esc(k)}</figcaption></figure>`).join("")}</div>`
+        <div class="card-b">${photos.length ? `<div class="photos">${photos.map(([k, v]) => `<figure><img src="${esc(v)}" alt="${esc(k)} display"><figcaption>${esc(k)}${p.ph?.[k] ? (prints[k] === p.ph[k] ? " · fingerprint matches" : " · changed after signing") : ""}</figcaption></figure>`).join("")}</div>`
           : `<p class="muted" style="margin:0">No photos: this receipt is part of the demo shop's simulated history. Receipts made on a phone carry their display photos.</p>`}</div></div>
       <div class="panel side-card"><div class="card-h"><h2>Signed record</h2><span class="aside">what the phone signed</span></div>
         <div class="card-b"><details><summary>Show the signed JSON</summary><pre class="code">${esc(K.canonical(p))}</pre>
@@ -368,7 +419,7 @@ async function receipt(id) {
       <div class="panel side-card"><div class="card-h"><h2>Checks on this receipt</h2></div><ul class="checks">
         ${checks.map(([n, [lab, cls], d]) => `<li><span class="cn">${n}</span><span class="status ${cls}">${lab}</span><span class="cd">${d}</span></li>`).join("")}</ul></div>
       <div class="panel side-card"><div class="card-h"><h2>Next step</h2></div><div class="card-b">
-        <p class="muted" style="margin:0 0 12px;font-size:14px">${disputed ? "The family asked for a re-test. Keep the piece unmelted and take it, with this receipt, to a BIS-recognised Assaying & Hallmarking Centre." : r.flags.length ? "Look at what was flagged with the counter staff. The family's copy already shows every figure." : "Nothing to do. The family can check this receipt any time with the code or the QR."}</p>
+        <p class="muted" style="margin:0 0 12px;font-size:14px">${p.settle === "melt" && !mp && !disputed ? "The family chose to settle on the melted bar. Melt the piece alone in front of them and record the bar on the counter app: the amount is final then." : disputed ? "The family asked for a re-test. Keep the piece unmelted and take it, with this receipt, to a BIS-recognised Assaying & Hallmarking Centre." : r.flags.length ? "Look at what was flagged with the counter staff. The family's copy already shows every figure." : "Nothing to do. The family can check this receipt any time with the code or the QR."}</p>
         <a class="btn primary" style="width:100%" href="${esc(verifyUrl)}" target="_blank" rel="noopener">Check it like a customer</a>
         <button class="btn" style="width:100%;margin-top:8px" id="copyLink">Copy the family's link</button></div></div>
     </div></div>`;
@@ -376,6 +427,136 @@ async function receipt(id) {
     const link = `${location.origin}/verify/#c=${r.code}`;
     try { await navigator.clipboard.writeText(link); toast("Link copied: send it to the family by SMS or WhatsApp"); }
     catch { toast(link); }
+  };
+}
+
+// ---------------------------------------------------------------- Melt match (7 Dec)
+// The melted bar shows the fine gold that was really in the pieces. The server matches every melt with the fine gold
+// the counters counted into it and splits the shortfall across them (store.attribute); this page shows that.
+const VERDICT = { short: ["Short", "bad"], over: ["Over", "warn"], shop: ["Like the rest", "warn"], within: ["Within", "ok"], unclear: ["Unclear", ""], wait: ["Too few melts", ""] };
+// who the meter answer covers: one counter, every counter, or the counters left once some are named
+const meterWho = (a) => a.counters === 1 ? "The pieces bought" : a.staff.some((s) => s.verdict === "short" || s.verdict === "over") ? "The other counters" : "Every counter";
+const offText = (bp) => bp == null ? "-" : bp === 0 ? "exactly" : `${K.pct(Math.abs(bp))}% ${bp > 0 ? "short" : "over"}`;
+const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function counterLine(s, tol) {
+  const pm = s.band_bp != null ? `give or take ${K.pct(s.band_bp)}%` : "";
+  const what = `${s.pieces} piece${s.pieces === 1 ? "" : "s"} in ${s.melts} melt${s.melts === 1 ? "" : "s"}`;
+  const gap = s.apart_bp != null ? `, ${K.pct(Math.abs(s.apart_bp))}% ${s.apart_bp > 0 ? "more" : "less"} than the other counters' pieces` : "";
+  return { short: `${what} came up ${K.pct(s.beta_bp)}% short of what was counted, ${pm}${gap}.`,
+    shop: s.apart_bp == null ? `${what}: ${offText(s.beta_bp)}, ${pm}. With one counter, the counter and the meter can't be told apart: check the meter against a known sample first.`
+      : `${what}: ${offText(s.beta_bp)}, ${pm}, much as the other counters' pieces: the meter or the melting is the likelier cause.`,
+    over: `${what} gave back ${K.pct(-s.beta_bp)}% more than was counted, ${pm}: families may have been paid on purity read low.`,
+    within: `${what}: ${offText(s.beta_bp)}, ${pm}, inside the ${K.pct(tol)}% tolerance.`,
+    unclear: `${what}: ${offText(s.beta_bp)}, ${pm}. Too uncertain to say; melting this counter's pieces apart once settles it.`,
+    wait: `${what}. Too few melts to split yet.` }[s.verdict];
+}
+function meltCard() {
+  const m = D.melt; if (!m) return "";
+  const a = m.attribution;
+  return `<div class="panel side-card"><div class="card-h"><h2>Melt match, ${m.window_days} days</h2><a class="aside elink" href="#/melt">Open</a></div><div class="card-b">
+    ${a.meter ? `<p class="small" style="margin:0 0 8px;color:var(--warn)">${meterWho(a)} come${a.counters === 1 ? "" : "s"} up ${a.meter}: check the meter first.</p>` : ""}
+    ${a.staff.length ? `<dl class="kv">${a.staff.map((s) => { const [lab, cls] = VERDICT[s.verdict];
+      return `<dt>${esc(s.staff)}</dt><dd><span class="status ${cls}">${s.beta_bp == null ? lab : offText(s.beta_bp)}</span></dd>`; }).join("")}</dl>`
+      : `<p class="muted small" style="margin:0">No melts recorded yet.</p>`}
+    <p class="small faint" style="margin:10px 0 0">${m.pot.n} piece${m.pot.n === 1 ? "" : "s"} waiting to be melted, ${K.grams(m.pot.fine_mg)} g fine gold counted.</p></div></div>`;
+}
+// the receipt page's line about its melt
+function meltCheck(p, r, mp, mi) {
+  if (p.kind && p.kind !== "exchange") return [];
+  if (p.settle === "melt") {
+    if (!mp) return [["Melt", p.status === "disputed" ? ["Held", "bad"] : ["Waiting", "warn"], "The family chose to settle on the melted bar: the counter melts the piece alone, in front of them, and signs what the bar gave."]];
+    const off = mp.fine.counted_mg ? Math.round((mp.fine.counted_mg - mp.fine.got_mg) * 10000 / mp.fine.counted_mg) : 0;
+    return [["Melt", r.melt.signature_valid ? (r.melt.status === "disputed" ? ["Bar disputed", "bad"] : ["Settled on the bar", "ok"]) : ["Not valid", "bad"],
+      r.melt.signature_valid ? `Melted alone ${when(mp.ts)}, signed by ${esc(r.melt.key.label)} (melt ${esc(mp.id)}): the bar gave ${offText(off)} of the fine gold counted. ${r.melt.status === "disputed" ? "The family disagreed with the bar's reading: re-test the bar." : "The family agreed in person."}`
+        : "The melt record doesn't match its signature."]];
+  }
+  if (r.status === "disputed" || p.p.check === "expert") return [];
+  if (!mi) return [["Melt", ["Not melted yet", ""], "Waiting in the pot for the next melt."]];
+  const tol = D.melt?.tolerance_bp ?? 50, bad = Math.abs(mi.short_bp) > tol;
+  return [["Melt", [cap(offText(mi.short_bp)), bad ? (mi.short_bp > 0 ? "bad" : "warn") : "ok"],
+    `Melted with ${mi.n - 1} other piece${mi.n === 2 ? "" : "s"} ${when(mi.ts)} (${esc(mi.id)}${mi.sim ? ", simulated" : ""}): that bar gave ${offText(mi.short_bp)} of the fine gold counted into it. <a class="elink" href="#/melt">Melt match</a>`]];
+}
+function meltPage() {
+  const m = D.melt, a = m.attribution, t = m.totals, pot = m.pot, tol = m.tolerance_bp;
+  const fitted = a.staff.filter((s) => s.beta_bp != null);
+  const span = Math.max(300, ...fitted.map((s) => Math.abs(s.beta_bp) + s.band_bp + 40));
+  const x = (bp) => Math.max(0, Math.min(100, ((bp + span) / (2 * span)) * 100));   // over on the left, short on the right
+  const share = (mm) => mm.by_staff.map((b) => `${esc(b.staff)} ${Math.round((b.counted_mg / mm.counted_mg) * 100)}%`).join(", ");
+  $("#view").innerHTML = `
+    <div class="pagehead"><div><h1>Melt match</h1><p>The melted bar shows the fine gold that was really in the pieces. Every melt is matched with the fine gold the counters counted into it, and a shortfall is traced to the counters whose pieces were in the pot.</p></div></div>
+    ${a.meter ? `<div class="guide"><div><h2>${meterWho(a)} come${a.counters === 1 ? "" : "s"} up ${a.meter}${a.counters === 1 ? "" : " alike"}</h2><p>When counters are off the same way, the likelier cause is the purity meter or the melting, not the staff. Check the meter against a known sample, and how the bars are melted and tested.</p></div></div>` : ""}
+    <div class="kpis">
+      <div class="kpi"><div class="l">Fine gold counted, ${m.window_days} days</div><div class="n">${K.grams(t.counted_mg)} g</div><div class="s">in ${t.melts} melt${t.melts === 1 ? "" : "s"}</div></div>
+      <div class="kpi ${t.short_bp != null && Math.abs(t.short_bp) > tol ? "warn" : ""}"><div class="l">The bars gave back</div><div class="n">${K.grams(t.got_mg)} g</div><div class="s">${offText(t.short_bp)} of what was counted</div></div>
+      <div class="kpi"><div class="l">Melting loss charged to families</div><div class="n">${t.charged_bp == null ? "-" : K.pct(t.charged_bp) + "%"}</div><div class="s">on the pieces in these melts; their bars came up ${offText(t.batch_short_bp)}</div></div>
+      <div class="kpi"><div class="l">Waiting to be melted</div><div class="n">${pot.n}</div><div class="s">${K.grams(pot.fine_mg)} g fine gold counted</div></div>
+    </div>
+    <div class="cgrid"><div>
+      <div class="panel side-card"><div class="card-h"><h2>Each counter against the melts</h2><span class="aside">${a.melts} melt${a.melts === 1 ? "" : "s"}, ${m.window_days} days</span></div>
+        ${a.enough ? `<div class="mchart">
+          ${a.staff.map((s) => { const [lab, cls] = VERDICT[s.verdict], lo = s.beta_bp - s.band_bp, hi = s.beta_bp + s.band_bp;
+            return `<div class="mline"><span>${esc(s.staff)}</span><div class="mtrack" role="img" aria-label="${esc(s.staff)}: ${offText(s.beta_bp)}, give or take ${K.pct(s.band_bp)}%">
+              <span class="band" style="left:${x(-tol)}%;width:${x(tol) - x(-tol)}%"></span><span class="axis"></span><span class="zero" style="left:${x(0)}%"></span>
+              <span class="mw ${cls}" style="left:${x(lo)}%;width:${x(hi) - x(lo)}%"></span><span class="dot ${cls}" style="left:${x(s.beta_bp)}%"></span></div>
+              <span class="num"><span class="status ${cls}">${lab}</span></span></div><div class="mtext">${esc(counterLine(s, tol))}</div>`; }).join("")}
+          <div class="mscale"><span></span><span>gave back more</span><span>0</span><span>came up short</span><span></span></div>
+          <div class="small faint">Dot: how far short each counter's pieces come up, on average, whoever else's pieces shared the pot. Line: the ${Math.round(a.sure * 100)}% band, wider while the melts are few. Green: the shop's tolerance, ${K.pct(tol)}% either way (<a class="elink" href="#/policy">Posted policy</a>).</div></div>`
+          : `<div class="state"><b>Not enough melts yet</b><p>With ${a.counters} counter${a.counters === 1 ? "" : "s"}, the split needs at least ${a.need} melts; there ${a.melts === 1 ? "is" : "are"} ${a.melts}.</p></div>`}</div>
+      <div class="panel side-card"><div class="card-h"><h2>Melt book</h2><span class="aside">the latest ${m.book.length}</span></div>
+        <div class="qrow head bk" style="border-radius:0"><span>Melt</span><span class="num">Counted</span><span class="num">Bar gave</span><span class="num">Off</span></div>
+        ${m.book.map((mm) => { const bad = Math.abs(mm.short_bp) > tol;
+          return `<div class="qrow bk"><span class="cell"><b style="font-weight:500">${mm.kind === "piece" ? `<a class="elink" href="#/receipts/${encodeURIComponent(mm.of_id)}">Settled piece</a>` : mm.by_staff.length === 1 ? `${esc(mm.by_staff[0].staff)}'s pieces` : "The pot"}</b>${mm.kind === "batch" && !mm.sim ? ` <button class="btn small link" data-undo="${esc(mm.id)}">Undo</button>` : ""}
+              <span class="sub">${mm.n} piece${mm.n === 1 ? "" : "s"}: ${share(mm)}</span></span>
+            <span class="cell num">${K.grams(mm.counted_mg)} g</span><span class="cell num">${K.grams(mm.got_mg)} g</span>
+            <span class="cell num" style="${bad ? `color:var(--${mm.short_bp > 0 ? "bad" : "warn"})` : ""}">${offText(mm.short_bp)}</span>
+            <span class="sub bkline">${esc(mm.id)}${mm.sim ? ", simulated" : ""}, ${when(mm.ts)} · bar ${K.grams(mm.bar_mg)} g at ${K.pct(mm.bar_bp)}%, ${esc(m.sources[mm.src] || (mm.src === "ai" ? "read by AI" : "typed"))}${mm.note && !mm.sim ? " · " + esc(mm.note) : ""}</span></div>`; }).join("")
+          || `<div class="state"><b>No melts yet</b><p>Record the first one on the right when the pieces are melted.</p></div>`}</div>
+      <div class="note">In the demo shop the melts are simulated: each day's pieces are melted at 20:30, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters are the real calculation. Measured on simulated shops: <a class="elink" href="#/results">How well it works</a>.</div>
+    </div><div>
+      <div class="panel side-card"><div class="card-h"><h2>Record a melt</h2></div><div class="card-b">
+        <p class="muted" style="margin:0 0 6px;font-size:14px">${pot.n ? `${pot.n} piece${pot.n === 1 ? "" : "s"} waiting: ${K.grams(pot.fine_mg)} g fine gold counted, ${K.grams(pot.net_mg)} g net.` : "Nothing waiting: every piece bought has been melted or is held."}</p>
+        ${pot.n ? `<label class="f" for="mStaff">Pieces melted</label><select class="t" id="mStaff"><option value="">All ${pot.n} waiting</option>${pot.staff.map((st) => `<option value="${esc(st)}">Only ${esc(st)}'s (${pot.by_staff[st].n})</option>`).join("")}</select>
+          <label class="f" for="mW">Bar weight, g</label><input class="t mono" id="mW" type="number" min="0" step="0.001" inputmode="decimal">
+          <label class="f" for="mP">Bar purity, %</label><input class="t mono" id="mP" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+          <label class="f" for="mSrc">Purity from</label><select class="t" id="mSrc">${Object.entries(m.sources).map(([k, v]) => `<option value="${k}">${esc(cap(v))}</option>`).join("")}</select>
+          <label class="f" for="mNote">Note</label><input class="t" id="mNote" maxlength="200" placeholder="Furnace, refiner, anything to remember">
+          <p class="small" id="mPrev" style="margin:12px 0 0;min-height:1.4em"></p>
+          <div class="row" style="margin-top:10px"><button class="btn primary" id="mRec">Record the melt</button></div>` : ""}</div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Kept out of the pot</h2><span class="aside">${pot.held.length || ""}</span></div><div class="card-b">
+        ${pot.held.length ? `<dl class="kv">${pot.held.map((h) => `<dt><a class="elink" href="#/receipts/${encodeURIComponent(h.id)}">${esc(h.id.slice(-13))}</a> · ${esc(h.staff)}</dt><dd>${esc(h.why)}</dd>`).join("")}</dl>`
+          : `<p class="muted small" style="margin:0">None.</p>`}
+        <p class="small faint" style="margin:10px 0 0">A piece held for a re-test or an expert check waits until it is cleared. A piece the family chose to settle on the melt is melted alone, at the counter.</p></div></div>
+      <div class="panel side-card"><div class="card-h"><h2>How the split works</h2></div><div class="card-b"><p class="muted small" style="margin:0">Each melt's shortfall is split across the counters by their share of the fine gold in the pot, by least squares over ${m.window_days} days of melts. A counter is named only when its band, ${Math.round(m.attribution.sure * 100)}% sure, clears the tolerance; while the melts are few the band is wider. A purity read high, a piece swapped or gold kept back before the melt all show up the same way: less fine gold than was paid for. When every counter is off alike, the meter or the melting is the likelier cause: then a counter is named only if its pieces are off by more than the tolerance beyond the other counters', and the alert points at the meter.</p></div></div>
+    </div></div>`;
+  $$("[data-undo]").forEach((b) => b.onclick = async () => {
+    if (!(await ask({ title: `Undo melt ${b.dataset.undo}?`, text: "For a melt typed wrong. Its pieces go back to waiting, and the counters' figures are worked out again without it.", ok: "Undo the melt", danger: true }))) return;
+    const r = await post(`/api/melts/${encodeURIComponent(b.dataset.undo)}/undo`, {});
+    if (r?.ok) { toast("Melt undone: its pieces are waiting again"); return load(); }
+    await refused(r, "undo the melt");
+  });
+  if (!pot.n) return;
+  const picked = () => { const st = $("#mStaff").value; return st ? pot.by_staff[st] : pot; };
+  const preview = () => {
+    const w = K.toMg($("#mW").value), pu = K.toBp($("#mP").value), c = picked().fine_mg, el = $("#mPrev");
+    if (!(w > 0 && pu > 0)) { el.textContent = `Counted in these pieces: ${K.grams(c)} g fine gold.`; el.style.color = ""; return; }
+    const got = Math.round((w * pu) / 10000), off = Math.round(((c - got) * 10000) / c);
+    el.textContent = `Counted ${K.grams(c)} g fine gold; this bar has ${K.grams(got)} g: ${offText(off)}.`;
+    el.style.color = Math.abs(off) > tol ? `var(--${off > 0 ? "bad" : "warn"})` : "var(--ok)";
+  };
+  ["#mW", "#mP"].forEach((id) => $(id).oninput = preview); $("#mStaff").onchange = preview; preview();
+  $("#mRec").onclick = async () => {
+    const body = { bar_mg: K.toMg($("#mW").value), bar_bp: K.toBp($("#mP").value), src: $("#mSrc").value, note: $("#mNote").value.trim(), staff: $("#mStaff").value || null };
+    if (!(body.bar_mg > 0 && body.bar_bp > 0)) return toast("Type the bar's weight and purity first");
+    let r = await post("/api/melts", body);
+    if (r && r.status === 400) {   // more than 5% off what was counted: recorded only when the owner says the figures are right
+      const d = (await r.clone().json().catch(() => ({}))).detail || "";
+      if (d.includes("record it anyway")) {
+        if (!(await ask({ title: "Record this melt anyway?", text: d, ok: "Record it anyway" }))) return;
+        r = await post("/api/melts", { ...body, sure: true });
+      }
+    }
+    if (r?.ok) { const j = await r.json(); toast(`Melt ${j.melt.id} recorded: ${offText(j.melt.short_bp)}`, 4000); return load(); }
+    await refused(r, "record the melt");
   };
 }
 
@@ -421,6 +602,7 @@ function policy() {
       <label class="f" for="ml">Melting loss, %</label><input class="t mono" id="ml" type="number" min="0" max="10" step="0.01" value="${K.pct(p.melting_loss_bp)}" inputmode="decimal">
       <label class="f" for="oa">Owner approval needed above, %</label><input class="t mono" id="oa" type="number" min="0" max="10" step="0.01" value="${K.pct(p.owner_approval_above_bp)}" inputmode="decimal">
       <label class="f" for="sm">Alert when a counter's weekly average is above policy by, %</label><input class="t mono" id="sm" type="number" min="0" max="5" step="0.01" value="${K.pct(p.staff_alert_margin_bp)}" inputmode="decimal">
+      <label class="f" for="mt">Melt match: a counter's pieces may come up short or over by, %</label><input class="t mono" id="mt" type="number" min="0.1" max="3" step="0.01" value="${K.pct(p.melt_tolerance_bp ?? 50)}" inputmode="decimal">
       <div class="row" style="margin-top:18px"><button class="btn primary" id="save">Save the policy</button></div></div></div>
     <div><div class="panel side-card"><div class="card-h"><h2>Set by the app</h2></div><div class="card-b"><dl class="kv">
       <dt>Hallmark grade is used when the meter agrees within</dt><dd>${K.pct(p.purity_agree_bp)}%</dd>
@@ -428,7 +610,7 @@ function policy() {
       <div class="panel side-card"><div class="card-h"><h2>Demo shop</h2></div><div class="card-b"><p class="muted" style="margin:0 0 12px;font-size:14px">Replace this week's receipts with a fresh simulated week. Phones enrolled on the demo will enrol again by themselves.</p>
         <button class="btn danger" id="reset">Reset the demo shop</button></div></div></div></div>`;
   $("#save").onclick = async () => {
-    const r = await post("/api/policy", { melting_loss_bp: K.toBp($("#ml").value), owner_approval_above_bp: K.toBp($("#oa").value), staff_alert_margin_bp: K.toBp($("#sm").value) });
+    const r = await post("/api/policy", { melting_loss_bp: K.toBp($("#ml").value), owner_approval_above_bp: K.toBp($("#oa").value), staff_alert_margin_bp: K.toBp($("#sm").value), melt_tolerance_bp: K.toBp($("#mt").value) });
     if (r?.ok) { toast("Policy saved"); return load(); }
     await refused(r, "save the policy");
   };
@@ -442,6 +624,19 @@ async function resetDemo() {
 }
 
 // ---------------------------------------------------------------- how well it works
+// Melt match on simulated shops: results/melt_match.json, from model/melt_sim.py (7 Dec)
+function meltResults(mt) {
+  const pc0 = (x) => x == null ? "-" : Math.round(x * 100) + "%", n = mt.trials_per_setting;
+  const row = (k, melts, off, noise = 15) => mt.rows.find((r) => r.counters === k && r.melts === melts && r.counter1_off_bp === off && r.bar_noise_bp === noise) || {};
+  const lab = (off) => `${K.pct(Math.abs(off))}% ${off > 0 ? "short" : "over"}`;
+  const toName = (off) => { const t = mt.melts_to_name?.[`2 counters, ${off > 0 ? "+" : ""}${off} bp`]; return t ? `${t.median_melts ?? "over 30"} (9 in 10 by ${t.p90_melts ?? "over 30"})` : "-"; };
+  const of = (x) => `${Math.round(x * n)} of ${n}`;
+  const q2 = mt.honest_quarter?.["2 counters"], q4 = mt.honest_quarter?.["4 counters"], mc = mt.meter_case?.["4 counters"];
+  return `<div class="panel side-card"><div class="card-h"><h2>Melt match: naming a counter whose pieces come up short</h2><span class="aside">${n} simulated shops a setting</span></div>
+    <div class="qrow head mmq" style="border-radius:0"><span>Counter 1's pieces, on average</span><span class="num">Named: 2 counters, 14 melts</span><span class="num">Named: 4 counters, 30 melts</span><span class="num">Melts to name, 2 counters</span></div>
+    ${[150, 300, 100, 50, -150].map((off) => `<div class="qrow mmq"><span>${lab(off)}${off === 50 ? ", the tolerance" : ""}</span><span class="num">${pc0(row(2, 14, off).found)}</span><span class="num">${pc0(row(4, 30, off).found)}</span><span class="num">${off === 50 ? "-" : toName(off)}</span></div>`).join("")}
+    <div class="card-b"><p class="muted" style="margin:0;font-size:14px">Simulated melts, not a real shop's: every day's old pieces melted together, 0 to 5 pieces a counter a day; honest counters' pieces lose up to 0.2% of their fine gold, counter 1's come up short (or over) by the amount shown on average, most pieces a little and a few a lot, and the bar's own test is off by 0.15%${row(2, 14, 150, 30).found != null ? ` (at 0.30%, 1.5% short is named after 14 melts in ${pc0(row(2, 14, 150, 30).found)} of two-counter shops)` : ""}. Re-run after every melt for 90 days, an honest counter was named in ${q2 ? of(q2.honest_counter_ever_named) : "-"} two-counter shops and ${q4 ? of(q4.honest_counter_ever_named) : "-"} four-counter shops. When every counter's pieces came up 1% short alike, as a meter reading high makes them, the meter was blamed in ${mc ? of(mc.meter_blamed) : "-"} four-counter shops, and a counter named instead in ${mc ? of(mc.a_counter_named_instead) : "-"}. The split is the server's own (<span class="mono">model/melt_sim.py</span>).</p></div></div>`;
+}
 async function results() {
   if (!M) {   // offline it kept showing the page before, under the "How well it works" tab (4 Dec and before)
     $("#view").innerHTML = `<div class="state"><b>Loading the measurements</b></div>`;
@@ -450,7 +645,7 @@ async function results() {
     if (location.hash !== at) return;   // the owner went to another page meanwhile
     if (!M) return unreachable("Couldn't load the measurements", results);
   }
-  const m = M, v = m.synthetic_validation || {}, q = m.int8, t = m.tamper_check, sc = m.screen_test, cf = m.confidence, sp = m.screen_photo_validation, pv = m.previous, pc = (x) => (x * 100).toFixed(1) + "%";
+  const m = M, mt = m.melt_match, v = m.synthetic_validation || {}, q = m.int8, t = m.tamper_check, sc = m.screen_test, cf = m.confidence, sp = m.screen_photo_validation, pv = m.previous, pc = (x) => (x * 100).toFixed(1) + "%";
   const names = { scale_lcd: "Scale, LCD", meter_lcd: "Purity meter, LCD", led: "LED display", receipt_print: "Raseed printout", receipt_pen_edit: "Printout with a pen edit", meter_screen_font: "Meter screen, plain font" };
   $("#view").innerHTML = `<div class="pagehead"><div><h1>How well it works</h1><p>The display reader runs on the counter phone, offline. These numbers come from images it never saw in training. Real photos of shop instruments haven't been tested yet: <a class="elink" href="/collect/">collect some</a> with a phone and a real scale.</p></div></div>
     <div class="kpis"><div class="kpi"><div class="l">Exact reads, all display styles</div><div class="n">${m.synthetic_validation_overall_exact ? pc(m.synthetic_validation_overall_exact) : "-"}</div><div class="s">every digit and the point right</div></div>
@@ -473,6 +668,7 @@ async function results() {
       <div class="qrow head cq" style="border-radius:0"><span>Images</span><span class="num">Exact</span><span class="num">Wrong</span><span class="num">Past 0.75</span><span class="num">Past the app: photo, live</span></div>
       ${[["Held out, " + cf.held_out.all.n.toLocaleString("en-IN") + " images", cf.held_out.all, cf.held_out.app_instrument_displays], ...Object.values(cf.stress).map((st) => [st.what, st, st.app])].map(([label, o, a]) => `<div class="qrow cq"><span>${esc(label)}</span><span class="num">${pc(o.exact)}</span><span class="num">${o.wrong}</span><span class="num">${o["gate_0.75"].wrong_accepted}</span><span class="num">${a.wrong_passing_capture}, ${a.wrong_passing_live} of ${a.n.toLocaleString("en-IN")}</span></div>`).join("")}
       <div class="card-b"><p class="muted" style="margin:0;font-size:14px">Per photo, before anything else: a photographed reading needs confidence 0.6 and a valid weight or purity; a live frame 0.75 and the instrument's usual decimals. After that a photograph also needs the 9 nudged boxes to agree, and a live value three matching frames and the 9 boxes. The stress sets add damage beyond anything in training. Synthetic images, not real photos.</p></div></div>` : ""}
+    ${mt ? meltResults(mt) : ""}
     <div class="note">Every number on this page is in the repository's <span class="mono">results/</span> folder. ${esc(m.note || "")}</div>`;
   try {
     const c = document.createElement("canvas"); c.width = 360; c.height = 100; const x = c.getContext("2d"); x.fillStyle = "#B9C4A8"; x.fillRect(0, 0, 360, 100); K.drawSeg(x, "20.40", 30, 18, 64, { color: "#262a22" });
@@ -489,6 +685,7 @@ function about() {
         <li>The checks behind every alert on this dashboard, and the day's rate, fetched live from IBJA when the server can reach it.</li>
         <li>The checker: it reads the printed figures off a photo and compares them with the signed record.</li></ul>
       <h2>What is simulated</h2><ul><li>Every instrument reading in the demo shop. The scale and meter screens are drawn by the app, and every receipt prints SIMULATED.</li>
+        <li>The demo shop's melts: each day's pieces are melted at 20:30 in the simulation, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters on the Melt match page are real.</li>
         <li>The demo shop's receipts: a week of history from two demo phones, which keep trading a few times a day in shop hours, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
         <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li></ul>
       <h2>Try it</h2><p>Open the <a href="/app/" target="_blank" rel="noopener">counter app</a> on a phone and make an exchange, point it at the <a href="/instrument/" target="_blank" rel="noopener">simulated scale</a> on a laptop, then check the receipt in the <a href="/verify/" target="_blank" rel="noopener">checker</a>. Its jury test lets you add a pen stroke to a printed digit.</p>

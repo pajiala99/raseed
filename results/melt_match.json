@@ -1,0 +1,848 @@
+{
+ "what": "Melt match on simulated shops: is a counter whose pieces come up short (or over) named, and are honest counters left alone? Simulated melts, not a real shop's.",
+ "simulated": true,
+ "trials_per_setting": 300,
+ "seed": 7,
+ "tolerance_bp": 50,
+ "sure": 0.95,
+ "setup": {
+  "melt": "one a day, every old piece that came in that day",
+  "pieces_per_counter_per_day": "0 to 5",
+  "piece_net_g": "3 to 48",
+  "honest_loss_bp": "0 to 20, fixed per counter",
+  "counter1_off_bp": "mean per-piece shortfall of counter 1 (exponential); negative: over",
+  "bar_noise_bp": [
+   15,
+   30
+  ],
+  "meter_case_bp": 100,
+  "window_melts": 30
+ },
+ "headline": {
+  "short_150_2_counters_14_melts": {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 0.907,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0267
+  },
+  "short_150_4_counters_30_melts": {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 0.98,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  "over_150_2_counters_14_melts": {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": -150,
+   "found": 0.76,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0033
+  },
+  "honest_2_counters_30_melts": {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  }
+ },
+ "rows": [
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 50,
+   "found": 0.097,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 100,
+   "found": 0.32,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0067
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 0.55,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0167
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 300,
+   "found": 0.663,
+   "false_alarm_per_counter": 0.0033,
+   "false_alarm_per_shop": 0.0033,
+   "meter_blamed": 0.1267
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": -150,
+   "found": 0.353,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0067
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 50,
+   "found": 0.17,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 100,
+   "found": 0.74,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0067
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 0.907,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0267
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 300,
+   "found": 0.893,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.1
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": -150,
+   "found": 0.76,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0033
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 50,
+   "found": 0.277,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 100,
+   "found": 0.973,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 1.0,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 300,
+   "found": 0.983,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0167
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": -150,
+   "found": 0.99,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 50,
+   "found": 0.103,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 100,
+   "found": 0.27,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0067
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 150,
+   "found": 0.51,
+   "false_alarm_per_counter": 0.0067,
+   "false_alarm_per_shop": 0.0067,
+   "meter_blamed": 0.02
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 300,
+   "found": 0.643,
+   "false_alarm_per_counter": 0.0033,
+   "false_alarm_per_shop": 0.0033,
+   "meter_blamed": 0.1067
+  },
+  {
+   "counters": 2,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": -150,
+   "found": 0.36,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0067
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 50,
+   "found": 0.107,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 100,
+   "found": 0.583,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.01
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 150,
+   "found": 0.827,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0167
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 300,
+   "found": 0.84,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.1533
+  },
+  {
+   "counters": 2,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": -150,
+   "found": 0.693,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.01
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 50,
+   "found": 0.127,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 100,
+   "found": 0.897,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0033
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 150,
+   "found": 0.97,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.02
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 300,
+   "found": 0.973,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0267
+  },
+  {
+   "counters": 2,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": -150,
+   "found": 0.95,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 50,
+   "found": 0.037,
+   "false_alarm_per_counter": 0.0022,
+   "false_alarm_per_shop": 0.0067,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 100,
+   "found": 0.127,
+   "false_alarm_per_counter": 0.0078,
+   "false_alarm_per_shop": 0.0167,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 0.22,
+   "false_alarm_per_counter": 0.0089,
+   "false_alarm_per_shop": 0.02,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 300,
+   "found": 0.35,
+   "false_alarm_per_counter": 0.01,
+   "false_alarm_per_shop": 0.02,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": -150,
+   "found": 0.197,
+   "false_alarm_per_counter": 0.0056,
+   "false_alarm_per_shop": 0.0167,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 50,
+   "found": 0.113,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 100,
+   "found": 0.453,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 0.68,
+   "false_alarm_per_counter": 0.0033,
+   "false_alarm_per_shop": 0.01,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 300,
+   "found": 0.887,
+   "false_alarm_per_counter": 0.0022,
+   "false_alarm_per_shop": 0.0067,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": -150,
+   "found": 0.557,
+   "false_alarm_per_counter": 0.0033,
+   "false_alarm_per_shop": 0.01,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 50,
+   "found": 0.157,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 100,
+   "found": 0.837,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 150,
+   "found": 0.98,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": 300,
+   "found": 0.997,
+   "false_alarm_per_counter": 0.0044,
+   "false_alarm_per_shop": 0.01,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 15,
+   "counter1_off_bp": -150,
+   "found": 0.867,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0025,
+   "false_alarm_per_shop": 0.01,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 50,
+   "found": 0.05,
+   "false_alarm_per_counter": 0.0011,
+   "false_alarm_per_shop": 0.0033,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 100,
+   "found": 0.097,
+   "false_alarm_per_counter": 0.0156,
+   "false_alarm_per_shop": 0.0367,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 150,
+   "found": 0.18,
+   "false_alarm_per_counter": 0.0078,
+   "false_alarm_per_shop": 0.02,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 300,
+   "found": 0.31,
+   "false_alarm_per_counter": 0.0178,
+   "false_alarm_per_shop": 0.0367,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 7,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": -150,
+   "found": 0.11,
+   "false_alarm_per_counter": 0.0178,
+   "false_alarm_per_shop": 0.03,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0017,
+   "false_alarm_per_shop": 0.0067,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 50,
+   "found": 0.057,
+   "false_alarm_per_counter": 0.0044,
+   "false_alarm_per_shop": 0.01,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 100,
+   "found": 0.26,
+   "false_alarm_per_counter": 0.0011,
+   "false_alarm_per_shop": 0.0033,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 150,
+   "found": 0.43,
+   "false_alarm_per_counter": 0.0044,
+   "false_alarm_per_shop": 0.0133,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 300,
+   "found": 0.783,
+   "false_alarm_per_counter": 0.01,
+   "false_alarm_per_shop": 0.03,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 14,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": -150,
+   "found": 0.363,
+   "false_alarm_per_counter": 0.0078,
+   "false_alarm_per_shop": 0.0233,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 0,
+   "found": null,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 50,
+   "found": 0.063,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 100,
+   "found": 0.56,
+   "false_alarm_per_counter": 0.0,
+   "false_alarm_per_shop": 0.0,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 150,
+   "found": 0.843,
+   "false_alarm_per_counter": 0.0011,
+   "false_alarm_per_shop": 0.0033,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": 300,
+   "found": 0.987,
+   "false_alarm_per_counter": 0.0011,
+   "false_alarm_per_shop": 0.0033,
+   "meter_blamed": 0.0
+  },
+  {
+   "counters": 4,
+   "melts": 30,
+   "bar_noise_bp": 30,
+   "counter1_off_bp": -150,
+   "found": 0.713,
+   "false_alarm_per_counter": 0.0011,
+   "false_alarm_per_shop": 0.0033,
+   "meter_blamed": 0.0
+  }
+ ],
+ "melts_to_name": {
+  "2 counters, +100 bp": {
+   "median_melts": 8,
+   "p90_melts": 18,
+   "not_in_30": 0.01
+  },
+  "2 counters, +150 bp": {
+   "median_melts": 7,
+   "p90_melts": 11,
+   "not_in_30": 0.0
+  },
+  "2 counters, +300 bp": {
+   "median_melts": 6,
+   "p90_melts": 11,
+   "not_in_30": 0.003
+  },
+  "2 counters, -150 bp": {
+   "median_melts": 8,
+   "p90_melts": 16,
+   "not_in_30": 0.003
+  },
+  "4 counters, +100 bp": {
+   "median_melts": 13,
+   "p90_melts": null,
+   "not_in_30": 0.12
+  },
+  "4 counters, +150 bp": {
+   "median_melts": 9,
+   "p90_melts": 20,
+   "not_in_30": 0.027
+  },
+  "4 counters, +300 bp": {
+   "median_melts": 8,
+   "p90_melts": 15,
+   "not_in_30": 0.0
+  },
+  "4 counters, -150 bp": {
+   "median_melts": 12,
+   "p90_melts": 27,
+   "not_in_30": 0.07
+  }
+ },
+ "honest_quarter": {
+  "2 counters": {
+   "honest_counter_ever_named": 0.0,
+   "meter_ever_blamed": 0.0
+  },
+  "4 counters": {
+   "honest_counter_ever_named": 0.003,
+   "meter_ever_blamed": 0.0
+  }
+ },
+ "meter_case": {
+  "2 counters": {
+   "meter_blamed": 1.0,
+   "a_counter_named_instead": 0.0
+  },
+  "4 counters": {
+   "meter_blamed": 0.993,
+   "a_counter_named_instead": 0.007
+  }
+ },
+ "seconds": 8.5
+}

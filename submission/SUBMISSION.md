@@ -37,8 +37,8 @@ Marathi or Bengali. The family confirms by OTP or in person, or disagrees and th
 signs the receipt with a P-256 key it cannot export; receipts are numbered and chained per phone. The printout carries
 a QR and the four key figures; the verifier reads the printed figures with the same model and compares them with the
 signed record. The family also gets the receipt by SMS or WhatsApp with a link that opens the check. The owner's
-dashboard flags staff cuts above policy, a HUID seen on two different pieces, missing
-receipts and disputes.
+dashboard flags cuts above policy, repeated HUIDs, missing receipts and disputes, and matches every melt with the fine
+gold each counter counted in, naming a counter whose pieces keep coming up short.
 
 What it proves and what it doesn't. A valid signature proves the record wasn't changed after the family confirmed it.
 It doesn't prove the scale or meter was accurate or the gold's purity: display photos, staff alerts and a re-test
@@ -78,13 +78,18 @@ before melting cover that.
   that instrument's number of decimals, which stops a last digit cut off by the frame.
 - About 19 ms per display crop in Chrome on a laptop (WebAssembly, one thread). The dashboard's How well it works page
   times it on any phone.
-- Not yet tested on photos of real shop instruments. That's the next measurement.
+- Melts against counters (statistics, not AI), on simulated shops with the server's own split: after 14 melts, a
+  counter whose pieces came up 1.5% short was named in 91% of 300 two-counter shops; with every counter honest for
+  90 days, re-checked after each melt, a counter was wrongly named in 1 of 600 shops (`results/melt_match.json`).
+- The first real photos: 21 of one jeweller's XRF report on the shop's computer. The same reader, not retrained, read
+  the purity and karat in 21 of 21 right, and the table of other metals in 17 (the other 4 declined, none wrong)
+  (`results/xrf_real.json`). Not yet tested on photos of real shop scales and meters, or on a real shop's melts.
 
 ## What's real and what's simulated (the rules ask for this)
 
 Real: the on-phone reader, P-256 signatures, the hash chain and per-phone numbering, revocation, the server's checks,
-the live IBJA rate, reading printouts back, text-to-speech.
-Simulated: every instrument reading in the demo shop (labelled SIMULATED), the demo shop's own receipts (a week of
+the live IBJA rate, reading printouts back, text-to-speech, matching melts with the counters.
+Simulated: every instrument reading in the demo shop (labelled SIMULATED), its melts (labelled too), the demo shop's own receipts (a week of
 history at each reset, then 4 to 7 more a day in shop hours), OTP delivery (no SMS gateway; the phone's own SMS app
 opens with the OTP), HUID checks (BIS CARE is not connected).
 
@@ -112,6 +117,7 @@ signature parity and the seven-language read-aloud.
    **Read the breakdown aloud** in any of the seven languages, **Family agrees in person**: a signed receipt.
 3. Open the **owner's view** (demo PIN 2468, sent by the page itself): alerts for a cut above policy, a repeated HUID,
    a missing receipt, a re-test request. **Mark reviewed** keeps a note under Reviewed on the Alerts page.
+   **Melt match** shows each counter against the shop's simulated melts: Counter 1's pieces come up short.
 
 ## Team
 

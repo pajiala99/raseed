@@ -2,8 +2,8 @@
 
     python model/report.py
 
-Reads results/model_metrics.json (train.py, quantize.py, bench.py), tamper_check.json, gallery_search.json and
-screen_test.json (screen_test.py), and replaces only
+Reads results/model_metrics.json (train.py, quantize.py, bench.py), tamper_check.json, gallery_search.json,
+screen_test.json (screen_test.py), capture_test.json and melt_match.json (melt_sim.py), and replaces only
 the text between "## Measured" and "## What is real" in README.md.
 """
 from __future__ import annotations
@@ -237,6 +237,43 @@ def section() -> list[str]:
                  f"| Capture rule, seeds {' / '.join(seeds)} | Right | Wrong | Asked for a retake |", "|---|---:|---:|---:|", *crow, "",
                  "A retake costs the counter a second photo; a wrong reading could reach the bill, so the app now asks. "
                  "Details are in `results/capture_test.json`.", ""]
+    mm = ROOT / "results/melt_match.json"
+    if mm.exists():   # melts against counters (7 Dec): the same table as the dashboard's "How well it works"
+        mt = json.loads(mm.read_text())
+        n, tol = mt["trials_per_setting"], mt["tolerance_bp"] / 100
+
+        def found(k, melts, off, noise=15):
+            r = next((r for r in mt["rows"] if (r["counters"], r["melts"], r["counter1_off_bp"], r["bar_noise_bp"]) == (k, melts, off, noise)), None)
+            return "-" if r is None or r["found"] is None else f"{r['found'] * 100:.0f}%"
+
+        def to_name(off):
+            t = mt["melts_to_name"].get(f"2 counters, {'+' if off > 0 else ''}{off} bp")
+            return "-" if not t else f"{t['median_melts'] or 'over 30'} (9 in 10 by {t['p90_melts'] or 'over 30'})"
+        lab = lambda off: f"{abs(off) / 100:g}% {'short' if off > 0 else 'over'}"
+        q2, q4 = mt["honest_quarter"]["2 counters"], mt["honest_quarter"]["4 counters"]
+        m2, m4 = mt["meter_case"]["2 counters"], mt["meter_case"]["4 counters"]
+        of = lambda x: f"{round(x * n)} of {n}"
+        noisy = next(r for r in mt["rows"] if (r["counters"], r["melts"], r["counter1_off_bp"], r["bar_noise_bp"]) == (2, 14, 150, 30))
+        text += [f"**Melts against counters.** The melted bar shows the fine gold that was really in the pieces; the server "
+                 f"matches each melt with the fine gold the counters counted into it and splits any shortfall across the "
+                 f"counters whose pieces were in the pot. A counter is named when its {round(mt['sure'] * 100)}% band clears "
+                 f"the shop's tolerance ({tol:.2f}%). On simulated shops ({n} a setting, seed {mt['seed']}, "
+                 "`model/melt_sim.py`, with the server's own split): one melt a day of the day's old pieces, 0 to 5 pieces "
+                 "a counter a day, honest counters' pieces losing up to 0.2% of their fine gold, Counter 1's off by the "
+                 "amount shown on average, and the bar's weighing and assay off by about 0.15%:", "",
+                 "| Counter 1's pieces, on average | Named: 2 counters, 14 melts | Named: 4 counters, 30 melts | Melts to name, 2 counters: median |",
+                 "|---|---:|---:|---:|",
+                 *[f"| {lab(off)}{', the tolerance' if off == mt['tolerance_bp'] else ''} | {found(2, 14, off)} | {found(4, 30, off)} | "
+                   f"{'-' if off == mt['tolerance_bp'] else to_name(off)} |" for off in (150, 300, 100, 50, -150)], "",
+                 f"With every counter honest and the split re-run after each melt for 90 days, an honest counter was named in "
+                 f"{of(q2['honest_counter_ever_named'])} two-counter shops and {of(q4['honest_counter_ever_named'])} four-counter "
+                 f"shops{', and the meter was never blamed' if not (q2['meter_ever_blamed'] or q4['meter_ever_blamed']) else ''}. "
+                 f"When every counter's pieces came up 1% short alike, as a meter reading high would make them, the meter was "
+                 f"blamed in {of(m2['meter_blamed'])} two-counter shops and {of(m4['meter_blamed'])} four-counter shops"
+                 + (f" (a counter was named instead in {of(m4['a_counter_named_instead'])})" if m4["a_counter_named_instead"] else "")
+                 + f". With the bar off by about 0.30% instead, a counter 1.5% short was named after 14 melts in "
+                 f"{noisy['found'] * 100:.0f}% of two-counter shops. Simulated melts, not a real shop's. Details are in "
+                 "`results/melt_match.json`.", ""]
     rp = m.get("real_photos")
     if rp:
         text.append(f"- Real photos of shop displays ({rp['n']}, `model/bench.py`): {pc(rp['exact'])} read exactly at the "
@@ -247,8 +284,22 @@ def section() -> list[str]:
                     + ". Every photo's result is in `results/real_photos.json`.")
     else:
         text.append("- Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.")
+    xr = ROOT / "results/xrf_real.json"   # model/xrf_bench.mjs: photos of one jeweller's XRF report screen
+    if xr.exists():
+        x = json.loads(xr.read_text())
+        pk, tb, n = x["purity_and_karat"], x["table"], x["photos"]
+        text.append(f"- Real photos of an XRF report: {n} photos of one jeweller's XRF report on the shop's computer screen "
+                    "(sent 7 and 8 Dec), read by the same model, not retrained, with the report's own checks "
+                    f"(`model/xrf_bench.mjs`). Purity and karat: {pk['right']} of {n} right, {pk['wrong']} wrong"
+                    + (f", {pk['declined']} declined" if pk["declined"] else "")
+                    + f". The table of other metals: {tb['right'] + tb['right_with_a_cell_the_total_settled']} of {n} right "
+                    f"(in {tb['right_with_a_cell_the_total_settled']}, the exact 99.99 total settled one cell from among its "
+                    f"crops' own reads or 0.00), {tb['declined']} declined, {tb['wrong']} wrong. The rules were set while "
+                    "looking at these photos, so this is not a held-out test, and it is one machine's layout.")
     text.append("- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, "
-                "`screen_test.json`" + (", `real_photos.json`." if rp else ".")
+                "`screen_test.json`, `capture_test.json`" + (", `melt_match.json`" if mm.exists() else "")
+                + (", `xrf_real.json`" if xr.exists() else "")
+                + (", `real_photos.json`." if rp else ".")
                 + " The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.")
     return text
 

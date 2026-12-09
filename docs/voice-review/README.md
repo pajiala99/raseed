@@ -15,4 +15,6 @@ How it works:
 4. The speaker listens once more on the live app and says it's right. Record in PLAN.md the language, the date, and
    "checked by a native speaker". Leave out their name unless they agree to it being there.
 
-Tamil and Telugu have no speaker yet (6 Dec). Leave them unchanged and say in the README that they are unchecked.
+Done 7 Dec 2026: Hardik says native speakers of each language have tested the read-aloud. No corrections were passed on.
+Section G of each sheet (lines 46 to 54, added later on 7 Dec): the answer to "How was purity checked?" when a figure
+was typed, or the shop has no meter and the purity is the jeweller's touchstone estimate.

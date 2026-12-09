@@ -21,6 +21,20 @@ export function unb64u(str) {
 }
 export async function sha256(bytes) { return new Uint8Array(await crypto.subtle.digest("SHA-256", bytes)); }
 export const hex = (b) => [...b].map((x) => x.toString(16).padStart(2, "0")).join("");
+/** The fingerprints a receipt signs for its photos (since 7 Dec): SHA-256 of each photo's own bytes, by kind (scale,
+ *  meter, meter2, hallmark). A photo swapped or edited after signing no longer matches its signed fingerprint.
+ *  Mirrored by photo_sha() in raseed/receipts.py. */
+export async function photoPrints(photos) {
+  const out = {};
+  for (const k of Object.keys(photos || {}).sort()) {
+    const m = /^data:image\/(jpeg|png|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(photos[k] || "");
+    if (!m) continue;
+    const bin = atob(m[2]), b = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+    out[k] = hex(await sha256(b));
+  }
+  return out;
+}
 
 // ------------------------------------------------------------------ canonical form (integers only)
 export function canonical(v) {
@@ -112,15 +126,28 @@ export const knownDecimals = (history) => (history?.length >= 2 && history.at(-1
 export const rateText = (paise) => (paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 /** What changes hands. Without a new purchase the family receives the payout. With one, the payout is credited
  *  against the new piece and only the balance moves, one way or the other. */
-export function settlement(p) {
-  if (!p.buy) return { label: "Family receives", paise: p.payout_paise, net: false, pays: false };
-  const bal = p.balance_paise ?? p.buy.total_paise - p.payout_paise;
-  return { label: bal > 0 ? "Family pays" : "Family receives", paise: Math.abs(bal), net: true, pays: bal > 0 };
+export function settlement(p, melt = null) {
+  // Settled after melting (7 Dec): until the piece is melted the amount is the counter's estimate; then it is what the
+  // bar gave, from the signed melt record (meltValue), with no melting-loss cut.
+  const open = p.settle === "melt" && !melt, got = p.settle === "melt" && melt ? melt.value_paise : p.payout_paise;
+  if (!p.buy) return { label: open ? "Estimate, until the melt" : "Family receives", paise: got, net: false, pays: false, open };
+  const bal = p.settle === "melt" ? p.buy.total_paise - got : p.balance_paise ?? p.buy.total_paise - p.payout_paise;
+  return { label: (open ? "Estimate: " : "") + (bal > 0 ? "family pays" : "family receives").replace(/^./, (c) => open ? c : c.toUpperCase()),
+           paise: Math.abs(bal), net: true, pays: bal > 0, open };
 }
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /** "2026-11-30T19:56:00+05:30" -> "30 Nov 2026, 19:56", the time as the record states it (IST), never shifted. */
 export const when = (ts, year = true) => !ts ? "" :
   `${+ts.slice(8, 10)} ${MONTHS[+ts.slice(5, 7) - 1]}${year ? " " + ts.slice(0, 4) : ""}, ${ts.slice(11, 16)}`;
+/** "2027-03-31" -> "31 Mar 2027". */
+export const dateText = (d) => !d ? "" : `${+d.slice(8, 10)} ${MONTHS[+d.slice(5, 7) - 1]} ${d.slice(0, 4)}`;
+// The scale's Legal Metrology verification (7 Dec): noted once on the phone and carried by every receipt and pledge it
+// signs. Raseed can't check it against a government register, so every screen says the shop declared it.
+export const lmLapsed = (p) => !!p.lm && p.lm.until < p.ts.slice(0, 10);
+export const lmText = (p, max = 40) => !p.lm ? "" : `${lmLapsed(p) ? "LAPSED" : "valid to"} ${dateText(p.lm.until)} · cert ${
+  p.lm.cert.length > max ? p.lm.cert.slice(0, max - 1) + "…" : p.lm.cert}`;
+// After a dispute: the BIS-recognised re-test first, then the government's consumer channels.
+export const HELPLINE = "If the re-test doesn't settle it, the family can call the National Consumer Helpline (1915) or file a complaint at edaakhil.nic.in, with this receipt as evidence.";
 export const toMg = (s) => Math.round(parseFloat(s) * 1000);
 export const toBp = (s) => Math.round(parseFloat(s) * 100);
 export function hallmarkBp(h) {   // "22K916" -> 9160 basis points
@@ -128,29 +155,89 @@ export function hallmarkBp(h) {   // "22K916" -> 9160 basis points
   const k = /(\d{2})\s*K/i.exec(h || ""); return k ? Math.round((parseInt(k[1], 10) / 24) * 10000) : 0;
 }
 
+// ------------------------------------------------------------------ where the purity figure came from (since 7 Dec)
+// The meter's screen read by the model ("ai"), the meter's figure typed by hand ("manual"), or, in a shop with no
+// meter, the jeweller's touchstone estimate, always typed ("touchstone"). Every screen, paper and alert names it:
+// before, a typed figure and a touchstone estimate were both shown as a meter reading. Mirrored in raseed/seed.py.
+const isStone = (src) => src === "touchstone";
+const purityBasis = (agree, src) => isStone(src) ? (agree ? "hallmark, touchstone estimate within 0.50%" : "touchstone estimate")
+  : (agree ? "hallmark, meter within 0.50%" : "meter reading");
+/** The purity figures as the bill, the certificate, the dashboard and the checker show them. Long: "meter 91.42%",
+ *  "meter 91.42% (typed by hand)", "touchstone estimate 91.40% (typed by hand; the shop has no meter)", a second spot
+ *  after the first. Short, for the printed receipts: "meter 91.42", "meter 91.42 typed", "touchstone 91.40, typed". */
+export function purityFigures(p, short = false) {
+  const a = pct(p.meter_bp), b = p.spot2_bp > 0 ? pct(p.spot2_bp) : "";
+  const typed = (src) => src === "xrf" ? (short ? " XRF report" : " (read from a photo of the XRF report)")   // 8 Dec
+    : src && src !== "ai" ? (short ? " typed" : " (typed by hand)") : "";
+  if (isStone(p.src)) return short ? `touchstone ${a}${b ? ", " + b : ""}, typed`
+    : `touchstone estimate ${a}%${b ? `, second spot ${b}%` : ""} (typed by hand; the shop has no meter)`;
+  return short ? `meter ${a}${typed(p.src)}${b ? ", " + b + typed(p.spot2_src) : ""}`
+    : `meter ${a}%${typed(p.src)}${b ? `, second spot ${b}%${typed(p.spot2_src)}` : ""}`;
+}
+
+// ------------------------------------------------------------------ spot readings (since 7 Dec)
+/** Why the counter should take a second purity reading at another spot on the piece, or "" when one is enough: a
+ *  meter reading the hallmark agrees with needs nothing more. Plated or mixed gold shows up as a spot that disagrees. */
+export function secondReason(hallmark_bp, meter_bp, agree_bp = 50, src = "ai") {   // src: how the first figure was taken
+  if (!(meter_bp > 0)) return "";
+  const stone = isStone(src);
+  if (!(hallmark_bp > 0)) return `No hallmark to check the ${stone ? "touchstone estimate" : "meter"} against`;
+  const off = Math.abs(meter_bp - hallmark_bp);
+  return off > agree_bp ? `${stone ? "The touchstone estimate is" : "The meter reads"} ${pct(meter_bp)}%, ${pct(off)}% away from the hallmark's ${pct(hallmark_bp)}%` : "";
+}
+/** With a second reading (r.spot2_bp), the purity used and why. A hallmarked piece: the hallmark, if the second reading
+ *  is within the tolerance of it. No hallmark: the two readings' average (rounded down), if they are within the
+ *  tolerance of each other. Otherwise the lower reading, and the piece needs an expert check before it is melted.
+ *  Mirrored by second_reading() in raseed/seed.py. */
+export function secondReading(r) {
+  if (!(r.spot2_bp > 0)) return null;
+  const tol = r.agree_bp ?? 50, m1 = r.meter_bp, m2 = r.spot2_bp, within = `within ${pct(tol)}%`;
+  const one = isStone(r.p_src) ? "touchstone estimate" : "meter reading";   // the second figure is taken as the first was
+  if (r.hallmark_bp > 0) {
+    return Math.abs(m2 - r.hallmark_bp) <= tol
+      ? { used_bp: r.hallmark_bp, basis: `hallmark, second ${one} ${within}`, check: "" }
+      : { used_bp: Math.min(m1, m2), basis: `lower of two ${one}s`, check: "expert" };
+  }
+  return Math.abs(m1 - m2) <= tol
+    ? { used_bp: Math.floor((m1 + m2) / 2), basis: `average of two ${one}s ${within}`, check: "" }
+    : { used_bp: Math.min(m1, m2), basis: `lower of two ${one}s`, check: "expert" };
+}
+
 // ------------------------------------------------------------------ the receipt (mirrors raseed/seed.py build_payload)
 export function buildPayload(r) {
   const net = r.gross_mg - r.stones_mg;
   const agree = r.hallmark_bp > 0 && Math.abs(r.meter_bp - r.hallmark_bp) <= (r.agree_bp ?? 50);
-  const used = agree ? r.hallmark_bp : r.meter_bp;
+  let used = agree ? r.hallmark_bp : r.meter_bp;
+  const spot = secondReading(r);   // null without a second reading: the receipt is exactly as before 7 Dec
+  if (spot) used = spot.used_bp;
   // Money is signed in whole rupees (since 6 Dec): a jeweller settles in rupees, and every figure the family sees or
   // hears then adds up exactly. When the record kept paise and each screen rounded each figure on its own, 11 of the
   // 34 demo receipts showed a value minus the cut one rupee away from the payout. Mirrored in seed.build_payload.
   const value = Math.round((net * used * r.rate_paise) / 1_000_000_000) * 100;
-  const cutAmt = Math.round((value / 100) * r.cut_bp / 10_000) * 100;
+  // Settled after melting (7 Dec): no melting-loss cut at the counter; the melted bar decides the amount (buildMelt)
+  const settle = r.settle === "melt", cutBp = settle ? 0 : r.cut_bp;
+  const cutAmt = Math.round((value / 100) * cutBp / 10_000) * 100;
   const p = {
     v: 1, kind: "exchange", id: `RS-${r.kid}-${String(r.seq).padStart(6, "0")}`, seq: r.seq, prev: r.prev, kid: r.kid,
     shop: r.shop, ts: r.ts, staff: r.staff,
     item: { desc: r.desc, huid: r.huid, huid_src: r.huid_src, hallmark: r.hallmark },
     w: { gross_mg: r.gross_mg, stones_mg: r.stones_mg, net_mg: net, src: r.w_src, conf: r.w_conf, sim: true },
-    p: { meter_bp: r.meter_bp, used_bp: used, basis: agree ? "hallmark, meter within 0.50%" : "meter reading",
-         src: r.p_src, conf: r.p_conf, sim: true },
+    p: { meter_bp: r.meter_bp, used_bp: used, basis: purityBasis(agree, r.p_src),
+         src: r.p_src, conf: r.p_conf, sim: true, ...(r.p_xrf ? { xrf: r.p_xrf } : {}) },   // xrf: what the report showed, 8 Dec
     rate: { g24_paise: r.rate_paise, src: r.rate_src, at: r.rate_at, stale: !!r.rate_stale },
-    cuts: [{ k: "melting_loss", bp: r.cut_bp, amt: cutAmt, policy_bp: r.policy_bp, approved: r.approved ?? null }],
+    cuts: [{ k: "melting_loss", bp: cutBp, amt: cutAmt, policy_bp: r.policy_bp, approved: settle ? null : r.approved ?? null }],
     value_paise: value, payout_paise: value - cutAmt,
     conf: { by: r.conf_by, at: r.conf_at, phone: r.phone || "", lang: r.lang, heard: !!r.heard },
     status: r.status, sim: true,
   };
+  if (spot) {
+    p.p.basis = spot.basis; p.p.spot2_bp = r.spot2_bp; p.p.spot2_src = r.spot2_src; p.p.spot2_conf = r.spot2_conf;
+    if (spot.check) p.p.check = spot.check;
+  }
+  if (settle) p.settle = "melt";
+  if (r.ph && Object.keys(r.ph).length) p.ph = r.ph;   // photo fingerprints (photoPrints): set only when photos were taken
+  if (r.pay && (r.pay.mode || r.pay.pan)) p.pay = r.pay;   // how the money moved (since 7 Dec): set only when the counter noted it
+  if (r.lm && r.lm.cert) p.lm = { cert: r.lm.cert, until: r.lm.until };   // the scale's verification, as declared (7 Dec)
   if (r.buy && r.buy.net_mg > 0) {
     const bv = Math.round((r.buy.net_mg * r.buy.fine_bp * r.rate_paise) / 1_000_000_000) * 100;
     const making = Math.round((bv / 100) * r.buy.making_bp / 10_000) * 100;
@@ -160,6 +247,131 @@ export function buildPayload(r) {
   }
   return p;
 }
+// ------------------------------------------------------------------ the melt of a piece settled after melting (7 Dec)
+// Mirrors raseed/seed.py build_melt; the server checks it with receipts.melt_problems. The piece is melted alone, in
+// front of the family; the counter phone signs what the bar weighed and tested, and the amount is the bar's gold at the
+// receipt's own rate, in whole rupees, with no cut. Numbered and chained on its own ("MT-"), pointing at its receipt.
+export const meltValue = (bar_mg, bar_bp, g24_paise) => Math.round((bar_mg * bar_bp * g24_paise) / 1_000_000_000) * 100;
+export function buildMelt(r) {   // r: kid shop seq prev ts staff receipt receipt_hash receipt_code bar_mg bar_bp grains_mg bar_src lang heard status
+  const rp = r.receipt, value = meltValue(r.bar_mg, r.bar_bp, rp.rate.g24_paise);
+  return {
+    v: 1, kind: "melt", id: `MT-${r.kid}-${String(r.seq).padStart(6, "0")}`, seq: r.seq, prev: r.prev, kid: r.kid, shop: r.shop,
+    ts: r.ts, staff: r.staff, of: { id: rp.id, hash: r.receipt_hash, code: r.receipt_code },
+    bar: { mg: r.bar_mg, bp: r.bar_bp, src: r.bar_src, grains_mg: r.grains_mg || 0, sim: true },
+    fine: { counted_mg: Math.round((rp.w.net_mg * rp.p.used_bp) / 10_000), got_mg: Math.round((r.bar_mg * r.bar_bp) / 10_000) },
+    rate: { g24_paise: rp.rate.g24_paise }, value_paise: value, payout_paise: value,
+    conf: { by: "in_person", at: r.ts, lang: r.lang, heard: !!r.heard }, status: r.status, sim: true,
+  };
+}
+// ------------------------------------------------------------------ gold loans: pledge and release (7 Dec)
+// RBI (Lending Against Gold and Silver Collateral) Directions, 2025, para 19: the most a consumption loan may be, by
+// the total loan: up to Rs 2.5 lakh, 85% of the gold's value; above that up to Rs 5 lakh, 80%; above Rs 5 lakh, 75%.
+export const LTV_TIERS = [[25_000_000, 8500], [50_000_000, 8000], [Infinity, 7500]];   // [loan up to, paise; LTV bp]
+export const ltvFor = (loan_paise) => LTV_TIERS.find(([upto]) => loan_paise <= upto)[1];
+/** The largest loan the tiers allow on gold worth value_paise, in whole rupees. Any smaller loan is allowed too. */
+export function maxLoan(value_paise) {
+  let best = 0, lower = 0;
+  for (const [upto, bp] of LTV_TIERS) {
+    const amt = Math.min(upto, Math.floor((value_paise * bp) / 1_000_000) * 100);
+    if (amt > lower) best = Math.max(best, amt);   // a loan in this tier is above the tier before it
+    lower = upto;
+  }
+  return best;
+}
+/** The pledge certificate (Directions para 27: purity, gross and net weight, deductions, an image, the value at
+ *  sanction), from the gold's valuation x, built by buildPayload exactly as for an exchange, and the loan. Pledges
+ *  are numbered and chained on their own ("PL-"), apart from exchange receipts. */
+export function buildPledge(x, r) {
+  const p = { v: 1, kind: "pledge", id: `PL-${x.kid}-${String(r.seq).padStart(6, "0")}`, seq: r.seq, prev: r.prev,
+    kid: x.kid, shop: x.shop, ts: x.ts, staff: x.staff, item: x.item, w: x.w, p: x.p, rate: x.rate, value_paise: x.value_paise,
+    loan: { paise: r.loan_paise, max_paise: maxLoan(x.value_paise), ltv_bp: ltvFor(r.loan_paise) },
+    conf: { by: r.conf_by, at: r.conf_at, phone: r.phone || "" }, sim: true };
+  if (x.ph) p.ph = x.ph;
+  if (x.lm) p.lm = x.lm;
+  if (r.rk) p.rk = r.rk;         // the release code's fingerprint (releaseKey): set since 7 Dec
+  if (r.heard) p.heard = r.heard;   // the language the terms were read aloud in
+  return p;
+}
+/** The release check (para 36: the gold verified against the certificate before it goes back): the weight now
+ *  against the pledged weight, within the tolerance; signed whether it matched or the borrower disputed it. */
+export function buildRelease(r) {
+  const diff = r.gross_mg - r.pledged_mg;
+  const p = { v: 1, kind: "release", id: `PL-${r.kid}-${String(r.seq).padStart(6, "0")}`, seq: r.seq, prev: r.prev,
+    kid: r.kid, shop: r.shop, ts: r.ts, staff: r.staff, pledge: r.pledge_id, pledge_hash: r.pledge_hash,
+    w: { gross_mg: r.gross_mg, pledged_mg: r.pledged_mg, diff_mg: diff, tol_mg: r.tol_mg, src: r.w_src, conf: r.w_conf, sim: true },
+    match: Math.abs(diff) <= r.tol_mg, conf: { by: r.conf_by, at: r.conf_at, phone: r.phone || "" }, status: r.status, sim: true };
+  if (r.ph && Object.keys(r.ph).length) p.ph = r.ph;
+  if (r.lm && r.lm.cert) p.lm = { cert: r.lm.cert, until: r.lm.until };
+  if (r.key) p.key = r.key;         // how the borrower's half was given: { by: "code", code } or { by: "manager", why }
+  if (r.heard) p.heard = r.heard;
+  return p;
+}
+
+// ------------------------------------------------------------------ the borrower's release code (7 Dec)
+// Two keys for a release: the branch phone signs it, and the borrower shows the code printed on their pledge
+// certificate (they hand over the paper; nobody has to read or remember anything). The phone keeps only a slow
+// fingerprint of the code, signed into the pledge: PBKDF2-SHA256, 100,000 rounds, salted with the pledge's id. A code
+// typed or scanned at release is checked against it, and copying the phone's data doesn't give the code away.
+// 10 characters from B32: 50 bits. A release without the code needs the branch manager and is signed as an exception.
+export const RELEASE_ITER = 100_000;
+export const pledgeId = (kid, seq) => `PL-${kid}-${String(seq).padStart(6, "0")}`;
+export function newReleaseCode() {
+  const s = [...crypto.getRandomValues(new Uint8Array(10))].map((b) => B32[b % 32]).join("");   // 256 = 8 x 32: no bias
+  return s.slice(0, 5) + "-" + s.slice(5);
+}
+/** A typed or scanned code in its printed form (ABCDE-FGH23), or "" when it can't be one. */
+export function releaseCodeOf(t) {
+  const s = String(t || "").toUpperCase().replace(/[\s-]/g, "");
+  return /^[A-HJ-NP-Z2-9]{10}$/.test(s) ? s.slice(0, 5) + "-" + s.slice(5) : "";
+}
+export async function releaseKey(id, code) {
+  const k = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
+  const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: enc.encode("raseed-release:" + id), iterations: RELEASE_ITER }, k, 256);
+  return hex(new Uint8Array(bits));
+}
+/** What the QR in the certificate's release block holds, and reading it back from a photo of the paper. */
+export const releaseQR = (id, code) => `RASEED-RELEASE:${id}:${code}`;
+export async function readReleaseQR(img) {
+  await loadJsQR();
+  for (const s of [1, 1.5, 2]) {
+    const d = s === 1 ? img : scaleImage(img, s), qr = globalThis.jsQR(d.data, d.width, d.height, { inversionAttempts: "dontInvert" });
+    if (!qr) continue;
+    const m = /^RASEED-RELEASE:(PL-[A-Z0-9]+-\d{6}):([A-Z0-9]{5}-[A-Z0-9]{5})$/.exec(qr.data);
+    return m ? { id: m[1], code: m[2] } : { other: true };
+  }
+  return null;
+}
+
+// ------------------------------------------------------------------ how the money moves (7 Dec)
+// The tax rules a counter meets when it settles an exchange. Raseed signs what was done and the warnings it showed:
+// a record, not tax advice. Cash counts what changes hands (the balance after any set-off), added to the cash this
+// phone has already recorded with the same family today, matched by the mobile number the phone keeps.
+export const PAY_MODES = ["set_off", "upi", "bank", "cash"];
+export const PAY_NAME = { set_off: "Set off in full", upi: "UPI", bank: "Bank transfer", cash: "Cash", "": "Not noted" };
+export const PAN_NAME = { pan: "PAN seen", form97: "Form No. 97 signed (no PAN)", "": "" };
+export const CASH_LIMIT = 20_000_000;     // Rs 2 lakh or more in cash from one person in a day: a penalty of the same amount on whoever takes it
+export const CASH_DEDUCT = 1_000_000;     // above Rs 10,000 in cash to one person in a day: not deductible as the shop's expense
+export const PAN_ABOVE = 20_000_000;      // above Rs 2 lakh in one sale or purchase: PAN quoted, or Form No. 97 when there is none
+export const PAY_WARN = {
+  cash_in_2l: "Rs 2 lakh or more in cash from one person in a day: the shop that takes it faces a penalty of the same amount. Take UPI or a bank transfer.",
+  cash_out_10k: "Above Rs 10,000 in cash to one person in a day: the shop cannot count it as an expense. UPI or a bank transfer keeps it deductible.",
+  cash_out_2l: "Rs 2 lakh or more in cash to one person in a day: the family that takes it faces a penalty of the same amount.",
+  pan: "Above Rs 2 lakh: note that the family's PAN was seen, or that they signed Form No. 97 because they have none. Raseed keeps only the tick, never the number.",
+};
+/** The warning codes for a settlement. pays: the family pays the shop; paise: what changes hands now; today_paise:
+ *  cash already recorded with the same family today in the same direction; deal_paise: the larger of the old gold's
+ *  price and the new piece's price (each is one purchase or sale). */
+export function payWarnings({ mode = "", pays = false, paise = 0, today_paise = 0, deal_paise = 0, pan = "" }) {
+  const w = [], cash = mode === "cash" ? paise + today_paise : 0;
+  if (cash && pays && cash >= CASH_LIMIT) w.push("cash_in_2l");
+  if (cash && !pays && cash > CASH_DEDUCT) w.push("cash_out_10k");
+  if (cash && !pays && cash >= CASH_LIMIT) w.push("cash_out_2l");
+  if (deal_paise > PAN_ABOVE && !pan) w.push("pan");
+  return w;
+}
+/** "Cash, PAN seen" for a receipt line; "" when nothing was noted. */
+export const payText = (pay) => !pay ? "" : [pay.mode ? PAY_NAME[pay.mode] : "", PAN_NAME[pay.pan || ""]].filter(Boolean).join(", ");
+
 // the four figures the printout carries in seven-segment type, in print order
 export function printedFigures(p) {
   return [

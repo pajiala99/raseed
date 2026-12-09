@@ -37,7 +37,7 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 | `/app/` | The counter app. Enrol the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, then print the receipt or share it to WhatsApp. |
 | `/verify/` | Anyone checks a receipt. In the **Jury test**, tap a printed digit to add a pen stroke, then scan: Valid turns into Altered. |
 | `/dashboard/` | The owner's view: receipts (and a CSV for the shop's books), each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, phone keys. Demo PIN `2468`. |
-| `/instrument/` | A simulated scale or meter screen for a laptop, to photograph with the counter app on a real phone. |
+| `/instrument/` | A simulated scale, meter or XRF report screen for a laptop, to photograph with the counter app on a real phone. |
 
 ## One exchange
 
@@ -49,7 +49,13 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
    **Capture** takes a still: a reading at 0.6 confidence or more is used only if the same nine boxes agree, otherwise
    27 nudged boxes must give a clear winner, or it asks for a retake. A photo from the gallery is searched for the
    display (176 boxes, clear winner only). A reading typed by hand is marked "typed by hand" on the bill and in the
-   signed record.
+   signed record. A shop with no meter taps "No meter: touchstone" and types the jeweller's estimate: the bill, the
+   printout, the checker, the dashboard and the read-aloud call it a touchstone estimate, never a meter reading.
+   A shop with an XRF machine taps **XRF report** and photographs the report on its computer. The same reader finds
+   the red Gold Purity line and keeps the purity only with a karat that matches it (karat = purity x 24 / 100, to the
+   cent). It then reads the table of other metals, and keeps the table only if the parts add to exactly 99.99. A metal
+   that melting finds and a surface reading can miss (iridium, ruthenium, osmium, rhenium) puts a warning on the
+   reading: settle on the melted bar.
 3. **Itemise.** Net weight; the purity used (the hallmark grade only if the meter agrees within 0.50%, otherwise the
    meter's reading); the day's IBJA rate with its source and time; the melting-loss cut against the shop's posted
    policy. A cut above the policy needs the owner's PIN.
@@ -69,6 +75,26 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
    At home, a family can open the QR or the link on any phone, see the signed figures and hear them again in the
    language they chose at the counter.
 9. **Sync.** When the phone is online it sends its receipts. The server checks each one (below), and the owner sees the alerts.
+
+## More at the counter
+
+Each of these is optional in the signed receipt, so every earlier receipt still verifies.
+
+- **A second purity reading.** When the meter and the hallmark differ by more than 0.5%, or there is no hallmark, the
+  app asks for a second reading at another spot. If the two still disagree, the lower reading is used and the
+  receipt says "expert check before melting".
+- **Photo fingerprints.** Each photo's SHA-256 is signed inside the receipt; the server keeps only photos that match.
+- **Payment step.** Set off in full, UPI, bank or cash. Cash of Rs 2 lakh or more from one person in a day, and cash
+  above Rs 10,000 paid to one person in a day, are signed as warnings; above Rs 2 lakh there is a tick for PAN seen
+  or Form No. 97 signed. The PAN itself is never kept. A record, not tax advice.
+- **The scale's certificate.** The shop declares its scale's Legal Metrology verification; it is signed into each
+  receipt and flagged when it has lapsed.
+- **After a dispute.** The receipt points the family to the National Consumer Helpline (1915) and e-Daakhil.
+- **Pledge mode** (Gold loan counter, on the home screen). The same valuation as an exchange, a loan within the RBI
+  2025 Directions' tiers, and a signed pledge certificate with a release code printed on the borrower's copy (the
+  phone keeps only a PBKDF2 fingerprint of it). The terms are read aloud in the same seven languages before signing.
+  At release the gold is weighed again against the certificate (within 0.01 g) and signed as released or disputed;
+  a release without the code needs the manager's PIN and is signed as an exception. Pledges stay on the phone.
 
 ## Measured
 
@@ -143,8 +169,21 @@ On a second set of 1,800 photos (seed 99), looked at only after the retraining w
 
 A retake costs the counter a second photo; a wrong reading could reach the bill, so the app now asks. Details are in `results/capture_test.json`.
 
+**Melts against counters.** The melted bar shows the fine gold that was really in the pieces; the server matches each melt with the fine gold the counters counted into it and splits any shortfall across the counters whose pieces were in the pot. A counter is named when its 95% band clears the shop's tolerance (0.50%). On simulated shops (300 a setting, seed 7, `model/melt_sim.py`, with the server's own split): one melt a day of the day's old pieces, 0 to 5 pieces a counter a day, honest counters' pieces losing up to 0.2% of their fine gold, Counter 1's off by the amount shown on average, and the bar's weighing and assay off by about 0.15%:
+
+| Counter 1's pieces, on average | Named: 2 counters, 14 melts | Named: 4 counters, 30 melts | Melts to name, 2 counters: median |
+|---|---:|---:|---:|
+| 1.5% short | 91% | 98% | 7 (9 in 10 by 11) |
+| 3% short | 89% | 100% | 6 (9 in 10 by 11) |
+| 1% short | 74% | 84% | 8 (9 in 10 by 18) |
+| 0.5% short, the tolerance | 17% | 16% | - |
+| 1.5% over | 76% | 87% | 8 (9 in 10 by 16) |
+
+With every counter honest and the split re-run after each melt for 90 days, an honest counter was named in 0 of 300 two-counter shops and 1 of 300 four-counter shops, and the meter was never blamed. When every counter's pieces came up 1% short alike, as a meter reading high would make them, the meter was blamed in 300 of 300 two-counter shops and 298 of 300 four-counter shops (a counter was named instead in 2 of 300). With the bar off by about 0.30% instead, a counter 1.5% short was named after 14 melts in 83% of two-counter shops. Simulated melts, not a real shop's. Details are in `results/melt_match.json`.
+
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
-- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`. The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.
+- Real photos of an XRF report: 21 photos of one jeweller's XRF report on the shop's computer screen (sent 7 and 8 Dec), read by the same model, not retrained, with the report's own checks (`model/xrf_bench.mjs`). Purity and karat: 21 of 21 right, 0 wrong. The table of other metals: 17 of 21 right (in 3, the exact 99.99 total settled one cell from among its crops' own reads or 0.00), 4 declined, 0 wrong. The rules were set while looking at these photos, so this is not a held-out test, and it is one machine's layout.
+- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`, `capture_test.json`, `melt_match.json`, `xrf_real.json`. The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.
 
 ## What is real and what is simulated
 
@@ -156,7 +195,8 @@ The rules allow simulated integrations if they are disclosed. Here is the list.
 | P-256 signatures, the hash chain, per-phone numbering, revocation, and the server's checks. | The demo shop's receipts from two demo phones: a week of history, then a few exchanges a day in shop hours. They are signed with real keys, and their four seeded alerts are a dispute, a repeated HUID, a numbering gap and a staff member over policy. |
 | The day's rate: fetched live from ibjarates.com (IBJA 999, per 10 g). On weekends and holidays, when IBJA publishes none, the newest published rate, named with its date. | The OTP: there is no SMS gateway. The phone's own SMS app opens with the OTP filled in, and the prototype also shows the OTP on screen. |
 | Reading printouts: QR corners, homography, the same reader, then a comparison with the signed record. | HUID: typed by staff. Raseed only notices the same HUID on two different pieces in its own ledger. Official HUID checks are in BIS CARE, which is not connected. |
-| Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested only on synthetic held-out images, not yet on photos of real scales and meters. |
+| Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested on synthetic held-out images and on 21 photos of one jeweller's XRF report, not yet on photos of real scales and meters. |
+| Melts against counters: matching each bar with the fine gold counted into it, the split across counters, the meter check and the alerts. | The demo shop's melts: each day's pieces are melted at 20:30, Counter 1's pieces are set to come up about 1.5% short, and one piece is settled on its own bar. Each melt record carries `sim`. |
 
 This prototype is a web app, so the signing key is a non-extractable WebCrypto key held by the browser, not a key in
 the Android Keystore. The owner's PIN is one shared demo PIN (`2468`), shown on screen so anyone can try the owner's
@@ -182,12 +222,40 @@ phone.
 | Cut above posted policy without owner approval | Flagged on the receipt. |
 | A staff member's 7-day average cut above policy plus 0.50% | Alert to the owner. |
 
+## Melts against counters
+
+The melted bar shows the fine gold that was really in the pieces. Raseed matches it with what the counters counted in.
+
+- **Settle after melting, for one piece.** At the counter the family can choose to be paid on the melted bar. The
+  receipt is signed with no melting-loss cut and its payout as an estimate. The piece is melted alone, and the counter
+  phone signs a melt record: the bar's weight and purity, any grains left, the fine gold it gave against what was
+  counted, and the amount at the receipt's rate. The checker (from the link or the 8-character code) and the
+  read-aloud show it as the final amount. The server refuses a melt record whose signature doesn't match, whose amount isn't the bar's value at
+  the receipt's rate, or that doesn't fit its receipt (another shop's, one not settled after melting, another SHA-256
+  or code, other counted gold, another rate, a time before the receipt's), and a second melt of the same piece.
+- **The melt book.** The owner's Melt match page records each melt of the pot, the pieces bought and not yet melted,
+  with the bar's weight, its purity and where the purity came from (an XRF reading of the bar, a fire assay or a
+  refiner's certificate). A melt typed wrong can be undone with the PIN, and a bar more than 5% off what was counted
+  is kept only when the owner says the figures are right.
+- **The split.** Each melt's shortfall is fitted, by least squares, to each counter's share of the fine gold counted
+  into it. A counter is named short (or over) when its 95% band, a Student's t band that is wide while the melts are
+  few, clears the shop's tolerance (0.50% unless the posted policy says otherwise). It needs two more melts than
+  there are counters. When every counter comes up short (or over) alike, the purity meter or the melting is the
+  likelier cause: the owner is told to check the meter, and a counter is named only when it stands out from the others
+  by more than the tolerance. The alerts are "Melt short", "Melt over" and "Check the meter".
+- **API.** `GET /api/melts` (the book, each counter's split, the pot), `POST /api/melts` `{pin, bar_mg, bar_bp, src,
+  note, staff, sure}`, `POST /api/melts/{id}/undo` `{pin}`, and `POST /api/sync` takes `melts: [{payload, sig}]` for
+  pieces settled after melting.
+- **Measured on simulated shops only** (Measured, above). Not built: warnings across shops, such as hidden metal found
+  at one shop's melt or a melted piece's HUID turning up again.
+
 ## For shops
 
 Raseed runs on the counter's own phone, beside the scale and purity meter the shop already owns. The shop pays a
 monthly subscription; the family never pays to check a receipt.
 
-- **Rs 999 a month per shop**, a pilot price still to be tested.
+- **Rs 999 a month per shop**, a pilot price still to be tested: the dashboard and alerts, the melt check against
+  the counters, the HUID register and the CSV.
 - **Rs 249 crore a year at most**: 2.08 lakh jewellers (Millennium Post) × Rs 999 × 12. An upper bound; the market we
   can actually serve gets sized in the pilot districts.
 - **First goal: 100 retained shops**, about Rs 12 lakh a year.
@@ -214,7 +282,7 @@ flowchart LR
   subgraph Server["Server: FastAPI and SQLite"]
     RATE[IBJA rate] --> API[Sync checks]
     API --> DB[(Ledger)]
-    DB --> DASH[Owner's dashboard and alerts]
+    DB --> DASH[Owner's dashboard and alerts<br/>melts matched to counters]
   end
   PRINT -- photo --> VER[Verifier: QR corners, crops, reader]
   VER -- signed record --> DB
@@ -230,7 +298,7 @@ checks the receipt on the server side, and the other way round.
 | `raseed/ui/shared/core.js` | Canonical form, keys and signatures, receipt codes, the printed verify block, homography, the reader |
 | `raseed/ui/verify/`, `dashboard/`, `instrument/`, `landing/` | The other pages |
 | `raseed/server.py`, `store.py`, `receipts.py`, `rates.py`, `seed.py` | API, ledger and checks, signatures (Python side), IBJA rate, demo shop |
-| `model/synth.py`, `train.py`, `quantize.py`, `bench.py`, `screen_test.py`, `report.py` | Synthetic displays, training, the 8-bit version, the real-photo test, the phone-at-a-laptop test, and the script that writes the Measured section |
+| `model/synth.py`, `train.py`, `quantize.py`, `bench.py`, `screen_test.py`, `melt_sim.py`, `report.py` | Synthetic displays, training, the 8-bit version, the real-photo test, the phone-at-a-laptop test, the melt split on simulated shops, and the script that writes the Measured section |
 | `raseed/ui/shared/bench.js` | The browser measurements: reading displays, catching pen edits on printouts, gallery search |
 | `docs/MODEL_CARD.md` | The display reader in one page: what it reads, training, results, where it goes wrong, and the safeguards |
 | `results/` | Every number in the Measured section |
@@ -300,9 +368,9 @@ been up).
 - A valid signature proves the record hasn't changed since the family confirmed it and that an enrolled counter phone
   signed it. It does not prove the scale or meter was accurate, or the gold's true purity. Photos of the displays,
   staff alerts and a re-test before melting cover that part.
-- The reader has learned only from synthetic displays and has not yet been tested on photos of real shop instruments.
-- The Kannada, Tamil, Telugu, Marathi and Bengali wording has not yet been reviewed by native speakers, nor has the
-  Hindi for an exchange with a new piece.
+- The reader has learned only from synthetic displays. It has been tested on 21 photos of one jeweller's XRF report, not yet on photos of real shop scales or meters.
+- The melt check has been measured on simulated shops only, not on a real shop's melts.
+- The read-aloud has been tested with native speakers of each of its languages (7 Dec 2026).
 
 ## Team Lightfos
 

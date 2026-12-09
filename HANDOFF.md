@@ -3,10 +3,57 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 6 Dec 2026. Everything is pushed; this repository and `results/` agree with each other, and the tests
-pass (118 on the Mac, 6 Dec; CI runs 113 of them). The live demo runs commit 0ee2617 (deployed 6 Dec, sw v48), the
-app as it is on `main`: the commits after it change only the deck and the docs. Render doesn't deploy a push by
-itself: after a push that changes the app or the server, deploy and check it as "Run, test, deploy" says.
+State as of 9 Dec 2026. Everything is pushed and deployed, including the 7 and 8 Dec work below that is described as
+on the Mac only: the live demo runs the 9 Dec push (sw v59), and 211 tests pass on the Mac. Pledge mode is back on
+(`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
+revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
+check it as "Run, test, deploy" says.
+
+On the Mac only since 7 Dec: not committed, pushed or deployed (Hardik decides when). Four additions, each optional
+in the signed receipt, so every earlier receipt still verifies: a second purity reading when the meter and the
+hallmark differ by more than 0.5% or there is no hallmark, with "expert check before melting" when the two readings
+disagree; each photo's SHA-256 signed inside the receipt; pledge mode for a gold-loan branch (a pledge certificate and
+a release check, kept on the phone); and an optional payment step on the confirm screen with cash and PAN warnings.
+Then two more: the scale's Legal Metrology certificate (declared by the shop, signed into each receipt, flagged
+when lapsed) and the consumer helpline (1915, edaakhil.nic.in) after a dispute. Last, for pledges: a release code
+printed on the borrower's certificate (the phone keeps only a PBKDF2 fingerprint; a release without it needs the
+manager's PIN and is signed as an exception), and read-aloud of the terms, the check and the result in seven languages.
+Then how the purity figure was taken is named everywhere: a figure typed from the meter says "typed by hand", and a
+shop with no meter taps "No meter: touchstone", so the bill, certificate, printouts, dashboard, checker, owner's alert
+and read-aloud call it the jeweller's touchstone estimate (before, every one of them said "meter"). 180 tests pass;
+sw v53. Deck slides 3, 5, 6 and 8 are rebuilt and exported to match, so the live demo needs these before the deck
+goes out. PLAN.md's 7 Dec entry has the details.
+Later on 7 Dec, after a call with a jeweller, Hardik dropped pledge mode: PS 2.1 is about jewellers and the families
+they serve. It is switched off in the app (`PLEDGES = false` in app.js; its code and tests stay, so it can come back)
+and gone from the deck: slide 6 keeps lenders to one grey line outside the plan. sw v54.
+Last on 7 Dec, on Hardik's "Yes, build it": the melt check, the dashboard's Melt match page (README, "Melts against
+counters"). A piece can be settled after melting: the receipt is signed with no cut and an estimated payout, then the
+counter phone signs a melt record (`MT-<key>-<number>`) with the bar's weight, purity and grains and the final amount,
+which the checker (from the link or the 8-character code), the home list and the read-aloud in seven languages show. The voice-review
+sheets gained lines H1 to H5 for it, marked as written after the native-speaker review. The owner records each melt
+of the pot (`MB-<date>-<n>`, undone with the PIN); the server matches the bar with the fine gold the counters counted
+in and splits a shortfall across counters by least squares, naming a counter when its 95% band (Student's t) clears
+the posted tolerance (0.50%). When every counter is off alike it says to check the meter instead. Alerts: Melt short,
+Melt over, Check the meter. The demo shop's melts are simulated (each day's pieces at 20:30, Counter 1's about 1.5%
+short), with one piece settled on its own bar. `model/melt_sim.py` measures the split on simulated shops
+(`results/melt_match.json`, shown in README's Measured section, the dashboard's How well it works and deck slide 7).
+208 tests pass; sw v56. Deck slides 5 to 8 are updated and exported (slide 5's screen is now the melt page). Not built:
+warnings across shops (a line on slide 6 only). The XRF report reader was built on 8 Dec from the jeweller's photos
+(PLAN.md's 8 Dec entry). PLAN.md's
+7 Dec Melt match entry has the details. README and SUBMISSION.md describe it too, so like the deck they need the live
+demo deployed first. Not committed, pushed or deployed.
+On 8 Dec, from 21 photos of one jeweller's XRF report on the shop's computer (private in `field/xrf/`, git-excluded,
+with its NOTES.md; never publish them: the Party Name cell can hold a customer's name): the XRF report reader.
+`shared/xrf.js` finds the red Gold Purity line by colour, reads it with the same 8-bit model (not retrained), keeps
+the purity only with a karat that matches it, then reads the table of other metals and keeps it only when the parts
+add to exactly 99.99. In the counter app it is the **XRF report** button under the meter. A hidden metal (iridium,
+ruthenium, osmium, rhenium) puts a warning on the reading, and the receipt says the purity was read from a photo of
+the XRF report (`p.xrf` carries what else the report showed). `/instrument/` gained a simulated XRF report in the
+same layout. `model/xrf_bench.mjs` measures the photos (`results/xrf_real.json`, outcomes only): purity and karat 21
+of 21, the table 17 of 21 (in 3 the exact 99.99 total settled one cell from its crops' own reads), 4 declined,
+none wrong. The reader's tests use made-up figures only. The English read-aloud now says "Your earrings weigh", and the checker
+shows what else the XRF report said. 211 tests pass; sw v57. Deck slides 7 and 8 rebuilt and exported.
+PLAN.md's 8 Dec entry has the details. Not committed, pushed or deployed.
 
 Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
 - Left before 13 Dec, in "Next steps, in order": the team sends the voice-review sheets (2), records the demo video
@@ -23,9 +70,9 @@ Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
 - New: `/collect/guide.html`, the photo guide for a shop visit: what to ask the owner (English and Hindi), what the
   scale's and the purity meter's readings look like, framing, saving. Linked from `/collect/`.
 - Hardik is trying to get a shop's purity-meter readings; photos may come in any day: "For a Claude session", step 1.
-- Native speakers available: Kannada, Marathi, Bengali (no Tamil or Telugu yet). The review sheets are done:
-  `docs/voice-review/` (one per language, every spoken line numbered beside the English; README = the workflow).
-  Next: send them out, then apply the corrections ("For a Claude session", step 2) and deploy.
+- Read-aloud languages: done. Hardik said on 7 Dec that native speakers of each language have tested it, so no review
+  step is left, and no corrections were passed on. The sheets stay in `docs/voice-review/` (one per language, every
+  spoken line numbered beside the English).
 - Deck: done 6 Dec. `deck/round2/` has new screens from the working demo (`deck/round2/shots.mjs` retakes two of
   them), slide 7 adds the checker's re-run on new printouts, slide 8 says 118 tests, and the PDF is exported from
   Keynote again, in the round-1 fonts (`deck/README.md` says how). Rebuild and re-export it only if real-photo
@@ -127,7 +174,8 @@ Waiting for a deploy (Render: Manual Deploy, "Deploy latest commit"; then check 
 Claimed now:
 - Windows laptop: test every page and flow on a local server, fix bugs, make the UI simpler to follow (9 Dec;
   touches raseed/ui, maybe server.py; not the model, results/ or the deck)
-- Mac: (nothing claimed)
+- Mac: (nothing claimed). Its 9 Dec push, after the Windows claim above, changes raseed/ui and server.py a lot
+  (the melt check, the XRF report reader, the 7 Dec counter additions, pledge mode back on): pull it before starting.
 
 ## Next steps, in order
 
@@ -167,12 +215,9 @@ For Hardik and the team (a session can't do these):
      don't replace each other in one folder. That is in the code since 4 Dec but not on the live demo until the next
      deploy: before it, every phone names its photos `20.40_scale_1.jpg` from 1, so when copying from two phones,
      don't let one file replace another of the same name.
-2. A native speaker for each of Kannada, Tamil, Telugu, Marathi and Bengali checks the read-aloud lines in
-   `raseed/ui/app/voice.js` and sends corrections: send each one their sheet from `docs/voice-review/` (made 6 Dec; its README has the workflow). The sentences for an exchange with a new piece (each language's
-   `end`: credit, new piece's price, then pay or receive) were written on 4 Dec by Claude, Hindi included: have a
-   Hindi speaker check those too. One more to fix while they're at it: the answer to "Which rate?" says the rate was
-   published at the time the server read it (English, Kannada, Tamil, Telugu and Bengali say "published"). On a
-   weekend it says "IBJA 999 PM, 4 Dec 2026, published at 11:40" on 5 Dec; "as of 11:40", or no time, would be true.
+2. Done 7 Dec: native speakers of each language have tested the read-aloud (Hardik). Also fixed 7 Dec: the answer to
+   "Which rate?" no longer says "published at" the time the server read the rate; it names the IBJA session and its
+   date only. The voice-review sheets are regenerated (line 31).
 3. Done 6 Dec: the round-2 deck PDF is exported from Keynote again, in Avenir Next Condensed and Helvetica Neue
    (Keynote Creator Studio, through JavaScript for Automation; `deck/README.md` has the commands).
 4. Record the demo video from `submission/demo_video_script.md`.
@@ -215,7 +260,8 @@ For a Claude session:
    - push, then deploy (Render: Manual Deploy, "Deploy latest commit").
    Report the real numbers honestly, whatever they are. If wrong readings get past the app's checks, look at those
    photos first, then decide whether the reader needs another round of training (see "Ideas not started").
-2. Apply the native speakers' corrections to `raseed/ui/app/voice.js`. Then:
+2. Native speakers' corrections: none were passed on (the review is done, 7 Dec). If any arrive, apply them in
+   `raseed/ui/app/voice.js`. Then:
    - run the tests (`tests/test_voice*`, if present, plus the full suite);
    - bump `CACHE` in `raseed/ui/app/sw.js`;
    - push and deploy.
@@ -240,7 +286,7 @@ For a Claude session:
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 .venv/bin/uvicorn raseed.server:app --host 0.0.0.0 --port 8780      # http://localhost:8780
-.venv/bin/python -m pytest -q tests                                  # 118 tests; the JS ones need Node 20+
+.venv/bin/python -m pytest -q tests                                  # 161 tests; the JS ones need Node 20+
 ```
 
 - On Windows: `python -m venv .venv`, then `.venv\Scripts\python -m pip install -r requirements.txt pytest` and
@@ -340,8 +386,7 @@ The measurement scripts:
    - run `.venv/bin/python model/bench.py && .venv/bin/python model/report.py`;
    - commit `results/` and `README.md`.
    Report whatever comes out.
-2. Native speakers to check the Kannada, Tamil, Telugu, Marathi and Bengali read-aloud lines in
-   `raseed/ui/app/voice.js`.
+2. Done 7 Dec: native speakers of each language have tested the read-aloud lines in `raseed/ui/app/voice.js`.
 3. Record the demo video (`submission/demo_video_script.md`) and fill in the submission form (`submission/SUBMISSION.md`,
    ready-to-paste answers). `PLAN.md` is the full working log, day by day.
 4. Test on a real Android phone: enrol, live lock on `/instrument/` shown on a laptop, Capture, read-aloud, OTP, Share
