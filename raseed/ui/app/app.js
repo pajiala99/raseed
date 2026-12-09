@@ -48,6 +48,7 @@ function askNow({ title, text = "", input = "", value = "", mode = "decimal", se
 const ITEMS = ["Chain", "Bangle", "Ring", "Earrings", "Necklace", "Mangalsutra", "Coin", "Other"];
 const HALLMARKS = [["22K916", "22K 916"], ["18K750", "18K 750"], ["24K999", "24K 999"], ["14K585", "14K 585"], ["", "No hallmark"]];
 let cfg = null, dev = null, keys = null, S = null, step = "home";
+let justRead = null;   // the reading just taken, drawn flying into its card (10 Dec)
 
 // ------------------------------------------------------------------ boot
 async function boot() {
@@ -220,7 +221,7 @@ function fresh() {
 
 // ------------------------------------------------------------------ step 1: capture, AI reads
 function capture() {
-  const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
+  const r = (x, kind) => x ? `<div class="reading${justRead === kind ? " fresh" : ""}"><img src="${x.crop}" alt="display crop">
       <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
       <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI from photo · ${Math.round(x.conf * 100)}%</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Manual entry</span>`}
       <span class="pill sim">SIMULATED</span></div></div></div>` : "";
@@ -509,7 +510,7 @@ function useReading(kind, crop, res, how) {
   if (kind === "p") dropSpot();   // a new first reading: any second reading belonged to the old one
   toast(how === "live" ? `Locked ${res.text}: three matching reads` : how === "gallery" ? `Read ${res.text}: ${res.votes} of ${res.n} crops agree`
     : `Read ${res.text} in ${Math.round(res.ms)} ms`);
-  render();
+  justRead = kind; render(); justRead = null;   // the fresh reading flies into its card, once
 }
 function shrink(c, maxW) { const s = Math.min(1, maxW / c.width), o = document.createElement("canvas"); o.width = Math.round(c.width * s); o.height = Math.round(c.height * s); o.getContext("2d").drawImage(c, 0, 0, o.width, o.height); return o.toDataURL("image/jpeg", 0.72); }
 
@@ -1212,7 +1213,7 @@ function releaseDone() {
       </table>
       ${p.key?.by === "manager" ? `<p class="note" style="margin-top:8px;border-color:var(--warn);background:var(--warn-tint)">Released without the borrower's code (${esc(WHY[p.key.why] || p.key.why)}), with the branch manager's approval: signed as an exception.</p>` : ""}
       <p class="small muted" style="margin-top:8px">Code <b class="mono">${code}</b> · ${p.id} · ${K.when(p.ts)}. ${ok ? "The gold went back to the borrower." : "The pledge stays open until the branch manager has checked the piece with the borrower."}</p>
-      ${ok ? "" : `<p class="small" style="border-left:3px solid #B42318;padding:6px 10px;margin:10px 0">If the lender doesn't settle it, the borrower can complain to the RBI Ombudsman at cms.rbi.org.in; the RBI's toll-free line 14448 explains how.</p>`}</div>
+      ${ok ? "" : `<p class="small" style="border-left:3px solid var(--bad);padding:6px 10px;margin:10px 0">If the lender doesn't settle it, the borrower can complain to the RBI Ombudsman at cms.rbi.org.in; the RBI's toll-free line 14448 explains how.</p>`}</div>
     ${sayCard("Read the result aloud")}`;
   wireSay(() => V.releaseText(S.lang, { now_mg: p.w.gross_mg, then_mg: p.w.pledged_mg, tol_mg: p.w.tol_mg, status: p.status, key: p.key }));
   bar.innerHTML = `<button class="btn primary" id="home">Done</button>`;

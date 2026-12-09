@@ -7,29 +7,104 @@
 <title>Today · Raseed</title>
 <link rel="icon" href="/app/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/raseed.css">
+<meta name="theme-color" content="#1A1512">
+<script src="/shared/spatial.js" defer></script>
 <style>
-/* shell: sidebar + main, as in Maryada */
-.shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
-/* the sidebar floats beside the page as a frosted sage panel */
-aside.side{position:sticky;top:12px;height:calc(100vh - 24px);margin:12px 0 12px 12px;overflow:auto;background:rgba(230,239,232,.66);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.75);border-radius:24px;box-shadow:var(--lift),0 0 0 1px var(--hair),var(--depth2);display:flex;flex-direction:column;padding:20px 14px 16px}
-.side .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 4px}
-.side .shopline{padding:0 8px 16px;font-size:13px;color:var(--ink2)}
-.side .runbtn{width:100%;justify-content:flex-start;margin-bottom:18px}
-.sidenav{display:flex;flex-direction:column;gap:1px}
-.sidenav .grp{font-size:13px;font-weight:500;color:var(--ink2);letter-spacing:.04em;text-transform:uppercase;padding:14px 10px 6px}
-.sidenav a,.sidefoot a{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:var(--r-pill);color:var(--ink2);text-decoration:none;font-weight:500;transition:background .15s var(--ease),box-shadow .15s var(--ease)}
-.sidenav a:hover,.sidefoot a:hover{background:rgba(255,255,255,.55);color:var(--ink)}
-.sidenav a[aria-current=page],.sidefoot a[aria-current=page]{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(40,32,20,.08),0 6px 14px -6px rgba(40,32,20,.25)}
-.sidenav .count{margin-left:auto;font:500 12px/18px var(--mono);background:var(--bad-tint);color:var(--bad);border-radius:var(--r-pill);padding:0 7px}
-.sidenav .count:empty{display:none}
-.sidefoot{margin-top:auto;padding-top:16px;border-top:1px solid var(--sage-line);display:flex;flex-direction:column;gap:1px}
-.sidefoot .pin{font-size:13px;color:var(--ink2);padding:8px 10px 0}
-.main{min-width:0;display:flex;flex-direction:column}
-.container{max-width:1200px;width:100%;margin:0 auto;padding:40px 32px 64px;flex:1}
-.appfoot{padding:20px 32px 28px;color:var(--ink3);font-size:13px;border-top:1px solid var(--border)}
+/* shell (10 Dec, visionOS): each page is a glass window in the room; the tabs float beside it as a vertical ornament,
+   the actions below it as another, and the shop's name and the demo PIN ride a slim bar above */
+.shell{min-height:100vh;padding:22px 30px 124px 120px}
+nav.tabs{position:fixed;left:22px;top:50%;transform:translateY(-50%);z-index:20;gap:4px;padding:10px}
+nav.tabs a{position:relative;display:grid;place-items:center;width:48px;height:48px;border-radius:50%;color:var(--ink2);text-decoration:none;transition:background .2s var(--ease),color .2s var(--ease),transform .2s var(--ease)}
+nav.tabs a .ico{width:21px;height:21px}
+nav.tabs a:hover{background:rgba(255,255,255,.12);color:var(--ink);transform:scale(1.07)}
+nav.tabs a[aria-current=page]{background:rgba(255,255,255,.20);color:#fff;box-shadow:var(--edge)}
+nav.tabs .lbl{position:absolute;left:calc(100% + 14px);top:50%;transform:translate(-4px,-50%);padding:7px 13px;border-radius:var(--r-pill);background:var(--glass-strong);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge),var(--depth1);color:var(--ink);font-size:13.5px;font-weight:650;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .18s var(--ease),transform .18s var(--ease)}
+nav.tabs a:hover .lbl,nav.tabs a:focus-visible .lbl{opacity:1;transform:translate(0,-50%)}
+nav.tabs .count{position:absolute;top:3px;right:1px;min-width:18px;height:18px;padding:0 5px;border-radius:var(--r-pill);background:var(--coral);color:#2A0906;font:800 11px/18px var(--sans);text-align:center;box-shadow:0 0 12px rgba(255,107,107,.65)}
+nav.tabs .count:empty{display:none}
+nav.tabs .sep{width:28px;height:1px;background:var(--hair);margin:6px 0}
+.main{min-width:0;max-width:1320px;margin:0 auto}
+.topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 20px;padding:9px 12px 9px 22px}
+.topbar .shopline{font-size:14px;color:var(--ink2)}
+.topbar .pin{margin-left:auto;font-size:13px;color:var(--ink2);background:rgba(255,255,255,.08);box-shadow:var(--edge);border-radius:var(--r-pill);padding:5px 12px}
+.topbar .pin .mono{color:var(--ink);font-weight:600}
+.container{width:100%;padding:40px 44px 48px}
+.container.enter{animation:arrive .45s var(--ease)}
+.main.scene .container{padding:0;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;animation:none}
+.appfoot{padding:24px 8px 0;color:var(--ink3);font-size:13px;text-align:center}
 .appfoot a{color:var(--ink2)}
+nav.acts{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:20}
+nav.acts .btn{height:50px;padding:0 24px;font-size:15px}
+/* Today (10 Dec): a scene of windows. The day in the middle, what needs a look floating at its right, and the week's
+   old gold as a 3D chart in front, turned by dragging (a pinch on a headset) */
+.scene-grid{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:26px;align-items:start}
+.win{padding:34px 38px}
+.win.insights{padding:26px 22px 24px;animation-delay:.08s;box-shadow:var(--edge),var(--depth3)}
+.win,.volume,.container.window{position:relative}
+.win::after,.volume::after,.container.window::after{content:"";position:absolute;left:50%;bottom:-15px;width:64px;height:6px;margin-left:-32px;border-radius:3px;background:rgba(255,255,255,.30);box-shadow:0 1px 6px rgba(0,0,0,.3)}
+.th{display:flex;align-items:flex-end;gap:16px;margin-bottom:22px}
+.th h1{font-size:44px;line-height:1}
+.th .when{margin-left:auto;color:var(--ink2);font-size:15px;font-weight:600}
+.dayhero{display:flex;align-items:center;gap:32px;flex-wrap:wrap;padding:24px 28px;border-radius:30px;background:linear-gradient(125deg,rgba(255,153,51,.16),rgba(255,107,107,.10) 55%,rgba(255,255,255,.04));box-shadow:var(--edge)}
+.dayhero .big{font:800 58px/1 var(--sans);letter-spacing:-.035em;margin:6px 0 8px}
+.dayhero .l{font-size:14px;font-weight:650;color:var(--ink2)}
+.dayhero .s{font-size:14px;color:var(--ink2)}
+.dayhero .ringbox{margin-left:auto}
+.minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:18px 0 26px}
+.minis .kpi{padding:16px 18px}.minis .kpi .n{font-size:28px}
+.secth{display:flex;align-items:baseline;gap:12px;font:800 20px var(--sans);margin:4px 0 12px}
+.secth .elink{margin-left:auto;font-size:14px;font-weight:650}
+.stack{display:flex;flex-direction:column;gap:10px}
+.rcard{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 16px 12px 12px;border-radius:24px;background:var(--platter);box-shadow:var(--edge);color:var(--ink);text-decoration:none;transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s var(--ease)}
+.rcard:hover{transform:translateY(-3px) scale(1.01);background:var(--gaze),rgba(255,255,255,.10);box-shadow:var(--edge),var(--glow)}
+.rcard .glyph{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;color:var(--accent-ink);background:var(--accent);box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 18px -10px rgba(255,120,80,.8)}
+.rcard .glyph .ico{width:24px;height:24px;stroke-width:1.8}
+.rcard .rm b{display:block;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .rm small{display:block;color:var(--ink3);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard .ra{text-align:right;display:flex;flex-direction:column;align-items:flex-end;gap:5px}
+.rcard .ra b{font-family:var(--mono);white-space:nowrap}
+.rcard .chips2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.ih{display:flex;align-items:baseline;gap:10px;margin:0 4px 14px}.ih h2{font:800 21px var(--sans)}.ih .aside{margin-left:auto;font-size:13px;color:var(--ink3)}
+.tip{padding:14px 16px;border-radius:22px;background:var(--platter);box-shadow:var(--edge);margin-bottom:10px}
+.tip b{display:block;margin:8px 0 2px;font-weight:700;line-height:1.35}
+.tip p{margin:0 0 10px;font-size:13.5px;color:var(--ink2);line-height:1.5}
+.tip .row{gap:8px}
+.spark{display:block;width:100%;height:64px;margin-top:10px;overflow:visible}
+.sparkdays{display:flex;justify-content:space-between;font-size:12px;color:var(--ink3);margin-top:6px}
+.ins-card{padding:16px 18px;border-radius:22px;background:var(--platter);box-shadow:var(--edge);margin-top:12px}
+.ins-card h3{font:800 15px var(--sans);display:flex;align-items:baseline;gap:8px}.ins-card h3 .aside{margin-left:auto;font:400 12.5px var(--sans);color:var(--ink3)}
+.win .side-card{margin:12px 0 0}
+.volume{margin-top:26px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:10px 28px;align-items:center;padding:28px 34px}
+.volume h2{font:800 22px var(--sans)}
+.volume .hint{display:flex;align-items:center;gap:8px;color:var(--ink3);font-size:13px;margin-top:6px}
+@property --ry{syntax:"<angle>";inherits:true;initial-value:-24deg}
+@property --h{syntax:"<length>";inherits:true;initial-value:0px}
+.vol{position:relative;height:390px;margin-top:6px;perspective:1100px;perspective-origin:50% 18%;cursor:grab;touch-action:pan-y;border-radius:30px;outline:none;transition:--ry .5s var(--ease)}
+.vol:active{cursor:grabbing}
+.vol:focus-visible{box-shadow:0 0 0 2px var(--brand)}
+.stage3d{position:absolute;left:50%;top:79%;transform-style:preserve-3d;transform:scale3d(var(--fit,1),var(--fit,1),var(--fit,1)) rotateX(-18deg) rotateY(var(--ry,-24deg))}
+.vol.small .cap{display:none}
+.vol.dragging{transition:none}
+.plate{position:absolute;width:640px;height:640px;left:-320px;top:-320px;border-radius:50%;transform:rotateX(90deg);background:radial-gradient(closest-side,rgba(255,255,255,.16),rgba(255,255,255,.05) 62%,rgba(255,255,255,0));box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.b3{position:absolute;transform-style:preserve-3d;transform:translateX(var(--x));animation:rise3d 1s var(--ease) both;animation-delay:calc(var(--i) * 70ms + .2s)}
+@keyframes rise3d{from{--h:0px}}
+.b3 i{position:absolute;display:block;opacity:.94;box-shadow:inset 0 0 0 1px rgba(255,255,255,.22)}
+.b3 .f,.b3 .k{width:40px;height:var(--h);left:-20px;top:calc(-1 * var(--h));background:linear-gradient(rgba(255,255,255,.30),rgba(0,0,0,.18)),var(--c)}
+.b3 .f{transform:translateZ(20px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),0 0 30px -2px color-mix(in srgb,var(--c) 70%,transparent)}
+.b3 .k{transform:rotateY(180deg) translateZ(20px)}
+.b3 .l,.b3 .r{width:40px;height:var(--h);left:-20px;top:calc(-1 * var(--h));background:linear-gradient(rgba(0,0,0,.18),rgba(0,0,0,.40)),var(--c)}
+.b3 .l{transform:rotateY(-90deg) translateZ(20px)}.b3 .r{transform:rotateY(90deg) translateZ(20px)}
+.b3 .t{width:40px;height:40px;left:-20px;top:-20px;transform:translateY(calc(-1 * var(--h))) rotateX(90deg);background:linear-gradient(rgba(255,255,255,.55),rgba(255,255,255,.25)),var(--c)}
+.b3 .cap{position:absolute;left:-44px;width:88px;top:calc(-1 * var(--h) - 44px);text-align:center;font:800 12px/1.25 var(--sans);color:var(--ink);transform:rotateY(calc(-1 * var(--ry,-24deg))) rotateX(18deg);text-shadow:0 1px 8px rgba(0,0,0,.7);white-space:nowrap}
+.b3 .cap small{display:block;font:500 11px var(--mono);color:var(--ink2);margin-top:1px}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.legend li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:center;font-size:14px;padding:7px 12px;border-radius:14px;background:rgba(255,255,255,.05)}
+.legend li i{width:12px;height:12px;border-radius:50%;background:var(--c);box-shadow:0 0 10px var(--c)}
+.legend li .mono{color:var(--ink2);font-size:13px}
+.legend .tot{background:none;font-weight:700}
+@media (prefers-reduced-motion:reduce){.b3{animation:none}.vol{transition:none}}
 /* layouts */
 .cgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
 .side-card{margin-bottom:16px}
@@ -75,7 +150,7 @@ aside.side{position:sticky;top:12px;height:calc(100vh - 24px);margin:12px 0 12px
 .checks li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:10px 20px;border-bottom:1px solid var(--border);align-items:center}
 .checks li:last-child{border-bottom:0}
 .checks .cn{font-weight:500}.checks .cd{grid-column:1/-1;font-size:13px;color:var(--ink3)}
-pre.code{font:12px/1.6 var(--mono);background:#FBF9F6;border:1px solid var(--border);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;margin:10px 0 0}
+pre.code{font:12px/1.6 var(--mono);background:rgba(0,0,0,.30);border:0;box-shadow:inset 0 0 0 1px rgba(255,255,255,.10);border-radius:8px;padding:12px;white-space:pre-wrap;word-break:break-all;max-height:300px;overflow:auto;margin:10px 0 0}
 details summary{cursor:pointer;color:var(--brand);font-weight:500}
 /* small charts */
 .bars{padding:12px 20px 16px}
@@ -85,14 +160,14 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
 .barrow .track i.hi{background:var(--bad)}
 .barrow .track b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--brand)}
 .days{display:flex;align-items:flex-end;gap:8px;height:96px;padding:16px 20px 4px}
-.days div{flex:1;background:var(--lilac);border:1px solid var(--lilac-line);border-radius:4px 4px 0 0;min-height:2px}
+.days div{flex:1;background:linear-gradient(180deg,var(--saffron),var(--coral));border-radius:8px 8px 3px 3px;min-height:2px;opacity:.85;box-shadow:0 0 14px -4px rgba(255,140,80,.7)}
 .dayl{display:flex;gap:8px;padding:0 20px 14px;font-size:12px;color:var(--ink3)}.dayl span{flex:1;text-align:center}
 .bigrate{font:600 30px/1.15 var(--serif);letter-spacing:-.02em}
 .about p,.about li{max-width:72ch;color:var(--ink2)}
 .about h2{font:600 22px var(--serif);margin:32px 0 8px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .runbtn{width:auto;margin:0}.sidenav{flex-direction:row;flex-wrap:wrap}.sidenav .grp{display:none}.sidefoot{flex-direction:row;flex-wrap:wrap;margin:0;padding:0;border:0}.sidefoot .pin{display:none}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.qhead,.two{grid-template-columns:1fr}}
-@media (max-width:760px){.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:72px 1fr 1fr 1fr 84px}.container{padding:24px 16px 48px}.stepper{overflow-x:auto}
+@media (max-width:1100px){.shell{padding:12px 14px 112px}nav.tabs.ornament{flex-direction:row;border-radius:var(--r-pill)}nav.tabs{position:sticky;top:10px;left:auto;transform:none;flex-direction:row;border-radius:var(--r-pill);overflow-x:auto;max-width:100%;margin:0 0 14px;scrollbar-width:none}nav.tabs::-webkit-scrollbar{display:none}nav.tabs a{width:auto;height:42px;border-radius:var(--r-pill);display:flex;gap:8px;padding:0 14px;flex:none}nav.tabs .lbl{position:static;opacity:1;transform:none;background:none;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0;pointer-events:auto}nav.tabs a:hover .lbl,nav.tabs a:focus-visible .lbl{transform:none}nav.tabs .count{position:static;margin-left:-2px}nav.tabs .sep{width:1px;height:24px;margin:0 4px;flex:none}.cgrid,.qhead,.two,.scene-grid,.volume{grid-template-columns:1fr}.scene-grid{gap:34px}.container{padding:28px 24px 34px}}
+@media (max-width:760px){.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:72px 1fr 1fr 1fr 84px}.container{padding:22px 16px 28px}.win{padding:24px 18px}.th h1{font-size:34px}.dayhero{padding:20px;gap:18px}.dayhero .big{font-size:42px}.dayhero .ringbox{margin-left:0}.minis{grid-template-columns:1fr 1fr}.topbar .pin{margin-left:0}.vol{height:280px}.volume{padding:22px 16px}.vol{height:240px}.stage3d{top:84%}.rcard{grid-template-columns:44px minmax(0,1fr);row-gap:8px}.rcard .glyph{width:44px;height:44px}.rcard .ra{grid-column:2;flex-direction:row;align-items:center;justify-content:space-between;text-align:left}.rcard .rm b,.rcard .rm small{white-space:normal}.topbar{border-radius:26px;padding:10px 14px;gap:6px 10px}.topbar .pin{font-size:12px}nav.acts{bottom:14px;padding:6px}nav.acts .btn{height:44px;padding:0 16px;font-size:14px}.stepper{overflow-x:auto}
   /* two even summary boxes a row: a long figure (7112.804 g) pushed the pair into a 360 px phone's right margin,
      and past the edge of a desktop window that narrow (9 Dec) */
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:16px 14px}.kpi .n{font-size:28px}
@@ -107,8 +182,8 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
   .qrow:not(.head) > :not([data-label]){text-align:left;font-size:13px;color:var(--ink3)}
   .qrow:not(.head) > *:empty{display:none}
   .qtable{background:transparent;border:0;box-shadow:none;overflow:visible}
-  .qtable > .qrow:not(.head){background:var(--glass);border:1px solid rgba(255,255,255,.7);border-radius:18px;box-shadow:var(--lift),0 0 0 1px var(--hair),var(--depth1);margin-bottom:10px}
-  .qtable > .qrow:not(.head):last-child{border-bottom:1px solid rgba(255,255,255,.7)}}
+  .qtable > .qrow:not(.head){background:var(--platter);border:0;border-radius:20px;box-shadow:var(--edge);margin-bottom:10px}
+  .qtable > .qrow:not(.head):last-child{border-bottom:0}}
 </style>
 </head>
 <body>
@@ -126,37 +201,42 @@ details summary{cursor:pointer;color:var(--brand);font-weight:500}
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></symbol>
   <symbol id="i-melt" viewBox="0 0 24 24"><path d="M4.5 9.5h15l-1.6 8.2a2 2 0 0 1-2 1.6H8.1a2 2 0 0 1-2-1.6z"/><path d="M9 3.5c-.8 1.2.8 1.8 0 3M12.5 3.5c-.8 1.2.8 1.8 0 3M16 3.5c-.8 1.2.8 1.8 0 3"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.7l1.5-2h4.6l1.5 2h1.7A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.5"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M4 12h16"/></symbol>
+  <symbol id="i-ring" viewBox="0 0 24 24"><circle cx="12" cy="14.5" r="6"/><path d="M9.6 6.6 12 4l2.4 2.6L12 8.6z"/></symbol>
+  <symbol id="i-bangle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="5.2"/></symbol>
+  <symbol id="i-chain" viewBox="0 0 24 24"><rect x="2.5" y="9" width="8.5" height="6" rx="3"/><rect x="7.8" y="9" width="8.4" height="6" rx="3"/><rect x="13" y="9" width="8.5" height="6" rx="3"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M9 8.5h6M9 11.5h6M10 8.5c3.2 0 3.2 6-1 6l4.5 3.5"/></symbol>
+  <symbol id="i-necklace" viewBox="0 0 24 24"><path d="M4 4.5c0 7 3.6 10 8 10s8-3 8-10"/><path d="M12 14.5v2"/><path d="M10.2 18.6 12 16.5l1.8 2.1L12 21z"/></symbol>
+  <symbol id="i-earring" viewBox="0 0 24 24"><path d="M8 3v3M16 3v3"/><path d="M8 6c-1.9 0-2.8 3-2.8 5.2S6.4 15 8 15s2.8-1.6 2.8-3.8S9.9 6 8 6zM16 6c-1.9 0-2.8 3-2.8 5.2S14.4 15 16 15s2.8-1.6 2.8-3.8S17.9 6 16 6z"/><path d="M8 15v3M16 15v3"/></symbol>
+  <symbol id="i-anklet" viewBox="0 0 24 24"><path d="M3 8.5c3 4.5 15 4.5 18 0"/><circle cx="8" cy="15" r="1.6"/><circle cx="12" cy="16" r="1.6"/><circle cx="16" cy="15" r="1.6"/></symbol>
+  <symbol id="i-mangalsutra" viewBox="0 0 24 24"><path d="M5 4c0 6 3 9 7 9s7-3 7-9"/><circle cx="9.8" cy="16.5" r="2.3"/><circle cx="14.2" cy="16.5" r="2.3"/></symbol>
 </svg>
 <div class="shell">
-<aside class="side" aria-label="Raseed">
-  <div class="brand"><a class="wordmark" href="#/today"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="demo">Demo</span></div>
-  <div class="shopline" id="shopline">Demo Jewellers</div>
-  <a class="btn primary runbtn" href="/app/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-plus"/></svg>New exchange</a>
-  <nav class="sidenav" aria-label="Owner">
-    <div class="grp">Work</div>
-    <a href="#/today" data-tab="today"><svg class="ico" aria-hidden="true"><use href="#i-today"/></svg>Today</a>
-    <a href="#/receipts" data-tab="receipts"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg>Receipts</a>
-    <a href="#/alerts" data-tab="alerts"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg>Alerts<span class="count" id="nAlerts"></span></a>
-    <div class="grp">Prove</div>
-    <a href="#/melt" data-tab="melt"><svg class="ico" aria-hidden="true"><use href="#i-melt"/></svg>Melt match</a>
-    <a href="#/huid" data-tab="huid"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg>HUID register</a>
-    <a href="/verify/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg>Check a receipt</a>
-    <div class="grp">Set up</div>
-    <a href="#/phones" data-tab="phones"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg>Phones and keys</a>
-    <a href="#/policy" data-tab="policy"><svg class="ico" aria-hidden="true"><use href="#i-rules"/></svg>Posted policy</a>
-  </nav>
-  <div class="sidefoot">
-    <a href="#/results" data-tab="results"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg>How well it works</a>
-    <a href="#/about" data-tab="about"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg>About this demo</a>
-    <a href="/"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg>Overview</a>
-    <div class="pin">Owner PIN for the demo: <span class="mono" id="pin"></span></div>
-  </div>
-</aside>
+<nav class="tabs ornament vertical" aria-label="Owner">
+  <a href="#/today" data-tab="today"><svg class="ico" aria-hidden="true"><use href="#i-today"/></svg><span class="lbl">Today</span></a>
+  <a href="#/receipts" data-tab="receipts"><svg class="ico" aria-hidden="true"><use href="#i-receipt"/></svg><span class="lbl">Receipts</span></a>
+  <a href="#/alerts" data-tab="alerts"><svg class="ico" aria-hidden="true"><use href="#i-warn"/></svg><span class="lbl">Alerts</span><span class="count" id="nAlerts"></span></a>
+  <a href="#/melt" data-tab="melt"><svg class="ico" aria-hidden="true"><use href="#i-melt"/></svg><span class="lbl">Melt match</span></a>
+  <a href="#/huid" data-tab="huid"><svg class="ico" aria-hidden="true"><use href="#i-tag"/></svg><span class="lbl">HUID register</span></a>
+  <a href="#/phones" data-tab="phones"><svg class="ico" aria-hidden="true"><use href="#i-phone"/></svg><span class="lbl">Phones and keys</span></a>
+  <a href="#/policy" data-tab="policy"><svg class="ico" aria-hidden="true"><use href="#i-rules"/></svg><span class="lbl">Posted policy</span></a>
+  <span class="sep" aria-hidden="true"></span>
+  <a href="#/results" data-tab="results"><svg class="ico" aria-hidden="true"><use href="#i-chart"/></svg><span class="lbl">How well it works</span></a>
+  <a href="#/about" data-tab="about"><svg class="ico" aria-hidden="true"><use href="#i-info"/></svg><span class="lbl">About this demo</span></a>
+  <a href="/"><svg class="ico" aria-hidden="true"><use href="#i-back"/></svg><span class="lbl">Overview</span></a>
+</nav>
 <div class="main">
-  <main class="container" id="view"><div class="state"><b>Loading the shop</b><p>Fetching receipts and alerts.</p></div></main>
+  <header class="topbar ornament"><a class="wordmark" href="#/today"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="demo">Demo</span>
+    <span class="shopline" id="shopline">Demo Jewellers</span><span class="pin">Owner PIN for the demo: <span class="mono" id="pin"></span></span></header>
+  <main class="container window" id="view"><div class="state"><b>Loading the shop</b><p>Fetching receipts and alerts.</p></div></main>
   <footer class="appfoot">Raseed prototype · every instrument reading in the demo shop is simulated and labelled so · <a href="https://github.com/pajiala99/raseed">code and measurements</a></footer>
 </div>
 </div>
+<nav class="acts ornament" aria-label="Actions">
+  <a class="btn primary" href="/app/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-camera"/></svg>New exchange</a>
+  <a class="btn" href="/verify/" target="_blank" rel="noopener"><svg class="ico" aria-hidden="true"><use href="#i-scan"/></svg>Check a receipt</a>
+</nav>
 <div class="scrim" id="dlg"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h2 id="dlgT"></h2><p id="dlgP"></p>
   <div id="dlgIn"></div><div class="acts"><button class="btn primary" id="dlgOk"></button><button class="btn" id="dlgNo">Cancel</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
@@ -225,6 +305,9 @@ function route() {
   $$("[data-tab]").forEach((a) => (a.dataset.tab === page ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
   document.title = `${TITLES[page] || "Today"} · Raseed`;
   window.scrollTo(0, 0);
+  const scene = !PAGES[page] || (page === "today");   // Today is a scene of windows; every other page is one window
+  document.querySelector(".main").classList.toggle("scene", scene);
+  const v = $("#view"); v.classList.toggle("window", !scene); v.classList.remove("enter"); void v.offsetWidth; v.classList.add("enter");
   if (page === "receipts" && arg) return receipt(decodeURIComponent(arg));
   (PAGES[page] || today)();
 }
@@ -280,48 +363,119 @@ const SETTLED = () => Object.fromEntries((D.melt?.book || []).filter((m) => m.ki
 const paidOf = (r) => r.payload?.settle === "melt" && SETTLED()[r.id] != null ? SETTLED()[r.id] : r.payout_paise;
 
 // ---------------------------------------------------------------- today
+// Today is a scene (10 Dec, the visionOS design): the week in the middle window, what needs a look in a panel floating
+// at its right, and the week's old gold as a 3D chart in front that turns when dragged (a pinch on a headset)
+const KINDS = [["Mangalsutra", /mangal/i, "mangalsutra"], ["Necklace", /neck|haar/i, "necklace"], ["Anklet", /anklet|payal/i, "anklet"],
+  ["Earrings", /ear|jhumk/i, "earring"], ["Bangle", /bangle|kada|bracelet/i, "bangle"], ["Chain", /chain/i, "chain"],
+  ["Coin", /coin|biscuit/i, "coin"], ["Ring", /ring/i, "ring"]];
+const kindOf = (item) => KINDS.find(([, re]) => re.test(item || "")) || ["Other", null, "receipt"];
+const HUES = ["#FF9933", "#FF6B6B", "#3DDC97", "#6FB7FF", "#B18CFF", "#FFD166", "#FF8FC7", "#4FD1C5", "#C9C2BA"];
+const lakh = (paise) => paise >= 1e7 ? `Rs ${(paise / 1e7).toLocaleString("en-IN", { maximumFractionDigits: 1 })} lakh` : rs(paise);
+const istDay = (back = 0) => new Date(Date.now() + 5.5 * 36e5 - back * 864e5).toISOString().slice(0, 10);
+// a ring for a share (0 to 1), its two words under the number
+function ring(share, words) {
+  const len = 2 * Math.PI * 57, p = Math.max(0, Math.min(1, share));
+  return `<div class="ringbox"><svg class="ring" viewBox="0 0 132 132" aria-hidden="true"><defs><linearGradient id="ringG" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#FF9933"/><stop offset="1" stop-color="#FF6B6B"/></linearGradient></defs>
+    <circle class="track" cx="66" cy="66" r="57"/><circle class="val" cx="66" cy="66" r="57" stroke="url(#ringG)" style="--len:${len.toFixed(1)};--on:${(len * p).toFixed(1)}"/></svg>
+    <div class="ringlabel"><b>${Math.round(p * 100)}%</b><small>${words}</small></div></div>`;
+}
+// the week's payout by day as a sparkline, days without an exchange as zero
+function spark(byDay) {
+  const first = byDay[0]?.day || istDay(6), days = [];
+  for (let b = 14; b >= 0; b--) { const d = istDay(b); if (d >= first) days.push(d); }
+  const v = days.map((d) => byDay.find((x) => x.day === d)?.payout_paise || 0), top = Math.max(1, ...v);
+  const pt = (x, i) => [(i / Math.max(1, v.length - 1)) * 300, 58 - (x / top) * 50];
+  const line = v.map((x, i) => pt(x, i).map((n) => n.toFixed(1)).join(",")).join(" ");
+  const [lx, ly] = pt(v.at(-1), v.length - 1);
+  return `<svg class="spark" viewBox="0 0 300 64" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="sparkG" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF9933" stop-opacity=".45"/><stop offset="1" stop-color="#FF6B6B" stop-opacity="0"/></linearGradient></defs>
+    <polygon points="0,64 ${line} 300,64" fill="url(#sparkG)"/><polyline points="${line}" fill="none" stroke="#FFB866" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+    <circle cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" r="4" fill="#FFE1BF"/></svg>
+    <div class="sparkdays"><span>${K.when(days[0] + "T12:00:00+05:30", false).split(",")[0]}</span><span>${v.at(-1) ? "today" : "today, none yet"}</span></div>`;
+}
+// what needs a look, as tips in the floating panel
+const alertTip = (a) => {
+  const [lab, cls] = ALERT[a.kind] || ["Check", ""];
+  return `<div class="tip"><span class="status ${cls}">${lab}</span><b>${esc(a.title)}</b><p>${esc(a.detail)} · <span class="mono">${when(a.created_at)}</span></p>
+    <div class="row">${alertLink(a)}<button class="btn small primary" data-resolve="${a.id}">Mark reviewed</button></div></div>`;
+};
+const rcard = (r) => {
+  const [kind, , glyph] = kindOf(r.item), hm = r.payload?.item?.hallmark;
+  return `<a class="rcard" href="#/receipts/${encodeURIComponent(r.id)}"><span class="glyph">${ico(glyph)}</span>
+    <span class="rm"><b>${esc(r.item)}, ${K.grams(r.net_mg)} g</b><small>${esc(r.code)} · ${esc(r.staff)} · ${when(r.ts)}</small></span>
+    <span class="ra"><b>${rs(paidOf(r))}</b><span class="chips2">${hm ? `<span class="chip">${esc(hm.slice(0, 3))}</span>` : ""}${kind !== "Other" && kind !== r.item ? `<span class="chip">${kind}</span>` : ""}${stat(r)}</span></span></a>`;
+};
 function today() {
   const s = D.summary, w = s.week, dismissed = (() => { try { return localStorage.getItem("raseed-guide") === "off"; } catch { return false; } })();
-  const maxDay = Math.max(1, ...s.by_day.map((d) => d.n)), maxCut = Math.max(w.policy_bp * 2, ...s.by_staff.map((b) => b.avg_cut_bp));
-  $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Today</h1><p>What needs you: alerts to review, receipts that were flagged, and each counter's cuts against your posted policy.</p></div>
-      <div class="acts"><a class="btn primary" href="/app/" target="_blank" rel="noopener">${ico("plus")}New exchange</a></div></div>
+  const maxCut = Math.max(w.policy_bp * 2, ...s.by_staff.map((b) => b.avg_cut_bp));
+  const since = Date.now() - 7 * 864e5, week = D.receipts.filter((r) => Date.parse(r.ts) >= since && (r.payload?.kind || "exchange") === "exchange");
+  const cuts = week.filter((r) => r.payload?.settle !== "melt"), within = cuts.filter((r) => r.cut_bp <= w.policy_bp).length;
+  const paidWeek = week.reduce((a, r) => a + paidOf(r), 0);
+  const groups = Object.values(week.reduce((g, r) => { const [k, , icon] = kindOf(r.item); (g[k] ??= { k, icon, n: 0, paise: 0 }); g[k].n++; g[k].paise += paidOf(r); return g; }, {}))
+    .sort((a, b) => b.paise - a.paise).map((g, i) => ({ ...g, c: HUES[i % HUES.length] }));
+  const top = Math.max(1, ...groups.map((g) => g.paise)), gap = groups.length > 8 ? 70 : 86;
+  const dateLine = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
+  $("#view").innerHTML = `<div class="scene-grid">
+  <section class="window win" aria-labelledby="todayH">
+    <div class="th"><h1 id="todayH">Today</h1><span class="when">${dateLine}</span></div>
     ${D.demo_changes?.length ? `<div class="guide" id="changed"><div><h2>This demo has been changed</h2>
       <p>${esc(D.demo_changes.join(", ").replace(/^./, (c) => c.toUpperCase()))}, by you or an earlier visitor. Reset it to see the shop as it starts: a week of simulated receipts and melts, five open alerts and both counter phones signing.</p></div>
       <div class="paths"><button class="btn primary" id="resetNow">Reset the demo shop</button></div></div>` : ""}
     ${dismissed ? "" : `<div class="guide" id="guide"><div><h2>New here? Follow one exchange from the counter to the check.</h2>
       <p>Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. About two minutes.</p></div>
       <div class="paths"><a class="btn primary" href="/app/" target="_blank" rel="noopener">Make an exchange</a><a class="btn" href="/verify/#test" target="_blank" rel="noopener">Try the jury test</a><button class="btn link" id="dismiss">Dismiss</button></div></div>`}
-    <div class="kpis">
-      <div class="kpi"><div class="l">Exchanges today</div><div class="n">${s.today.n}</div><div class="s">${rs(s.today.payout_paise)} for old gold</div></div>
-      <div class="kpi ${w.avg_cut_bp > w.policy_bp ? "warn" : ""}"><div class="l">Average melting loss, 7 days</div><div class="n">${K.pct(w.avg_cut_bp)}%</div><div class="s">posted policy ${K.pct(w.policy_bp)}%</div></div>
+    <div class="dayhero"><div><div class="l">Paid for old gold, last 7 days</div><div class="big">${rs(paidWeek)}</div>
+      <div class="s">${week.length} exchange${week.length === 1 ? "" : "s"} · today ${s.today.n ? `${s.today.n}, ${rs(s.today.payout_paise)}` : "none yet"}</div></div>
+      ${cuts.length ? ring(within / cuts.length, `of cuts within ${K.pct(w.policy_bp)}%`) : ""}</div>
+    <div class="minis">
+      <div class="kpi ${w.avg_cut_bp > w.policy_bp ? "warn" : ""}"><div class="l">Average melting loss</div><div class="n">${K.pct(w.avg_cut_bp)}%</div><div class="s">posted policy ${K.pct(w.policy_bp)}%</div></div>
       <div class="kpi"><div class="l">Confirmed by OTP</div><div class="n">${Math.round(w.otp_share * 100)}%</div><div class="s">the rest in person, after the read-aloud</div></div>
       <div class="kpi ${w.disputes ? "warn" : ""}"><div class="l">Held for re-test</div><div class="n">${w.disputes}</div><div class="s">the family disagreed; keep unmelted</div></div>
     </div>
-    <div class="cgrid"><div>
-      <div class="worklist"><div class="wh"><h2>Needs your attention</h2><span class="aside">${D.alerts.length} open</span></div>
-        ${D.alerts.slice(0, 5).map(alertRow).join("") || `<div class="state"><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}
-        ${D.alerts.length > 5 ? `<div class="wrow"><a class="elink" href="#/alerts">All ${D.alerts.length} alerts</a><span></span></div>` : ""}</div>
-      <div class="worklist"><div class="wh"><h2>Latest receipts</h2><a class="aside elink" href="#/receipts">All receipts</a></div>
-        ${D.receipts.slice(0, 6).map((r) => `<div class="wrow"><div><div class="t1"><a class="elink" href="#/receipts/${encodeURIComponent(r.id)}">${esc(r.code)}</a> · ${esc(r.item)}, ${K.grams(r.net_mg)} g</div>
-          <div class="t2">${rs(paidOf(r))} ${r.payload?.buy ? "credited to a new piece" : "paid"} · ${r.payload?.settle === "melt" ? "settled on the melted bar" : `melting loss ${K.pct(r.cut_bp)}%`} · ${esc(r.staff)} · <span class="mono">${when(r.ts)}</span></div></div>${stat(r)}</div>`).join("")}</div>
-    </div><div>
-      <div class="panel side-card"><div class="card-h"><h2>Day's rate, 24K</h2><span class="aside">${D.rate.live ? "live" : "sample"}</span></div>
-        <div class="card-b"><div class="bigrate">Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span class="faint" style="font:400 15px var(--sans)">a gram</span></div>
-        <div class="small faint" style="margin-top:4px">${esc(D.rate.src)} · ${when(D.rate.at)}</div></div></div>
-      <div class="panel side-card"><div class="card-h"><h2>Melting loss by counter, 7 days</h2></div><div class="bars">
-        ${s.by_staff.map((b) => { const hi = b.avg_cut_bp > w.policy_bp + D.shop.policy.staff_alert_margin_bp;
-          return `<div class="barrow"><span>${esc(b.staff)}</span><div class="track"><i class="${hi ? "hi" : ""}" style="width:${(b.avg_cut_bp / maxCut) * 100}%"></i><b style="left:${(w.policy_bp / maxCut) * 100}%" title="posted policy"></b></div>
-            <span class="num" style="${hi ? "color:var(--bad)" : ""}">${K.pct(b.avg_cut_bp)}% · ${b.n}</span></div>`; }).join("")}
-        <div class="small faint">Gold line: posted policy, ${K.pct(w.policy_bp)}%. Red: above policy by more than ${K.pct(D.shop.policy.staff_alert_margin_bp)}%.</div></div></div>
-      ${meltCard()}
-      <div class="panel side-card"><div class="card-h"><h2>Exchanges, last 7 days</h2><span class="aside">${s.week.n} in all</span></div>
-        <div class="days">${s.by_day.map((d) => `<div style="height:${(d.n / maxDay) * 100}%" title="${d.n} on ${d.day}"></div>`).join("")}</div>
-        <div class="dayl">${s.by_day.map((d) => `<span>${d.day.slice(8)}</span>`).join("")}</div></div>
-    </div></div>`;
+    <div class="secth">Latest receipts<a class="elink" href="#/receipts">All ${D.receipts.length}</a></div>
+    <div class="stack">${D.receipts.slice(0, 5).map(rcard).join("") || `<div class="state"><b>No receipts yet</b><p>Make an exchange on the counter app.</p></div>`}</div>
+  </section>
+  <aside class="window win insights" aria-labelledby="insH">
+    <div class="ih"><h2 id="insH">Needs your attention</h2><span class="aside">${D.alerts.length} open</span></div>
+    ${D.alerts.slice(0, 3).map(alertTip).join("") || `<div class="tip"><span class="status ok">All clear</span><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}
+    ${D.alerts.length > 3 ? `<a class="btn small ghost" href="#/alerts" style="width:100%">All ${D.alerts.length} alerts</a>` : ""}
+    <div class="ins-card"><h3>Paid by day<span class="aside">${rs(paidWeek)} in 7 days</span></h3>${spark(s.by_day)}</div>
+    <div class="ins-card"><h3>Melting loss by counter<span class="aside">7 days</span></h3><div class="bars">
+      ${s.by_staff.map((b) => { const hi = b.avg_cut_bp > w.policy_bp + D.shop.policy.staff_alert_margin_bp;
+        return `<div class="barrow"><span>${esc(b.staff)}</span><div class="track"><i class="${hi ? "hi" : ""}" style="width:${(b.avg_cut_bp / maxCut) * 100}%"></i><b style="left:${(w.policy_bp / maxCut) * 100}%" title="posted policy"></b></div>
+          <span class="num" style="${hi ? "color:var(--bad)" : ""}">${K.pct(b.avg_cut_bp)}% · ${b.n}</span></div>`; }).join("")}
+      <div class="small faint">Line: posted policy, ${K.pct(w.policy_bp)}%. Red: above it by more than ${K.pct(D.shop.policy.staff_alert_margin_bp)}%.</div></div></div>
+    ${meltCard()}
+    <div class="ins-card"><h3>Day's rate, 24K<span class="aside">${D.rate.live ? "live" : "sample"}</span></h3>
+      <div class="bigrate">Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })} <span class="faint" style="font:400 15px var(--sans)">a gram</span></div>
+      <div class="small faint" style="margin-top:4px">${esc(D.rate.src)} · ${when(D.rate.at)}</div></div>
+  </aside></div>
+  ${groups.length ? `<section class="window volume" aria-labelledby="volH"><div>
+    <h2 id="volH">The week's old gold, piece by piece</h2>
+    <div class="vol" id="vol" data-gap="${gap}" tabindex="0" role="group" aria-label="What the shop paid this week for each kind of piece, as a 3D chart. Turn it with the arrow keys; the list beside it has the same numbers.">
+      <div class="stage3d" aria-hidden="true"><div class="plate"></div>
+        ${groups.map((g, i) => `<div class="b3" style="--x:${((i - (groups.length - 1) / 2) * gap).toFixed(0)}px;--h:${Math.max(10, Math.round((g.paise / top) * 170))}px;--c:${g.c};--i:${i}">
+          <i class="k"></i><i class="l"></i><i class="r"></i><i class="f"></i><i class="t"></i><span class="cap">${g.k}<small>${lakh(g.paise).replace(/^Rs /, "")}</small></span></div>`).join("")}</div></div>
+    <div class="hint">${ico("drag")}Drag to turn it, or use the arrow keys.</div></div>
+    <ul class="legend">${groups.map((g) => `<li style="--c:${g.c}"><i></i><span>${g.k} <span class="faint">× ${g.n}</span></span><span class="mono">${lakh(g.paise)}</span></li>`).join("")}
+      <li class="tot"><span></span><span>${week.length} pieces</span><span class="mono">${lakh(paidWeek)}</span></li></ul></section>` : ""}`;
   bindResolve();
   const dm = $("#dismiss"); if (dm) dm.onclick = () => { try { localStorage.setItem("raseed-guide", "off"); } catch {} $("#guide").remove(); };
   const rn = $("#resetNow"); if (rn) rn.onclick = resetDemo;
+  const vol = $("#vol"); if (vol) turnable(vol);
+}
+// the 3D chart turns with a drag (a pinch and move on a headset) or the arrow keys, within a sensible arc
+function turnable(el) {
+  let ry = -24, from = null;
+  const span = (el.querySelectorAll(".b3").length - 1) * parseFloat(el.dataset.gap) + 40;
+  const fit = () => { const f = Math.min(1, el.clientWidth / (span + 170)); el.style.setProperty("--fit", f.toFixed(3)); el.classList.toggle("small", f < 0.72); };
+  fit(); new ResizeObserver(fit).observe(el);
+  const set = (v) => { ry = Math.max(-70, Math.min(70, v)); el.style.setProperty("--ry", `${ry}deg`); };
+  el.onpointerdown = (e) => { from = { x: e.clientX, ry }; el.setPointerCapture(e.pointerId); el.classList.add("dragging"); };
+  el.onpointermove = (e) => { if (from) set(from.ry + (e.clientX - from.x) * 0.35); };
+  el.onpointerup = el.onpointercancel = () => { from = null; el.classList.remove("dragging"); };
+  el.onkeydown = (e) => { const d = { ArrowLeft: -15, ArrowRight: 15 }[e.key]; if (d) { e.preventDefault(); set(ry + d); } };
 }
 
 // ---------------------------------------------------------------- receipts

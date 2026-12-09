@@ -1057,3 +1057,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   100%), and the settled piece is the same at any hour (missing in the mornings; in the afternoons it stopped the
   seed). 360 of 360 starts over 30 dates tell it; the Mac's date sweep finds 0 starts not as intended to 31 Dec. New
   test seeds at six fixed clocks. 214 tests pass. Needs a deploy.
+- 10 Dec, 07:00, Windows (Claude): the visionOS-style UI Hardik asked for (sw v64): dark glass windows over a
+  blurred room, floating ornaments, the saffron-to-coral accent, gaze and pinch cues (`shared/spatial.js`). The
+  owner's Today is a scene: the week's payout with a ring, receipts as cards, alerts and insights in a side panel, and
+  the week's old gold as a 3D chart that turns. Counter app: a glowing scan frame that turns mint on a lock, readings
+  that fly into their cards, the signed receipt floating tilted. Checker, /collect/ and landing restyled; the
+  receipt canvases keep their fonts. README screens retaken. 214 tests pass. Needs a deploy; deck screens to retake.
