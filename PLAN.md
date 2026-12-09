@@ -1047,3 +1047,6 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   step line and the home list's credit label (d189fda, sw v62). 208 tests pass.
 - 9 Dec night, Mac (Claude): reviewed d189fda (the Windows retest fixes, sw v62): works on a local server (cameras,
   captions, the release's step line, "credited" at 360 px, the checker's tabs); deployed a8cd053 at 21:17 IST.
+- 9 Dec, 23:10, Mac (Claude): app.js claimed, then two counter app fixes from the d189fda check (sw v63): a receipt
+  code no longer breaks at its hyphen on a narrow phone; a pledge and a release show three steps, one a screen,
+  instead of jumping from step 2 to step 4. Checked at 360 px on a local server; 211 tests pass.

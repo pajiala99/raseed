@@ -108,14 +108,16 @@ let newVersion = false;
 function reloadIfIdle() { if (newVersion && (step === "home" || step === "setup")) { newVersion = false; location.reload(); } }
 function go(s) { step = s; render(); window.scrollTo(0, 0); reloadIfIdle(); }
 function render() { ({ setup, home, capture, itemise, confirm, receipt, melt: meltStep, pledge: pledgeTerms, pledgeDone, release: releaseCheck, releaseDone }[step])(); }
-// the four steps, named, so staff always see where they are and what comes next (9 Dec)
+// each flow's steps, named, so staff always see where they are and what comes next (9 Dec). A pledge and a release
+// have three, one a screen: the borrower agrees on the terms screen, and the release code is checked on the
+// weighing screen, so a fourth step showed a screen that never came (2 of 4, then 4 of 4; 9 Dec night)
 const STEP_NAMES = { exchange: ["Readings", "The bill, read aloud", "The family confirms", "Signed receipt"],
-  pledge: ["Readings", "Loan terms", "The borrower confirms", "Pledge certificate"],
-  release: ["Pick the pledge", "Weigh it again", "Release code", "Released"] };
+  pledge: ["Readings", "Loan terms, read aloud", "Pledge certificate"],
+  release: ["Pick the pledge", "Check the code, weigh it again", "Released"] };
 const stepsBar = (n) => {
-  const names = STEP_NAMES[STEP_NAMES[S?.mode] ? S.mode : "exchange"];
-  return `<div class="steps" aria-hidden="true">${[1, 2, 3, 4].map((i) => `<i class="${i <= n ? "on" : ""}"></i>`).join("")}</div>
-    <p class="stepname">Step ${n} of 4: <b>${names[n - 1]}</b>${n < 4 ? ` · next: ${names[n].toLowerCase()}` : ""}</p>`;
+  const names = STEP_NAMES[STEP_NAMES[S?.mode] ? S.mode : "exchange"], of = names.length;
+  return `<div class="steps" aria-hidden="true">${names.map((_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>
+    <p class="stepname">Step ${n} of ${of}: <b>${names[n - 1]}</b>${n < of ? ` · next: ${names[n].toLowerCase()}` : ""}</p>`;
 };
 
 // ------------------------------------------------------------------ setup: enrol this phone's key
@@ -179,7 +181,7 @@ async function home() {
       <h2>Receipts on this phone <button class="btn small" id="sync">Sync now</button></h2>
       ${all.length ? all.slice(0, 30).map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
         <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.net_mg)} g</span></div>
-        <div class="small faint mono">${r.payload.id.slice(-6)} · ${r.payload.ts.slice(11, 16)} · ${r.code}</div></div>
+        <div class="small faint mono">${r.payload.id.slice(-6)} · ${r.payload.ts.slice(11, 16)} · <span style="white-space:nowrap">${r.code}</span></div></div>
         <div style="text-align:right"><div class="mono" style="white-space:nowrap">Rs ${K.rupees(r.melt ? r.melt.payload.value_paise : r.payload.payout_paise)}</div>
         ${r.payload.buy && !r.melt ? `<div class="small faint">credited</div>` : ""}${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.payload.settle === "melt" && !r.melt ? `<span class="pill gold">melt pending</span>` : r.synced ? `<span class="pill ok">synced</span>` : r.refused ? `<span class="pill bad">refused</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
         : `<p class="muted">No receipts yet. Start the first exchange below.</p>`}
@@ -702,7 +704,7 @@ async function receipt() {
       <div id="mflags">${(rec.melt.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div></div>` : ""}
     <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : p.p.check === "expert" && !p.settle ? "Signed: expert check before melting" : p.settle && !m ? "Signed: settles on the melted bar" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : rec.refused ? "bad" : "gold"}">${rec.synced ? "synced" : rec.refused ? "refused" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
-      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono">${rec.code}</b> · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
+      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b> · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
       ${p.status === "disputed" ? `<p class="note">${K.HELPLINE}</p>` : ""}
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
     </div>`;
@@ -987,10 +989,10 @@ async function signPledge() {
 }
 async function pledgeDone() {
   const rec = S.done, p = rec.payload;
-  view.innerHTML = `${stepsBar(4)}
+  view.innerHTML = `${stepsBar(3)}
     <div class="card sec"><h2>Pledge certificate <span class="pill ok">signed</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1100"></canvas></div>
-      <p class="small muted" style="margin-top:8px">Code <b class="mono">${rec.code}</b> · ${p.id} · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
+      <p class="small muted" style="margin-top:8px">Code <b class="mono" style="white-space:nowrap">${rec.code}</b> · <span style="white-space:nowrap">${p.id}</span> · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
       <p class="small faint">Kept on this phone. At release the gold is weighed again and checked against this certificate.</p>
       ${S.rcode ? `<p class="note" style="margin-top:8px"><b>Release code <span class="mono">${S.rcode}</span></b>, printed on the borrower's certificate. This phone keeps only
         its fingerprint, so this is the only time the code shows: print or share the certificate now. At release the borrower hands over the
@@ -1082,7 +1084,7 @@ async function releaseCheck() {
       <p class="muted small">Pick the pledge. The gold is weighed again and checked against its signed certificate before it goes back.</p></div>
       <div class="card sec">${open.length ? open.map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
         <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.gross_mg)} g</span></div>
-        <div class="small faint mono">${r.payload.id.slice(-6)} · ${K.when(r.payload.ts)} · ${r.code}</div></div>
+        <div class="small faint mono">${r.payload.id.slice(-6)} · ${K.when(r.payload.ts)} · <span style="white-space:nowrap">${r.code}</span></div></div>
         <div style="text-align:right"><div class="mono">Rs ${K.rupees(r.payload.loan.paise)}</div>${r.disputed ? `<span class="pill bad">disputed</span>` : `<span class="pill gold">open</span>`}</div></div>`).join("")
         : `<p class="muted">No open pledges on this phone.</p>`}</div>`;
     view.querySelectorAll(".rec").forEach((el) => {
@@ -1199,7 +1201,7 @@ async function signRelease(status) {
 }
 function releaseDone() {
   const { payload: p, code } = S.done, ok = p.status === "confirmed";
-  view.innerHTML = `${stepsBar(4)}
+  view.innerHTML = `${stepsBar(3)}
     <div class="card sec"><h2>${ok ? "Released: matches the certificate" : "Recorded: the weight differs"} <span class="pill ${ok ? "ok" : "bad"}">signed</span></h2>
       <table class="bill">
         <tr><td>Pledge</td><td class="mono">${esc(p.pledge)}</td></tr>

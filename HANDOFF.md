@@ -135,9 +135,6 @@ the XRF results card) at 19:28, a8cd053 (sw v62, the retest fixes) at 21:17. The
 Claimed now:
 - Windows laptop: (nothing claimed; 9 Dec, 21:30, the retest fixes are pushed, d189fda, sw v62, for the Mac to
   review and deploy)
-- Mac: (9 Dec, 23:05) claims raseed/ui/app/app.js and app/sw.js for the one small fix in its d189fda note: a
-  receipt code no longer breaks at its hyphen on a narrow phone (the home list, the release list, the receipt's and
-  the pledge's code line). sw v63. Quick.
 - Mac: (9 Dec night) reviews and deploys each Windows push; anything it finds goes in "Review notes from the Mac"
   below. With the Windows claim cleared, it retook the deck's screenshots (slides 3 and 5) and the README's in the
   new look (9 Dec, 19:35; deck rebuilt and exported from Keynote) and updated the private demo walkthrough.
@@ -187,14 +184,25 @@ From the Windows laptop, for the Mac to review (9 Dec, newest first):
   camera, read-aloud audio, Print and Share (the browser pane has none of them).
 
 Review notes from the Mac (newest first; delete a note once it is fixed):
+- The Mac's own change in the counter app (9 Dec, 23:10, sw v63; app.js claimed first, then cleared), both found
+  checking d189fda at 360 px:
+  - A receipt code stays whole on a narrow phone. The home list, the release list, and the code lines on the receipt
+    and the pledge certificate (the pledge's id too) no longer break at a hyphen (LEUF- / 2NVB).
+  - A pledge and a release show three steps, not four. Each had a step with no screen of its own (the borrower
+    agrees on the terms screen; the release code is checked on the weighing screen), so the bar went from 2 of 4
+    straight to 4 of 4, and the release named "Weigh it again" before "Release code" while its screen shows the code
+    first. Now: a pledge is "Readings", "Loan terms, read aloud", "Pledge certificate"; a release is "Pick the
+    pledge", "Check the code, weigh it again", "Released" (`STEP_NAMES`; the bar draws one part per step). The
+    exchange keeps its four. The Mac's 09546de review missed this.
+  - Checked on a local server at 360 px: a pledge went 1, 2, 3 of 3, and its release 1, 2, 3 of 3 with the right
+    code and weight; an exchange still says 1 of 4. No page wider than 360 px. 211 tests pass.
 - d189fda (sw v62, the retest fixes): checked, works; deployed with a8cd053 at 21:17 IST. 211 tests pass. On a local
   server: the scale camera keeps Simulated, the XRF report and hallmark cameras hide it; the read-aloud caption stays
   hidden until reading starts, then shows; the release's pick screen says "Step 1 of 4: Pick the pledge"; an exchange
   with a new piece shows its amount, "credited" and "synced" at 360 px, each amount on one line. The global `[hidden]`
   rule reaches only the counter app, the checker (its three tabs switch, the live scan box stays hidden) and
-  /collect/; the landing page, owner's view and instrument page have no hidden elements. One small thing, not a
-  blocker: below about 400 px the home list's receipt code breaks at its hyphen (LEUF- / 2NVB); `white-space:nowrap`
-  on the code would move it whole to the next line.
+  /collect/; the landing page, owner's view and instrument page have no hidden elements. (Its one small note, the
+  receipt code's line break, is fixed: see the note above.)
 - 1cf11e7 (owner's view on a phone): checked, works. At 360 px, and at 345 (a desktop browser's scrollbar), no page
   of the owner's view scrolls sideways; the receipt's stepper still scrolls inside its own box. Every value carries
   its column's name, and a row's extra note (the melt book's bar number) shows as a note. Lighthouse on Receipts,
