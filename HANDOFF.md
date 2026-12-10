@@ -261,6 +261,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - Table headings (receipts, melt book, phones, HUID register, How well it works) are in sentence case, as every
     other label (sw v73: shared/raseed.css). README's receipt screen retaken: it still showed the capitalised
     "SIMULATED READINGS" of the look before 10 Dec.
+  - About this demo: the glossary adds "Settle on the melted bar" and "Release code", and What is simulated says the
+    simulated scale fits the piece on the melt step and at a loan's release.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

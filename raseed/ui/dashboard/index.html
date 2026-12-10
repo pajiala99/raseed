@@ -751,7 +751,7 @@ function about() {
         <li>The checks behind every alert on this dashboard, and the day's rate, fetched live from IBJA when the server can reach it.</li>
         <li>The checker: it reads the printed figures off a photo and compares them with the signed record.</li>
         <li>The XRF report reader: it reads a photo of an XRF machine's report with the same model, and keeps the purity only when the report's own karat matches it.</li></ul>
-      <h2>What is simulated</h2><ul><li>Every instrument reading in the demo shop. The scale and meter screens are drawn by the app, and every receipt says its readings are simulated.</li>
+      <h2>What is simulated</h2><ul><li>Every instrument reading in the demo shop. The scale and meter screens are drawn by the app, and every receipt says its readings are simulated. On the melt step and at a gold loan's release the simulated scale shows a weight that fits the piece, so those steps can be tried end to end.</li>
         <li>The demo shop's melts: each day at 20:30 each counter's pieces are melted in a bar of their own, in the simulation, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters on the Melt match page are real.</li>
         <li>The demo shop's receipts: a week of history from two demo phones, which keep trading a few times a day in shop hours, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
         <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li>
@@ -765,6 +765,8 @@ function about() {
         <dt>XRF report</dt><dd>What an XRF machine prints after reading the metals at a spot on the piece's surface. The counter app can read a photo of it.</dd>
         <dt>Re-test</dt><dd>When the family disagrees with a reading, the piece stays unmelted and is tested again at a BIS-recognised hallmarking centre.</dd>
         <dt>Melt match</dt><dd>The gold each melted bar gives, set against the gold the counters paid for, to see whose readings come up short.</dd>
+        <dt>Settle on the melted bar</dt><dd>A family can ask for their piece to be melted alone, in front of them. The bar's weight and purity then set the amount, with no melting loss.</dd>
+        <dt>Release code</dt><dd>For a gold loan: printed only on the borrower's certificate. The gold goes back against it, or with the branch manager's approval, signed as an exception.</dd>
       </dl>
       <h2>Try it</h2><p>Open the <a href="/app/" target="_blank" rel="noopener">counter app</a> on a phone and make an exchange, point it at the <a href="/instrument/" target="_blank" rel="noopener">simulated scale</a> on a laptop, then check the receipt in the <a href="/verify/" target="_blank" rel="noopener">checker</a>. Its jury test lets you add a pen stroke to a printed digit.</p>
       <h2>Team</h2><p>Team Lightfos for Tech4Bharat 2026 (Theme 2 Jeweltech, Problem 2.1): Aahuti Chawla, Hardik Pajiala, Daksh Sharma, Ehsan Fazli. Code and measurements: <a href="https://github.com/pajiala99/raseed">github.com/pajiala99/raseed</a>.</p></div>`;
