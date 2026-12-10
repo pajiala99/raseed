@@ -328,7 +328,7 @@ $("#lookup").onclick = async () => {
       ...(p.lm ? [["Scale", `Legal Metrology certificate ${p.lm.cert}, ${K.lmLapsed(p) ? "had lapsed on" : "valid to"} ${K.dateText(p.lm.until)} (declared by the shop)`]] : []),
       ...(p.pay ? [["Paid by", K.payText(p.pay) + (/cash_/.test(p.pay.warn || "") ? "; the counter was warned the cash is over a tax limit" : "")]] : []),
       ...(p.ph ? [["Photos", `${Object.keys(p.ph).length} fingerprinted inside the signature (the shop keeps the photos)`]] : []),
-      ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", K.when(p.ts)]]
+      ["The family", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `confirmed by OTP (${p.conf.phone})` : "confirmed in person"], ["Signed", K.when(p.ts)]]
       .map(([a, b]) => `<tr><td>${a}</td><td class="m">${esc(b)}</td></tr>`).join("")}</table>
     ${p.status === "disputed" ? `<p class="small" style="border-left:3px solid #B42318;padding:6px 10px;margin:10px 0">${esc(K.HELPLINE)}</p>` : ""}
     <p class="small faint">Compare these with the paper the family was given. Phone numbers are masked; photos are never shown here.</p>${s.ok ? hearBlock(p) : ""}`;
