@@ -232,7 +232,7 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     The family confirms, Anyone checks.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
-    214 tests pass.
+    Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
 - The melt demo now tells its story at any date and hour (raseed/seed.py, tests/test_melt.py). Four causes, all
   found by seeding the demo at every second hour over 30 dates (360 starts):
   1. One pot a day mixed both counters in much the same shares, so a week of melts couldn't tell them apart. Each
@@ -397,6 +397,11 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
   an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
+0. Deploy `main` first (Render: service raseed, Manual Deploy, "Deploy latest commit"). The live demo still runs the
+   10 Dec 00:25 build (cache v63): the old look back, both dashboard cuts, the melt demo fix, the simpler counter app,
+   checker and landing page and the easier-to-follow screens all wait on it. Then check `/app/sw.js` says
+   `raseed-v69` (or later) and `/api/melts` shows Counter 1 short and Counter 2 within, right after the deploy (every
+   deploy reseeds). Record the video only after this: its button names are the new ones.
 1. Real photos, the biggest gap in the measurements. A jeweller's counter is best; a pocket scale will do.
    - At a shop, ask the owner first. Photograph only the scale's display and the purity meter's screen: no
      customers, no stock. The photos stay off GitHub (`data/real/` is gitignored); only the numbers are published,
