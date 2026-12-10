@@ -255,6 +255,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     reached the server...", "HUID XY9Z8W is also on another piece (Bangle, 18.65 g)...") where they showed as sent,
     with the phone's key and a receipt id. The deploy check in step 0 and in the video script now asks for the cache
     named in main's `raseed/ui/app/sw.js`, so it needs no edit at each bump.
+  - Counter app (sw v72): the receipt, certificate and release screens say "signed on this phone (key ...)" and name
+    the code first ("Certificate code 9BA3-933Y for pledge PL-...", "Record code 7LLD-SZN5"). Checked at 360 px: a
+    pledge signed, then released on the simulated scale with its release code: Released, matches the certificate.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

@@ -741,7 +741,7 @@ async function receipt() {
       <div id="mflags">${(rec.melt.flags || []).map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("")}</div></div>` : ""}
     <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : p.p.check === "expert" && !p.settle ? "Signed: expert check before melting" : p.settle && !m ? "Signed: settles on the melted bar" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : rec.refused ? "bad" : "gold"}">${rec.synced ? "synced" : rec.refused ? "refused" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
-      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b>, signed by key <span class="mono">${p.kid}</span> on ${K.when(p.ts)}.</p>
+      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b>, signed on this phone (key <span class="mono">${p.kid}</span>) on ${K.when(p.ts)}.</p>
       <p class="small muted" style="margin-top:6px">Give the family the printout, or send it with SMS code or Share. They can check it any time on the <a href="/verify/#c=${encodeURIComponent(rec.code)}" target="_blank" rel="noopener">checker</a>.</p>
       ${p.status === "disputed" ? `<p class="note">${K.HELPLINE}</p>` : ""}
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("")}</div>
@@ -1031,7 +1031,7 @@ async function pledgeDone() {
   view.innerHTML = `${stepsBar(3)}
     <div class="card sec"><h2>Pledge certificate <span class="pill ok">signed</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1100"></canvas></div>
-      <p class="small muted" style="margin-top:8px">Code <b class="mono" style="white-space:nowrap">${rec.code}</b>, pledge <span style="white-space:nowrap">${p.id}</span>, signed by key <span class="mono">${p.kid}</span> on ${K.when(p.ts)}.</p>
+      <p class="small muted" style="margin-top:8px">Certificate code <b class="mono" style="white-space:nowrap">${rec.code}</b> for pledge <span style="white-space:nowrap">${p.id}</span>, signed on this phone (key <span class="mono">${p.kid}</span>) on ${K.when(p.ts)}.</p>
       <p class="small faint">Kept on this phone. At release the gold is weighed again and checked against this certificate.</p>
       ${S.rcode ? `<p class="note" style="margin-top:8px"><b>Release code <span class="mono">${S.rcode}</span></b>, printed on the borrower's certificate. This phone keeps only
         its fingerprint, so this is the only time the code shows: print or share the certificate now. At release the borrower hands over the
@@ -1250,7 +1250,7 @@ function releaseDone() {
         ${p.key ? `<tr><td>Borrower's code</td><td>${p.key.by === "code" ? "matched" : "none: manager approved"}</td></tr>` : ""}
       </table>
       ${p.key?.by === "manager" ? `<p class="note" style="margin-top:8px;border-color:var(--warn);background:var(--warn-tint)">Released without the borrower's code (${esc(WHY[p.key.why] || p.key.why)}), with the branch manager's approval: signed as an exception.</p>` : ""}
-      <p class="small muted" style="margin-top:8px">Code <b class="mono">${code}</b>, record ${p.id}, signed ${K.when(p.ts)}. ${ok ? "The gold went back to the borrower." : "The pledge stays open until the branch manager has checked the piece with the borrower."}</p>
+      <p class="small muted" style="margin-top:8px">Record code <b class="mono">${code}</b>, signed on this phone on ${K.when(p.ts)}. ${ok ? "The gold went back to the borrower." : "The pledge stays open until the branch manager has checked the piece with the borrower."}</p>
       ${ok ? "" : `<p class="small" style="border-left:3px solid #B42318;padding:6px 10px;margin:10px 0">If the lender doesn't settle it, the borrower can complain to the RBI Ombudsman at cms.rbi.org.in; the RBI's toll-free line 14448 explains how.</p>`}</div>
     ${sayCard("Read the result aloud")}`;
   wireSay(() => V.releaseText(S.lang, { now_mg: p.w.gross_mg, then_mg: p.w.pledged_mg, tol_mg: p.w.tol_mg, status: p.status, key: p.key }));
