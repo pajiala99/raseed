@@ -1083,3 +1083,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   (sw v66): sentences where middle-dot strings were (rate, step line, home, receipt rows, printouts), readings and the
   bill in the text font, sentence-case Simulated tags, shorter help text. README's counter and jury-test screens
   retaken. 214 tests pass. Needs a deploy.
+- 10 Dec, 22:07, Windows (Claude): the screens made easier to follow, same look (Hardik: "make the UI user-friendly.
+  It is a bit complicated to understand"). Counter app (sw v67): plain setup words, the four steps named on an empty
+  home, "Weigh and test" with Weight and Purity cards and the other ways in as one sentence of links, "See the bill",
+  a camera screen that points at Simulated when there is no camera, the deal's options in a "Change the deal" fold,
+  three cards for the three ways to confirm, a next step and checker link on the receipt. Dashboard: alerts named by
+  piece and counter, a "Words used here" glossary in About. Video script and HANDOFF names updated; README's counter
+  and Today screens retaken. 214 tests pass. Needs a deploy.

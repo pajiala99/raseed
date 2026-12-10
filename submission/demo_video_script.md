@@ -10,8 +10,8 @@ separately, the laptop screen. Speak in Hindi or English; the lines below are wh
   so the model is cached, then turn on airplane mode to show offline reading.
 - Phone volume up. Check the Hindi voice once (Settings > Text-to-speech > Google, Hindi installed).
 - Laptop brightness up, the instrument page in full screen.
-- Button names below are as of 9 Dec. The Windows laptop is making the screens simpler that night, so if a screen
-  reads differently, follow the screen.
+- Deploy first: the button names below are the 10 Dec night ones (the counter app's cache v67), and the live demo
+  shows them only after a deploy. Check `/app/sw.js` on the live demo says `raseed-v67` or later.
 
 ## 0:00 to 0:15 · The problem
 
@@ -26,23 +26,24 @@ Phone: New exchange. Pick Chain, 22K 916, type a HUID.
 
 > "Staff photograph the scale."
 
-Tap **Photograph** for the scale and point the phone at the laptop's simulated scale (it says SIMULATED). Fit the
+Under **Weight**, tap **Photograph** and point the phone at the laptop's simulated scale (it says SIMULATED). Fit the
 digits in the white frame and hold still: the app reads live, five times a second, and locks the value by itself once
 three reads agree and a check of nearby framings agrees too (under a second). Capture works as a fallback.
 
 > "The model on this phone read 20.40 grams by itself, offline. Airplane mode is on."
 
-Do the same for the meter: switch the instrument page to Purity meter, type 91.42 and tap **Show this** (the page
+Do the same under **Purity**: switch the instrument page to Purity meter, type 91.42 and tap **Show this** (the page
 otherwise shows a random purity, often far from 91.6).
 
 > "The meter says 91.42. That's within half a percent of the 916 hallmark, so the hallmark grade is used."
 
-Optional, five seconds: point at **XRF report** under the meter.
+Optional, five seconds: point at the **XRF report** link under the purity.
 
 > "A shop with an XRF machine photographs the report on its computer instead. The purity is kept only when the
 > report's own karat matches it."
 
-Itemise. Point at each line: net weight, purity, IBJA rate with its time, melting loss against the posted 2%, payout.
+Tap **See the bill**. Point at each line: net weight, purity, IBJA rate with its time, melting loss against the posted
+2%, what the family receives.
 
 > "Every cut is shown against the shop's posted policy. A bigger cut needs the owner's PIN."
 
@@ -52,7 +53,8 @@ Pick हिन्दी, then **Read the breakdown aloud** and let it play for a
 
 Tap **Ask by voice** and say "कटौती क्यों?". It answers.
 
-**Family confirms**: tap Send OTP. The phone's SMS app opens with the OTP. Come back and type the OTP.
+Tap **Family confirms**. Under **By OTP on their phone**, type the family's number and tap **Send OTP by SMS**. The
+phone's SMS app opens with the OTP. Come back and type the OTP.
 
 > "The family confirms with an OTP, or in person, or they disagree and the piece is held for a re-test."
 
@@ -104,7 +106,7 @@ Phone: the home screen; open **More at this counter** to show the **Gold loan co
 
 ## After recording
 
-On the live demo, Posted policy > **Reset the demo shop**. Recording adds a receipt and may have marked alerts
+On the live demo, Settings > **Reset the demo shop**. Recording adds a receipt and may have marked alerts
 reviewed; the reset brings back both phones, the week of receipts, the melts and the alerts for the judges. The phone
 used for the video enrols again by itself.
 

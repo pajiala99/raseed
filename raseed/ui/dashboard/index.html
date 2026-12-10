@@ -118,6 +118,10 @@ details.signed{margin-top:14px;font-size:14px}
 details.how summary{font-size:14px}
 .about p,.about li{max-width:72ch;color:var(--ink2)}
 .about h2{font:600 22px var(--serif);margin:32px 0 8px}
+.about dl.words{display:grid;grid-template-columns:max-content minmax(0,62ch);gap:10px 24px;margin:0}
+.about dl.words dt{font-weight:600}
+.about dl.words dd{margin:0;color:var(--ink2)}
+@media (max-width:640px){.about dl.words{grid-template-columns:minmax(0,1fr);gap:2px}.about dl.words dd{margin-bottom:10px}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .sideacts{flex-direction:row;margin:0}.side .runbtn{width:auto}.sidenav{flex-direction:row;flex-wrap:wrap}.sidefoot{display:none}.footnav{display:flex}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.two{grid-template-columns:1fr}}
 @media (max-width:400px){.side .runbtn .ico{display:none}}
@@ -335,7 +339,7 @@ function today() {
   $("#view").innerHTML = `
     ${D.demo_changes?.length ? `<div class="guide slim" id="changed"><p><b>This demo has been changed:</b> ${esc(D.demo_changes.join(", "))}, by you or an earlier visitor.</p>
       <div class="paths"><button class="btn primary small" id="resetNow">Reset the demo shop</button></div></div>` : ""}
-    ${dismissed ? "" : `<div class="guide slim" id="guide"><p><b>New here?</b> Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it.</p>
+    ${dismissed ? "" : `<div class="guide slim" id="guide"><p><b>New here?</b> Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. <a href="#/about">What the words here mean</a></p>
       <div class="paths"><a class="btn primary small" href="/app/" target="_blank" rel="noopener">Make an exchange</a><button class="btn link" id="dismiss">Dismiss</button></div></div>`}
     <div class="pagehead"><div><h1>Today</h1><p>${day}</p></div>
       <div class="acts rateboard" title="${esc(D.rate.src)}, ${when(D.rate.at)}"><small>24K gold today</small><b>Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b><small>a gram${D.rate.live ? "" : ", sample rate"}</small></div></div>
@@ -553,8 +557,8 @@ function meltPage() {
       <div class="panel side-card"><div class="card-h"><h2>Waiting to be melted</h2></div><div class="card-b">
         <p class="muted" style="margin:0;font-size:14px">${pot.n ? `${pot.n} piece${pot.n === 1 ? "" : "s"} waiting: ${K.grams(pot.fine_mg)} g fine gold counted, ${K.grams(pot.net_mg)} g net.` : "Nothing waiting: every piece bought has been melted or is held."}</p>
         ${pot.n ? `<button class="btn primary" id="mOpen" style="margin-top:14px">Record a melt</button><div id="mForm" hidden><label class="f" for="mStaff">Pieces melted</label><select class="t" id="mStaff"><option value="">All ${pot.n} waiting</option>${pot.staff.map((st) => `<option value="${esc(st)}">Only ${esc(st)}'s (${pot.by_staff[st].n})</option>`).join("")}</select>
-          <label class="f" for="mW">Bar weight, g</label><input class="t mono" id="mW" type="number" min="0" step="0.001" inputmode="decimal">
-          <label class="f" for="mP">Bar purity, %</label><input class="t mono" id="mP" type="number" min="0" max="100" step="0.01" inputmode="decimal">
+          <label class="f" for="mW">Bar weight, g</label><input class="t tnum" id="mW" type="number" min="0" step="0.001" inputmode="decimal">
+          <label class="f" for="mP">Bar purity, %</label><input class="t tnum" id="mP" type="number" min="0" max="100" step="0.01" inputmode="decimal">
           <label class="f" for="mSrc">Purity from</label><select class="t" id="mSrc">${Object.entries(m.sources).map(([k, v]) => `<option value="${k}">${esc(cap(v))}</option>`).join("")}</select>
           <label class="f" for="mNote">Note</label><input class="t" id="mNote" maxlength="200" placeholder="Furnace, refiner, anything to remember">
           <p class="small" id="mPrev" style="margin:12px 0 0;min-height:1.4em"></p>
@@ -625,10 +629,10 @@ function settings() {
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Settings</h1><p>What the shop has promised, and the phones that sign its receipts.</p></div></div>
     <div class="two"><div class="panel side-card"><div class="card-h"><h2>Posted policy</h2></div><div class="card-b">
       <p class="muted" style="margin:0;font-size:14px">Every receipt prints the policy next to the cut it took. A cut above it needs your PIN at the counter.</p>
-      <label class="f" for="ml">Melting loss, %</label><input class="t mono" id="ml" type="number" min="0" max="10" step="0.01" value="${K.pct(p.melting_loss_bp)}" inputmode="decimal">
-      <label class="f" for="oa">Owner approval needed above, %</label><input class="t mono" id="oa" type="number" min="0" max="10" step="0.01" value="${K.pct(p.owner_approval_above_bp)}" inputmode="decimal">
-      <label class="f" for="sm">Alert when a counter's weekly average is above policy by, %</label><input class="t mono" id="sm" type="number" min="0" max="5" step="0.01" value="${K.pct(p.staff_alert_margin_bp)}" inputmode="decimal">
-      <label class="f" for="mt">Melt match: a counter's pieces may come up short or over by, %</label><input class="t mono" id="mt" type="number" min="0.1" max="3" step="0.01" value="${K.pct(p.melt_tolerance_bp ?? 50)}" inputmode="decimal">
+      <label class="f" for="ml">Melting loss, %</label><input class="t tnum" id="ml" type="number" min="0" max="10" step="0.01" value="${K.pct(p.melting_loss_bp)}" inputmode="decimal">
+      <label class="f" for="oa">Owner approval needed above, %</label><input class="t tnum" id="oa" type="number" min="0" max="10" step="0.01" value="${K.pct(p.owner_approval_above_bp)}" inputmode="decimal">
+      <label class="f" for="sm">Alert when a counter's weekly average is above policy by, %</label><input class="t tnum" id="sm" type="number" min="0" max="5" step="0.01" value="${K.pct(p.staff_alert_margin_bp)}" inputmode="decimal">
+      <label class="f" for="mt">Melt match: a counter's pieces may come up short or over by, %</label><input class="t tnum" id="mt" type="number" min="0.1" max="3" step="0.01" value="${K.pct(p.melt_tolerance_bp ?? 50)}" inputmode="decimal">
       <div class="row" style="margin-top:18px"><button class="btn primary" id="save">Save the policy</button></div></div></div>
     <div><div class="panel side-card"><div class="card-h"><h2>Set by the app</h2></div><div class="card-b"><dl class="kv">
       <dt>Hallmark grade is used when the meter agrees within</dt><dd>${K.pct(p.purity_agree_bp)}%</dd>
@@ -740,6 +744,16 @@ function about() {
         <li>The demo shop's receipts: a week of history from two demo phones, which keep trading a few times a day in shop hours, and the OTP (there is no SMS gateway; the phone's own SMS app opens).</li>
         <li>HUID checks: Raseed only notices the same HUID on two different pieces. Official checks stay with BIS CARE.</li>
         <li>The XRF report on the simulated instrument page, drawn in the layout of a real one, for the counter app to photograph.</li></ul>
+      <h2>Words used here</h2><dl class="words">
+        <dt>Melting loss</dt><dd>The share a shop takes off for gold lost when old jewellery is melted. Each shop posts its own rate; Raseed shows every cut against it.</dd>
+        <dt>Posted policy</dt><dd>The rates the shop shows its customers: the melting loss, and the cut above which the owner has to approve.</dd>
+        <dt>IBJA rate</dt><dd>The day's gold rate published by the India Bullion and Jewellers Association, which shops quote from.</dd>
+        <dt>HUID</dt><dd>The six-character ID in a BIS hallmark, one for each piece. It is checked officially in the BIS CARE app.</dd>
+        <dt>Touchstone</dt><dd>The old test of rubbing the piece on a stone and judging the streak. It gives an estimate, used where a shop has no meter.</dd>
+        <dt>XRF report</dt><dd>What an XRF machine prints after reading the metals at a spot on the piece's surface. The counter app can read a photo of it.</dd>
+        <dt>Re-test</dt><dd>When the family disagrees with a reading, the piece stays unmelted and is tested again at a BIS-recognised hallmarking centre.</dd>
+        <dt>Melt match</dt><dd>The gold each melted bar gives, set against the gold the counters paid for, to see whose readings come up short.</dd>
+      </dl>
       <h2>Try it</h2><p>Open the <a href="/app/" target="_blank" rel="noopener">counter app</a> on a phone and make an exchange, point it at the <a href="/instrument/" target="_blank" rel="noopener">simulated scale</a> on a laptop, then check the receipt in the <a href="/verify/" target="_blank" rel="noopener">checker</a>. Its jury test lets you add a pen stroke to a printed digit.</p>
       <h2>Team</h2><p>Team Lightfos for Tech4Bharat 2026 (Theme 2 Jeweltech, Problem 2.1): Aahuti Chawla, Hardik Pajiala, Daksh Sharma, Ehsan Fazli. Code and measurements: <a href="https://github.com/pajiala99/raseed">github.com/pajiala99/raseed</a>.</p></div>`;
 }

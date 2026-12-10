@@ -49,7 +49,7 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
    **Capture** takes a still: a reading at 0.6 confidence or more is used only if the same nine boxes agree, otherwise
    27 nudged boxes must give a clear winner, or it asks for a retake. A photo from the gallery is searched for the
    display (176 boxes, clear winner only). A reading typed by hand is marked "typed by hand" on the bill and in the
-   signed record. A shop with no meter taps "No meter: touchstone" and types the jeweller's estimate: the bill, the
+   signed record. A shop with no meter taps "touchstone estimate" and types the jeweller's estimate: the bill, the
    printout, the checker, the dashboard and the read-aloud call it a touchstone estimate, never a meter reading.
    A shop with an XRF machine taps **XRF report** and photographs the report on its computer. The same reader finds
    the red Gold Purity line and keeps the purity only with a karat that matches it (karat = purity x 24 / 100, to the
@@ -69,7 +69,7 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 7. **Print.** A QR code (receipt id and signature) and, beside it, the four figures that matter (net grams, purity,
    rate, payout) in seven-segment type at fixed positions. The family also gets the receipt by SMS or WhatsApp: an
    8-character code and a link that opens the check.
-8. **Verify.** Point a phone at the printout (or upload a photo). The verifier finds the QR's corners, maps where each
+8. **Verify.** Point a phone at the printout (or upload a photo). The checker finds the QR's corners, maps where each
    printed figure must be, reads it with the same model and compares it with the signed record. When two camera frames
    agree it shows Valid or Altered, and it names the figure that changed.
    At home, a family can open the QR or the link on any phone, see the signed figures and hear them again in the

@@ -111,9 +111,9 @@ function render() { ({ setup, home, capture, itemise, confirm, receipt, melt: me
 // each flow's steps, named, so staff always see where they are and what comes next (9 Dec). A pledge and a release
 // have three, one a screen: the borrower agrees on the terms screen, and the release code is checked on the
 // weighing screen, so a fourth step showed a screen that never came (2 of 4, then 4 of 4; 9 Dec night)
-const STEP_NAMES = { exchange: ["Readings", "The bill, read aloud", "The family confirms", "Signed receipt"],
-  pledge: ["Readings", "Loan terms, read aloud", "Pledge certificate"],
-  release: ["Pick the pledge", "Check the code, weigh it again", "Released"] };
+const STEP_NAMES = { exchange: ["Weigh and test", "The bill, read aloud", "The family confirms", "The signed receipt"],
+  pledge: ["Weigh and test", "Loan terms, read aloud", "The pledge certificate"],
+  release: ["Pick the pledge", "Check the code, weigh it again", "The release record"] };
 const stepsBar = (n) => {
   const names = STEP_NAMES[STEP_NAMES[S?.mode] ? S.mode : "exchange"], of = names.length;
   return `<div class="steps" aria-hidden="true">${names.map((_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>
@@ -125,21 +125,21 @@ function setup() {
   const staff = cfg?.staff || ["Counter 1", "Counter 2", "Counter 3"];
   view.innerHTML = `
     <div class="sec"><h1 style="font-size:26px">Set up this counter phone</h1>
-    <p class="muted">Raseed makes a signing key on this phone. It can sign receipts but can never be copied out. The server
-    keeps only the public half, so anyone can check a receipt later.</p></div>
+    <p class="muted">Raseed gives this phone its own key for signing receipts. Anyone can check a receipt it signs, and
+    the key can't be copied off the phone.</p></div>
     <div class="card sec"><label class="f" id="staffLbl">Who uses this phone</label>
       <div class="chips" id="staff" role="group" aria-labelledby="staffLbl">${staff.map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}">${esc(s)}</button>`).join("")}</div>
       <label class="f">Shop</label><div>${esc(cfg ? `${cfg.shop.name}, ${cfg.shop.town}` : "Demo Jewellers (connect once to enrol)")}</div>
-      <p class="note" style="margin-top:12px">Prototype: this browser build keeps the key in the browser's own key store
-      (WebCrypto, non-extractable); an Android build would keep it in Android Keystore. Every reading in this demo is simulated.</p>
+      <p class="note" style="margin-top:12px">In this prototype the browser keeps the key (WebCrypto, non-extractable); an
+      Android build would keep it in the phone's Keystore. Every reading in this demo is simulated.</p>
     </div>`;
   chips("#staff");
-  bar.innerHTML = `<button class="btn primary big" id="enrol">Make key and enrol</button>`;
+  bar.innerHTML = `<button class="btn primary big" id="enrol">Set up this phone</button>`;
   // off while it enrols: a second tap made a second key, and the owner's view listed two phones for one (4 Dec)
   $("#enrol").onclick = async (e) => {
     const btn = e.currentTarget, label = btn.textContent;
     if (btn.disabled) return;
-    btn.disabled = true; btn.textContent = "Enrolling...";
+    btn.disabled = true; btn.textContent = "Setting up...";
     try {
       const staffName = $("#staff .on").textContent;
       const pair = await K.newKeyPair();
@@ -151,7 +151,7 @@ function setup() {
       const d = await r.json();
       dev = { kid: d.kid, shop: d.shop, staff: staffName, label: d.label, pair, seq: 0, prev: K.ZERO, enrolled_at: d.enrolled_at };
       await K.kv.set("device", dev);
-      toast(`Enrolled: key ${d.kid}`); await refresh(); go("home");
+      toast(`Set up: this phone's key is ${d.kid}`); await refresh(); go("home");
     } catch { toast("Enrolment needs a connection once: try again when this phone is online", 4000); }
     finally { btn.disabled = false; btn.textContent = label; }
   };
@@ -173,7 +173,7 @@ async function home() {
   const rev = revokedAt();
   view.innerHTML = `
     <div class="sec"><h1 style="font-size:26px">Namaste, ${esc(dev.staff)}</h1>
-    <p class="muted small">This phone's key is <span class="mono">${dev.kid}</span>. It has signed ${dev.seq} receipt${dev.seq === 1 ? "" : "s"}.</p></div>
+    <p class="muted small">This phone's key is <span class="mono">${dev.kid}</span>. ${dev.seq ? `It has signed ${dev.seq} receipt${dev.seq === 1 ? "" : "s"}.` : "No receipts signed yet."}</p></div>
     ${rev ? `<div class="card sec" role="alert" style="border-color:var(--bad);background:var(--bad-tint)"><h2 style="color:var(--bad)">This phone can't sign receipts</h2>
       <p>The owner revoked its key on ${K.when(rev)}, as for a lost or replaced phone. Receipts it signed before then still
       check out; the server refuses any signed after. To use this phone again, set it up with a new key.</p></div>` : ""}
@@ -184,10 +184,10 @@ async function home() {
         <div class="small faint">${r.payload.ts.slice(11, 16)}, code <span class="mono" style="white-space:nowrap">${r.code}</span></div></div>
         <div style="text-align:right"><div class="tnum" style="white-space:nowrap">Rs ${K.rupees(r.melt ? r.melt.payload.value_paise : r.payload.payout_paise)}</div>
         ${r.payload.buy && !r.melt ? `<div class="small faint">credited</div>` : ""}${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.payload.settle === "melt" && !r.melt ? `<span class="pill gold">melt pending</span>` : r.synced ? `<span class="pill ok">synced</span>` : r.refused ? `<span class="pill bad">refused</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
-        : `<p class="muted">No receipts yet. Start the first exchange below.</p>`}
+        : `<p class="muted">No receipts yet. An exchange has four steps: weigh and test the piece, read the bill aloud to the family, they confirm, and this phone signs their receipt.</p>`}
     </div>
     <div class="note">Try the jury test after making a receipt: print it, change any digit with a pen, and scan it in the
-      <a href="/verify/">verifier</a>.</div>
+      <a href="/verify/">checker</a>.</div>
     ${await (async () => {   // the counter's less frequent tools, folded so the home screen leads to New exchange (9 Dec)
       const scale = await scaleCard(), lapsed = scaleRec && scaleRec.until < IST().slice(0, 10);
       return `<details class="more"${scaleEdit || lapsed ? " open" : ""}><summary>More at this counter<span class="small faint">${PLEDGES ? "gold loans, " : ""}the scale's certificate</span></summary>
@@ -231,19 +231,19 @@ function capture() {
       <div class="chips" id="items" role="group" aria-label="The piece">${ITEMS.map((i) => `<button class="chip ${S.desc === i ? "on" : ""}">${i}</button>`).join("")}</div>
       <label class="f" id="hallLbl">Hallmark on the piece</label>
       <div class="chips" id="hall" role="group" aria-labelledby="hallLbl">${HALLMARKS.map(([v, t]) => `<button class="chip ${S.hallmark === v ? "on" : ""}" data-v="${v}">${t}</button>`).join("")}</div>
-      <label class="f" for="huid">HUID (6 characters, from the hallmark photo)</label>
+      <label class="f" for="huid">HUID, if the hallmark has one (6 characters)</label>
       <div class="row"><input class="t mono" id="huid" maxlength="6" placeholder="AB12C3" value="${esc(S.huid)}" style="flex:1;text-transform:uppercase">
       <button class="btn" id="hallPhoto">${S.photos.hallmark ? "Retake" : "Photo"}</button></div>
-      <p class="small faint" style="margin:6px 0 0">A typed HUID is marked as typed.</p>${S.photos.hallmark ? `<div class="tags"><span class="pill ok">hallmark photo kept</span></div>` : ""}
+      <p class="small faint" style="margin:6px 0 0">Tap Photo to keep a picture of the hallmark. A typed HUID is marked as typed.</p>${S.photos.hallmark ? `<div class="tags"><span class="pill ok">hallmark photo kept</span></div>` : ""}
     </div>
-    <div class="card sec"><h2>Scale display <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
-      ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. The model on this phone reads the digits.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
+    <div class="card sec"><h2>Weight <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
+      ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. The model on this phone reads the digits, with no connection.</p>`}
+      <p class="small muted alt">Or <button class="link" id="manualW">type the weight</button> as the scale shows it.</p>
       <label class="f" for="stones">Stones and non-gold parts (declared, grams)</label><input class="t tnum" id="stones" inputmode="decimal" value="${esc(S.stones)}">
     </div>
-    <div class="card sec"><h2>Purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
-      ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen. With no meter, tap <b>No meter: touchstone</b> and type the jeweller's estimate; the receipt calls it an estimate.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualP">Type the purity</button><button class="btn small" id="stoneP">No meter: touchstone</button><button class="btn small" id="xrfP">XRF report</button></div>${xrfNote()}
+    <div class="card sec"><h2>Purity <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
+      ${r(S.p, "p") || `<p class="muted small">Photograph the purity meter's screen. The same model reads it.</p>`}
+      <p class="small muted alt">Or <button class="link" id="manualP">type the reading</button>, photograph the shop's <button class="link" id="xrfP">XRF report</button>, or, with no meter, type the jeweller's <button class="link" id="stoneP">touchstone estimate</button>.</p>${xrfNote()}
       ${spotBlock(r)}
     </div>`;
   chips("#items", (b) => (S.desc = b.textContent));
@@ -257,10 +257,10 @@ function capture() {
   $("#manualW").onclick = () => manual("w"); $("#manualP").onclick = () => manual("p"); $("#stoneP").onclick = () => manual("stone");
   if ($("#readP2")) $("#readP2").onclick = () => camera("p2");
   if ($("#manualP2")) $("#manualP2").onclick = () => manual("p2");
-  bar.innerHTML = `<button class="btn" id="back">Cancel</button><button class="btn primary" id="next">${S.mode === "pledge" ? "Loan terms" : "Itemise"}</button>`;
+  bar.innerHTML = `<button class="btn" id="back">Cancel</button><button class="btn primary" id="next">${S.mode === "pledge" ? "See the loan terms" : "See the bill"}</button>`;
   $("#back").onclick = () => go("home");
   $("#next").onclick = () => {
-    if (!S.w || !S.p) return toast("Read the scale and the meter first (or type them)");
+    if (!S.w || !S.p) return toast("Read the weight and the purity first, or type them");
     if (spotReason() && !S.p2) return toast("Take a second purity reading at another spot on the piece (or type it)", 3500);
     if (S.huid && !/^[A-Z0-9]{6}$/.test(S.huid)) return toast("HUID has 6 letters or digits");
     const stones = (S.stones || "").trim() || "0";
@@ -335,13 +335,16 @@ const liveValid = (kind, t) => validReading(kind, t) && (knownDp(kind) === null 
 async function camera(kind) {
   camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
   $("#cam").classList.toggle("hallmark", kind === "hallmark" || kind === "xrf");   // the frame takes the shape of what is kept (guideRect)
-  $("#cam").classList.remove("sim");
+  $("#cam").classList.remove("sim"); $("#camSim").classList.remove("gold"); $("#camShot").disabled = false;
   $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : kind === "xrf" ? "Photograph the XRF report on the computer: the red Gold Purity line and the table under it, straight on" : "Fit the display's digits inside the frame. It reads live and locks when steady.";
   $("#camSim").hidden = kind === "hallmark" || kind === "xrf";
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: false });
     $("#video").srcObject = stream; startLive();
-  } catch { $("#camHint").textContent = $("#camSim").hidden ? "No camera here: use Gallery" : "No camera here: use Gallery, or Simulated for a demo display"; }
+  } catch {   // no camera (a laptop, or permission refused): Capture can't work, so the way that does is the one to tap
+    $("#camHint").textContent = $("#camSim").hidden ? "No camera found. Tap Gallery to choose a photo." : "No camera found. Tap Simulated to read a demo display on this screen, or Gallery to choose a photo.";
+    $("#camShot").disabled = true; $("#camSim").classList.toggle("gold", !$("#camSim").hidden);
+  }
 }
 function closeCam() { stopLive(); $("#cam").classList.remove("show"); stream?.getTracks().forEach((t) => t.stop()); stream = null; }
 $("#camCancel").onclick = closeCam;
@@ -458,6 +461,7 @@ $("#camFile").onchange = (e) => {   // a photo from the gallery has no guide fra
 $("#camSim").onclick = () => {   // a simulated instrument display, drawn here, read by the same model
   const c = $("#simCanvas"); c.hidden = false; $("#video").hidden = true; c.width = 1080; c.height = 1920;
   $("#cam").classList.add("sim");   // the live reading goes under the frame, off the label drawn above the display
+  $("#camSim").classList.remove("gold"); $("#camShot").disabled = false;
   const kind = camKind, text = kind === "w" ? (Math.random() * 45 + 3).toFixed(2) : (91.6 + (Math.random() - 0.6) * 0.8).toFixed(2);
   const g = kind === "w" ? "#a7b296" : "#16241e", col = kind === "w" ? "#262a22" : "#6CF0A8", h = 170;
   const tw = K.drawSeg(document.createElement("canvas").getContext("2d"), text, 0, 0, h).width;
@@ -556,7 +560,7 @@ function payBlock(p, r) {
   return `<label class="f">How it is paid <span class="faint">(optional; tap again to clear)</span></label>
     <div class="chips" id="payMode" role="group" aria-label="How it is paid">${modes.map((m) => chip("mode", m, K.PAY_NAME[m], mode === m)).join("")}</div>
     ${r.today ? `<p class="small faint" style="margin:6px 0 0">Counted with Rs ${K.rupees(r.today)} in cash already recorded with this mobile number today.</p>` : ""}
-    ${dealPaise(p) > K.PAN_ABOVE ? `<label class="f">Above Rs 2 lakh: the family's PAN</label>
+    ${dealPaise(p) > K.PAN_ABOVE ? `<label class="f">The family's PAN</label>
       <div class="chips" id="payPan" role="group" aria-label="The family's PAN">${chip("pan", "pan", K.PAN_NAME.pan, pan === "pan")}${chip("pan", "form97", K.PAN_NAME.form97, pan === "form97")}</div>` : ""}
     ${r.warn.map((c) => `<p class="note" ${c === "pan" ? "" : `style="border-color:var(--bad);background:var(--bad-tint)"`}>${K.PAY_WARN[c]}</p>`).join("")}
     ${mode || pan || r.warn.length ? `<p class="small faint" style="margin:6px 0 0">This goes on the receipt as a record, not tax advice.</p>` : ""}`;
@@ -565,7 +569,7 @@ async function itemise() {
   const { p, rate, pol, stale } = await quote();
   const cut = p.cuts[0], over = cut.bp > pol.owner_approval_above_bp;
   view.innerHTML = `${stepsBar(2)}
-    <div class="card sec"><h2>Itemised value <span class="pill sim">Simulated readings</span></h2>
+    <div class="card sec"><h2>The bill <span class="pill sim">Simulated readings</span></h2>
     <table class="bill">
       <tr><td>Gross weight<span class="sub">${p.w.src === "ai" ? "read by AI from the scale photo" : "typed by hand"}</span></td><td>${K.grams(p.w.gross_mg)} g</td></tr>
       <tr><td>Stones and non-gold<span class="sub">declared</span></td><td>- ${K.grams(p.w.stones_mg)} g</td></tr>
@@ -581,13 +585,21 @@ async function itemise() {
     </table>
     ${p.settle ? `<p class="note" style="margin-top:10px"><b>Settled on the melted bar.</b> Nothing is cut for melting loss. The piece is melted alone, in front of the family, and the amount becomes what the bar gives at this rate. The figure above is an estimate until then.</p>` : ""}
     ${p.p.check === "expert" ? `<p class="note" style="margin-top:10px;border-color:var(--bad);background:var(--bad-tint)"><b>Expert check before melting.</b> The two ${p.p.src === "touchstone" ? "touchstone estimates" : "meter readings"} disagree, so the purity used is the lower one. Keep the piece unmelted until it is checked, or settle on the melted bar: melting it alone, in front of the family, settles the purity.</p>` : ""}
-    <div class="row" style="margin-top:10px">${p.settle ? "" : `<label class="small muted" for="cut">Melting loss %</label>
-      <input class="t tnum" id="cut" style="width:90px" value="${K.pct(S.cut_bp)}" inputmode="decimal">`}<button class="btn small" id="settleBtn">${p.settle ? "Use the posted melting loss" : "Settle on the melted bar"}</button><button class="btn small" id="buyBtn">${S.buy ? "Edit new purchase" : "Also buying new jewellery"}</button></div>
+    <details class="more deal"${p.settle || S.buy || S.cut_bp !== pol.melting_loss_bp ? " open" : ""}><summary>Change the deal<span class="small faint">melting loss, melt first, a new piece</span></summary>
+      ${p.settle ? "" : `<div class="row" style="margin-top:12px"><label class="small muted" for="cut">Melting loss %</label>
+      <input class="t tnum" id="cut" style="width:90px" value="${K.pct(S.cut_bp)}" inputmode="decimal"></div>
+      <p class="small faint opt">Above the posted ${K.pct(pol.owner_approval_above_bp)}%, the owner approves it with the PIN.</p>`}
+      <div class="row" style="margin-top:12px"><button class="btn small" id="settleBtn">${p.settle ? "Use the posted melting loss" : "Settle on the melted bar"}</button></div>
+      <p class="small faint opt">${p.settle ? "Back to paying now, with the posted melting loss." : "No melting-loss cut: the piece is melted alone in front of the family, and they are paid what the bar gives."}</p>
+      <div class="row" style="margin-top:12px"><button class="btn small" id="buyBtn">${S.buy ? "Edit new purchase" : "Also buying new jewellery"}</button></div>
+      <p class="small faint opt">The old gold is set against a new piece the family buys.</p>
+    </details>
     </div>
     <div class="card sec"><h2>Explain it aloud</h2>
+      <p class="small muted" style="margin:0 0 10px">Read the bill to the family in their language. They can confirm in person only once they have heard it.</p>
       <div class="chips" id="lang" role="group" aria-label="Language to read aloud in">${V.ORDER.map((l) => `<button class="chip ${S.lang === l ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="speak">Read the breakdown aloud</button>${V.canListen ? `<button class="btn" id="ask">Ask by voice</button>` : ""}<button class="btn ghost" id="stop">Stop</button></div>
-      <div class="qa">${V.questions(S.lang).map((q, i) => `<button class="chip" data-q="${i}" lang="${V.LANGS[S.lang].tag}">${esc(q)}</button>`).join("")}</div>
+      <label class="f">If the family asks</label><div class="qa">${V.questions(S.lang).map((q, i) => `<button class="chip" data-q="${i}" lang="${V.LANGS[S.lang].tag}">${esc(q)}</button>`).join("")}</div>
       <div class="caption" id="caption" aria-live="polite" lang="${V.LANGS[S.lang].tag}" hidden></div>
       <p class="small faint" style="margin-top:8px">Uses this phone's own voice, so it works offline once the language is installed. Asking by voice may need data; tapping a question always works.</p>
     </div>`;
@@ -637,18 +649,20 @@ async function confirm() {
   view.innerHTML = `${stepsBar(3)}
     <div class="card sec"><h2>${K.settlement(p).label} Rs ${K.rupees(K.settlement(p).paise)}</h2>${p.buy ? `<p class="small">Old gold Rs ${K.rupees(p.payout_paise)}${p.settle ? " (estimate)" : ""}, set against the new piece at Rs ${K.rupees(p.buy.total_paise)}.</p>` : ""}
       ${p.settle ? `<p class="small">Settled on the melted bar: the family agrees to these readings and to settling on the bar. The amount is final at the melt, with no melting-loss cut, and is paid then.</p>` : payBlock(p, pay)}
-      <p class="muted small">Nothing is signed until the family agrees. They can also disagree and ask for a re-test.</p>
-      <label class="f" for="phone">Family's mobile number (for the OTP and the receipt code)</label>
+    </div>
+    <p class="muted small lead">Nothing is signed until the family agrees. They confirm in one of three ways.</p>
+    <div class="card sec"><h2>By OTP on their phone</h2>
+      <label class="f" for="phone" style="margin-top:0">Family's mobile number (the receipt code goes there too)</label>
       <div class="row"><span class="tnum">+91</span><input class="t tnum" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="sendOtp">${S.otp ? "Send OTP again" : "Send OTP by SMS"}</button></div>
       ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6">
         <p class="small faint">Prototype: the OTP is ${S.otp} (shown here because the demo has no SMS gateway; the SMS opens from this phone's own messages app).</p>` : ""}
     </div>
-    <div class="card sec"><h2>No phone with the family?</h2>
-      <p class="small muted">Confirm in person after the breakdown has been read aloud. ${S.heard ? `<span class="pill ok">read aloud</span>` : `<span class="pill gold">not read aloud yet</span>`}</p>
+    <div class="card sec"><h2>In person</h2>
+      <p class="small muted">${S.heard ? "The bill has been read aloud to them. If they agree, tap below." : "Read them the bill first: go Back and tap <b>Read the breakdown aloud</b>."}</p>
       <button class="btn" id="inPerson" ${S.heard ? "" : "disabled"}>Family agrees in person</button>
     </div>
-    <div class="card sec" style="border-color:#F0CFCA"><h2>Family disagrees</h2>
+    <div class="card sec" style="border-color:#F0CFCA"><h2>They disagree</h2>
       <p class="small muted">The receipt is signed with their disagreement, and the piece stays unmelted for a re-test at a BIS-recognised hallmarking centre. If that doesn't settle it, the receipt is their evidence for the National Consumer Helpline (1915) or edaakhil.nic.in.</p>
       <button class="btn danger" id="dispute">Hold for re-test</button></div>`;
   $("#phone").oninput = (e) => (S.phone = e.target.value.replace(/\D/g, ""));
@@ -705,6 +719,7 @@ async function receipt() {
     <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : p.p.check === "expert" && !p.settle ? "Signed: expert check before melting" : p.settle && !m ? "Signed: settles on the melted bar" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : rec.refused ? "bad" : "gold"}">${rec.synced ? "synced" : rec.refused ? "refused" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
       <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b>, signed by key <span class="mono">${p.kid}</span> on ${K.when(p.ts)}.</p>
+      <p class="small muted" style="margin-top:6px">Give the family the printout, or send it with SMS code or Share. They can check it any time on the <a href="/verify/#c=${encodeURIComponent(rec.code)}" target="_blank" rel="noopener">checker</a>.</p>
       ${p.status === "disputed" ? `<p class="note">${K.HELPLINE}</p>` : ""}
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
     </div>`;

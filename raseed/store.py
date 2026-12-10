@@ -323,7 +323,7 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
             gap = f"receipt {last_seq + 1}" if seq - 1 == last_seq + 1 else f"receipts {last_seq + 1}-{seq - 1}"
             flags.append(f"numbering gap: {gap} from {kid} {'has' if gap.startswith('receipt ') else 'have'} not arrived")
             add_alert("numbering_gap", dev["shop"], f"{kid}:{last_seq + 1}-{seq - 1}",
-                      f"Missing {gap} from {dev['label']}",
+                      f"{dev['staff'] or dev['label']}'s phone: {gap} never arrived",
                       "Receipts are numbered per phone. A gap means receipts were made but not synced, or deleted. "
                       "Ask the counter to sync; if they never arrive, review that day's exchanges.")
         prev_row = db().execute("select hash from receipts where kid=? and seq=?", (kid, seq - 1)).fetchone()
@@ -349,14 +349,16 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
         status = payload.get("status", "confirmed")
         if status == "disputed":
             flags.append("family disagreed: hold the piece for a re-test before melting")
-            add_alert("dispute", dev["shop"], payload["id"], f"Re-test requested on {payload['id']}",
+            add_alert("dispute", dev["shop"], payload["id"],
+                      f"Family asked for a re-test: {item.get('desc') or 'a piece'} from {dev['staff'] or dev['label']}",
                       "The family disagreed with a reading. Keep the piece unmelted and take it to a BIS-recognised "
                       "Assaying & Hallmarking Centre with the receipt.")
         if (payload.get("p") or {}).get("check") == "expert":   # spot readings that disagree (7 Dec)
             p = payload["p"]
             two = "touchstone estimates" if p.get("src") == "touchstone" else "meter readings"   # as taken (7 Dec)
             flags.append("purity readings disagree: expert check before melting")
-            add_alert("expert_check", dev["shop"], payload["id"], f"Expert check before melting: {payload['id']}",
+            add_alert("expert_check", dev["shop"], payload["id"],
+                      f"Expert check before melting: {item.get('desc') or 'a piece'} from {dev['staff'] or dev['label']}",
                       f"Two {two} at different spots disagree ({p.get('meter_bp', 0) / 100:.2f}% and "
                       f"{p.get('spot2_bp', 0) / 100:.2f}%{', hallmark ' + item.get('hallmark') if item.get('hallmark') else ', no hallmark'}). "
                       "Plating or mixed metal can do this. Keep the piece unmelted until an expert has checked it.")
@@ -364,7 +366,8 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
         cash = [CASH_WARN[c] for c in warn if c in CASH_WARN]
         if cash and status == "confirmed":
             flags.append("cash over a tax limit: " + " ".join(cash))
-            add_alert("cash_limit", dev["shop"], payload["id"], f"Cash over a tax limit on {payload['id']}",
+            add_alert("cash_limit", dev["shop"], payload["id"],
+                      f"Cash over a tax limit: {item.get('desc') or 'a piece'} from {dev['staff'] or dev['label']}",
                       " ".join(cash) + " The counter saw this warning before signing. A record, not tax advice.")
         if "pan" in warn:
             flags.append("above Rs 2 lakh with no PAN or Form No. 97 noted")

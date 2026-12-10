@@ -134,11 +134,9 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec, 21:56) claims raseed/ui/app, raseed/ui/dashboard, raseed/ui/verify, raseed/store.py (the
-  alerts' titles), submission/demo_video_script.md, README.md and docs/screens: Hardik asked for the screens to be
-  easier to understand, keeping the look ("make the UI user-friendly. It is a bit complicated to understand. But I
-  think the UI is quite good"). Everything before it is pushed and needs a deploy. See "From the Windows laptop,
-  10 Dec".
+- Windows laptop: (10 Dec, 22:07) nothing claimed. The screens made easier to follow (below), the simpler counter
+  app, checker and landing page, the dashboard's second cut, the old look and the melt demo fix are all pushed and
+  need a deploy. See "From the Windows laptop, 10 Dec".
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
@@ -202,6 +200,31 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     receipt and its jury test, Valid and Altered; on a phone-sized screen, an exchange from enrolment to the signed
     receipt (and its sync to the dashboard), and a pledge from readings to release. Nothing runs past the screen; no
     console errors (the browser pane blocks jsQR.js once, then loads it). 214 tests pass.
+- The screens made easier to follow at 22:07, in the same look (Hardik: "make the UI user-friendly. It is a bit
+  complicated to understand. But I think the UI is quite good"). Found by going through each screen as a first-time
+  visitor would, at 360 px:
+  - Counter app (sw v67). Setup says what the key is for in plain words, and its button reads "Set up this phone".
+    Home, before the first receipt, says what an exchange's four steps are; the jury-test note calls the checker the
+    checker (it said verifier). Step 1 is "Weigh and test", with cards called Weight and Purity; the other ways in
+    (type the reading, an XRF report, a touchstone estimate with no meter) are one sentence of links under each,
+    where three buttons were stacked. Its button reads "See the bill" (it said Itemise). With no camera (a laptop),
+    the camera screen says so, greys out Capture and lights up Simulated. The bill is called "The bill"; the melting
+    loss, settling on the melted bar and a new piece sit in a "Change the deal" fold, each with a line on what it
+    does (the fold opens by itself when one is in use). Explain it aloud says why it matters (an in-person
+    confirmation needs it), and the questions are under "If the family asks". The family-confirms step has the
+    payment first, then one line, "Nothing is signed until the family agrees. They confirm in one of three ways.",
+    then three cards: By OTP on their phone, In person (which says how to read the bill aloud first when it hasn't
+    been), They disagree. The signed receipt says what to do next, with a link that opens the checker on that code.
+  - Owner's dashboard. The alerts name the piece and the counter, not a receipt number: "Family asked for a re-test:
+    Necklace from Counter 2", "Counter 2's phone: receipt 9 never arrived" (raseed/store.py; the chain-break titles
+    stay, a test pins them). About this demo has "Words used here" (melting loss, posted policy, IBJA rate, HUID,
+    touchstone, XRF report, re-test, melt match), linked from the New here note. The policy and melt-form inputs are
+    in the text font, not monospace.
+  - The demo video script uses the new button names, says to deploy first and where the reset is now (Settings);
+    this file's "Keep the demo healthy" step too. README's counter and Today screens retaken.
+  - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
+    checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
+    214 tests pass.
 - The melt demo now tells its story at any date and hour (raseed/seed.py, tests/test_melt.py). Four causes, all
   found by seeding the demo at every second hour over 30 dates (360 starts):
   1. One pot a day mixed both counters in much the same shares, so a week of melts couldn't tell them apart. Each
@@ -450,9 +473,10 @@ For a Claude session:
    - the demo shop signs a few new receipts each day by itself;
    - never put test data on the live demo;
    - the owner's PIN is public, so anyone can mark the five built-in alerts reviewed (since 7 Dec one is Melt short), and the next judge then sees
-     none. Anyone can also revoke the demo shop's two phones under "Phones and keys": a revoked demo phone stops
-     signing its daily receipts. Before judging, open the dashboard. If "Needs your attention" is empty, or a demo
-     phone shows Revoked, use Posted policy, "Reset the demo shop" (it starts the database again, keys included).
+     none. Anyone can also revoke the demo shop's two phones under Settings, "Counter phones": a revoked demo phone
+     stops signing its daily receipts. Before judging, open the dashboard. If Today's list of things that need the
+     owner is empty, or a demo phone shows Revoked, use Settings, "Reset the demo shop" (it starts the database again,
+     keys included; Today offers the same button when the demo has been changed).
      Checked locally on 4 Dec: the 4 alerts and 34 receipts come back. A phone enrolled before a reset or a deploy
      re-enrols by itself and re-sends its receipts.
 5. After 27 Dec: delete `.github/workflows/keepalive.yml`. The server's own stay-awake stops by itself on 28 Dec.
