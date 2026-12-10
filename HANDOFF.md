@@ -421,7 +421,7 @@ For Hardik and the team (a session can't do these):
 0. Deploy `main` first (Render: service raseed, Manual Deploy, "Deploy latest commit"). The live demo still runs the
    10 Dec 00:25 build (cache v63): the old look back, both dashboard cuts, the melt demo fix, the simpler counter app,
    checker and landing page and the easier-to-follow screens all wait on it. Then check `/app/sw.js` says
-   `raseed-v69` (or later) and `/api/melts` shows Counter 1 short and Counter 2 within, right after the deploy (every
+   `raseed-v70` (or later) and `/api/melts` shows Counter 1 short and Counter 2 within, right after the deploy (every
    deploy reseeds). Record the video only after this: its button names are the new ones.
 1. Real photos, the biggest gap in the measurements. A jeweller's counter is best; a pocket scale will do.
    - At a shop, ask the owner first. Photograph only the scale's display and the purity meter's screen: no

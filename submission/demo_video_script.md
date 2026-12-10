@@ -11,7 +11,7 @@ separately, the laptop screen. Speak in Hindi or English; the lines below are wh
 - Phone volume up. Check the Hindi voice once (Settings > Text-to-speech > Google, Hindi installed).
 - Laptop brightness up, the instrument page in full screen.
 - Deploy first: the button names below are the 10 Dec night ones (the counter app's cache v67), and the live demo
-  shows them only after a deploy. Check `/app/sw.js` on the live demo says `raseed-v69` or later.
+  shows them only after a deploy. Check `/app/sw.js` on the live demo says `raseed-v70` or later.
 
 ## 0:00 to 0:15 · The problem
 
