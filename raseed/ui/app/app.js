@@ -943,7 +943,7 @@ async function pledgeTerms() {
   const { p: x, rate, stale } = await quote(), max = K.maxLoan(x.value_paise), expert = x.p.check === "expert";
   if (S.loan == null || S.loan > max) S.loan = max;
   view.innerHTML = `${stepsBar(2)}
-    <div class="card sec"><h2>Pledge certificate <span class="pill sim">Simulated readings</span></h2>
+    <div class="card sec"><h2>The loan terms <span class="pill sim">Simulated readings</span></h2>
     <table class="bill">
       <tr><td>Gross weight<span class="sub">${x.w.src === "ai" ? "read by AI from the scale photo" : "typed by hand"}</span></td><td>${K.grams(x.w.gross_mg)} g</td></tr>
       <tr><td>Stones and non-gold<span class="sub">deducted: only the gold counts (para 18)</span></td><td>- ${K.grams(x.w.stones_mg)} g</td></tr>
@@ -951,15 +951,16 @@ async function pledgeTerms() {
       <tr><td>Purity used<span class="sub">${esc(x.p.basis)}; ${esc(K.purityFigures(x.p))}</span></td><td>${K.pct(x.p.used_bp)}%</td></tr>
       <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}${stale ? ", stale" : ""}</span></td><td>Rs ${K.rateText(x.rate.g24_paise)}/g</td></tr>
       <tr><td>Value at sanction<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(x.value_paise)}</td></tr>
-      <tr><td>Most the RBI tiers allow<span class="sub">${tierText(max)}</span></td><td>Rs ${K.rupees(max)}</td></tr>
+      <tr><td>The most the RBI allows<span class="sub">${tierText(max)}</span></td><td>Rs ${K.rupees(max)}</td></tr>
       <tr class="total"><td>Loan</td><td>Rs ${K.rupees(S.loan)}</td></tr>
     </table>
-    <div class="row" style="margin-top:10px"><label class="small muted" for="loan">Loan, Rs</label>
-      <input class="t mono" id="loan" style="width:140px" inputmode="numeric" value="${Math.round(S.loan / 100)}"></div>
-    <p class="small faint" style="margin-top:8px">Loan to value (RBI Directions 2025, para 19): up to Rs 2.5 lakh, 85% of the gold's value; up to
+    <div class="row" style="margin-top:10px"><label class="small muted" for="loan">Loan, in rupees</label>
+      <input class="t tnum" id="loan" style="width:140px" inputmode="numeric" value="${Math.round(S.loan / 100)}"></div>
+    <details class="more"><summary>How the loan limit is set<span class="small faint">RBI Directions 2025</span></summary>
+    <p class="small faint" style="margin-top:8px">Loan to value (para 19): up to Rs 2.5 lakh, 85% of the gold's value; up to
       Rs 5 lakh, 80%; above that, 75%. For a loan repaid in one bullet payment, the limit applies to the whole amount due at
       maturity, interest included. A lender values gold at the lower of the 30-day average and the previous day's price
-      for its purity (para 17); this prototype uses the day's rate.</p>
+      for its purity (para 17); this prototype uses the day's rate.</p></details>
     ${expert ? `<p class="note" style="border-color:var(--bad);background:var(--bad-tint)"><b>Expert check first.</b> The two ${x.p.src === "touchstone" ? "touchstone estimates" : "meter readings"} disagree. Don't lend against this piece until an expert has checked it.</p>` : ""}
     </div>
     <div class="card sec"><h2>The borrower</h2>
@@ -1033,7 +1034,7 @@ async function drawCert(c, rec, rcode) {
     ["Net gold", `${K.grams(p.w.net_mg)} g`],
     ["Purity", `${K.pct(p.p.used_bp)} %  (${K.purityFigures(p.p, true)})`],
     ["Rate 24K", `Rs ${K.rateText(p.rate.g24_paise)}/g  ${p.rate.src.split(" (")[0]}`], ["Value at sanction", `Rs ${K.rupees(p.value_paise)}`],
-    [`Loan (${K.pct(p.loan.ltv_bp)}% tier)`, `Rs ${K.rupees(p.loan.paise)}`], ["Most the RBI tiers allow", `Rs ${K.rupees(p.loan.max_paise)}`],
+    [`Loan (${K.pct(p.loan.ltv_bp)}% tier)`, `Rs ${K.rupees(p.loan.paise)}`], ["The most the RBI allows", `Rs ${K.rupees(p.loan.max_paise)}`],
     ...(p.lm ? [["Scale verified", K.lmText(p, 14)]] : []),
     ["Borrower", p.heard ? `present; terms read aloud in ${LANG_EN[p.heard] || p.heard}` : "present at the counter"],
     ["Photos", p.ph ? `${Object.keys(p.ph).length} fingerprinted in the signature` : "none"],
