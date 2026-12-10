@@ -1097,4 +1097,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   pledged weight on a release, so both demo flows now finish sensibly. Dashboard: receipt checks without keys or
   "hash", Melt match with Counted / In the bar / Difference and held pieces by name, a repeated HUID by its two
   pieces and counters, the HUID register by counter, melt alerts "give or take, 95% sure". Landing steps use the app's
-  names. 218 tests pass. Needs a deploy.
+  names. Later: table headings in sentence case (README's receipt screen retaken), two more glossary words, the jury
+  test's printout never blank mid-redraw, a plainer gold-loan description (sw v74). 218 tests pass. Needs a deploy.
