@@ -1090,3 +1090,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   three cards for the three ways to confirm, a next step and checker link on the receipt. Dashboard: alerts named by
   piece and counter, a "Words used here" glossary in About. Video script and HANDOFF names updated; README's counter
   and Today screens retaken. 214 tests pass. Needs a deploy.
+- 11 Dec, 02:10, Windows (Claude): more of the same, page by page (Hardik: "keep polishing"). Checker: tabs fit one
+  line at 360 px, "The family: confirmed by OTP / disagreed" (it said "Confirmed: disagreed"). Counter app (sw v72):
+  "The loan terms" step, "set up" for adding a phone everywhere, server notes as sentences, "signed on this phone",
+  and the Simulated button fits the step: a plausible bar on the melt step (a 6.77 g chain made a 47.07 g bar) and the
+  pledged weight on a release, so both demo flows now finish sensibly. Dashboard: receipt checks without keys or
+  "hash", Melt match with Counted / In the bar / Difference and held pieces by name, a repeated HUID by its two
+  pieces and counters, the HUID register by counter, melt alerts "give or take, 95% sure". Landing steps use the app's
+  names. 218 tests pass. Needs a deploy.
