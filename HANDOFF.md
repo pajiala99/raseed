@@ -221,7 +221,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     touchstone, XRF report, re-test, melt match), linked from the New here note. The policy and melt-form inputs are
     in the text font, not monospace.
   - The demo video script uses the new button names, says to deploy first and where the reset is now (Settings);
-    this file's "Keep the demo healthy" step too. README's counter and Today screens retaken.
+    this file's "Keep the demo healthy" step too, and the simulated instrument page's instructions ("tap Photograph
+    under Weight (the scale) or Purity (the meter)"). README's counter and Today screens retaken.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     214 tests pass.

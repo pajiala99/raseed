@@ -32,7 +32,7 @@ main{flex:1;display:grid;place-items:center;padding:18px}
 </style>
 </head>
 <body>
-<header><a class="wordmark" href="/"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="hsub"><b>Simulated instrument</b> · for testing the counter app's reader with a real phone camera</span></header>
+<header><a class="wordmark" href="/"><span class="dev">रसीद</span><span class="lat">Raseed</span></a><span class="hsub"><b>Simulated instrument</b>, for testing the counter app's reader with a real phone camera</span></header>
 <main><canvas id="dev" width="1200" height="520" aria-label="Simulated instrument display"></canvas></main>
 <div class="bar">
   <div class="seg" role="group" aria-label="Display type">
@@ -63,8 +63,8 @@ const STYLES = {
   xrf:   { name: "SIMULATED XRF REPORT" },
 };
 const HOW = {
-  dev: "tap <b>Photograph</b> for the scale or the meter. Fit these digits inside the white frame and hold still: the phone reads them live and locks the value once it is sure.",
-  xrf: "tap <b>XRF report</b> and take one photo of this report, straight on, with the red Gold Purity line and the table under it in view.",
+  dev: "tap <b>Photograph</b> under Weight (the scale) or Purity (the meter). Fit these digits inside the white frame and hold still: the phone reads them live and locks the value once it is sure.",
+  xrf: "tap <b>XRF report</b> under Purity and take one photo of this report, straight on, with the red Gold Purity line and the table under it in view.",
 };
 let mode = "scale", text = "20.40", report = null;
 const cv = document.getElementById("dev"), x = cv.getContext("2d");
