@@ -134,41 +134,37 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec, 08:00) claims raseed/ui, README.md and docs/screens: Hardik found the visionOS-style UI
-  "very AI" and wants the old look back, with the owner's dashboard made simpler to understand. The melt demo fix
-  (4b49858) stays and still needs a deploy.
+- Windows laptop: (10 Dec, 07:15) nothing claimed. The old look is back, the owner's dashboard is simpler, and the
+  melt demo fix is in: all three need a deploy. See "From the Windows laptop, 10 Dec".
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
-- The visionOS-style UI (sw v64), from the design prompt Hardik pasted (dark glass windows over a blurred room,
-  floating ornaments, radius 40, light edges instead of borders, a #FF9933 to #FF6B6B accent, mint for good states,
-  gaze highlights, pinch rings). The prompt describes an expense tracker; its look and layout are applied to Raseed's
-  own pages and data, nothing of an expense tracker is added.
-  - `shared/raseed.css` rewritten: dark glass over `shared/room.svg` (a pre-blurred living room at dusk, fixed behind
-    every page), `.window` and `.ornament` (with `.vertical`), the accent on primary buttons with a dark label (white on
-    saffron is 2.2:1), a ring (an SVG circle), Nunito as the rounded face. Blur only where a fine pointer hovers, plus
-    bars, ornaments, dialogs and toasts; phones get more opaque glass. `shared/spatial.js` moves each control's
-    highlight with the pointer (gaze) and spreads a ring from what is pressed (pinch); off under reduced motion.
-  - Owner's view: the tabs float as a vertical ornament at the left (a strip across the top under 1100 px), the shop
-    and PIN in a slim bar above, New exchange and Check a receipt in an ornament below. Every page is one window;
-    Today is a scene: the week's payout with a ring (share of the week's cuts within the posted policy), three
-    figures, the latest receipts as cards, alerts and insights (paid by day, melting loss by counter, Melt match, the
-    rate) in a panel at the right, and the week's old gold by kind of piece as a 3D chart that turns with a drag or
-    the arrow keys (it scales to fit; on a phone its legend carries the names).
-  - Counter app: dark glass, the steps in the accent, the tray as an ornament; the camera frame glows and a line
-    sweeps it while it reads, and it turns mint when three reads agree; a fresh reading flies into its card; the
-    signed receipt floats tilted on a laptop (flat under the pointer; flat on a phone, where its code may be scanned
-    off the screen; always flat in print). The checker, /collect/ and the landing page match.
-  - Kept on purpose: Newsreader and Inter still load on the counter app, the checker and the instrument page,
-    because the receipts drawn on canvases (and `shared/bench.js`) use them: the printout and the measured reads stay
-    as they were. The simulated instrument page stays plain dark, a screen to photograph.
-  - Checked on a local server at 1440, 1280 and 360 px: every owner page, an exchange to the bill with the simulated
-    displays, a signed receipt, the jury test (Valid, then Altered after one stroke), /collect/guide.html and
-    /instrument/. Nothing runs past a 360 px screen. 214 tests pass. The README's four screens are retaken in the new
-    look (headless Chrome on a local server; the bills add up).
-  - Not done: the deck's screens (`deck/round2/assets`) and the PDF still show the 9 Dec look; retake them after the
-    deploy with `node deck/round2/shots.mjs` (melt, check) and by hand (counter), then rebuild the deck. The demo
-    video is not recorded yet.
+- The visionOS-style UI (4bf02ba, sw v64) is rolled back: Hardik found it "very AI". Every page is back to the 9 Dec
+  look (the Maryada system in `shared/raseed.css`), file for file as at 4b49858, with `shared/room.svg` and
+  `shared/spatial.js` removed and the app's cache at v65, so phones drop the glass version.
+- The owner's dashboard is simpler to understand (what Hardik asked for in the first place), in that same look:
+  - Sidebar: New exchange and Check a receipt at the top, then five pages (Today, Receipts, Alerts, Melt match,
+    Settings) where there were nine under three headings. The HUID register opens from Receipts; Phones and keys and
+    Posted policy are one Settings page, with the demo reset (`#/huid`, `#/phones` and `#/policy` still work). Below
+    1100 px, How well it works, About this demo, Overview and the PIN sit in the page's footer, so a phone's top bar is
+    four short rows.
+  - Today: three figures (exchanges today, average melting loss against the policy, held for re-test); alerts cut to
+    two lines (whole on the Alerts page); the latest five receipts on two short lines; the day's rate; and one "Your
+    counters" card with each counter's cut and how its pieces came out when melted, where two cards and a chart
+    were. The second New exchange button and the 7-day chart are gone.
+  - A receipt: no 7-step stepper; a passed check shows its name only, with "Show what each check looked at"; the
+    photos card only when there are photos.
+  - Melt match: shorter sentences, three figures, the melt book's latest five with "Show all", "Kept out of the pot"
+    only when something is, "How the split works" folded. How well it works: each table's method note folded under
+    "About these numbers". One line under every page title. Dates in the HUID register and the phones table were cut
+    to "10 Dec, 04:..."; they fit now.
+  - Checked on a local server at 1440, 1024, 375 and 360 px: every page and the old links, Mark reviewed, Save the
+    policy, Reset the demo shop, the melt book's Show all, a receipt's checks toggle. Nothing runs past a phone's
+    screen; no console errors. 214 tests pass. `deck/round2/shots.mjs` still finds the Melt match chart.
+  - The README's Today and receipt screens are retaken from a local server whose demo clock read 10 Dec, 19:30, so
+    the day has exchanges (the bill adds up); its counter and jury-test screens are the 9 Dec ones again.
+  - The deck is unchanged ("the old deck was good"); its screens show the 9 Dec dashboard. The demo video is not
+    recorded yet.
 - The melt demo now tells its story at any date and hour (raseed/seed.py, tests/test_melt.py). Four causes, all
   found by seeding the demo at every second hour over 30 dates (360 starts):
   1. One pot a day mixed both counters in much the same shares, so a week of melts couldn't tell them apart. Each
@@ -484,9 +480,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
   share one SQLite connection; unlocked reads failed under load.
 - Load-test only a local server on another port with its own database:
   `RASEED_DB=/tmp/x.db uvicorn raseed.server:app --port 8791`.
-- UI: the visionOS-style system in `raseed/ui/shared/raseed.css` (10 Dec): dark glass windows over `room.svg`,
-  floating ornaments, light edges instead of borders, the saffron-to-coral accent with a dark label, mint for good
-  states, every status colour with a text label. No emojis anywhere. Plain, specific wording.
+- UI: the Maryada design system already in `raseed/ui/shared/raseed.css` (sage sidebar, lilac guide cards, black
+  primary buttons, deep gold accent). No emojis anywhere. Plain, specific wording. Keep the owner's dashboard simple:
+  five pages, one line under each title, details folded until asked for (Hardik, 10 Dec: a visionOS-style redesign
+  looked "very AI"; the old dashboard was good but hard to take in).
 - Commit messages: plain, no co-author trailers.
 
 ## Where things are

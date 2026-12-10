@@ -4,98 +4,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Raseed counter app: read the scale and purity meter from photos, itemise the exchange, read it aloud, and sign the receipt on the phone.">
-<meta name="theme-color" content="#1A1512">
+<meta name="theme-color" content="#E6EFE8">
 <title>Counter · Raseed</title>
 <link rel="manifest" href="/app/manifest.webmanifest">
 <link rel="icon" href="/app/icon.svg">
 <link rel="apple-touch-icon" href="/app/icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- the page is set in Nunito (10 Dec); Newsreader and Inter stay: the receipt drawn on the canvas uses them -->
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/raseed.css">
 <link rel="modulepreload" href="/shared/core.js"><link rel="modulepreload" href="/app/voice.js">
 <style>
 body{max-width:560px;margin:0 auto;min-height:100vh}
-/* header (10 Dec, visionOS): a glass ornament floating over the room; the page scrolls under it */
-header.top{position:sticky;top:8px;z-index:5;margin:8px 10px 0;padding:11px 16px 10px;border-radius:26px;background:var(--glass-bar);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge),var(--depth2)}
+/* header: a frosted sage band that the page scrolls under */
+header.top{position:sticky;top:0;z-index:5;background:rgba(230,239,232,.72);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 1px 0 var(--hair),0 10px 24px -18px rgba(40,32,20,.35);padding:12px 16px 10px}
 .top .brand{display:flex;align-items:center;gap:8px}
 .top .brand .shop{margin-left:auto;font-size:13px;color:var(--ink2);text-align:right}
 .top .meta{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:13px;color:var(--ink2);margin-top:8px}
 .top .meta > span{display:inline-flex;align-items:center}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink3);margin-right:6px}
-.dot.on{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.off{background:var(--bad);box-shadow:0 0 8px var(--bad)}
-main{padding:18px 14px 132px}
+.dot.on{background:var(--ok)}.dot.off{background:var(--bad)}
+main{padding:16px 16px 120px}
 .steps{display:flex;gap:5px;margin:2px 0 6px}
-.steps i{flex:1;height:6px;border-radius:6px;background:rgba(255,255,255,.12)} .steps i.on{background:var(--accent);box-shadow:0 0 10px -1px rgba(255,140,80,.75)}
-.stepname{font-size:13px;color:var(--ink2);margin:0 0 14px}.stepname b{color:var(--ink);font-weight:700}
+.steps i{flex:1;height:5px;border-radius:5px;background:rgba(60,46,20,.12)} .steps i.on{background:linear-gradient(90deg,#2B2E35,#7A5A12)}
+.stepname{font-size:13px;color:var(--ink2);margin:0 0 14px}.stepname b{color:var(--ink);font-weight:600}
 .sec{margin-bottom:14px}
-.sec h2{font:800 19px/1.25 var(--sans);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec h2{font:600 19px/1.25 var(--serif);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 .sec h2 .btn{font-family:var(--sans)}
-main > .sec:first-child h1{font-size:30px}
-.chips{display:flex;flex-wrap:wrap;gap:7px}
-.chip{border:0;background:rgba(255,255,255,.09);border-radius:var(--r-pill);padding:8px 15px;font-size:14px;cursor:pointer;color:var(--ink);box-shadow:var(--edge);transition:transform .18s var(--ease),box-shadow .18s var(--ease),background .18s var(--ease)}
-.chip:hover{background:var(--gaze),rgba(255,255,255,.14)}
+main > .sec:first-child h1{font-size:28px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--hair);background:rgba(255,255,255,.85);border-radius:var(--r-pill);padding:7px 14px;font-size:14px;cursor:pointer;color:var(--ink);box-shadow:var(--lift),0 1px 2px rgba(40,32,20,.06);transition:transform .15s var(--ease),box-shadow .15s var(--ease)}
 .chip:active{transform:scale(.97)}
-.chip.on{background:linear-gradient(135deg,rgba(255,153,51,.36),rgba(255,107,107,.28));color:#FFE3C4;font-weight:700;box-shadow:var(--edge),0 0 0 1px rgba(255,170,100,.45),0 6px 18px -6px rgba(255,120,70,.75)}
+.chip.on{background:linear-gradient(180deg,#FCF6E6,#F1E2BC);border-color:var(--brand-line);color:var(--brand);font-weight:500;box-shadow:var(--lift),0 4px 10px -4px rgba(122,90,18,.35)}
 .reading{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:8px}
-.reading img{width:132px;height:40px;object-fit:cover;border-radius:12px;background:rgba(0,0,0,.35);box-shadow:var(--edge),0 6px 14px -6px rgba(0,0,0,.6)}
+.reading img{width:132px;height:40px;object-fit:cover;border-radius:10px;border:1px solid var(--hair);background:#eee;box-shadow:0 4px 10px -4px rgba(40,32,20,.3)}
 .reading .val{font:600 24px/1 var(--mono)}
-/* a fresh reading flies out of the camera into its card, its photo glowing as it lands (10 Dec) */
-.reading.fresh{animation:flyin .7s var(--ease) both}
-.reading.fresh img{animation:landed 1.2s var(--ease) both}
-@keyframes flyin{from{opacity:0;transform:translateY(-52px) scale(1.1);filter:blur(6px)}55%{opacity:1;filter:blur(0)}}
-@keyframes landed{from{box-shadow:var(--edge),0 0 0 3px rgba(255,190,120,.95),0 0 30px 4px rgba(255,140,80,.9)}}
 .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .bill{width:100%;border-collapse:collapse;font-size:14.5px}
 .bill td{padding:8px 0;border-bottom:1px solid var(--hair)} .bill td:last-child{text-align:right;font-family:var(--mono);white-space:nowrap;padding-left:10px;vertical-align:top}
-.bill tr.total td{border-bottom:0;font-weight:800;font-size:18px;padding-top:12px}
+.bill tr.total td{border-bottom:0;font-weight:600;font-size:17px;padding-top:12px}
 .bill .sub{display:block;font-size:12.5px;color:var(--ink3);font-family:var(--sans)}
 .qa{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.caption{margin-top:12px;background:rgba(168,204,255,.10);box-shadow:var(--edge);border-radius:20px;padding:12px 16px;font-size:15px;line-height:1.7}
-.caption p{margin:4px 0 0}.caption b{color:var(--brand);font-weight:700}
-/* the buttons float under the page as an ornament */
-.bar{position:fixed;left:10px;right:10px;bottom:calc(12px + env(safe-area-inset-bottom));background:var(--glass-bar);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-radius:30px;box-shadow:var(--edge),var(--depth3);padding:9px;display:flex;flex-wrap:wrap;gap:8px;max-width:540px;margin:0 auto;z-index:6}
+.caption{margin-top:12px;background:rgba(238,234,246,.8);border:1px solid var(--lilac-line);border-radius:14px;padding:11px 15px;font-size:15px;line-height:1.7}
+.caption p{margin:4px 0 0}.caption b{color:var(--brand);font-weight:600}
+/* the button bar floats over the page as a glass tray */
+.bar{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));background:rgba(250,248,245,.7);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border:1px solid rgba(255,255,255,.8);border-radius:26px;box-shadow:var(--lift),0 0 0 1px var(--hair),var(--depth3);padding:9px;display:flex;flex-wrap:wrap;gap:8px;max-width:540px;margin:0 auto;z-index:6}
 .bar:empty{display:none}
 .bar .btn{flex:1}
 @media (max-width:380px){.bar .btn{padding-left:8px;padding-right:8px}}   /* a receipt's Done, SMS code, Share and Print fit one row at 320 px */
-/* scan mode: the camera fills the screen. The frame glows saffron to coral while it looks, a line sweeps it, and it
-   turns mint when three reads agree */
 .cam{position:fixed;inset:0;background:#000;z-index:40;display:none;flex-direction:column}
 .cam.show{display:flex}
 .cam .stage{position:relative;flex:1;overflow:hidden}
 .cam video,.cam canvas.sim{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#111}
-.cam .guide{display:block;background:none;padding:0;margin:0;position:absolute;left:10%;width:80%;top:50%;transform:translateY(-50%);aspect-ratio:3.6/1;border:2px solid rgba(255,236,214,.95);border-radius:16px;overflow:hidden;box-shadow:0 0 0 2000px rgba(10,7,5,.55),0 0 24px 2px rgba(255,153,51,.8),inset 0 0 20px rgba(255,153,51,.3);animation:scanglow 2.4s ease-in-out infinite}
-.cam .guide::after{content:"";position:absolute;left:4%;right:4%;top:8%;height:2px;border-radius:2px;background:linear-gradient(90deg,transparent,#FFD0A0 30%,#fff 50%,#FFD0A0 70%,transparent);box-shadow:0 0 14px 2px rgba(255,153,51,.9);animation:sweep 1.8s ease-in-out infinite alternate}
-@keyframes sweep{to{top:90%}}
-@keyframes scanglow{50%{box-shadow:0 0 0 2000px rgba(10,7,5,.55),0 0 36px 6px rgba(255,107,107,.75),inset 0 0 26px rgba(255,107,107,.3)}}
-.cam:has(.live.ok) .guide{border-color:#A8F5D1;animation:none;box-shadow:0 0 0 2000px rgba(10,7,5,.55),0 0 30px 4px rgba(61,220,151,.85),inset 0 0 22px rgba(61,220,151,.35)}
-.cam:has(.live.ok) .guide::after{display:none}
+.cam .guide{display:block;background:none;padding:0;margin:0;position:absolute;left:10%;width:80%;top:50%;transform:translateY(-50%);aspect-ratio:3.6/1;border:2px solid #fff;border-radius:10px;box-shadow:0 0 0 2000px rgba(0,0,0,.45)}
 .cam.hallmark .guide{aspect-ratio:1.6/1}
 .cam .live{position:absolute;left:8%;right:8%;bottom:calc(50% + 80vw / 7.2 + 12px);text-align:center;color:#fff;font:600 17px/1.3 var(--mono);text-shadow:0 1px 3px rgba(0,0,0,.7)}
 .cam .live.ok{color:#9BE3BC}
 .cam.sim .live{bottom:auto;top:calc(50% + 80vw / 7.2 + 12px)}
-.cam .hint{position:absolute;top:calc(14px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);width:max-content;max-width:88%;text-align:center;color:#fff;font-size:14px;font-weight:650;padding:9px 16px;border-radius:var(--r-pill);background:rgba(30,24,20,.62);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge)}
-.cam .ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:rgba(22,18,16,.94);box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+.cam .hint{position:absolute;top:18px;left:0;right:0;text-align:center;color:#fff;font-size:14px;padding:0 16px}
+.cam .ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 12px calc(12px + env(safe-area-inset-bottom));background:#111}
 .cam .ctl .btn{flex:1}
-.cam .ctl .btn.gold{--fill:var(--accent);color:var(--accent-ink);box-shadow:var(--edge),0 0 22px -4px rgba(255,130,80,.8)}
-.rec{display:flex;justify-content:space-between;align-items:center;padding:12px 10px;margin:0 -10px;border-bottom:1px solid var(--hair);gap:8px;cursor:pointer;border-radius:16px;transition:background .18s var(--ease)}.rec:hover{background:var(--gaze),rgba(255,255,255,.07)}
+.rec{display:flex;justify-content:space-between;align-items:center;padding:12px 8px;margin:0 -8px;border-bottom:1px solid var(--hair);gap:8px;cursor:pointer;border-radius:12px;transition:background .15s var(--ease)}.rec:hover{background:rgba(255,255,255,.8)}
 .rec:last-child{border-bottom:0}
 details.more{margin-top:14px}
-details.more > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:13px 18px;border-radius:var(--r-pill);background:rgba(255,255,255,.08);box-shadow:var(--edge);font-weight:650}
+details.more > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;border-radius:var(--r-pill);background:rgba(255,255,255,.55);border:1px solid rgba(255,255,255,.7);box-shadow:0 0 0 1px var(--hair);font-weight:500}
 details.more > summary::-webkit-details-marker{display:none}
 details.more > summary::after{content:"";margin-left:auto;width:8px;height:8px;border-right:2px solid var(--ink3);border-bottom:2px solid var(--ink3);transform:rotate(45deg);transition:transform .15s var(--ease)}
 details.more[open] > summary::after{transform:rotate(225deg)}
 details.more > summary .small{font-weight:400}
-/* the signed receipt is paper floating in the room, tilted toward the counter; under a pointer it lies flat. On a
-   phone it settles flat (its code may be scanned off the screen), and it always prints flat */
-#printArea{perspective:1400px;padding:6px 2px 16px}
-#printArea canvas{width:100%;border:0;border-radius:16px;background:#fff;box-shadow:inset 0 1px 0 rgba(255,255,255,.6),0 0 0 1px rgba(255,255,255,.25),0 34px 60px -22px rgba(0,0,0,.8),0 0 50px -12px rgba(255,150,80,.35);transform:rotateX(6deg) rotateY(-6deg);transform-origin:50% 60%;transition:transform .5s var(--ease);animation:paper .9s var(--ease) both}
-#printArea canvas:hover{transform:none}
-@keyframes paper{from{opacity:0;transform:translateZ(-160px) rotateX(20deg) rotateY(-14deg)}}
-@media (hover:none){#printArea canvas{transform:none}}
+#printArea canvas{width:100%;border:1px solid var(--hair);border-radius:14px;background:#fff;box-shadow:var(--depth2)}
 .otp{font:600 26px/1 var(--mono);letter-spacing:.3em;text-align:center}
-@media (prefers-reduced-motion:reduce){.reading.fresh,.reading.fresh img,.cam .guide,.cam .guide::after,#printArea canvas{animation:none}}
-@media print{body *{visibility:hidden} #printArea, #printArea *{visibility:visible} #printArea{position:absolute;left:0;top:0;width:100%;perspective:none;padding:0} #printArea canvas{border:0;box-shadow:none;transform:none;animation:none}}
+@media print{body *{visibility:hidden} #printArea, #printArea *{visibility:visible} #printArea{position:absolute;left:0;top:0;width:100%} #printArea canvas{border:0}}
 </style>
 </head>
 <body>
@@ -126,6 +104,5 @@ details.more > summary .small{font-weight:400}
 <script src="/vendor/ort.wasm.min.js"></script>
 <script src="/vendor/qrcode.js"></script>
 <script type="module" src="/app/app.js"></script>
-<script src="/shared/spatial.js" defer></script>
 </body>
 </html>

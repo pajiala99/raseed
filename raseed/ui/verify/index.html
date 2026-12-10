@@ -18,45 +18,40 @@
 })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<!-- the page is set in Nunito (10 Dec); Newsreader and Inter stay: the printouts drawn on canvases use them -->
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/raseed.css">
-<meta name="theme-color" content="#1A1512">
-<script src="/shared/spatial.js" defer></script>
 <link rel="modulepreload" href="/shared/core.js"><link rel="modulepreload" href="/app/voice.js">
 <style>
 .wrap{max-width:880px;margin:0 auto;padding:0 24px}
-/* the bar floats over the room as a glass ornament, and the checker is one window (10 Dec, visionOS) */
-nav.top{position:sticky;top:12px;z-index:10;padding:0 16px}
-nav.top .wrap{display:flex;align-items:center;gap:24px;height:58px;max-width:1100px;padding:0 10px 0 22px;border-radius:var(--r-pill);background:var(--glass-bar);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);box-shadow:var(--edge),var(--depth2)}
-nav.top .links{display:flex;gap:4px;margin-left:auto}
-nav.top .links a{color:var(--ink2);text-decoration:none;font-size:15px;font-weight:650;padding:8px 14px;border-radius:var(--r-pill);transition:background .18s var(--ease),color .18s var(--ease)}
-nav.top .links a:hover{color:var(--ink);background:rgba(255,255,255,.10)}
-main.wrap{position:relative;margin:26px auto 48px;padding:40px 44px 46px;background:var(--glass-win);border-radius:var(--r-win);box-shadow:var(--edge),var(--depth2);animation:arrive .45s var(--ease)}
-main.wrap::after{content:"";position:absolute;left:50%;bottom:-15px;width:64px;height:6px;margin-left:-32px;border-radius:3px;background:rgba(255,255,255,.30)}
+nav.top{position:sticky;top:0;z-index:10;background:rgba(250,248,245,.62);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);border-bottom:1px solid rgba(255,255,255,.7);box-shadow:0 1px 0 var(--hair),0 10px 24px -20px rgba(40,32,20,.4)}
+nav.top .wrap{display:flex;align-items:center;gap:24px;height:64px;max-width:1200px}
+nav.top .links{display:flex;gap:22px;margin-left:auto}
+nav.top .links a{color:var(--ink2);text-decoration:none;font-size:15px;font-weight:500}
+nav.top .links a:hover{color:var(--ink)}
+main.wrap{padding-top:40px;padding-bottom:64px}
 .modes{margin:0 0 20px}
-.verdict{display:none;margin:20px 0;scroll-margin-top:90px;border-radius:var(--r-card);background:var(--glass-strong);border:0;box-shadow:var(--edge),inset 5px 0 0 var(--border-strong),var(--depth2);padding:22px 24px 22px 28px;animation:rise .2s var(--ease)}   /* 90 px: scrolled into view below the floating bar */
+.verdict{display:none;margin:20px 0;scroll-margin-top:80px;border-radius:var(--r-card);background:var(--glass-strong);border:1px solid rgba(255,255,255,.8);border-left:5px solid var(--border-strong);box-shadow:var(--lift),0 0 0 1px var(--hair),var(--depth2);padding:22px 24px;animation:rise .2s var(--ease)}   /* 80 px: scrolled into view, the heading clears the 64 px sticky bar */
 .verdict.show{display:block}
-.verdict.ok{box-shadow:var(--edge),inset 5px 0 0 var(--ok),0 0 48px -16px var(--ok),var(--depth2)} .verdict.bad{box-shadow:var(--edge),inset 5px 0 0 var(--bad),0 0 48px -16px var(--bad),var(--depth2)} .verdict.info{box-shadow:var(--edge),inset 5px 0 0 var(--warn),var(--depth2)}
-.verdict h2{font:800 24px var(--sans);margin-bottom:6px}
+.verdict.ok{border-left-color:var(--ok)} .verdict.bad{border-left-color:var(--bad)} .verdict.info{border-left-color:var(--warn)}
+.verdict h2{font:600 24px var(--serif);margin-bottom:6px}
 .verdict.ok h2{color:var(--ok)} .verdict.bad h2{color:var(--bad)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px} .cmp td,.cmp th{padding:9px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:middle}
-.cmp th{font-weight:650;color:var(--ink3);font-size:13px;background:rgba(255,255,255,.05)} .cmp td.m{font-family:var(--mono)}
-.crops img{height:34px;max-width:100%;border:0;border-radius:8px;background:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.2)}   /* photos of paper: white behind them */
+.cmp th{font-weight:500;color:var(--ink3);font-size:13px;background:#FBF9F6} .cmp td.m{font-family:var(--mono)}
+.crops img{height:34px;max-width:100%;border:1px solid var(--hair);border-radius:8px;background:#fff}
 /* on a phone the four-column comparison keeps every column on screen: smaller crops, tighter cells */
 @media (max-width:600px){.cmp td,.cmp th{padding:8px 4px}.cmp{font-size:13px}.crops img{height:24px}.cmp th{font-size:12px}}
-#paper{width:100%;background:#fff;border:0;border-radius:14px;box-shadow:0 0 0 1px rgba(255,255,255,.25),0 26px 50px -20px rgba(0,0,0,.8);cursor:crosshair;touch-action:manipulation;display:block;margin:4px 0 0}
+#paper{width:100%;background:#fff;border:1px solid var(--hair);border-radius:14px;box-shadow:var(--depth2);cursor:crosshair;touch-action:manipulation;display:block;margin:4px 0 0}
 .paperwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;padding:2px 2px 14px}
 /* on a phone the printout is drawn twice as large, so each digit is big enough to tap; it opens on the figures */
 @media (max-width:600px){#paper{width:200%;max-width:none}}
 .hear{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
-.hear .chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:10px}
-.hear .chip{border:0;background:rgba(255,255,255,.09);border-radius:var(--r-pill);padding:7px 14px;box-shadow:var(--edge);font-size:14px;cursor:pointer;color:var(--ink)}
-.hear .chip.on{background:linear-gradient(135deg,rgba(255,153,51,.36),rgba(255,107,107,.28));color:#FFE3C4;font-weight:700;box-shadow:var(--edge),0 0 0 1px rgba(255,170,100,.45)}
-.hear .caption{margin-top:10px;background:rgba(168,204,255,.10);box-shadow:var(--edge);border-radius:20px;padding:11px 15px;line-height:1.7}
+.hear .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.hear .chip{border:1px solid var(--hair);background:rgba(255,255,255,.85);border-radius:var(--r-pill);padding:6px 13px;box-shadow:var(--lift),0 1px 2px rgba(40,32,20,.06);font-size:14px;cursor:pointer}
+.hear .chip.on{background:var(--brand-tint);border-color:var(--brand-line);color:var(--brand);font-weight:500}
+.hear .caption{margin-top:10px;background:var(--lilac);border:1px solid var(--lilac-line);border-radius:var(--r-ctl);padding:10px 14px;line-height:1.7}
 .livebox{margin-top:14px}
-.livebox video{width:100%;max-height:60vh;object-fit:cover;border-radius:var(--r-card);background:#111;display:block;box-shadow:0 0 0 2px rgba(255,236,214,.9),0 0 26px rgba(255,153,51,.6)}
-@media (max-width:640px){nav.top{top:8px;padding:0 10px}nav.top .links{display:none}.wrap{padding:0 16px}main.wrap{margin:16px 10px 40px;padding:24px 16px 30px}}
+.livebox video{width:100%;max-height:60vh;object-fit:cover;border-radius:var(--r-ctl);background:#111;display:block}
+@media (max-width:640px){nav.top .links{display:none}.wrap{padding:0 16px}main.wrap{padding-top:24px}}
 </style>
 </head>
 <body>
@@ -335,7 +330,7 @@ $("#lookup").onclick = async () => {
       ...(p.ph ? [["Photos", `${Object.keys(p.ph).length} fingerprinted inside the signature (the shop keeps the photos)`]] : []),
       ["Confirmed", p.status === "disputed" ? "disagreed: re-test before melting" : p.conf.by === "otp" ? `by OTP (${p.conf.phone})` : "in person"], ["Signed", K.when(p.ts)]]
       .map(([a, b]) => `<tr><td>${a}</td><td class="m">${esc(b)}</td></tr>`).join("")}</table>
-    ${p.status === "disputed" ? `<p class="small" style="border-left:3px solid var(--bad);padding:6px 10px;margin:10px 0">${esc(K.HELPLINE)}</p>` : ""}
+    ${p.status === "disputed" ? `<p class="small" style="border-left:3px solid #B42318;padding:6px 10px;margin:10px 0">${esc(K.HELPLINE)}</p>` : ""}
     <p class="small faint">Compare these with the paper the family was given. Phone numbers are masked; photos are never shown here.</p>${s.ok ? hearBlock(p) : ""}`;
   if (s.ok) wireHear(v, p, mOk ? mp : null);
 };
@@ -346,7 +341,7 @@ $("#lookup").onclick = async () => {
 async function meltNote(p, id) {
   const d = await fetch("/api/receipt/" + encodeURIComponent(id)).then((x) => x.ok ? x.json() : null).catch(() => null);
   const mp = d?.melt?.payload, ok = mp ? (await checkSigned(mp, d.melt.sig)).ok : false;
-  const box = (t) => `<p class="small" style="border-left:3px solid var(--brand);padding:6px 10px;margin:10px 0">${t}</p>`;
+  const box = (t) => `<p class="small" style="border-left:3px solid #B8860B;padding:6px 10px;margin:10px 0">${t}</p>`;
   if (!mp) return { html: box("Settled on the melted bar: the payout on this paper is an estimate until the piece is melted alone, in front of the family, and the bar sets the amount."), melt: null };
   if (!ok) return { html: box("Settled on the melted bar. A melt record is on file, but its signature does not match: ask the shop."), melt: null };
   const st = K.settlement(p, mp);

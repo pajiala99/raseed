@@ -16,18 +16,17 @@ any phone can show it.
 the purity meter's screen from photos, offline. It does not guess purity from a picture of jewellery.
 
 <p>
-  <img src="docs/screens/today.png" width="49%" alt="The owner's Today page as glass windows over a blurred room: the week's payout with a ring for the share of cuts within the posted policy, the latest receipts as cards, and the alerts to review in a panel beside them">
-  <img src="docs/screens/receipt.png" width="49%" alt="One receipt in the owner's view: what the family was told, line by line, and the checks on it, its melt included">
+  <img src="docs/screens/today.png" width="49%" alt="The owner's Today page: alerts to review, the latest receipts, the day's rate, and each counter's melting-loss cut and how its pieces came out when melted">
+  <img src="docs/screens/receipt.png" width="49%" alt="One receipt in the owner's view: what the family was told, line by line, and the checks on it">
 </p>
 <p>
-  <img src="docs/screens/check.png" width="62%" alt="The jury test: one pen stroke turned a 0 in the payout into an 8 on the printout, and the checker reads the paper and says Altered">
+  <img src="docs/screens/check.png" width="62%" alt="The jury test: one pen stroke turned a 1 in the payout into a 7 on the printout, and the checker reads the paper and says Altered">
   <img src="docs/screens/counter.png" width="30%" alt="The counter app on a phone: the itemised bill, with the weight read by the on-phone model from the scale photo and the purity from the hallmark because the meter agrees">
 </p>
 
-*Top: the owner's day, and one receipt with its checks. Below: the jury test on a demo-shop receipt, where one pen
-stroke turned a 0 in the payout into an 8 and the checker read the paper with the on-phone model and said Altered; and
-the counter app's itemised bill on a phone, with the weight read by the model from the scale's display. Screens from
-10 Dec, in the visionOS-style look: glass windows and floating controls over a softly blurred room.*
+*Top: the owner's day, and one receipt with its checks (10 Dec). Below: the jury test, where one pen stroke turned a
+1 in the payout into a 7 and the checker read the paper with the on-phone model and said Altered; and the counter
+app's itemised bill on a phone, with the weight read by the model from the scale's display (9 Dec).*
 
 ## Try it
 

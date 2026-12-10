@@ -1063,3 +1063,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   the week's old gold as a 3D chart that turns. Counter app: a glowing scan frame that turns mint on a lock, readings
   that fly into their cards, the signed receipt floating tilted. Checker, /collect/ and landing restyled; the
   receipt canvases keep their fonts. README screens retaken. 214 tests pass. Needs a deploy; deck screens to retake.
+- 10 Dec, 07:15, Windows (Claude): the visionOS-style UI rolled back (Hardik: "very AI"); every page in the 9 Dec look
+  again, sw v65. The owner's dashboard made simpler in that look: five pages in the sidebar where there were nine
+  (HUID register under Receipts; phones and policy in Settings), Today down to three figures, two-line alerts, five
+  receipts, the rate and one card for the counters' cuts and melts; a receipt's passed checks and the measurements'
+  method notes folded; the melt book shows five. README's Today and receipt screens retaken. 214 tests pass. The
+  deck is unchanged. Needs a deploy.
