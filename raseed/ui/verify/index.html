@@ -260,10 +260,12 @@ async function loadPaper() {
 }
 async function drawPaper() {
   const c = $("#paper"), x = c.getContext("2d"), p = SAMPLE.payload;
+  // the QR first, then the whole paper at once: cleared before this wait, a scan tapped meanwhile saw a blank paper
+  // and said "No Raseed QR found" (11 Dec, quick taps in a scripted test)
+  const qr = qrcode(0, "L"); qr.addData(await K.packQR(p, SAMPLE.sig)); qr.make();
   x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
   x.fillStyle = "#111"; x.font = "600 34px Newsreader, Georgia, serif"; x.fillText("Demo Jewellers, exchange receipt", 40, 54);
   x.fillStyle = "#555"; x.font = "22px Inter, sans-serif"; x.fillText(`${p.item.desc} ${p.item.hallmark}, ${p.ts.slice(0, 16).replace("T", " ")}, code ${SAMPLE.code}`, 40, 90);
-  const qr = qrcode(0, "L"); qr.addData(await K.packQR(p, SAMPLE.sig)); qr.make();
   boxes = K.drawVerifyBlock(x, qr, K.printedFigures(p), 380, 40, 130, pen);
   const figs = K.printedFigures(p), edits = Object.entries(pen).flatMap(([k, m]) => Object.keys(m).map((d) => `${figs[k].label} digit ${+d + 1}`));
   $("#penNote").textContent = edits.length ? `Pen strokes on: ${edits.join(", ")}` : "No pen strokes yet: scanning now should show Valid.";

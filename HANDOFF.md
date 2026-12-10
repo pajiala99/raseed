@@ -263,6 +263,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     "SIMULATED READINGS" of the look before 10 Dec.
   - About this demo: the glossary adds "Settle on the melted bar" and "Release code", and What is simulated says the
     simulated scale fits the piece on the melt step and at a loan's release.
+  - Jury test: the printout is drawn whole after its QR is built. It was cleared first, so a scan tapped during a
+    redraw saw a blank paper and said "No Raseed QR found" (found with quick scripted taps). Checked at 1280: clean,
+    Valid; one pen stroke (7.418 g printed as 3.418), Altered.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
