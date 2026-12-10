@@ -410,6 +410,13 @@ function receipts() {
 const payWarns = (pay) => String(pay.warn || "").split(",").filter((w) => K.PAY_WARN[w]);
 const payState = (pay) => payWarns(pay).some((w) => w.startsWith("cash_")) ? ["Over a cash limit", "bad"] : payWarns(pay).includes("pan") ? ["PAN not noted", "warn"] : ["Noted", "ok"];
 // the server's flag names the phone by its key ("receipt 9 from K8EZ7FBZ has not arrived"); the page says "this phone" (11 Dec)
+// "repeated HUID XY9Z8W: also on RS-KTNVW27Z-000013 (Bangle, 18.65 g)": the other piece by name, opened from here when it is this shop's (11 Dec)
+const huidSeen = (f) => {
+  const m = /^repeated HUID (\S+): also on (RS-([A-Z0-9]+)-\d+) \((.*), ([\d.]+) g\)$/.exec(f);
+  if (!m) return `${esc(cap(f))}.`;
+  const [, h, id, kid, item, g] = m, mine = D.devices.some((d) => d.kid === kid);
+  return `HUID ${esc(h)} is also on another piece: ${mine ? `<a class="elink" href="#/receipts/${encodeURIComponent(id)}">${esc(item)}, ${g} g</a>` : `${esc(item)}, ${g} g, at another shop`}.`;
+};
 const gapText = (f) => { const g = f && /numbering gap: (receipts? [\d-]+)/.exec(f); return g ? ` ${cap(g[1].replace("-", " to "))} from it never arrived.` : f ? ` ${esc(cap(f))}.` : ""; };
 async function receipt(id) {
   $("#view").innerHTML = `<div class="state"><b>Opening the receipt</b></div>`;
@@ -431,7 +438,7 @@ async function receipt(id) {
     ["Numbering", fl("numbering gap") ? ["Gap before it", "warn"] : ["In order", "ok"], `Receipt ${p.seq} from this phone.${gapText(fl("numbering gap"))}`],
     ["Chain", fl("chain break") ? ["Broken", "bad"] : ["Intact", "ok"], fl("chain break") ? `It doesn't follow receipt ${p.seq - 1} from the same phone: a receipt may have been taken out or changed.`
       : p.seq > 1 ? `It carries a fingerprint of receipt ${p.seq - 1} from the same phone, so no receipt can be taken out or slipped in between unnoticed.` : "The first receipt from this phone: the chain starts here."],
-    ["HUID", fl("repeated HUID") ? ["Seen before", "bad"] : p.item.huid ? ["First time", "ok"] : ["None", ""], fl("repeated HUID") ? esc(fl("repeated HUID")) + ". Resale or repair can explain it; official checks: BIS CARE." : p.item.huid ? `HUID ${esc(p.item.huid)}, typed at the counter.` : "The piece had no HUID."],
+    ["HUID", fl("repeated HUID") ? ["Seen before", "bad"] : p.item.huid ? ["First time", "ok"] : ["None", ""], fl("repeated HUID") ? huidSeen(fl("repeated HUID")) + " Resale or repair can explain it; official checks: BIS CARE." : p.item.huid ? `HUID ${esc(p.item.huid)}, typed at the counter.` : "The piece had no HUID."],
     ["Cut against policy", c.bp > c.policy_bp ? (c.approved ? ["Above, approved", "gold"] : ["Above policy", "bad"]) : ["Within policy", "ok"], `${K.pct(c.bp)}% taken; posted policy ${K.pct(c.policy_bp)}%${c.approved ? "; the owner approved it at the counter" : ""}.`],
     ...(p.p.spot2_bp ? [["Spot readings", p.p.check === "expert" ? ["Disagree", "bad"] : ["Agree", "ok"], `${p.p.src === "touchstone" ? "Touchstone estimates" : "Meter"} ${K.pct(p.p.meter_bp)}% and ${K.pct(p.p.spot2_bp)}% at two spots${p.p.check === "expert" ? ": keep the piece unmelted until an expert has checked it." : "."}`]] : []),
     ...(phKinds.length ? [["Photos", phBad.length ? ["Changed", "bad"] : phMissing.length ? ["Missing", "warn"] : ["Match the signature", "ok"],
@@ -619,13 +626,14 @@ function alerts() {
 }
 function huid() {
   const reg = D.huid_register, count = (h) => reg.filter((x) => x.huid === h).length;
+  const twice = new Set(reg.filter((h) => count(h.huid) > 1).map((h) => h.huid)).size;
   $("#view").innerHTML = `<div class="bc"><a href="#/receipts">Receipts</a> / HUID register</div>
     <div class="pagehead"><div><h1>HUID register</h1><p>Every hallmarked piece that came in. A HUID seen on two pieces is worth a look, not proof of fraud: resale or repair can explain it. Official checks: BIS CARE.</p></div></div>
-    <p class="qcount">${reg.length} pieces; ${new Set(reg.filter((h) => count(h.huid) > 1).map((h) => h.huid)).size} HUIDs seen more than once</p>
-    <div class="qtable"><div class="qrow head hq"><span>HUID</span><span>Piece</span><span>Hallmark</span><span class="num">Net</span><span>Status</span><span>Receipt</span><span>When</span></div>
+    <p class="qcount">${reg.length} pieces. ${twice === 0 ? "No HUID seen twice" : twice === 1 ? "1 HUID seen more than once" : `${twice} HUIDs seen more than once`}.</p>
+    <div class="qtable"><div class="qrow head hq"><span>HUID</span><span>Piece</span><span>Hallmark</span><span class="num">Net</span><span>Status</span><span>Counter</span><span>When</span></div>
     ${reg.map((h) => `<a class="qrow hq" href="#/receipts/${encodeURIComponent(h.receipt)}"><span class="cell mono">${esc(h.huid)}</span><span class="cell">${esc(h.item)}</span><span class="cell mono">${esc(h.hallmark)}</span>
-      <span class="cell num">${K.grams(h.net_mg)} g</span><span class="cell">${count(h.huid) > 1 ? `<span class="status bad">Seen twice</span>` : `<span class="status ok">First time</span>`}</span>
-      <span class="cell mono small">${esc(h.receipt.slice(-13))}</span><span class="cell tnum">${when(h.ts)}</span></a>`).join("")}</div>`;
+      <span class="cell num">${K.grams(h.net_mg)} g</span><span class="cell">${count(h.huid) > 1 ? `<span class="status bad">Seen ${count(h.huid) === 2 ? "twice" : `${count(h.huid)} times`}</span>` : `<span class="status ok">First time</span>`}</span>
+      <span class="cell">${esc(h.staff || "")}</span><span class="cell tnum">${when(h.ts)}</span></a>`).join("")}</div>`;
 }
 // Settings (10 Dec): the posted policy, the counter phones and the demo shop, which were two pages
 function settings() {

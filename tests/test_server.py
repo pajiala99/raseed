@@ -457,3 +457,8 @@ def test_alerts_name_the_piece_and_the_counter_not_a_receipt_number():
     assert titles["dispute"].startswith("Family asked for a re-test: ") and " from Counter " in titles["dispute"]
     assert titles["numbering_gap"] == "Counter 2's phone: receipt 9 never arrived"
     assert not any("RS-" in t for k, t in titles.items() if k in ("dispute", "numbering_gap", "expert_check", "cash_limit"))
+    # a repeated HUID names both pieces and who bought them; it listed two receipt ids and the shop's id (11 Dec)
+    huid = next(a["detail"] for a in store.alerts(seed.SHOP) if a["kind"] == "repeated_huid")
+    assert huid.startswith("Two different pieces carry it: ") and " from Counter " in huid
+    assert "RS-" not in huid and seed.SHOP not in huid
+    assert all(h["staff"].startswith("Counter ") for h in store.huid_register(seed.SHOP))

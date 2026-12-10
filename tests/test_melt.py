@@ -350,7 +350,7 @@ def test_the_demo_shop_names_counter_1_and_leaves_counter_2_alone(monkeypatch):
     kinds = {(x["kind"], x["ref"]) for x in store.alerts(seed.SHOP)}
     assert ("melt_short", "Counter 1") in kinds and {k for k, _ in kinds if k.startswith("melt_")} == {"melt_short"}
     detail = next(x["detail"] for x in store.alerts(seed.SHOP) if x["kind"] == "melt_short")
-    assert f"{round(store.MELT_SURE * 100)}% band" in detail and "more than the other counters' pieces" in detail
+    assert f"{round(store.MELT_SURE * 100)}% sure" in detail and "more than the other counters' pieces" in detail
     piece = [x for x in mm["book"] if x["kind"] == "piece"]
     assert len(piece) == 1 and piece[0]["sim"]
     r = store.receipt(piece[0]["of_id"])

@@ -337,15 +337,20 @@ def ingest(payload: dict, sig: str, photos: dict | None = None, synced_at: str |
         net_mg = int((payload.get("w") or {}).get("net_mg", 0))
         cut_bp = sum(int(c.get("bp", 0)) for c in payload.get("cuts", []) if c.get("k") == "melting_loss")
         if huid:
-            for other in db().execute("select id, shop, item, net_mg from receipts where huid=?", (huid,)):
+            for other in db().execute("select id, shop, item, net_mg, staff, ts from receipts where huid=?", (huid,)):
                 same_piece = other["item"] == item.get("desc") and abs(other["net_mg"] - net_mg) <= max(200, net_mg * 0.03)
                 if not same_piece:
                     flags.append(f"repeated HUID {huid}: also on {other['id']} ({other['item']}, "
                                  f"{R.grams(other['net_mg'])} g)")
+                    # the pieces and counters, not two receipt ids and the other shop's id (11 Dec)
+                    seen = datetime.fromisoformat(other["ts"])
+                    where = (f"from {other['staff'] or 'a counter'}, {seen.day} {seen:%b}" if other["shop"] == dev["shop"]
+                             else "at another Raseed shop")
                     add_alert("repeated_huid", dev["shop"], huid, f"HUID {huid} seen on two different pieces",
-                              f"{payload['id']} ({item.get('desc')}, {R.grams(net_mg)} g) and {other['id']} "
-                              f"({other['item']}, {R.grams(other['net_mg'])} g, shop {other['shop']}). Resale or "
-                              "repair can explain it; check the piece before accepting. Official HUID checks: BIS CARE.")
+                              f"Two different pieces carry it: {item.get('desc') or 'a piece'} ({R.grams(net_mg)} g) "
+                              f"from {dev['staff'] or dev['label']}, and {other['item']} ({R.grams(other['net_mg'])} g) "
+                              f"{where}. Resale or repair can explain it; check the piece before accepting. Official "
+                              "HUID checks: BIS CARE.")
         status = payload.get("status", "confirmed")
         if status == "disputed":
             flags.append("family disagreed: hold the piece for a re-test before melting")
@@ -478,12 +483,13 @@ def receipt(ref: str) -> dict | None:
 @_locked
 def huid_register(shop_id: str) -> list[dict]:
     out = []
-    for r in db().execute("select id, ts, huid, item, net_mg, status, payload from receipts where shop=? and huid != '' "
+    for r in db().execute("select id, ts, huid, item, net_mg, status, staff, payload from receipts where shop=? and huid != '' "
                           "order by ts desc", (shop_id,)):
         p = json.loads(r["payload"])
         out.append({"huid": r["huid"], "item": r["item"], "hallmark": (p.get("item") or {}).get("hallmark", ""),
                     "net_mg": r["net_mg"], "direction": "in" if p.get("kind", "exchange") == "exchange" else "out",
-                    "receipt": r["id"], "ts": r["ts"], "status": "hold: re-test" if r["status"] == "disputed" else "exchanged in"})
+                    "receipt": r["id"], "ts": r["ts"], "status": "hold: re-test" if r["status"] == "disputed" else "exchanged in",
+                    "staff": r["staff"] or ""})
     return out
 
 
@@ -960,23 +966,23 @@ def melt_check(shop_id: str):
         return
     pct = lambda bp: f"{abs(bp) / 100:.1f}%"
     named = [s for s in att["staff"] if s["verdict"] in ("short", "over")]
-    sure = f"{round(att['sure'] * 100)}% band"
+    sure = f"{round(att['sure'] * 100)}% sure"   # "95% band 0.1% either way" said the same in statistics' words (11 Dec)
     for s in named:
         gap = f", {pct(s['apart_bp'])} {'more' if s['verdict'] == 'short' else 'less'} than the other counters' pieces"
         if s["verdict"] == "short":
             add_alert("melt_short", shop_id, s["staff"],
                       f"{s['staff']}: pieces come up {pct(s['beta_bp'])} short in the melt",
                       f"Across {s['melts']} melts in {MELT_WINDOW_DAYS} days, the {s['pieces']} pieces {s['staff']} bought "
-                      f"gave back {pct(s['beta_bp'])} less fine gold than was counted at the counter{gap} ({sure} "
-                      f"{pct(s['band_bp'])} either way; tolerance {pct(tol)}). Purity read high, a piece swapped or gold "
+                      f"gave back {pct(s['beta_bp'])} less fine gold than was counted at the counter{gap} (give or "
+                      f"take {pct(s['band_bp'])}, {sure}; the shop allows {pct(tol)}). Purity read high, a piece swapped or gold "
                       "kept back before the melt all look like this. Re-test a few of this counter's pieces before the "
                       "next melt, or melt them apart.")
         else:
             add_alert("melt_over", shop_id, s["staff"],
                       f"{s['staff']}: pieces give back {pct(s['beta_bp'])} more than counted",
                       f"Across {s['melts']} melts in {MELT_WINDOW_DAYS} days, the pieces {s['staff']} bought gave back "
-                      f"{pct(s['beta_bp'])} more fine gold than was counted{gap} ({sure} {pct(s['band_bp'])} either "
-                      "way). Families may have been paid on purity read below the truth. Check this counter's readings "
+                      f"{pct(s['beta_bp'])} more fine gold than was counted{gap} (give or take {pct(s['band_bp'])}, {sure}). "
+                      "Families may have been paid on purity read below the truth. Check this counter's readings "
                       "against a known sample.")
     if att["meter"]:
         way = att["meter"]

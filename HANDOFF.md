@@ -241,6 +241,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - One name for adding a phone: "Set up a phone" on the dashboard (it said Enrol, while the counter app says Set up
     this phone), "Set up" as the phones list's column, and "a phone the shop set up with Raseed" in the checker's
     note. The video script names the steps the same way and its deploy check asks for `raseed-v69`.
+  - A repeated HUID alert names both pieces and who bought them ("Two different pieces carry it: Ring (4.12 g) from
+    Counter 1, and Bangle (18.65 g) from Counter 1, 8 Dec"; another shop's piece is "at another Raseed shop") where it
+    listed two receipt ids and the shop's id. The receipt page links the other piece by name; the HUID register's
+    last column is the counter (it was a cut-off receipt id) and its count says "1 HUID", not "1 HUIDs". The melt
+    alerts say "give or take 0.1%, 95% sure; the shop allows 0.5%" (it was "95% band 0.1% either way; tolerance").
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
