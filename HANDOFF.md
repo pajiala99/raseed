@@ -258,6 +258,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - Counter app (sw v72): the receipt, certificate and release screens say "signed on this phone (key ...)" and name
     the code first ("Certificate code 9BA3-933Y for pledge PL-...", "Record code 7LLD-SZN5"). Checked at 360 px: a
     pledge signed, then released on the simulated scale with its release code: Released, matches the certificate.
+  - Table headings (receipts, melt book, phones, HUID register, How well it works) are in sentence case, as every
+    other label (sw v73: shared/raseed.css). README's receipt screen retaken: it still showed the capitalised
+    "SIMULATED READINGS" of the look before 10 Dec.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
