@@ -246,6 +246,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     listed two receipt ids and the shop's id. The receipt page links the other piece by name; the HUID register's
     last column is the counter (it was a cut-off receipt id) and its count says "1 HUID", not "1 HUIDs". The melt
     alerts say "give or take 0.1%, 95% sure; the shop allows 0.5%" (it was "95% band 0.1% either way; tolerance").
+  - Counter app (sw v70): the Simulated button fits the step. On the melt-alone step it shows a bar a little lighter
+    than the piece at about its purity (it showed a random 3-48 g, so a melted 6.77 g chain made a 47.07 g bar and
+    "596.98% more in the bar"); on a release it shows the pledged weight, so the check says Matches the certificate.
+    The melt and release cards offer "Or type the weight" as a link, like the capture screen, and typed readings and
+    dates use Inter's figures, not monospace. How well it works calls the checker the checker.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

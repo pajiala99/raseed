@@ -93,3 +93,14 @@ def test_with_no_camera_the_camera_screen_points_at_what_works():
     assert '$("#camSim").classList.remove("gold"); $("#camShot").disabled = false;' in cam   # a fresh start
     sim = app[app.index('$("#camSim").onclick'):app.index("startLive();", app.index('$("#camSim").onclick'))]
     assert '$("#camShot").disabled = false' in sim   # the simulated display can be captured
+
+
+def test_the_simulated_display_fits_the_step():
+    """The Simulated button showed a random 3-48 g on every step: a melted 6.77 g chain made a 47.07 g bar, and a
+    pledge's release never matched its certificate (11 Dec). On the melt it now shows a bar a little lighter than the
+    piece, at about its purity, and on a release the pledged weight."""
+    app = (UI / "app/app.js").read_text(encoding="utf-8")
+    sim = app[app.index("function simText(kind)"):app.index('$("#camSim").onclick')]
+    assert 'step === "melt" && S.rec' in sim and "p.w.net_mg * (1 - jit(0.002, 0.008))" in sim
+    assert 'step === "release" && S.simMg' in sim and "S.simMg = p.w.gross_mg" in app
+    assert "text = simText(kind)" in app

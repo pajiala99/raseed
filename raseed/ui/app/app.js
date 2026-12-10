@@ -35,7 +35,7 @@ function ask(o) {
 function askNow({ title, text = "", input = "", value = "", mode = "decimal", secret = false, ok = "OK", danger = false }) {
   return new Promise((done) => {
     $("#dlgT").textContent = title; $("#dlgP").textContent = text;
-    $("#dlgIn").innerHTML = input ? `<label class="f" for="dlgV">${esc(input)}</label><input class="t mono" id="dlgV" inputmode="${mode}" autocomplete="off" value="${esc(value)}"${secret ? ' type="password"' : ""}>` : "";
+    $("#dlgIn").innerHTML = input ? `<label class="f" for="dlgV">${esc(input)}</label><input class="t ${mode === "text" ? "mono" : "tnum"}" id="dlgV" inputmode="${mode}" autocomplete="off" value="${esc(value)}"${secret ? ' type="password"' : ""}>` : "";
     const okb = $("#dlgOk"); okb.textContent = ok; okb.className = "btn " + (danger ? "danger" : "primary");
     $("#dlg").classList.add("on"); const field = $("#dlgV"); (field || okb).focus(); field?.select();
     const close = (v) => { $("#dlg").classList.remove("on"); okb.onclick = $("#dlgNo").onclick = null; document.removeEventListener("keydown", key); done(v); };
@@ -458,11 +458,23 @@ $("#camFile").onchange = (e) => {   // a photo from the gallery has no guide fra
   };
   img.src = URL.createObjectURL(f); e.target.value = "";
 };
+// What the simulated display shows: any plausible piece at the counter; on the melt step, a bar a little lighter than
+// the piece at about its purity; on a release, the pledged weight, as the same gold weighs the same again (11 Dec). It
+// showed a random 3-48 g on every step, so a melted 6.77 g chain made a 47.07 g bar and a release never matched.
+function simText(kind) {
+  const jit = (a, b) => a + Math.random() * (b - a);
+  if (step === "melt" && S.rec) {
+    const p = S.rec.payload;
+    return kind === "w" ? ((p.w.net_mg * (1 - jit(0.002, 0.008))) / 1000).toFixed(2) : Math.min(99.99, p.p.used_bp / 100 + jit(-0.15, 0.35)).toFixed(2);
+  }
+  if (step === "release" && S.simMg && kind === "w") return (S.simMg / 1000).toFixed(2);
+  return kind === "w" ? (Math.random() * 45 + 3).toFixed(2) : (91.6 + (Math.random() - 0.6) * 0.8).toFixed(2);
+}
 $("#camSim").onclick = () => {   // a simulated instrument display, drawn here, read by the same model
   const c = $("#simCanvas"); c.hidden = false; $("#video").hidden = true; c.width = 1080; c.height = 1920;
   $("#cam").classList.add("sim");   // the live reading goes under the frame, off the label drawn above the display
   $("#camSim").classList.remove("gold"); $("#camShot").disabled = false;
-  const kind = camKind, text = kind === "w" ? (Math.random() * 45 + 3).toFixed(2) : (91.6 + (Math.random() - 0.6) * 0.8).toFixed(2);
+  const kind = camKind, text = simText(kind);
   const g = kind === "w" ? "#a7b296" : "#16241e", col = kind === "w" ? "#262a22" : "#6CF0A8", h = 170;
   const tw = K.drawSeg(document.createElement("canvas").getContext("2d"), text, 0, 0, h).width;
   // Redrawn for every frame the reader takes, a few pixels off each time, as a hand-held phone sees a real display.
@@ -775,13 +787,13 @@ function meltStep() {
       <p class="small muted">${esc(p.item.desc)}, ${K.grams(p.w.net_mg)} g net at ${K.pct(p.p.used_bp)}%: ${K.grams(counted)} g fine gold counted at the counter. Estimate Rs ${K.rupees(K.settlement(p).paise)}. Receipt <span class="mono">${esc(rec.code)}</span>.</p>
       <p class="note">Melt the piece alone, in front of the family. Then weigh the bar and test it on the meter, the same way the piece was.</p></div>
     <div class="card sec"><h2>The bar on the scale <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
-      ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display with the bar on it, or type the weight.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
-      <label class="f" for="grains">Hard grains taken out of the melt, grams (0 if none)</label><input class="t mono" id="grains" inputmode="decimal" placeholder="0" value="${esc(S.grains)}">
+      ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display with the bar on it.</p>`}
+      <p class="small muted alt">Or <button class="link" id="manualW">type the weight</button> as the scale shows it.</p>
+      <label class="f" for="grains">Hard grains taken out of the melt, grams (0 if none)</label><input class="t tnum" id="grains" inputmode="decimal" placeholder="0" value="${esc(S.grains)}">
       <p class="small faint" style="margin:6px 0 0">Grains of metal that would not melt into the gold, such as iridium, weighed apart. They are recorded, not paid for.</p></div>
     <div class="card sec"><h2>The bar on the purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
-      ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen with the bar on it, or type the purity.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualP">Type the purity</button></div></div>
+      ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen with the bar on it.</p>`}
+      <p class="small muted alt">Or <button class="link" id="manualP">type the purity</button> as the meter shows it.</p></div>
     ${m ? `<div class="card sec"><h2>What the bar gives <span class="pill sim">Simulated readings</span></h2><table class="bill">
       <tr><td>Bar weight</td><td>${K.grams(m.bar.mg)} g</td></tr>
       <tr><td>Bar purity</td><td>${K.pct(m.bar.bp)}%</td></tr>
@@ -908,7 +920,7 @@ async function scaleCard() {
   if (scaleEdit) return `<div class="card sec" style="margin-top:14px"><h2>The scale's verification</h2>
     <label class="f" for="lmCert">Legal Metrology verification certificate number</label>
     <input class="t mono" id="lmCert" maxlength="40" value="${esc(scaleRec?.cert || "")}" placeholder="as printed on the certificate">
-    <label class="f" for="lmUntil">Valid until</label><input class="t mono" id="lmUntil" type="date" value="${esc(scaleRec?.until || "")}">
+    <label class="f" for="lmUntil">Valid until</label><input class="t tnum" id="lmUntil" type="date" value="${esc(scaleRec?.until || "")}">
     <div class="row" style="margin-top:10px;align-items:center"><label class="btn">${scaleRec?.photo ? "Retake the stamp photo" : "Photo of the stamp"}<input type="file" accept="image/*" capture="environment" id="lmPhoto" hidden></label>
       ${scaleRec?.photo ? `<img src="${scaleRec.photo}" alt="the scale's verification stamp" style="height:48px;border-radius:6px">` : ""}</div>
     <p class="small faint">Kept on this phone. Receipts carry the number and the date, marked as declared by the shop.</p>
@@ -1112,7 +1124,7 @@ async function releaseCheck() {
     return;
   }
   const rec = all.find((r) => r.payload.id === S.pick), p = rec.payload;
-  S.lang ||= "hi";
+  S.lang ||= "hi"; S.simMg = p.w.gross_mg;   // the simulated scale shows the pledged gold again
   const sigOk = await K.verifySig(await K.publicJwk(dev.pair), p, rec.sig);
   const prints = await K.photoPrints(rec.photos || {}), kinds = Object.keys(p.ph || {});
   const phBad = kinds.filter((k) => prints[k] !== p.ph[k]);
@@ -1147,8 +1159,8 @@ async function releaseCheck() {
     <div class="card sec"><h2>Weigh it again <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${S.w ? `<div class="reading"><img src="${S.w.crop}" alt="scale display"><div><div class="val">${esc(S.w.text)} <span class="small faint">g</span></div>
         <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(S.w.conf * 100)}% sure</span>` : `<span class="pill gold">Manual entry</span>`}<span class="pill sim">Simulated</span></div></div></div>`
-        : `<p class="muted small">Photograph the scale's display with the borrower watching, or type the weight.</p>`}
-      <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
+        : `<p class="muted small">Photograph the scale's display with the borrower watching.</p>`}
+      <p class="small muted alt">Or <button class="link" id="manualW">type the weight</button> as the scale shows it.</p>
       ${diff === null ? "" : match
         ? `<p class="note" style="margin-top:10px;border-color:var(--ok);background:var(--ok-tint)"><b>Matches the certificate.</b> ${K.grams(now)} g now, ${K.grams(p.w.gross_mg)} g at pledge (allowed difference ${K.grams(RELEASE_TOL_MG)} g).</p>`
         : `<p class="note" style="margin-top:10px;border-color:var(--bad);background:var(--bad-tint)"><b>Differs by ${K.grams(Math.abs(diff))} g</b> from the certificate (${K.grams(now)} g now, ${K.grams(p.w.gross_mg)} g at pledge). Don't release yet: weigh again, and the branch manager checks the piece with the borrower.</p>`}
