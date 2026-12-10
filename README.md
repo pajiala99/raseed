@@ -16,7 +16,7 @@ any phone can show it.
 the purity meter's screen from photos, offline. It does not guess purity from a picture of jewellery.
 
 <p>
-  <img src="docs/screens/today.png" width="49%" alt="The owner's Today page: alerts to review, the latest receipts, the day's rate, and each counter's melting-loss cut and how its pieces came out when melted">
+  <img src="docs/screens/today.png" width="49%" alt="The owner's Today page: the day's exchanges in one sentence, the week's melting loss against the posted policy, five alerts to review, the latest receipts and the day's gold rate">
   <img src="docs/screens/receipt.png" width="49%" alt="One receipt in the owner's view: what the family was told, line by line, and the checks on it">
 </p>
 <p>

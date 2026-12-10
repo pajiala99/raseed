@@ -134,8 +134,7 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec, 08:00) claims raseed/ui/dashboard, README.md and docs/screens: Hardik still finds the
-  owner's dashboard "very complex"; cutting it down much further, same look. The old look, the first simplification
+- Windows laptop: (10 Dec, 15:05) nothing claimed. The owner's dashboard is cut down a second time; it, the old look
   and the melt demo fix are pushed and need a deploy. See "From the Windows laptop, 10 Dec".
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
@@ -143,27 +142,37 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
 - The visionOS-style UI (4bf02ba, sw v64) is rolled back: Hardik found it "very AI". Every page is back to the 9 Dec
   look (the Maryada system in `shared/raseed.css`), file for file as at 4b49858, with `shared/room.svg` and
   `shared/spatial.js` removed and the app's cache at v65, so phones drop the glass version.
-- The owner's dashboard is simpler to understand (what Hardik asked for in the first place), in that same look:
-  - Sidebar: New exchange and Check a receipt at the top, then five pages (Today, Receipts, Alerts, Melt match,
-    Settings) where there were nine under three headings. The HUID register opens from Receipts; Phones and keys and
-    Posted policy are one Settings page, with the demo reset (`#/huid`, `#/phones` and `#/policy` still work). Below
-    1100 px, How well it works, About this demo, Overview and the PIN sit in the page's footer, so a phone's top bar is
-    four short rows.
-  - Today: three figures (exchanges today, average melting loss against the policy, held for re-test); alerts cut to
-    two lines (whole on the Alerts page); the latest five receipts on two short lines; the day's rate; and one "Your
-    counters" card with each counter's cut and how its pieces came out when melted, where two cards and a chart
-    were. The second New exchange button and the 7-day chart are gone.
-  - A receipt: no 7-step stepper; a passed check shows its name only, with "Show what each check looked at"; the
-    photos card only when there are photos.
-  - Melt match: shorter sentences, three figures, the melt book's latest five with "Show all", "Kept out of the pot"
-    only when something is, "How the split works" folded. How well it works: each table's method note folded under
-    "About these numbers". One line under every page title. Dates in the HUID register and the phones table were cut
-    to "10 Dec, 04:..."; they fit now.
-  - Checked on a local server at 1440, 1024, 375 and 360 px: every page and the old links, Mark reviewed, Save the
-    policy, Reset the demo shop, the melt book's Show all, a receipt's checks toggle. Nothing runs past a phone's
-    screen; no console errors. 214 tests pass. `deck/round2/shots.mjs` still finds the Melt match chart.
+- The owner's dashboard is simpler to understand (what Hardik asked for in the first place), in that same look. It
+  was cut down twice on 10 Dec: at 07:15, and again at 15:05 when Hardik still found it "very complex". The second cut
+  followed Anthropic's frontend-design skill (Hardik's pick): keep the palette and typefaces the shop already has,
+  let one thing on a page carry the weight, and drop what reads as generated: rows of summary-number boxes, strings
+  joined with middle dots, monospace for times and amounts, capitals for column names. What it looks like now:
+  - Sidebar: New exchange, then four pages: Today (with the open-alert count), Receipts, Melt match, Settings. Check
+    a receipt, How well it works, About this demo, Overview and the PIN sit below. The Alerts page, with the reviewed
+    ones, opens from Today; the HUID register from Receipts; phones and the posted policy share Settings. Every old
+    link still works (`#/alerts`, `#/huid`, `#/phones`, `#/policy`). At 1024 px the top bar is one row; on a phone,
+    three.
+  - Today: the day in one sentence in the serif ("10 exchanges so far, buying Rs 27,88,011 of old gold."), the week's
+    melting loss against the posted policy in one line under it, and the day's 24K rate at the top right, like the
+    rate board on a shop's wall. Then two lists side by side: what needs the owner, one line each (a dot for how
+    serious, the title opening what it is about, the detail on hover, Mark reviewed), and the latest five receipts
+    (piece and amount, then counter and time; a chip only when one needs a look). The three figure boxes, the "Your
+    counters" card and the two-line alert details are gone: the counters' cut and melt problems are alerts already,
+    and Melt match has the rest. The New here and demo-changed notes are one line each.
+  - Receipts: four columns (piece and weight, counter, signed, bought for) where there were eight; the filters show
+    their counts (All 31, Flagged 10, Re-test holds 1); the counter menu is gone (the search finds counter names).
+  - A receipt: one sentence under the title (status, what the family receives, who signed it and when, the code),
+    the two buttons beside it; the bill; the signed record folded under it. Checks: only the ones to look at, then
+    one line naming the rest ("The other 6 passed: Signature, ..."), with Show each check. A next step shows only when
+    there is one.
+  - Melt match: one sentence where three figure boxes were; the chart; the melt book (five, then Show all); the melt
+    form opens from a Record a melt button under "Waiting to be melted".
+  - Checked on a local server at 1440, 1280, 1024 and 375 px: every page and the old links, Mark reviewed (count,
+    Reviewed link, the demo-changed note), the receipts' search and filters, a receipt's checks toggle, the melt form,
+    Reset the demo shop. Nothing runs past a phone's screen; no console errors. 214 tests pass.
+    `deck/round2/shots.mjs` still finds the Melt match chart.
   - The README's Today and receipt screens are retaken from a local server whose demo clock read 10 Dec, 19:30, so
-    the day has exchanges (the bill adds up); its counter and jury-test screens are the 9 Dec ones again.
+    the day has exchanges (the bill adds up); its counter and jury-test screens are the 9 Dec ones.
   - The deck is unchanged ("the old deck was good"); its screens show the 9 Dec dashboard. The demo video is not
     recorded yet.
 - The melt demo now tells its story at any date and hour (raseed/seed.py, tests/test_melt.py). Four causes, all
@@ -483,8 +492,10 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
   `RASEED_DB=/tmp/x.db uvicorn raseed.server:app --port 8791`.
 - UI: the Maryada design system already in `raseed/ui/shared/raseed.css` (sage sidebar, lilac guide cards, black
   primary buttons, deep gold accent). No emojis anywhere. Plain, specific wording. Keep the owner's dashboard simple:
-  five pages, one line under each title, details folded until asked for (Hardik, 10 Dec: a visionOS-style redesign
-  looked "very AI"; the old dashboard was good but hard to take in).
+  four pages, one line under each title, a sentence where a row of figure boxes would go, one line per alert or
+  receipt, details folded until asked for. No middle-dot strings, no monospace for times or amounts (codes and HUIDs
+  only), no capitals for labels (Hardik, 10 Dec: a visionOS-style redesign looked "very AI"; the old dashboard was good
+  but hard to take in, and still "very complex" after a first cut).
 - Commit messages: plain, no co-author trailers.
 
 ## Where things are

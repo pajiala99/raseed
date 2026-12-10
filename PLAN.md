@@ -1069,3 +1069,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   receipts, the rate and one card for the counters' cuts and melts; a receipt's passed checks and the measurements'
   method notes folded; the melt book shows five. README's Today and receipt screens retaken. 214 tests pass. The
   deck is unchanged. Needs a deploy.
+- 10 Dec, 15:05, Windows (Claude): the owner's dashboard cut down again (Hardik: still "very complex"), following
+  Anthropic's frontend-design skill, same look. Four pages in the sidebar (Alerts open from Today). Today is the day in
+  one sentence, the week's melting loss in one line, the day's rate as a board at the top right, then what needs the
+  owner (one line each) beside the latest five receipts; no figure boxes or counters card. Receipts in four columns;
+  a receipt shows one sentence, the bill and only the checks to look at; Melt match one sentence where three boxes
+  were, and its form behind a button. No middle-dot strings, mono times or capital column names. README's Today and
+  receipt screens retaken. 214 tests pass. Needs a deploy.
