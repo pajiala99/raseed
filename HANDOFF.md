@@ -134,8 +134,10 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec, 18:03) nothing claimed. The simpler counter app, checker and landing page, the dashboard's
-  second cut, the old look and the melt demo fix are all pushed and need a deploy. See "From the Windows laptop,
+- Windows laptop: (10 Dec, 21:56) claims raseed/ui/app, raseed/ui/dashboard, raseed/ui/verify, raseed/store.py (the
+  alerts' titles), submission/demo_video_script.md, README.md and docs/screens: Hardik asked for the screens to be
+  easier to understand, keeping the look ("make the UI user-friendly. It is a bit complicated to understand. But I
+  think the UI is quite good"). Everything before it is pushed and needs a deploy. See "From the Windows laptop,
   10 Dec".
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
