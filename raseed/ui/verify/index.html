@@ -91,7 +91,7 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 </section>
 
 <div class="verdict" id="verdict" aria-live="polite"></div>
-<div class="note" style="margin-top:20px">A valid result means the figures haven't changed since the family confirmed them, and an enrolled Raseed phone signed them. It doesn't show that the scale or meter was accurate, or certify purity; for a HUID, use BIS CARE. Every reading in the demo shop is simulated.</div>
+<div class="note" style="margin-top:20px">A valid result means the figures haven't changed since the family confirmed them, and a phone the shop set up with Raseed signed them. It doesn't show that the scale or meter was accurate, or certify purity; for a HUID, use BIS CARE. Every reading in the demo shop is simulated.</div>
 </main>
 
 <script src="/vendor/ort.wasm.min.js"></script>
@@ -139,7 +139,7 @@ function wireHear(root, p, melt = null) {   // melt: a signature-valid melt reco
 
 async function checkSigned(payload, sig) {
   const ks = await keys(), k = ks.find((x) => x.kid === payload.kid);
-  if (!k) return { ok: false, why: "Signed by a key that is not an enrolled Raseed phone." };
+  if (!k) return { ok: false, why: "Signed by a key that isn't one of the shop's Raseed phones." };
   if (k.revoked_at && payload.ts >= k.revoked_at) return { ok: false, why: `Signed after this phone's key was revoked (${K.when(k.revoked_at)}).`, key: k };
   return (await K.verifySig(k.jwk, payload, sig)) ? { ok: true, key: k } : { ok: false, why: "The signature does not match the receipt's contents.", key: k };
 }

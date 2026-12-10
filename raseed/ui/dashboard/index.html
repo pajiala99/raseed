@@ -641,11 +641,11 @@ function settings() {
     <div><div class="panel side-card"><div class="card-h"><h2>Set by the app</h2></div><div class="card-b"><dl class="kv">
       <dt>Hallmark grade is used when the meter agrees within</dt><dd>${K.pct(p.purity_agree_bp)}%</dd>
       <dt>A rate older than this is flagged as stale</dt><dd>${p.rate_stale_hours} h</dd></dl></div></div>
-      <div class="panel side-card"><div class="card-h"><h2>Demo shop</h2></div><div class="card-b"><p class="muted" style="margin:0 0 12px;font-size:14px">Replace this week's receipts with a fresh simulated week. Phones enrolled on the demo will enrol again by themselves.</p>
+      <div class="panel side-card"><div class="card-h"><h2>Demo shop</h2></div><div class="card-b"><p class="muted" style="margin:0 0 12px;font-size:14px">Replace this week's receipts with a fresh simulated week. Phones already set up for the demo set themselves up again.</p>
         <button class="btn danger" id="reset">Reset the demo shop</button></div></div></div></div>
-    <div class="worklist" id="phonesCard"><div class="wh"><h2>Counter phones</h2><a class="aside btn small" href="/app/" target="_blank" rel="noopener">${ico("plus")}Enrol a phone</a></div>
+    <div class="worklist" id="phonesCard"><div class="wh"><h2>Counter phones</h2><a class="aside btn small" href="/app/" target="_blank" rel="noopener">${ico("plus")}Set up a phone</a></div>
       <p class="muted" style="margin:0;padding:12px 20px;font-size:14px;border-bottom:1px solid var(--hair)">Each phone signs with its own key, made on the phone. Revoke a lost phone: it can't sign new receipts, and the ones it signed still check out.</p>
-      <div class="qrow head pq"><span>Phone</span><span>Key</span><span>Enrolled</span><span class="num">Receipts</span><span>Last sync</span><span>Status</span><span></span></div>
+      <div class="qrow head pq"><span>Phone</span><span>Key</span><span>Set up</span><span class="num">Receipts</span><span>Last sync</span><span>Status</span><span></span></div>
     ${D.devices.map((d) => `<div class="qrow pq"><span class="cell"><b style="font-weight:500">${esc(d.label)}</b><span class="sub">${esc(d.staff)}</span></span><span class="cell mono">${d.kid}</span>
       <span class="cell tnum">${when(d.enrolled_at)}</span><span class="cell num">${d.last_seq}</span><span class="cell tnum">${d.last_sync ? when(d.last_sync) : "never"}</span>
       <span class="cell">${d.revoked_at ? `<span class="status bad">Revoked</span>` : `<span class="status ok">Active</span>`}</span>

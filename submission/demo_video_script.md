@@ -6,12 +6,12 @@ separately, the laptop screen. Speak in Hindi or English; the lines below are wh
 ## Before recording
 
 - Deployed URL open on the laptop: `/instrument/` in one tab, `/verify/` in another, `/dashboard/` in a third.
-- On the phone (Chrome): open `<url>/app/`, enrol as Counter 1, and add it to the home screen. Open it once online
+- On the phone (Chrome): open `<url>/app/`, pick **Counter 1**, tap **Set up this phone**, and add it to the home screen. Open it once online
   so the model is cached, then turn on airplane mode to show offline reading.
 - Phone volume up. Check the Hindi voice once (Settings > Text-to-speech > Google, Hindi installed).
 - Laptop brightness up, the instrument page in full screen.
 - Deploy first: the button names below are the 10 Dec night ones (the counter app's cache v67), and the live demo
-  shows them only after a deploy. Check `/app/sw.js` on the live demo says `raseed-v67` or later.
+  shows them only after a deploy. Check `/app/sw.js` on the live demo says `raseed-v69` or later.
 
 ## 0:00 to 0:15 · The problem
 
@@ -108,7 +108,7 @@ Phone: the home screen; open **More at this counter** to show the **Gold loan co
 
 On the live demo, Settings > **Reset the demo shop**. Recording adds a receipt and may have marked alerts
 reviewed; the reset brings back both phones, the week of receipts, the melts and the alerts for the judges. The phone
-used for the video enrols again by itself.
+used for the video sets itself up again.
 
 ## Lines to avoid
 

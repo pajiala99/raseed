@@ -238,6 +238,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     item and net_mg). The chart's scale labels fit one line on a phone.
   - The checker's row for the family's answer is "The family: confirmed by OTP / confirmed in person / disagreed"
     (it read "Confirmed: disagreed" on a disputed receipt), and the photo-collect page's first sentence says what to do.
+  - One name for adding a phone: "Set up a phone" on the dashboard (it said Enrol, while the counter app says Set up
+    this phone), "Set up" as the phones list's column, and "a phone the shop set up with Raseed" in the checker's
+    note. The video script names the steps the same way and its deploy check asks for `raseed-v69`.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
