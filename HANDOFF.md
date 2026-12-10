@@ -134,8 +134,9 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec, 07:00) nothing claimed. The melt demo fix and the visionOS-style UI are pushed and need a
-  deploy: see "From the Windows laptop, 10 Dec".
+- Windows laptop: (10 Dec, 08:00) claims raseed/ui, README.md and docs/screens: Hardik found the visionOS-style UI
+  "very AI" and wants the old look back, with the owner's dashboard made simpler to understand. The melt demo fix
+  (4b49858) stays and still needs a deploy.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
