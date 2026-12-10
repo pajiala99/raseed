@@ -20,7 +20,7 @@ the purity meter's screen from photos, offline. It does not guess purity from a 
   <img src="docs/screens/receipt.png" width="49%" alt="One receipt in the owner's view: what the family was told, line by line, and the checks on it">
 </p>
 <p>
-  <img src="docs/screens/check.png" width="62%" alt="The jury test: one pen stroke turned a 1 in the payout into a 7 on the printout, and the checker reads the paper and says Altered">
+  <img src="docs/screens/check.png" width="62%" alt="The jury test: one pen stroke turned a 5 in the payout into a 6 on the printout, and the checker reads the paper and says Altered">
   <img src="docs/screens/counter.png" width="30%" alt="The counter app on a phone: the itemised bill, with the weight read by the on-phone model from the scale photo and the purity from the hallmark because the meter agrees">
 </p>
 

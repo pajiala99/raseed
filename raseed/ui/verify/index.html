@@ -36,7 +36,7 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 .verdict h2{font:600 24px var(--serif);margin-bottom:6px}
 .verdict.ok h2{color:var(--ok)} .verdict.bad h2{color:var(--bad)}
 .cmp{width:100%;border-collapse:collapse;font-size:14px;margin-top:12px} .cmp td,.cmp th{padding:9px 8px;border-bottom:1px solid var(--hair);text-align:left;vertical-align:middle}
-.cmp th{font-weight:500;color:var(--ink3);font-size:13px;background:#FBF9F6} .cmp td.m{font-family:var(--mono)}
+.cmp th{font-weight:500;color:var(--ink3);font-size:13px;background:#FBF9F6} .cmp td.m,.tnum{font-variant-numeric:tabular-nums}
 .crops img{height:34px;max-width:100%;border:1px solid var(--hair);border-radius:8px;background:#fff}
 /* on a phone the four-column comparison keeps every column on screen: smaller crops, tighter cells */
 @media (max-width:600px){.cmp td,.cmp th{padding:8px 4px}.cmp{font-size:13px}.crops img{height:24px}.cmp th{font-size:12px}}
@@ -60,7 +60,7 @@ main.wrap{padding-top:40px;padding-bottom:64px}
   <div class="links"><a href="/">Overview</a><a href="/app/">Counter app</a><a href="/dashboard/">Owner's view</a></div>
 </div></nav>
 <main class="wrap">
-<div class="pagehead" style="margin-bottom:20px"><div><h1>Check a receipt</h1><p>A Raseed receipt is signed on the jeweller's phone the moment the family confirms it. This page checks the signature and compares the printed figures with the signed original. Anyone can use it, and nothing is stored.</p></div></div>
+<div class="pagehead" style="margin-bottom:20px"><div><h1>Check a receipt</h1><p>Scan the printout, or type the code from the SMS. This page checks the shop's signature and compares every printed figure with the signed original. Nothing you check is stored.</p></div></div>
 <div class="seg modes" role="group" aria-label="How to check"><button class="tab on" data-t="scan" aria-pressed="true">Scan a printout</button><button class="tab" data-t="test" aria-pressed="false">Jury test</button><button class="tab" data-t="code" aria-pressed="false">Receipt code</button></div>
 
 <section id="t-scan">
@@ -91,7 +91,7 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 </section>
 
 <div class="verdict" id="verdict" aria-live="polite"></div>
-<div class="note" style="margin-top:20px">What a valid result proves: the figures were not changed after the family confirmed them, and an enrolled Raseed phone signed them. It does not prove the scale or meter was accurate, and it does not certify purity. Official HUID checks: BIS CARE. Prototype: every reading in the demo shop is simulated.</div>
+<div class="note" style="margin-top:20px">A valid result means the figures haven't changed since the family confirmed them, and an enrolled Raseed phone signed them. It doesn't show that the scale or meter was accurate, or certify purity; for a HUID, use BIS CARE. Every reading in the demo shop is simulated.</div>
 </main>
 
 <script src="/vendor/ort.wasm.min.js"></script>
@@ -170,16 +170,16 @@ async function judge(res) {
   let cls = "ok", title = "Valid: matches the signed original";
   let lead = `Signed by ${esc(sigRes.key?.label || payload.kid)} on ${K.when(payload.ts)}. Every printed figure matches.`;
   if (!sigRes.ok) { cls = "bad"; title = "Not a valid Raseed receipt"; lead = esc(sigRes.why); }
-  else if (changed.length) { cls = "bad"; title = "Altered: this is not the signed original"; lead = changed.map((r) => `${r.label}: printed <b class="mono">${esc(r.printed)}</b>, signed <b class="mono">${esc(r.text)}</b>`).join("<br>"); }
+  else if (changed.length) { cls = "bad"; title = "Altered: this is not the signed original"; lead = changed.map((r) => `${r.label}: printed <b class="tnum">${esc(r.printed)}</b>, signed <b class="tnum">${esc(r.text)}</b>`).join("<br>"); }
   else if (unclear.length) { cls = "info"; title = "Signature valid; some figures were unclear"; lead = "Retake the photo closer and flatter to compare every figure."; }
   v.className = `verdict show ${cls}`;
   v.innerHTML = `<h2>${title}</h2><p>${lead}</p>
     <table class="cmp"><tr><th>Figure</th><th>On the paper <span class="faint">(read by the model)</span></th><th>Signed</th><th>Result</th></tr>
     ${rows.map((r) => `<tr><td>${r.label}</td><td class="m"><span class="crops"><img src="${r.crop}" alt=""></span><br>${esc(r.printed || "?")} <span class="faint small">${Math.round(r.conf * 100)}%</span></td>
       <td class="m">${r.text}</td><td>${r.same ? `<span class="pill ok">same</span>` : r.unsure ? `<span class="pill gold">unclear</span>` : `<span class="pill bad">changed</span>`}</td></tr>`).join("")}</table>
-    <p class="small muted" style="margin-top:10px">Receipt ${esc(payload.id)} · ${esc(payload.item.desc)} ${esc(payload.item.hallmark)} · family
-    ${payload.status === "disputed" ? "<b>disagreed: held for re-test</b>" : payload.conf.by === "otp" ? "confirmed by OTP" : "confirmed in person"} ·
-    model ${Math.round(res.reads[0].ms)} ms per figure on this device</p>`;
+    <p class="small muted" style="margin-top:10px">Receipt ${esc(payload.id)}: ${esc(payload.item.desc)} ${esc(payload.item.hallmark)}. The family
+    ${payload.status === "disputed" ? "<b>disagreed, and the piece is held for a re-test</b>" : payload.conf.by === "otp" ? "confirmed it by OTP" : "confirmed it in person"}.
+    The model took ${Math.round(res.reads[0].ms)} ms per figure on this device.</p>`;
   v.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 // Live scan: read camera frames a few times a second; when two frames in a row give the same receipt and the same
@@ -261,8 +261,8 @@ async function loadPaper() {
 async function drawPaper() {
   const c = $("#paper"), x = c.getContext("2d"), p = SAMPLE.payload;
   x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height);
-  x.fillStyle = "#111"; x.font = "600 34px Newsreader, Georgia, serif"; x.fillText("Demo Jewellers · exchange receipt", 40, 54);
-  x.fillStyle = "#555"; x.font = "22px Inter, sans-serif"; x.fillText(`${p.item.desc} ${p.item.hallmark} · ${p.ts.slice(0, 16).replace("T", " ")} · code ${SAMPLE.code}`, 40, 90);
+  x.fillStyle = "#111"; x.font = "600 34px Newsreader, Georgia, serif"; x.fillText("Demo Jewellers, exchange receipt", 40, 54);
+  x.fillStyle = "#555"; x.font = "22px Inter, sans-serif"; x.fillText(`${p.item.desc} ${p.item.hallmark}, ${p.ts.slice(0, 16).replace("T", " ")}, code ${SAMPLE.code}`, 40, 90);
   const qr = qrcode(0, "L"); qr.addData(await K.packQR(p, SAMPLE.sig)); qr.make();
   boxes = K.drawVerifyBlock(x, qr, K.printedFigures(p), 380, 40, 130, pen);
   const figs = K.printedFigures(p), edits = Object.entries(pen).flatMap(([k, m]) => Object.keys(m).map((d) => `${figs[k].label} digit ${+d + 1}`));
@@ -319,7 +319,7 @@ $("#lookup").onclick = async () => {
   if (!asked()) return;
   v.className = `verdict show ${s.ok ? "ok" : "bad"}`;
   v.innerHTML = `<h2>${s.ok ? "Genuine Raseed receipt" : "Not valid"}</h2><p>${s.ok ? `Signed by ${esc(d.key.label)} at ${esc(d.shop.name)}, ${esc(d.shop.town)}.` : esc(s.why)}</p>
-    <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? " · HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %" + (p.p.spot2_bp || (p.p.src && p.p.src !== "ai") ? `: ${K.purityFigures(p.p)}${p.p.check === "expert" ? "; expert check before melting" : ""}` : "")],
+    <table class="cmp">${[["Piece", `${p.item.desc} ${p.item.hallmark}${p.item.huid ? ", HUID " + p.item.huid : ""}`], ["Net gold", K.grams(p.w.net_mg) + " g"], ["Purity used", K.pct(p.p.used_bp) + " %" + (p.p.spot2_bp || (p.p.src && p.p.src !== "ai") ? `: ${K.purityFigures(p.p)}${p.p.check === "expert" ? "; expert check before melting" : ""}` : "")],
       ...(p.p.xrf ? [["XRF report", p.p.xrf]] : []),   // what else the photographed report showed (8 Dec)
       ["Rate (24K)", "Rs " + K.rateText(p.rate.g24_paise) + "/g, " + p.rate.src], p.settle ? ["Melting loss", "none: settled on the melted bar"] : ["Melting loss", K.pct(p.cuts[0].bp) + " %, Rs " + K.rupees(p.cuts[0].amt)],
       ...(mp ? [["Melted alone", mOk ? `${K.when(mp.ts)}: bar ${K.grams(mp.bar.mg)} g at ${K.pct(mp.bar.bp)} %, ${K.grams(mp.fine.got_mg)} g fine gold (counted ${K.grams(mp.fine.counted_mg)} g)${mp.bar.grains_mg ? `, ${K.grams(mp.bar.grains_mg)} g of grains taken out` : ""}; ${mp.status === "disputed" ? "the family disputed the bar: re-test" : "the family agreed in person"}`

@@ -134,10 +134,9 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec, 17:40) claims raseed/ui/app, raseed/ui/verify, raseed/ui/landing, raseed/ui/shared,
-  README.md and docs/screens: Hardik asked for the counter app, the checker and the landing page to be made simpler
-  the way the dashboard was, same look. The dashboard's second cut, the old look and the melt demo fix are pushed and
-  need a deploy. See "From the Windows laptop, 10 Dec".
+- Windows laptop: (10 Dec, 18:03) nothing claimed. The simpler counter app, checker and landing page, the dashboard's
+  second cut, the old look and the melt demo fix are all pushed and need a deploy. See "From the Windows laptop,
+  10 Dec".
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
@@ -174,9 +173,33 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     Reset the demo shop. Nothing runs past a phone's screen; no console errors. 214 tests pass.
     `deck/round2/shots.mjs` still finds the Melt match chart.
   - The README's Today and receipt screens are retaken from a local server whose demo clock read 10 Dec, 19:30, so
-    the day has exchanges (the bill adds up); its counter and jury-test screens are the 9 Dec ones.
+    the day has exchanges (the bill adds up); its counter and jury-test screens were retaken the same way after the
+    counter app and the checker changed (below).
   - The deck is unchanged ("the old deck was good"); its screens show the 9 Dec dashboard. The demo video is not
     recorded yet.
+- The counter app, the checker and the landing page got the same treatment at 18:03 (Hardik: "Yes, do them too"), in
+  the same look and by the same rules: no middle-dot strings, no monospace for amounts, times or readings (codes, keys
+  and HUIDs keep it), no capitals for labels, fewer words.
+  - Landing page: one sample receipt in the hero, with its checks as two lines at its foot (Valid as printed, Altered
+    after one pen stroke), where two floating cards were. No eyebrow labels over the headings; each heading sits beside
+    what it says. The survey figures, the measured results and the shop numbers are sentences that open with their
+    figure (no number boxes); the exchange is a numbered list of five steps; the three screens are three links with a
+    line each (no cards or icons). No fade-in on scroll. Every number and source is as it was; the measured ones still
+    come from /api/metrics. Below 900 px the top bar shows only the wordmark and Open the demo.
+  - Checker: a shorter intro and closing note, the result tables in the text font, and sentences for the scan
+    result's last line and the jury test's printout header.
+  - Counter app (sw v66): the top bar reads "24K Rs 12,915.70/g (IBJA)"; the step line is a sentence ("Step 2 of 4:
+    The bill, read aloud. Next, the family confirms."); home says "This phone's key is ... It has signed 1 receipt.",
+    and a receipt row is "Chain, 20.40 g" over "17:57, code 8KRP-7ZFG". Readings, the bill and the phone number are in
+    the text font; "Read by AI, 98% sure"; "Simulated readings" in sentence case (on the dashboard's receipt page too).
+    The HUID, purity, voice, tax and disagreement notes are shorter. The printouts (receipt, pledge certificate,
+    release code) drop their middle dots and capitals: "Mandya. Old-gold exchange receipt, ...", "Prototype: the
+    readings are simulated". The label drawn on the simulated instruments ("SIMULATED SCALE  ·  g") stays: a test
+    pins it.
+  - Checked on the local server: the landing page at 1280, 1024, 768 and 375 px; the checker's code lookup of a new
+    receipt and its jury test, Valid and Altered; on a phone-sized screen, an exchange from enrolment to the signed
+    receipt (and its sync to the dashboard), and a pledge from readings to release. Nothing runs past the screen; no
+    console errors (the browser pane blocks jsQR.js once, then loads it). 214 tests pass.
 - The melt demo now tells its story at any date and hour (raseed/seed.py, tests/test_melt.py). Four causes, all
   found by seeding the demo at every second hour over 30 dates (360 starts):
   1. One pot a day mixed both counters in much the same shares, so a week of melts couldn't tell them apart. Each
@@ -495,9 +518,11 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
 - UI: the Maryada design system already in `raseed/ui/shared/raseed.css` (sage sidebar, lilac guide cards, black
   primary buttons, deep gold accent). No emojis anywhere. Plain, specific wording. Keep the owner's dashboard simple:
   four pages, one line under each title, a sentence where a row of figure boxes would go, one line per alert or
-  receipt, details folded until asked for. No middle-dot strings, no monospace for times or amounts (codes and HUIDs
-  only), no capitals for labels (Hardik, 10 Dec: a visionOS-style redesign looked "very AI"; the old dashboard was good
-  but hard to take in, and still "very complex" after a first cut).
+  receipt, details folded until asked for. On every page (dashboard, counter app, checker, landing): no middle-dot
+  strings, no monospace for times, amounts or readings (codes, keys and HUIDs only; the printouts keep their
+  monospace lines), no capitals for labels, no number boxes or eyebrow labels (Hardik, 10 Dec: a visionOS-style
+  redesign looked "very AI"; the old dashboard was good but hard to take in, and still "very complex" after a first
+  cut).
 - Commit messages: plain, no co-author trailers.
 
 ## Where things are

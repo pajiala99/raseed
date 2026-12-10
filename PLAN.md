@@ -1076,3 +1076,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   a receipt shows one sentence, the bill and only the checks to look at; Melt match one sentence where three boxes
   were, and its form behind a button. No middle-dot strings, mono times or capital column names. README's Today and
   receipt screens retaken. 214 tests pass. Needs a deploy.
+- 10 Dec, 18:03, Windows (Claude): the counter app, the checker and the landing page made simpler the same way (Hardik:
+  "Yes, do them too"), same look. Landing: one receipt in the hero with two checks at its foot, no eyebrow labels,
+  each heading beside its content, figures inside sentences, the exchange as five numbered steps, the three screens
+  as three links, no fade on scroll. Checker: shorter intro and note, result tables in the text font. Counter app
+  (sw v66): sentences where middle-dot strings were (rate, step line, home, receipt rows, printouts), readings and the
+  bill in the text font, sentence-case Simulated tags, shorter help text. README's counter and jury-test screens
+  retaken. 214 tests pass. Needs a deploy.

@@ -91,7 +91,7 @@ async function rateLine() {
   const r = await K.kv.get("rate");
   if (!r) { $("#rateText").textContent = "rate: not yet fetched"; return; }
   const ageH = (Date.now() - Date.parse(r.at)) / 3600e3;
-  $("#rateText").textContent = `24K Rs ${K.rateText(r.g24_paise)}/g · ${r.live ? "IBJA" : "sample"}${ageH > (cfg?.shop.policy.rate_stale_hours ?? 6) ? " · stale" : ""}`;
+  $("#rateText").textContent = `24K Rs ${K.rateText(r.g24_paise)}/g (${r.live ? "IBJA" : "sample"}${ageH > (cfg?.shop.policy.rate_stale_hours ?? 6) ? ", stale" : ""})`;
 }
 function netState() {
   const on = navigator.onLine; $("#net").className = "dot " + (on ? "on" : "off");
@@ -117,7 +117,7 @@ const STEP_NAMES = { exchange: ["Readings", "The bill, read aloud", "The family 
 const stepsBar = (n) => {
   const names = STEP_NAMES[STEP_NAMES[S?.mode] ? S.mode : "exchange"], of = names.length;
   return `<div class="steps" aria-hidden="true">${names.map((_, i) => `<i class="${i < n ? "on" : ""}"></i>`).join("")}</div>
-    <p class="stepname">Step ${n} of ${of}: <b>${names[n - 1]}</b>${n < of ? ` · next: ${names[n].toLowerCase()}` : ""}</p>`;
+    <p class="stepname">Step ${n} of ${of}: <b>${names[n - 1]}</b>${n < of ? `. Next, ${names[n].toLowerCase()}.` : ""}</p>`;
 };
 
 // ------------------------------------------------------------------ setup: enrol this phone's key
@@ -173,16 +173,16 @@ async function home() {
   const rev = revokedAt();
   view.innerHTML = `
     <div class="sec"><h1 style="font-size:26px">Namaste, ${esc(dev.staff)}</h1>
-    <p class="muted small">Phone key <span class="mono">${dev.kid}</span> · receipts signed here: ${dev.seq}</p></div>
+    <p class="muted small">This phone's key is <span class="mono">${dev.kid}</span>. It has signed ${dev.seq} receipt${dev.seq === 1 ? "" : "s"}.</p></div>
     ${rev ? `<div class="card sec" role="alert" style="border-color:var(--bad);background:var(--bad-tint)"><h2 style="color:var(--bad)">This phone can't sign receipts</h2>
       <p>The owner revoked its key on ${K.when(rev)}, as for a lost or replaced phone. Receipts it signed before then still
       check out; the server refuses any signed after. To use this phone again, set it up with a new key.</p></div>` : ""}
     <div class="card sec">
       <h2>Receipts on this phone <button class="btn small" id="sync">Sync now</button></h2>
       ${all.length ? all.slice(0, 30).map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
-        <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.net_mg)} g</span></div>
-        <div class="small faint mono">${r.payload.id.slice(-6)} · ${r.payload.ts.slice(11, 16)} · <span style="white-space:nowrap">${r.code}</span></div></div>
-        <div style="text-align:right"><div class="mono" style="white-space:nowrap">Rs ${K.rupees(r.melt ? r.melt.payload.value_paise : r.payload.payout_paise)}</div>
+        <div><div><b>${esc(r.payload.item.desc)}</b>, <span class="tnum">${K.grams(r.payload.w.net_mg)} g</span></div>
+        <div class="small faint">${r.payload.ts.slice(11, 16)}, code <span class="mono" style="white-space:nowrap">${r.code}</span></div></div>
+        <div style="text-align:right"><div class="tnum" style="white-space:nowrap">Rs ${K.rupees(r.melt ? r.melt.payload.value_paise : r.payload.payout_paise)}</div>
         ${r.payload.buy && !r.melt ? `<div class="small faint">credited</div>` : ""}${r.payload.status === "disputed" ? `<span class="pill bad">re-test</span>` : r.payload.settle === "melt" && !r.melt ? `<span class="pill gold">melt pending</span>` : r.synced ? `<span class="pill ok">synced</span>` : r.refused ? `<span class="pill bad">refused</span>` : `<span class="pill gold">queued</span>`}</div></div>`).join("")
         : `<p class="muted">No receipts yet. Start the first exchange below.</p>`}
     </div>
@@ -222,8 +222,8 @@ function fresh() {
 function capture() {
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
       <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
-      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI from photo · ${Math.round(x.conf * 100)}%</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Manual entry</span>`}
-      <span class="pill sim">SIMULATED</span></div></div></div>` : "";
+      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Manual entry</span>`}
+      <span class="pill sim">Simulated</span></div></div></div>` : "";
   view.innerHTML = `${stepsBar(1)}
     ${S.mode === "pledge" ? `<div class="note sec">Gold loan: weigh and test the gold with the borrower present (RBI Directions 2025, para 23).</div>` : ""}
     ${scaleRec && scaleRec.until < IST().slice(0, 10) ? `<div class="note sec" style="border-color:var(--bad);background:var(--bad-tint)">The scale's Legal Metrology verification lapsed on ${K.dateText(scaleRec.until)}, and the receipt will say so. Get it re-verified, then update it on the home screen.</div>` : ""}
@@ -234,15 +234,15 @@ function capture() {
       <label class="f" for="huid">HUID (6 characters, from the hallmark photo)</label>
       <div class="row"><input class="t mono" id="huid" maxlength="6" placeholder="AB12C3" value="${esc(S.huid)}" style="flex:1;text-transform:uppercase">
       <button class="btn" id="hallPhoto">${S.photos.hallmark ? "Retake" : "Photo"}</button></div>
-      <div class="tags"><span class="pill gold">HUID typed: labelled manual</span>${S.photos.hallmark ? `<span class="pill ok">hallmark photo kept</span>` : ""}</div>
+      <p class="small faint" style="margin:6px 0 0">A typed HUID is marked as typed.</p>${S.photos.hallmark ? `<div class="tags"><span class="pill ok">hallmark photo kept</span></div>` : ""}
     </div>
     <div class="card sec"><h2>Scale display <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. The model on this phone reads the digits.</p>`}
       <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
-      <label class="f" for="stones">Stones and non-gold parts (declared, grams)</label><input class="t mono" id="stones" inputmode="decimal" value="${esc(S.stones)}">
+      <label class="f" for="stones">Stones and non-gold parts (declared, grams)</label><input class="t tnum" id="stones" inputmode="decimal" value="${esc(S.stones)}">
     </div>
     <div class="card sec"><h2>Purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
-      ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen (XRF or karatmeter). No meter? Tap <b>No meter: touchstone</b> and type the jeweller's estimate: the receipt calls it a touchstone estimate, not a meter reading.</p>`}
+      ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen. With no meter, tap <b>No meter: touchstone</b> and type the jeweller's estimate; the receipt calls it an estimate.</p>`}
       <div class="row" style="margin-top:8px"><button class="btn small" id="manualP">Type the purity</button><button class="btn small" id="stoneP">No meter: touchstone</button><button class="btn small" id="xrfP">XRF report</button></div>${xrfNote()}
       ${spotBlock(r)}
     </div>`;
@@ -386,7 +386,7 @@ function startLive() {
           // display on a laptop screen, it takes wrong locks from 9 to 2 and from 8 to 2, as well as 27 boxes did at a
           // third of the work; knowing the instrument's decimals (liveValid) takes them to 1 and 2 (model/screen_test.py,
           // results/screen_test.json).
-          el.textContent = `${res.text} ${unit} · checking`;
+          el.textContent = `${res.text} ${unit}, checking`;
           const best = await K.readBest(full, K.nudgeRects(guideRect(full), full.width, full.height), (x) => liveValid(kind, x));
           if (gone()) return;
           locked = !!best && sameReading(kind, best.text, res.text);
@@ -401,7 +401,7 @@ function startLive() {
         const dp = knownDp(kind), shows = `this ${kind === "w" ? "scale" : "meter"} shows ${dp} decimal${dp === 1 ? "" : "s"}`;
         const other = !sure || ok ? ""   // read clearly, but not with this instrument's decimals: usually a cut-off digit
           : K.decimals(res.text) < dp ? `Move back a little: ${shows}` : `${res.text} ${unit}? ${shows[0].toUpperCase() + shows.slice(1)}: centre the digits`;
-        el.textContent = ok ? `${res.text} ${unit} · ${Math.round(res.conf * 100)}% · ${locked ? "locked" : "hold steady"}`
+        el.textContent = ok ? `${res.text} ${unit}, ${Math.round(res.conf * 100)}% sure: ${locked ? "locked" : "hold steady"}`
           : me.hint || other || "Looking for the digits...";
         if (locked) { navigator.vibrate?.(40); closeCam(); useReading(kind, crop, res, "live"); return; }
       } catch { /* the model may still be loading; try again on the next tick */ }
@@ -559,22 +559,22 @@ function payBlock(p, r) {
     ${dealPaise(p) > K.PAN_ABOVE ? `<label class="f">Above Rs 2 lakh: the family's PAN</label>
       <div class="chips" id="payPan" role="group" aria-label="The family's PAN">${chip("pan", "pan", K.PAN_NAME.pan, pan === "pan")}${chip("pan", "form97", K.PAN_NAME.form97, pan === "form97")}</div>` : ""}
     ${r.warn.map((c) => `<p class="note" ${c === "pan" ? "" : `style="border-color:var(--bad);background:var(--bad-tint)"`}>${K.PAY_WARN[c]}</p>`).join("")}
-    ${mode || pan || r.warn.length ? `<p class="small faint" style="margin:6px 0 0">Signed with the receipt as noted here, with any warning shown: a record, not tax advice.</p>` : ""}`;
+    ${mode || pan || r.warn.length ? `<p class="small faint" style="margin:6px 0 0">This goes on the receipt as a record, not tax advice.</p>` : ""}`;
 }
 async function itemise() {
   const { p, rate, pol, stale } = await quote();
   const cut = p.cuts[0], over = cut.bp > pol.owner_approval_above_bp;
   view.innerHTML = `${stepsBar(2)}
-    <div class="card sec"><h2>Itemised value <span class="pill sim">SIMULATED READINGS</span></h2>
+    <div class="card sec"><h2>Itemised value <span class="pill sim">Simulated readings</span></h2>
     <table class="bill">
       <tr><td>Gross weight<span class="sub">${p.w.src === "ai" ? "read by AI from the scale photo" : "typed by hand"}</span></td><td>${K.grams(p.w.gross_mg)} g</td></tr>
       <tr><td>Stones and non-gold<span class="sub">declared</span></td><td>- ${K.grams(p.w.stones_mg)} g</td></tr>
       <tr><td>Net gold</td><td>${K.grams(p.w.net_mg)} g</td></tr>
       <tr><td>Purity used<span class="sub">${esc(p.p.basis)}; ${esc(K.purityFigures(p.p))}</span></td><td>${K.pct(p.p.used_bp)}%</td></tr>
-      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)} · ${esc(K.when(rate.at))}${stale ? " · stale: confirm with family" : ""}</span></td><td>Rs ${K.rateText(p.rate.g24_paise)}/g</td></tr>
+      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}, as of ${esc(K.when(rate.at))}${stale ? ". Stale: confirm it with the family" : ""}</span></td><td>Rs ${K.rateText(p.rate.g24_paise)}/g</td></tr>
       <tr><td>Gold value<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
       ${p.settle ? `<tr><td>Melting loss<span class="sub">none: settled on the melted bar</span></td><td>Rs 0</td></tr>`
-        : `<tr><td>Melting loss ${K.pct(cut.bp)}%<span class="sub">posted policy ${K.pct(pol.melting_loss_bp)}%${over ? (S.approved ? " · approved by owner" : " · above policy: owner must approve") : ""}</span></td><td>- Rs ${K.rupees(cut.amt)}</td></tr>`}
+        : `<tr><td>Melting loss ${K.pct(cut.bp)}%<span class="sub">posted policy ${K.pct(pol.melting_loss_bp)}%${over ? (S.approved ? ", approved by the owner" : ", so the owner must approve") : ""}</span></td><td>- Rs ${K.rupees(cut.amt)}</td></tr>`}
       ${p.buy ? `<tr><td>Old gold credited<span class="sub">${p.settle ? "estimated, until the bar is weighed" : "gold value minus the melting loss"}</span></td><td>Rs ${K.rupees(p.payout_paise)}</td></tr>` : ""}
       ${p.buy ? `<tr><td>New ${esc(p.buy.desc)}<span class="sub">${K.grams(p.buy.net_mg)} g at ${K.pct(p.buy.fine_bp)}% + making ${K.pct(p.buy.making_bp)}% (Rs ${K.rupees(p.buy.making_paise)})</span></td><td>Rs ${K.rupees(p.buy.total_paise)}</td></tr>` : ""}
       <tr class="total"><td>${K.settlement(p).label}</td><td>Rs ${K.rupees(K.settlement(p).paise)}</td></tr>
@@ -582,14 +582,14 @@ async function itemise() {
     ${p.settle ? `<p class="note" style="margin-top:10px"><b>Settled on the melted bar.</b> Nothing is cut for melting loss. The piece is melted alone, in front of the family, and the amount becomes what the bar gives at this rate. The figure above is an estimate until then.</p>` : ""}
     ${p.p.check === "expert" ? `<p class="note" style="margin-top:10px;border-color:var(--bad);background:var(--bad-tint)"><b>Expert check before melting.</b> The two ${p.p.src === "touchstone" ? "touchstone estimates" : "meter readings"} disagree, so the purity used is the lower one. Keep the piece unmelted until it is checked, or settle on the melted bar: melting it alone, in front of the family, settles the purity.</p>` : ""}
     <div class="row" style="margin-top:10px">${p.settle ? "" : `<label class="small muted" for="cut">Melting loss %</label>
-      <input class="t mono" id="cut" style="width:90px" value="${K.pct(S.cut_bp)}" inputmode="decimal">`}<button class="btn small" id="settleBtn">${p.settle ? "Use the posted melting loss" : "Settle on the melted bar"}</button><button class="btn small" id="buyBtn">${S.buy ? "Edit new purchase" : "Also buying new jewellery"}</button></div>
+      <input class="t tnum" id="cut" style="width:90px" value="${K.pct(S.cut_bp)}" inputmode="decimal">`}<button class="btn small" id="settleBtn">${p.settle ? "Use the posted melting loss" : "Settle on the melted bar"}</button><button class="btn small" id="buyBtn">${S.buy ? "Edit new purchase" : "Also buying new jewellery"}</button></div>
     </div>
     <div class="card sec"><h2>Explain it aloud</h2>
       <div class="chips" id="lang" role="group" aria-label="Language to read aloud in">${V.ORDER.map((l) => `<button class="chip ${S.lang === l ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="speak">Read the breakdown aloud</button>${V.canListen ? `<button class="btn" id="ask">Ask by voice</button>` : ""}<button class="btn ghost" id="stop">Stop</button></div>
       <div class="qa">${V.questions(S.lang).map((q, i) => `<button class="chip" data-q="${i}" lang="${V.LANGS[S.lang].tag}">${esc(q)}</button>`).join("")}</div>
       <div class="caption" id="caption" aria-live="polite" lang="${V.LANGS[S.lang].tag}" hidden></div>
-      <p class="small faint" style="margin-top:8px">Speaks with this phone's own text-to-speech, so it works offline once the language's voice is installed. Asking by voice uses the phone's speech recogniser, which may need data; tapping a question always works.</p>
+      <p class="small faint" style="margin-top:8px">Uses this phone's own voice, so it works offline once the language is installed. Asking by voice may need data; tapping a question always works.</p>
     </div>`;
   chips("#lang", (b) => { S.lang = b.dataset.l; V.stop(); render(); });
   const speak = (text, heading) => {
@@ -604,7 +604,7 @@ async function itemise() {
     const btn = $("#ask"); btn.textContent = "Listening..."; btn.disabled = true; V.stop();
     const reset = () => { btn.textContent = "Ask by voice"; btn.disabled = false; };
     V.listen(S.lang, {
-      onheard: (heard, i) => { reset(); if (i < 0) return toast(`Heard "${heard}". Ask about the cut, the rate, purity or a re-test.`, 4000); speak(V.answer(S.lang, i, p, rate, pol), `"${heard}"  ·  ${V.questions(S.lang)[i]}`); },
+      onheard: (heard, i) => { reset(); if (i < 0) return toast(`Heard "${heard}". Ask about the cut, the rate, purity or a re-test.`, 4000); speak(V.answer(S.lang, i, p, rate, pol), `"${heard}": ${V.questions(S.lang)[i]}`); },
       onfail: (msg) => { reset(); toast(msg, 3500); },
     });
   };
@@ -639,7 +639,7 @@ async function confirm() {
       ${p.settle ? `<p class="small">Settled on the melted bar: the family agrees to these readings and to settling on the bar. The amount is final at the melt, with no melting-loss cut, and is paid then.</p>` : payBlock(p, pay)}
       <p class="muted small">Nothing is signed until the family agrees. They can also disagree and ask for a re-test.</p>
       <label class="f" for="phone">Family's mobile number (for the OTP and the receipt code)</label>
-      <div class="row"><span class="mono">+91</span><input class="t mono" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
+      <div class="row"><span class="tnum">+91</span><input class="t tnum" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="sendOtp">${S.otp ? "Send OTP again" : "Send OTP by SMS"}</button></div>
       ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6">
         <p class="small faint">Prototype: the OTP is ${S.otp} (shown here because the demo has no SMS gateway; the SMS opens from this phone's own messages app).</p>` : ""}
@@ -649,7 +649,7 @@ async function confirm() {
       <button class="btn" id="inPerson" ${S.heard ? "" : "disabled"}>Family agrees in person</button>
     </div>
     <div class="card sec" style="border-color:#F0CFCA"><h2>Family disagrees</h2>
-      <p class="small muted">The receipt is signed with the disagreement, and the piece is held unmelted for a re-test at a BIS-recognised Assaying & Hallmarking Centre. If that doesn't settle it, the family can call the National Consumer Helpline (1915) or file at edaakhil.nic.in, with the receipt as evidence.</p>
+      <p class="small muted">The receipt is signed with their disagreement, and the piece stays unmelted for a re-test at a BIS-recognised hallmarking centre. If that doesn't settle it, the receipt is their evidence for the National Consumer Helpline (1915) or edaakhil.nic.in.</p>
       <button class="btn danger" id="dispute">Hold for re-test</button></div>`;
   $("#phone").oninput = (e) => (S.phone = e.target.value.replace(/\D/g, ""));
   $("#phone").onchange = () => { if (S.pay.mode === "cash") render(); };   // today's cash is counted by this number
@@ -704,7 +704,7 @@ async function receipt() {
       <div id="mflags">${(rec.melt.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div></div>` : ""}
     <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : p.p.check === "expert" && !p.settle ? "Signed: expert check before melting" : p.settle && !m ? "Signed: settles on the melted bar" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : rec.refused ? "bad" : "gold"}">${rec.synced ? "synced" : rec.refused ? "refused" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
-      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b> · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
+      <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b>, signed by key <span class="mono">${p.kid}</span> on ${K.when(p.ts)}.</p>
       ${p.status === "disputed" ? `<p class="note">${K.HELPLINE}</p>` : ""}
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
     </div>`;
@@ -751,8 +751,8 @@ function meltStep() {
   const rec = S.rec, p = rec.payload, counted = Math.round((p.w.net_mg * p.p.used_bp) / 10_000);
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
       <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
-      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI from photo · ${Math.round(x.conf * 100)}%</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : `<span class="pill gold">Manual entry</span>`}
-      <span class="pill sim">SIMULATED</span></div></div></div>` : "";
+      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : `<span class="pill gold">Manual entry</span>`}
+      <span class="pill sim">Simulated</span></div></div></div>` : "";
   const ready = S.w && S.p && GRAMS.test((S.grains || "0").trim() || "0"), m = ready ? meltPreview() : null, st = m ? K.settlement(p, m) : null;
   const off = m && counted ? Math.round(((counted - m.fine.got_mg) * 10_000) / counted) : 0;
   view.innerHTML = `
@@ -767,7 +767,7 @@ function meltStep() {
     <div class="card sec"><h2>The bar on the purity meter <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
       ${r(S.p, "p") || `<p class="muted small">Photograph the meter's screen with the bar on it, or type the purity.</p>`}
       <div class="row" style="margin-top:8px"><button class="btn small" id="manualP">Type the purity</button></div></div>
-    ${m ? `<div class="card sec"><h2>What the bar gives <span class="pill sim">SIMULATED READINGS</span></h2><table class="bill">
+    ${m ? `<div class="card sec"><h2>What the bar gives <span class="pill sim">Simulated readings</span></h2><table class="bill">
       <tr><td>Bar weight</td><td>${K.grams(m.bar.mg)} g</td></tr>
       <tr><td>Bar purity</td><td>${K.pct(m.bar.bp)}%</td></tr>
       <tr><td>Fine gold in the bar<span class="sub">counted at the counter: ${K.grams(counted)} g (${off === 0 ? "the same" : `${K.pct(Math.abs(off))}% ${off > 0 ? "less" : "more"} in the bar`})</span></td><td>${K.grams(m.fine.got_mg)} g</td></tr>
@@ -833,7 +833,7 @@ async function finishMelt(status) {
 export async function drawReceipt(c, rec) {
   const p = rec.payload, m = rec.melt?.payload;
   const lines = [
-    [`${p.item.desc}${p.item.hallmark ? " · " + p.item.hallmark : ""}`, p.item.huid ? `HUID ${p.item.huid} (typed)` : "no HUID"],
+    [`${p.item.desc}${p.item.hallmark ? " " + p.item.hallmark : ""}`, p.item.huid ? `HUID ${p.item.huid} (typed)` : "no HUID"],
     ["Gross weight", `${K.grams(p.w.gross_mg)} g  ${p.w.src === "ai" ? "AI-read" : "typed"}`], ["Stones (declared)", `-${K.grams(p.w.stones_mg)} g`],
     ["Purity used", `${K.pct(p.p.used_bp)} %  (${K.purityFigures(p.p, true)})`], ["Rate 24K", `Rs ${K.rateText(p.rate.g24_paise)}/g  ${p.rate.src.split(" (")[0]}`],
     ["Gold value", `Rs ${K.rupees(p.value_paise)}`],
@@ -842,19 +842,19 @@ export async function drawReceipt(c, rec) {
       ["Bar's gold value", `Rs ${K.rupees(m.value_paise)}`]] : []),
     ...(p.buy ? [["Old gold credited", `Rs ${K.rupees(m ? m.value_paise : p.payout_paise)}`], [`New piece ${K.grams(p.buy.net_mg)} g + making ${K.pct(p.buy.making_bp)}%`, `-Rs ${K.rupees(p.buy.total_paise)}`],
       [K.settlement(p, m).label, `Rs ${K.rupees(K.settlement(p, m).paise)}`]] : [[K.settlement(p, m).label, `Rs ${K.rupees(K.settlement(p, m).paise)}`]]),
-    ...(m ? [["Melt record", m.status === "disputed" ? `${m.id} · bar DISPUTED` : m.id]] : []),
+    ...(m ? [["Melt record", m.status === "disputed" ? `${m.id}, bar disputed` : m.id]] : []),
     ...(p.p.check === "expert" ? [["Expert check", "before melting: readings disagree"]] : []),
     ...(p.pay ? [["Paid by", K.payText(p.pay)]] : []),
     ...(p.lm ? [["Scale verified", K.lmText(p, 14)]] : []),
-    ["Confirmed", p.status === "disputed" ? "DISPUTED: re-test before melting" : p.conf.by === "otp" ? `by OTP ${p.conf.phone ? "to ..." + p.conf.phone.slice(-2) : ""}` : "in person, after read-aloud"],
-    ...(p.status === "disputed" ? [["If unresolved", "Consumer Helpline 1915 · edaakhil.nic.in"]] : []),
+    ["Confirmed", p.status === "disputed" ? "Disputed: re-test before melting" : p.conf.by === "otp" ? `by OTP ${p.conf.phone ? "to ..." + p.conf.phone.slice(-2) : ""}` : "in person, after read-aloud"],
+    ...(p.status === "disputed" ? [["If unresolved", "Consumer Helpline 1915, edaakhil.nic.in"]] : []),
   ];
   c.height = 810 + 50 * lines.length;   // 9 bill lines made 1260, 11 with a new piece 1360, as before 7 Dec
   const x = c.getContext("2d"), W = c.width;
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height); x.fillStyle = "#111"; x.textBaseline = "top";
   x.font = "600 54px Newsreader, Georgia, serif"; x.fillText(cfg?.shop.name || "Demo Jewellers", 60, 50);
-  x.font = "28px Inter, sans-serif"; x.fillStyle = "#555"; x.fillText(`${cfg?.shop.town || ""} · Old-gold exchange receipt · ${p.ts.slice(0, 16).replace("T", " ")}`, 60, 120);
-  x.fillStyle = "#B42318"; x.font = "600 26px Inter, sans-serif"; x.fillText("PROTOTYPE · SIMULATED READINGS", 60, 162);
+  x.font = "28px Inter, sans-serif"; x.fillStyle = "#555"; x.fillText(`${cfg?.shop.town ? cfg.shop.town + ". " : ""}Old-gold exchange receipt, ${p.ts.slice(0, 16).replace("T", " ")}`, 60, 120);
+  x.fillStyle = "#B42318"; x.font = "600 26px Inter, sans-serif"; x.fillText("Prototype: the readings are simulated", 60, 162);
   x.fillStyle = "#111"; x.font = "30px IBM Plex Mono, monospace";
   let y = 230;
   for (const [a, b] of lines) { x.fillText(a, 60, y); const tw = x.measureText(b).width; x.fillText(b, W - 60 - tw, y); y += 50; }
@@ -863,7 +863,7 @@ export async function drawReceipt(c, rec) {
   const S0 = 330, oy = y + 50;
   K.drawVerifyBlock(x, qr, K.printedFigures(p), S0, 60, oy);
   x.fillStyle = "#111"; x.font = "28px IBM Plex Mono, monospace";
-  x.fillText(`Code ${rec.code}  ·  ${p.id}`, 60, oy + S0 + 40);
+  x.fillText(`Code ${rec.code}, receipt ${p.id}`, 60, oy + S0 + 40);
   x.fillStyle = "#555"; x.font = "24px Inter, sans-serif";
   x.fillText("Scan the QR at /verify: the app compares these printed figures with the signed original.", 60, oy + S0 + 90);
   x.fillText("Changing any digit shows 'Altered'.", 60, oy + S0 + 124);
@@ -928,13 +928,13 @@ async function pledgeTerms() {
   const { p: x, rate, stale } = await quote(), max = K.maxLoan(x.value_paise), expert = x.p.check === "expert";
   if (S.loan == null || S.loan > max) S.loan = max;
   view.innerHTML = `${stepsBar(2)}
-    <div class="card sec"><h2>Pledge certificate <span class="pill sim">SIMULATED READINGS</span></h2>
+    <div class="card sec"><h2>Pledge certificate <span class="pill sim">Simulated readings</span></h2>
     <table class="bill">
       <tr><td>Gross weight<span class="sub">${x.w.src === "ai" ? "read by AI from the scale photo" : "typed by hand"}</span></td><td>${K.grams(x.w.gross_mg)} g</td></tr>
       <tr><td>Stones and non-gold<span class="sub">deducted: only the gold counts (para 18)</span></td><td>- ${K.grams(x.w.stones_mg)} g</td></tr>
       <tr><td>Net gold</td><td>${K.grams(x.w.net_mg)} g</td></tr>
       <tr><td>Purity used<span class="sub">${esc(x.p.basis)}; ${esc(K.purityFigures(x.p))}</span></td><td>${K.pct(x.p.used_bp)}%</td></tr>
-      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}${stale ? " · stale" : ""}</span></td><td>Rs ${K.rateText(x.rate.g24_paise)}/g</td></tr>
+      <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}${stale ? ", stale" : ""}</span></td><td>Rs ${K.rateText(x.rate.g24_paise)}/g</td></tr>
       <tr><td>Value at sanction<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(x.value_paise)}</td></tr>
       <tr><td>Most the RBI tiers allow<span class="sub">${tierText(max)}</span></td><td>Rs ${K.rupees(max)}</td></tr>
       <tr class="total"><td>Loan</td><td>Rs ${K.rupees(S.loan)}</td></tr>
@@ -949,7 +949,7 @@ async function pledgeTerms() {
     </div>
     <div class="card sec"><h2>The borrower</h2>
       <label class="f" for="phone">Borrower's mobile (for the certificate code, optional)</label>
-      <div class="row"><span class="mono">+91</span><input class="t mono" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
+      <div class="row"><span class="tnum">+91</span><input class="t tnum" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
       <p class="small muted" style="margin-top:8px">Sign only with the borrower at the counter: they saw the gold weighed and tested.</p></div>
     ${sayCard("Read the terms aloud")}
     <p class="small muted sec" id="heard">Sign after the terms have been read aloud to the borrower. ${heardPill(S.heardP)}</p>`;
@@ -992,7 +992,7 @@ async function pledgeDone() {
   view.innerHTML = `${stepsBar(3)}
     <div class="card sec"><h2>Pledge certificate <span class="pill ok">signed</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1100"></canvas></div>
-      <p class="small muted" style="margin-top:8px">Code <b class="mono" style="white-space:nowrap">${rec.code}</b> · <span style="white-space:nowrap">${p.id}</span> · signed by key <span class="mono">${p.kid}</span> · ${K.when(p.ts)}</p>
+      <p class="small muted" style="margin-top:8px">Code <b class="mono" style="white-space:nowrap">${rec.code}</b>, pledge <span style="white-space:nowrap">${p.id}</span>, signed by key <span class="mono">${p.kid}</span> on ${K.when(p.ts)}.</p>
       <p class="small faint">Kept on this phone. At release the gold is weighed again and checked against this certificate.</p>
       ${S.rcode ? `<p class="note" style="margin-top:8px"><b>Release code <span class="mono">${S.rcode}</span></b>, printed on the borrower's certificate. This phone keeps only
         its fingerprint, so this is the only time the code shows: print or share the certificate now. At release the borrower hands over the
@@ -1013,7 +1013,7 @@ async function pledgeDone() {
 }
 async function drawCert(c, rec, rcode) {
   const p = rec.payload, lines = [
-    [`${p.item.desc}${p.item.hallmark ? " · " + p.item.hallmark : ""}`, p.item.huid ? `HUID ${p.item.huid} (typed)` : "no HUID"],
+    [`${p.item.desc}${p.item.hallmark ? " " + p.item.hallmark : ""}`, p.item.huid ? `HUID ${p.item.huid} (typed)` : "no HUID"],
     ["Gross weight", `${K.grams(p.w.gross_mg)} g  ${p.w.src === "ai" ? "AI-read" : "typed"}`], ["Stones (deducted)", `-${K.grams(p.w.stones_mg)} g`],
     ["Net gold", `${K.grams(p.w.net_mg)} g`],
     ["Purity", `${K.pct(p.p.used_bp)} %  (${K.purityFigures(p.p, true)})`],
@@ -1028,12 +1028,12 @@ async function drawCert(c, rec, rcode) {
   const x = c.getContext("2d"), W = c.width;
   x.fillStyle = "#fff"; x.fillRect(0, 0, W, c.height); x.fillStyle = "#111"; x.textBaseline = "top";
   x.font = "600 54px Newsreader, Georgia, serif"; x.fillText(cfg?.shop.name || "Demo Jewellers", 60, 50);
-  x.font = "28px Inter, sans-serif"; x.fillStyle = "#555"; x.fillText(`${cfg?.shop.town || ""} · Gold loan pledge certificate · ${p.ts.slice(0, 16).replace("T", " ")}`, 60, 120);
-  x.fillStyle = "#B42318"; x.font = "600 26px Inter, sans-serif"; x.fillText("PROTOTYPE · SIMULATED READINGS", 60, 162);
+  x.font = "28px Inter, sans-serif"; x.fillStyle = "#555"; x.fillText(`${cfg?.shop.town ? cfg.shop.town + ". " : ""}Gold loan pledge certificate, ${p.ts.slice(0, 16).replace("T", " ")}`, 60, 120);
+  x.fillStyle = "#B42318"; x.font = "600 26px Inter, sans-serif"; x.fillText("Prototype: the readings are simulated", 60, 162);
   x.fillStyle = "#111"; x.font = "30px IBM Plex Mono, monospace";
   let y = 230;
   for (const [a, b] of lines) { x.fillText(a, 60, y); x.fillText(b, W - 60 - x.measureText(b).width, y); y += 50; }
-  x.font = "28px IBM Plex Mono, monospace"; x.fillText(`Code ${rec.code}  ·  ${p.id}`, 60, y + 40);
+  x.font = "28px IBM Plex Mono, monospace"; x.fillText(`Code ${rec.code}, pledge ${p.id}`, 60, y + 40);
   x.fillStyle = "#555"; x.font = "24px Inter, sans-serif";
   x.fillText(`Signed on the branch phone (key ${p.kid}). At release the gold is weighed again and`, 60, y + 90);
   x.fillText("checked against this certificate before it goes back (RBI Directions 2025, para 36).", 60, y + 124);
@@ -1044,7 +1044,7 @@ async function drawCert(c, rec, rcode) {
   x.setLineDash([12, 10]); x.strokeStyle = "#888"; x.lineWidth = 2; x.strokeRect(40, top - 30, W - 80, side + 70); x.setLineDash([]);
   x.fillStyle = "#111";
   for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) x.fillRect(70 + k * cell, top + 5 + r * cell, cell, cell);
-  x.fillStyle = "#B42318"; x.font = "600 24px Inter, sans-serif"; x.fillText("BORROWER'S RELEASE CODE · KEEP THIS PAPER", tx, top + 10);
+  x.fillStyle = "#B42318"; x.font = "600 24px Inter, sans-serif"; x.fillText("Borrower's release code: keep this paper", tx, top + 10);
   x.fillStyle = "#111"; x.font = "600 56px IBM Plex Mono, monospace"; x.fillText(rcode, tx, top + 52);
   x.fillStyle = "#555"; x.font = "24px Inter, sans-serif";
   ["The gold goes back when this code is scanned or typed at", "the branch. The branch phone keeps only a fingerprint of", "it; without it, the manager must approve the release."]
@@ -1083,9 +1083,9 @@ async function releaseCheck() {
     view.innerHTML = `${stepsBar(1)}<div class="sec"><h1 style="font-size:26px">Release a pledge</h1>
       <p class="muted small">Pick the pledge. The gold is weighed again and checked against its signed certificate before it goes back.</p></div>
       <div class="card sec">${open.length ? open.map((r) => `<div class="rec" data-id="${r.payload.id}" role="button" tabindex="0">
-        <div><div><b>${esc(r.payload.item.desc)}</b> · <span class="mono">${K.grams(r.payload.w.gross_mg)} g</span></div>
-        <div class="small faint mono">${r.payload.id.slice(-6)} · ${K.when(r.payload.ts)} · <span style="white-space:nowrap">${r.code}</span></div></div>
-        <div style="text-align:right"><div class="mono">Rs ${K.rupees(r.payload.loan.paise)}</div>${r.disputed ? `<span class="pill bad">disputed</span>` : `<span class="pill gold">open</span>`}</div></div>`).join("")
+        <div><div><b>${esc(r.payload.item.desc)}</b>, <span class="tnum">${K.grams(r.payload.w.gross_mg)} g</span></div>
+        <div class="small faint">${K.when(r.payload.ts)}, code <span class="mono" style="white-space:nowrap">${r.code}</span></div></div>
+        <div style="text-align:right"><div class="tnum" style="white-space:nowrap">Rs ${K.rupees(r.payload.loan.paise)}</div>${r.disputed ? `<span class="pill bad">disputed</span>` : `<span class="pill gold">open</span>`}</div></div>`).join("")
         : `<p class="muted">No open pledges on this phone.</p>`}</div>`;
     view.querySelectorAll(".rec").forEach((el) => {
       el.onclick = () => { S.pick = el.dataset.id; render(); };
@@ -1119,8 +1119,8 @@ async function releaseCheck() {
     <div class="card sec"><h2>${esc(p.item.desc)}, pledged ${K.when(p.ts)}</h2>
       <table class="bill">
         <tr><td>Gross weight at pledge</td><td>${K.grams(p.w.gross_mg)} g</td></tr>
-        <tr><td>Net gold · purity</td><td>${K.grams(p.w.net_mg)} g · ${K.pct(p.p.used_bp)}%</td></tr>
-        <tr><td>Hallmark · HUID</td><td>${esc(p.item.hallmark || "none")} · ${esc(p.item.huid || "none")}</td></tr>
+        <tr><td>Net gold and purity</td><td>${K.grams(p.w.net_mg)} g at ${K.pct(p.p.used_bp)}%</td></tr>
+        <tr><td>Hallmark and HUID</td><td>${esc(p.item.hallmark || "none")}, ${esc(p.item.huid || "none")}</td></tr>
         <tr><td>Loan</td><td>Rs ${K.rupees(p.loan.paise)}</td></tr>
       </table>
       <div class="tags" style="margin-top:10px">${sigOk ? `<span class="pill ok">certificate signature valid</span>` : `<span class="pill bad">certificate signature not valid</span>`}
@@ -1130,7 +1130,7 @@ async function releaseCheck() {
     ${keyCard}
     <div class="card sec"><h2>Weigh it again <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${S.w ? `<div class="reading"><img src="${S.w.crop}" alt="scale display"><div><div class="val">${esc(S.w.text)} <span class="small faint">g</span></div>
-        <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI from photo · ${Math.round(S.w.conf * 100)}%</span>` : `<span class="pill gold">Manual entry</span>`}<span class="pill sim">SIMULATED</span></div></div></div>`
+        <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(S.w.conf * 100)}% sure</span>` : `<span class="pill gold">Manual entry</span>`}<span class="pill sim">Simulated</span></div></div></div>`
         : `<p class="muted small">Photograph the scale's display with the borrower watching, or type the weight.</p>`}
       <div class="row" style="margin-top:8px"><button class="btn small" id="manualW">Type the weight</button></div>
       ${diff === null ? "" : match
@@ -1211,7 +1211,7 @@ function releaseDone() {
         ${p.key ? `<tr><td>Borrower's code</td><td>${p.key.by === "code" ? "matched" : "none: manager approved"}</td></tr>` : ""}
       </table>
       ${p.key?.by === "manager" ? `<p class="note" style="margin-top:8px;border-color:var(--warn);background:var(--warn-tint)">Released without the borrower's code (${esc(WHY[p.key.why] || p.key.why)}), with the branch manager's approval: signed as an exception.</p>` : ""}
-      <p class="small muted" style="margin-top:8px">Code <b class="mono">${code}</b> · ${p.id} · ${K.when(p.ts)}. ${ok ? "The gold went back to the borrower." : "The pledge stays open until the branch manager has checked the piece with the borrower."}</p>
+      <p class="small muted" style="margin-top:8px">Code <b class="mono">${code}</b>, record ${p.id}, signed ${K.when(p.ts)}. ${ok ? "The gold went back to the borrower." : "The pledge stays open until the branch manager has checked the piece with the borrower."}</p>
       ${ok ? "" : `<p class="small" style="border-left:3px solid #B42318;padding:6px 10px;margin:10px 0">If the lender doesn't settle it, the borrower can complain to the RBI Ombudsman at cms.rbi.org.in; the RBI's toll-free line 14448 explains how.</p>`}</div>
     ${sayCard("Read the result aloud")}`;
   wireSay(() => V.releaseText(S.lang, { now_mg: p.w.gross_mg, then_mg: p.w.pledged_mg, tol_mg: p.w.tol_mg, status: p.status, key: p.key }));
