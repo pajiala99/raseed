@@ -230,6 +230,12 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     limit is set" (sw v69).
   - The landing page's five steps use the counter app's names: Weigh and test, The AI reads, The bill, read aloud,
     The family confirms, Anyone checks.
+  - Dashboard, 11 Dec: a receipt's checks say "Receipt 9 from it never arrived" (not the phone's key), the chain
+    "carries a fingerprint of receipt 9" (not a hash; a first receipt says the chain starts there), and the melt line
+    "the bar held 0.13% less than the fine gold counted into it". Melt match: the book's columns are Counted, In the
+    bar, Difference, each melt's line starts with its date, a mixed melt is "Pieces from 2 counters", and "Kept back
+    from melting" names each piece (Necklace, 34.882 g) where it showed a cut-off id (/api/melts' held pieces carry
+    item and net_mg). The chart's scale labels fit one line on a phone.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

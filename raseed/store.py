@@ -571,7 +571,8 @@ def unmelted(shop_id: str, until: str | None = None) -> list[dict]:
         if p.get("kind", "exchange") != "exchange":
             continue
         out.append({"id": r["id"], "ts": r["ts"], "staff": r["staff"] or "unknown", "net_mg": r["net_mg"],
-                    "fine_mg": fine_mg(p), "cut_bp": r["cut_bp"], "held": held(p, r["status"])})
+                    "fine_mg": fine_mg(p), "cut_bp": r["cut_bp"], "held": held(p, r["status"]),
+                    "item": (p.get("item") or {}).get("desc") or "a piece"})
     return out
 
 
@@ -943,7 +944,8 @@ def melt_match(shop_id: str) -> dict:
                                   "fine_mg": sum(p["fine_mg"] for p in free if p["staff"] == st),
                                   "net_mg": sum(p["net_mg"] for p in free if p["staff"] == st)}
                              for st in sorted({p["staff"] for p in free})},
-                "held": [{"id": p["id"], "staff": p["staff"], "why": p["held"], "fine_mg": p["fine_mg"]}
+                "held": [{"id": p["id"], "staff": p["staff"], "why": p["held"], "fine_mg": p["fine_mg"],
+                          "item": p["item"], "net_mg": p["net_mg"]}   # named by the piece: a cut-off id told the owner nothing (11 Dec)
                          for p in pot if p["held"]]},
         "sources": BAR_SRC,
     }

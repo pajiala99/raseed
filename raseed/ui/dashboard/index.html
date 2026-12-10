@@ -125,7 +125,7 @@ details.how summary{font-size:14px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
 @media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .sideacts{flex-direction:row;margin:0}.side .runbtn{width:auto}.sidenav{flex-direction:row;flex-wrap:wrap}.sidefoot{display:none}.footnav{display:flex}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.two{grid-template-columns:1fr}}
 @media (max-width:400px){.side .runbtn .ico{display:none}}
-@media (max-width:760px){.pagehead .acts{flex-wrap:wrap;flex:initial}.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:72px 1fr 1fr 1fr 84px}.container{padding:24px 16px 48px}.appfoot{padding:16px 16px 24px}
+@media (max-width:760px){.pagehead .acts{flex-wrap:wrap;flex:initial}.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:0 1fr auto 1fr 0;gap:0 8px}.container{padding:24px 16px 48px}.appfoot{padding:16px 16px 24px}
   .side .sideacts{gap:6px}.side .runbtn{height:36px;padding:0 13px;font-size:14px;gap:6px}.sidenav a{padding:6px 10px;gap:8px;font-size:14px}
   /* two even summary boxes a row: a long figure (7112.804 g) pushed the pair into a 360 px phone's right margin,
      and past the edge of a desktop window that narrow (9 Dec) */
@@ -409,6 +409,8 @@ function receipts() {
 // the payment step (7 Dec): codes the phone signed with the receipt; cash over a limit outranks a missing PAN tick
 const payWarns = (pay) => String(pay.warn || "").split(",").filter((w) => K.PAY_WARN[w]);
 const payState = (pay) => payWarns(pay).some((w) => w.startsWith("cash_")) ? ["Over a cash limit", "bad"] : payWarns(pay).includes("pan") ? ["PAN not noted", "warn"] : ["Noted", "ok"];
+// the server's flag names the phone by its key ("receipt 9 from K8EZ7FBZ has not arrived"); the page says "this phone" (11 Dec)
+const gapText = (f) => { const g = f && /numbering gap: (receipts? [\d-]+)/.exec(f); return g ? ` ${cap(g[1].replace("-", " to "))} from it never arrived.` : f ? ` ${esc(cap(f))}.` : ""; };
 async function receipt(id) {
   $("#view").innerHTML = `<div class="state"><b>Opening the receipt</b></div>`;
   const at = location.hash, resp = await fetch(`/api/receipts/${encodeURIComponent(id)}/full`).catch(() => null);
@@ -426,8 +428,9 @@ async function receipt(id) {
   const phBad = phKinds.filter((k) => (prints[k] && prints[k] !== p.ph[k]) || fl(`${k} photo does not match`)), phMissing = phKinds.filter((k) => !prints[k] && !phBad.includes(k));
   const checks = [
     ["Signature", r.signature_valid ? ["Valid", "ok"] : ["Not valid", "bad"], r.signature_valid ? `Signed by ${esc(r.key.label)} (key ${r.key.kid}); nothing has changed since.` : "The record doesn't match its signature."],
-    ["Numbering", fl("numbering gap") ? ["Gap before it", "warn"] : ["In order", "ok"], `Receipt #${p.seq} from this phone${fl("numbering gap") ? "; " + esc(fl("numbering gap")) : ""}.`],
-    ["Chain", fl("chain break") ? ["Broken", "bad"] : ["Intact", "ok"], `Carries the hash of receipt #${p.seq - 1} from the same phone.`],
+    ["Numbering", fl("numbering gap") ? ["Gap before it", "warn"] : ["In order", "ok"], `Receipt ${p.seq} from this phone.${gapText(fl("numbering gap"))}`],
+    ["Chain", fl("chain break") ? ["Broken", "bad"] : ["Intact", "ok"], fl("chain break") ? `It doesn't follow receipt ${p.seq - 1} from the same phone: a receipt may have been taken out or changed.`
+      : p.seq > 1 ? `It carries a fingerprint of receipt ${p.seq - 1} from the same phone, so no receipt can be taken out or slipped in between unnoticed.` : "The first receipt from this phone: the chain starts here."],
     ["HUID", fl("repeated HUID") ? ["Seen before", "bad"] : p.item.huid ? ["First time", "ok"] : ["None", ""], fl("repeated HUID") ? esc(fl("repeated HUID")) + ". Resale or repair can explain it; official checks: BIS CARE." : p.item.huid ? `HUID ${esc(p.item.huid)}, typed at the counter.` : "The piece had no HUID."],
     ["Cut against policy", c.bp > c.policy_bp ? (c.approved ? ["Above, approved", "gold"] : ["Above policy", "bad"]) : ["Within policy", "ok"], `${K.pct(c.bp)}% taken; posted policy ${K.pct(c.policy_bp)}%${c.approved ? "; the owner approved it at the counter" : ""}.`],
     ...(p.p.spot2_bp ? [["Spot readings", p.p.check === "expert" ? ["Disagree", "bad"] : ["Agree", "ok"], `${p.p.src === "touchstone" ? "Touchstone estimates" : "Meter"} ${K.pct(p.p.meter_bp)}% and ${K.pct(p.p.spot2_bp)}% at two spots${p.p.check === "expert" ? ": keep the piece unmelted until an expert has checked it." : "."}`]] : []),
@@ -495,6 +498,7 @@ const VERDICT = { short: ["Short", "bad"], over: ["Over", "warn"], shop: ["Like 
 const meterWho = (a) => a.counters === 1 ? "The pieces bought" : a.staff.some((s) => s.verdict === "short" || s.verdict === "over") ? "The other counters" : "Every counter";
 const offText = (bp) => bp == null ? "-" : bp === 0 ? "exactly" : `${K.pct(Math.abs(bp))}% ${bp > 0 ? "short" : "over"}`;
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+const barOff = (bp) => bp === 0 ? "exactly" : `${K.pct(Math.abs(bp))}% ${bp > 0 ? "less than" : "more than"}`;   // "the bar held 0.13% less than the gold counted"
 function counterLine(s, tol) {
   const what = `${s.pieces} piece${s.pieces === 1 ? "" : "s"} in ${s.melts} melt${s.melts === 1 ? "" : "s"}`;
   return { short: `${what}: ${K.pct(s.beta_bp)}% less gold than was counted at the counter.`,
@@ -512,14 +516,14 @@ function meltCheck(p, r, mp, mi) {
     if (!mp) return [["Melt", p.status === "disputed" ? ["Held", "bad"] : ["Waiting", "warn"], "The family chose to settle on the melted bar: the counter melts the piece alone, in front of them, and signs what the bar gave."]];
     const off = mp.fine.counted_mg ? Math.round((mp.fine.counted_mg - mp.fine.got_mg) * 10000 / mp.fine.counted_mg) : 0;
     return [["Melt", r.melt.signature_valid ? (r.melt.status === "disputed" ? ["Bar disputed", "bad"] : ["Settled on the bar", "ok"]) : ["Not valid", "bad"],
-      r.melt.signature_valid ? `Melted alone ${when(mp.ts)}, signed by ${esc(r.melt.key.label)} (melt ${esc(mp.id)}): the bar gave ${offText(off)} of the fine gold counted. ${r.melt.status === "disputed" ? "The family disagreed with the bar's reading: re-test the bar." : "The family agreed in person."}`
+      r.melt.signature_valid ? `Melted alone on ${when(mp.ts)}, signed by ${esc(r.melt.key.label)}: the bar held ${barOff(off)} the fine gold counted. ${r.melt.status === "disputed" ? "The family disagreed with the bar's reading: re-test the bar." : "The family agreed in person."}`
         : "The melt record doesn't match its signature."]];
   }
   if (r.status === "disputed" || p.p.check === "expert") return [];
-  if (!mi) return [["Melt", ["Not melted yet", ""], "Waiting in the pot for the next melt."]];
+  if (!mi) return [["Melt", ["Not melted yet", ""], "Waiting with the other pieces for the next melt."]];
   const tol = D.melt?.tolerance_bp ?? 50, bad = Math.abs(mi.short_bp) > tol;
   return [["Melt", [cap(offText(mi.short_bp)), bad ? (mi.short_bp > 0 ? "bad" : "warn") : "ok"],
-    `Melted with ${mi.n - 1} other piece${mi.n === 2 ? "" : "s"} ${when(mi.ts)} (${esc(mi.id)}${mi.sim ? ", simulated" : ""}): that bar gave ${offText(mi.short_bp)} of the fine gold counted into it. <a class="elink" href="#/melt">Melt match</a>`]];
+    `${mi.n > 1 ? `Melted with ${mi.n - 1} other piece${mi.n === 2 ? "" : "s"}` : "Melted"} on ${when(mi.ts)}${mi.sim ? " (simulated)" : ""}: the bar held ${barOff(mi.short_bp)} the fine gold counted into it. <a class="elink" href="#/melt">See the melt match</a>`]];
 }
 function meltPage() {
   const m = D.melt, a = m.attribution, t = m.totals, pot = m.pot, tol = m.tolerance_bp;
@@ -543,13 +547,13 @@ function meltPage() {
           <div class="small faint">Dot: how far short each counter's pieces come up, on average. Line: how sure that is; it narrows as melts add up. Green: the ${K.pct(tol)}% the shop allows either way.</div></div>`
           : `<div class="state"><b>Not enough melts yet</b><p>With ${a.counters} counter${a.counters === 1 ? "" : "s"}, the split needs at least ${a.need} melts; there ${a.melts === 1 ? "is" : "are"} ${a.melts}.</p></div>`}</div>
       <div class="panel side-card" id="book"><div class="card-h"><h2>Melt book</h2><span class="aside">the latest ${m.book.length}</span></div>
-        <div class="qrow head bk" style="border-radius:0"><span>Melt</span><span class="num">Counted</span><span class="num">Bar gave</span><span class="num">Off</span></div>
+        <div class="qrow head bk" style="border-radius:0"><span>Melt</span><span class="num">Counted</span><span class="num">In the bar</span><span class="num">Difference</span></div>
         ${m.book.map((mm, i) => { const bad = Math.abs(mm.short_bp) > tol;
-          return `<div class="qrow bk${i >= 5 ? " extra" : ""}"><span class="cell"><b style="font-weight:500">${mm.kind === "piece" ? `<a class="elink" href="#/receipts/${encodeURIComponent(mm.of_id)}">Settled piece</a>` : mm.by_staff.length === 1 ? `${esc(mm.by_staff[0].staff)}'s pieces` : "The pot"}</b>${mm.kind === "batch" && !mm.sim ? ` <button class="btn small link" data-undo="${esc(mm.id)}">Undo</button>` : ""}
+          return `<div class="qrow bk${i >= 5 ? " extra" : ""}"><span class="cell"><b style="font-weight:500">${mm.kind === "piece" ? `<a class="elink" href="#/receipts/${encodeURIComponent(mm.of_id)}">Settled piece</a>` : mm.by_staff.length === 1 ? `${esc(mm.by_staff[0].staff)}'s pieces` : `Pieces from ${mm.by_staff.length} counters`}</b>${mm.kind === "batch" && !mm.sim ? ` <button class="btn small link" data-undo="${esc(mm.id)}">Undo</button>` : ""}
               <span class="sub">${mm.n} piece${mm.n === 1 ? "" : "s"}${mm.by_staff.length > 1 ? `: ${share(mm)}` : ""}</span></span>
             <span class="cell num">${K.grams(mm.counted_mg)} g</span><span class="cell num">${K.grams(mm.got_mg)} g</span>
             <span class="cell num" style="${bad ? `color:var(--${mm.short_bp > 0 ? "bad" : "warn"})` : ""}">${offText(mm.short_bp)}</span>
-            <span class="sub bkline">${esc(mm.id)}${mm.sim ? ", simulated" : ""}, ${when(mm.ts)}. Bar ${K.grams(mm.bar_mg)} g at ${K.pct(mm.bar_bp)}%, ${esc(m.sources[mm.src] || (mm.src === "ai" ? "read by AI" : "typed"))}${mm.note && !mm.sim ? ". " + esc(mm.note) : ""}</span></div>`; }).join("")
+            <span class="sub bkline">${when(mm.ts)}: a bar of ${K.grams(mm.bar_mg)} g at ${K.pct(mm.bar_bp)}%, ${esc(m.sources[mm.src] || (mm.src === "ai" ? "read by AI" : "typed"))}${mm.note && !mm.sim ? ". " + esc(mm.note) : ""}. ${mm.sim ? "Simulated melt" : "Melt"} <span class="nw">${esc(mm.id)}</span>.</span></div>`; }).join("")
           || `<div class="state"><b>No melts yet</b><p>Record the first one on the right when the pieces are melted.</p></div>`}
         ${m.book.length > 5 ? `<div class="card-b" style="padding-top:10px"><button class="btn link" id="bookAll">Show all ${m.book.length} melts</button></div>` : ""}</div>
       <div class="note">In the demo shop the melts are simulated: each day at 20:30 each counter's pieces are melted in a bar of their own, and the pieces Counter 1 buys are set to come up about 1.5% short. The matching and the split across counters are the real calculation. Measured on simulated shops: <a class="elink" href="#/results">How well it works</a>.</div>
@@ -563,10 +567,10 @@ function meltPage() {
           <label class="f" for="mNote">Note</label><input class="t" id="mNote" maxlength="200" placeholder="Furnace, refiner, anything to remember">
           <p class="small" id="mPrev" style="margin:12px 0 0;min-height:1.4em"></p>
           <div class="row" style="margin-top:10px"><button class="btn primary" id="mRec">Record the melt</button></div></div>` : ""}</div></div>
-      ${pot.held.length ? `<div class="panel side-card"><div class="card-h"><h2>Kept out of the pot</h2><span class="aside">${pot.held.length}</span></div><div class="card-b">
-        <dl class="kv">${pot.held.map((h) => `<dt><a class="elink" href="#/receipts/${encodeURIComponent(h.id)}">${esc(h.id.slice(-13))}</a>, ${esc(h.staff)}</dt><dd style="font-family:var(--sans)">${esc(h.why)}</dd>`).join("")}</dl>
+      ${pot.held.length ? `<div class="panel side-card"><div class="card-h"><h2>Kept back from melting</h2><span class="aside">${pot.held.length}</span></div><div class="card-b">
+        <dl class="kv">${pot.held.map((h) => `<dt><a class="elink" href="#/receipts/${encodeURIComponent(h.id)}">${esc(h.item || "A piece")}${h.net_mg ? `, ${K.grams(h.net_mg)} g` : ""}</a>, ${esc(h.staff)}</dt><dd style="font-family:var(--sans)">${esc(h.why)}</dd>`).join("")}</dl>
         <p class="small faint" style="margin:10px 0 0">A piece held for a re-test or an expert check waits until it is cleared. A piece the family chose to settle on the melt is melted alone, at the counter.</p></div></div>` : ""}
-      <div class="panel side-card"><div class="card-b"><details><summary>How the split works</summary><p class="muted small" style="margin:10px 0 0">Each melt's shortfall is split across the counters by their share of the fine gold in the pot, by least squares over ${m.window_days} days of melts. A counter is named only when its band, ${Math.round(m.attribution.sure * 100)}% sure, clears the tolerance; while the melts are few the band is wider. A purity read high, a piece swapped or gold kept back before the melt all show up the same way: less fine gold than was paid for. When every counter is off alike, the meter or the melting is the likelier cause: then a counter is named only if its pieces are off by more than the tolerance beyond the other counters', and the alert points at the meter.</p></details></div></div>
+      <div class="panel side-card"><div class="card-b"><details><summary>How the split works</summary><p class="muted small" style="margin:10px 0 0">Each melt's shortfall is split across the counters by their share of the fine gold in that melt, by least squares over ${m.window_days} days of melts. A counter is named only when its band, ${Math.round(m.attribution.sure * 100)}% sure, clears the tolerance; while the melts are few the band is wider. A purity read high, a piece swapped or gold kept back before the melt all show up the same way: less fine gold than was paid for. When every counter is off alike, the meter or the melting is the likelier cause: then a counter is named only if its pieces are off by more than the tolerance beyond the other counters', and the alert points at the meter.</p></details></div></div>
     </div></div>`;
   $$("[data-undo]").forEach((b) => b.onclick = async () => {
     if (!(await ask({ title: `Undo melt ${b.dataset.undo}?`, text: "For a melt typed wrong. Its pieces go back to waiting, and the counters' figures are worked out again without it.", ok: "Undo the melt", danger: true }))) return;

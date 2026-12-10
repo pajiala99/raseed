@@ -166,6 +166,9 @@ def test_pieces_held_back_stay_out_of_the_pot(fresh):
     alone = one.buy(at(3), settle="melt")[0]
     why = {p["id"]: p["held"] for p in store.unmelted(seed.SHOP)}
     assert why == {ok["id"]: "", disputed["id"]: "re-test asked", expert["id"]: "expert check", alone["id"]: "melts alone"}
+    # the owner's page names a held piece by what it is and its weight; a cut-off receipt id told them nothing (11 Dec)
+    held = {h["id"]: (h["item"], h["net_mg"], h["why"]) for h in store.melt_match(seed.SHOP)["pot"]["held"]}
+    assert held[disputed["id"]] == ("Chain", disputed["w"]["net_mg"], "re-test asked") and ok["id"] not in held
     m = store.record_batch(seed.SHOP, 20000, 9300, ts=at(10), check=False)
     assert m["n"] == 1 and store.melted_in(ok["id"]) and not store.melted_in(alone["id"])
 
