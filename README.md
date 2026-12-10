@@ -24,9 +24,9 @@ the purity meter's screen from photos, offline. It does not guess purity from a 
   <img src="docs/screens/counter.png" width="30%" alt="The counter app on a phone: the itemised bill, with the weight read by the on-phone model from the scale photo and the purity from the hallmark because the meter agrees">
 </p>
 
-*Top: the owner's day, and one receipt with its checks (10 Dec). Below: the jury test, where one pen stroke turned a
-1 in the payout into a 7 and the checker read the paper with the on-phone model and said Altered; and the counter
-app's itemised bill on a phone, with the weight read by the model from the scale's display (9 Dec).*
+*Top: the owner's day, and one receipt with its checks. Below: the jury test, where one pen stroke turned a 5 in the
+payout into a 6 and the checker read the paper with the on-phone model and said Altered; and the counter app's
+itemised bill on a phone, with the weight read by the model from the scale's display (all 10 Dec).*
 
 ## Try it
 
@@ -34,9 +34,9 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
 
 | Page | What to do there |
 |---|---|
-| `/app/` | The counter app. Enrol the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, then print the receipt or share it to WhatsApp. |
+| `/app/` | The counter app. Set up the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, then print the receipt or share it to WhatsApp. |
 | `/verify/` | Anyone checks a receipt. In the **Jury test**, tap a printed digit to add a pen stroke, then scan: Valid turns into Altered. |
-| `/dashboard/` | The owner's view: receipts (and a CSV for the shop's books), each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, phone keys. Demo PIN `2468`. |
+| `/dashboard/` | The owner's view: receipts (and a CSV for the shop's books), each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, the melt match, phone keys. **About this demo** explains the jewellers' words it uses. Demo PIN `2468`. |
 | `/instrument/` | A simulated scale, meter or XRF report screen for a laptop, to photograph with the counter app on a real phone. |
 
 ## One exchange
