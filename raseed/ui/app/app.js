@@ -11,6 +11,17 @@ let scaleRec = null, scaleEdit = false;   // the scale's Legal Metrology verific
 // Pledge mode (a gold-loan pledge and its release, built 7 Dec): switched off on 7 Dec, back on 9 Dec at Hardik's request.
 const PLEDGES = true;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+// The server's notes on a synced record, in words for the counter: they named the phone by its key and the other piece
+// by its receipt id ("numbering gap: receipt 9 from K8EZ7FBZ has not arrived"), in lower case (11 Dec)
+const capFirst = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+function flagText(f) {
+  let m = /^numbering gap: (receipts? [\d-]+) from \S+ (?:has|have) not arrived/.exec(f);
+  if (m) return `${capFirst(m[1].replace("-", " to "))} from this phone never reached the server. Tell the owner if ${m[1].startsWith("receipts") ? "they aren't" : "it isn't"} waiting to sync here.`;
+  m = /^repeated HUID (\S+): also on \S+ \((.*), ([\d.]+) g\)/.exec(f);
+  if (m) return `HUID ${m[1]} is also on another piece (${m[2]}, ${m[3]} g). Check the piece: resale or repair can explain it.`;
+  if (f.startsWith("chain break:")) return "This record doesn't follow the last one from this phone. Tell the owner.";
+  return capFirst(f) + (/[.!?]$/.test(f) ? "" : ".");
+}
 function placeToast(el = $("#toast")) {
   const below = $("#cam").classList.contains("show") ? $("#cam .ctl") : $("#bar");   // sit above the buttons, not on them
   el.style.bottom = `${(below?.offsetHeight || 12) + 12}px`;
@@ -727,13 +738,13 @@ async function receipt() {
       <button class="btn primary" id="meltNow">Melt and settle</button></div>` : ""}
     ${m ? `<div class="card sec"><h2>${m.status === "disputed" ? "Bar held for a re-test" : `Settled on the bar: Rs ${K.rupees(K.settlement(p, m).paise)}`} <span class="pill ${rec.melt.synced ? "ok" : rec.melt.refused ? "bad" : "gold"}" id="mpill">${rec.melt.synced ? "synced" : rec.melt.refused ? "refused" : "queued"}</span></h2>
       <p class="small muted">Melted alone ${K.when(m.ts)}: bar ${K.grams(m.bar.mg)} g at ${K.pct(m.bar.bp)}%, ${K.grams(m.fine.got_mg)} g fine gold (counted ${K.grams(m.fine.counted_mg)} g)${m.bar.grains_mg ? `, ${K.grams(m.bar.grains_mg)} g of grains taken out` : ""}. Melt record <span class="mono">${esc(m.id)}</span>, signed on this phone.</p>
-      <div id="mflags">${(rec.melt.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div></div>` : ""}
+      <div id="mflags">${(rec.melt.flags || []).map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("")}</div></div>` : ""}
     <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : p.p.check === "expert" && !p.settle ? "Signed: expert check before melting" : p.settle && !m ? "Signed: settles on the melted bar" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : rec.refused ? "bad" : "gold"}">${rec.synced ? "synced" : rec.refused ? "refused" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
       <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b>, signed by key <span class="mono">${p.kid}</span> on ${K.when(p.ts)}.</p>
       <p class="small muted" style="margin-top:6px">Give the family the printout, or send it with SMS code or Share. They can check it any time on the <a href="/verify/#c=${encodeURIComponent(rec.code)}" target="_blank" rel="noopener">checker</a>.</p>
       ${p.status === "disputed" ? `<p class="note">${K.HELPLINE}</p>` : ""}
-      <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(f)}</p>`).join("")}</div>
+      <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("")}</div>
     </div>`;
   await drawReceipt($("#rc"), rec);
   if ($("#meltNow")) $("#meltNow").onclick = () => {
@@ -1319,7 +1330,7 @@ async function syncNow(quiet) {
         if (step === "receipt" && S?.done?.payload.id === rec.payload.id) {
           S.done.melt = rec.melt; const pill = $("#mpill");
           if (pill) { pill.className = `pill ${rec.melt.synced ? "ok" : rec.melt.refused ? "bad" : "gold"}`; pill.textContent = rec.melt.synced ? "synced" : rec.melt.refused ? "refused" : "queued"; }
-          if ($("#mflags")) $("#mflags").innerHTML = rec.melt.flags.map((f) => `<p class="note">${esc(f)}</p>`).join("");
+          if ($("#mflags")) $("#mflags").innerHTML = rec.melt.flags.map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("");
         }
       }
       count += (out.melts || []).filter((x) => x.ok).length;
@@ -1335,7 +1346,7 @@ async function syncNow(quiet) {
           S.done.synced = !!res.ok; S.done.flags = res.flags || res.errors || [];
           const pill = view.querySelector("h2 .pill");
           if (pill) { pill.className = `pill ${S.done.synced ? "ok" : "bad"}`; pill.textContent = S.done.synced ? "synced" : "refused"; }
-          $("#rflags").innerHTML = S.done.flags.map((f) => `<p class="note">${esc(f)}</p>`).join("");
+          $("#rflags").innerHTML = S.done.flags.map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("");
         }
       }
       return;

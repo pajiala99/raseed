@@ -251,6 +251,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     "596.98% more in the bar"); on a release it shows the pledged weight, so the check says Matches the certificate.
     The melt and release cards offer "Or type the weight" as a link, like the capture screen, and typed readings and
     dates use Inter's figures, not monospace. How well it works calls the checker the checker.
+  - Counter app (sw v71): the server's notes on a synced receipt read as sentences ("Receipt 9 from this phone never
+    reached the server...", "HUID XY9Z8W is also on another piece (Bangle, 18.65 g)...") where they showed as sent,
+    with the phone's key and a receipt id. The deploy check in step 0 and in the video script now asks for the cache
+    named in main's `raseed/ui/app/sw.js`, so it needs no edit at each bump.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
@@ -420,8 +424,8 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
 For Hardik and the team (a session can't do these):
 0. Deploy `main` first (Render: service raseed, Manual Deploy, "Deploy latest commit"). The live demo still runs the
    10 Dec 00:25 build (cache v63): the old look back, both dashboard cuts, the melt demo fix, the simpler counter app,
-   checker and landing page and the easier-to-follow screens all wait on it. Then check `/app/sw.js` says
-   `raseed-v70` (or later) and `/api/melts` shows Counter 1 short and Counter 2 within, right after the deploy (every
+   checker and landing page and the easier-to-follow screens all wait on it. Then check `/app/sw.js` on the live demo
+   names the same `raseed-v..` cache as `raseed/ui/app/sw.js` on main, and `/api/melts` shows Counter 1 short and Counter 2 within, right after the deploy (every
    deploy reseeds). Record the video only after this: its button names are the new ones.
 1. Real photos, the biggest gap in the measurements. A jeweller's counter is best; a pocket scale will do.
    - At a shop, ask the owner first. Photograph only the scale's display and the purity meter's screen: no

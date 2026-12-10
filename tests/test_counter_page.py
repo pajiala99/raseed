@@ -104,3 +104,35 @@ def test_the_simulated_display_fits_the_step():
     assert 'step === "melt" && S.rec' in sim and "p.w.net_mg * (1 - jit(0.002, 0.008))" in sim
     assert 'step === "release" && S.simMg' in sim and "S.simMg = p.w.gross_mg" in app
     assert "text = simText(kind)" in app
+
+
+def test_the_servers_notes_read_as_sentences_at_the_counter():
+    """The receipt screen showed the server's notes as sent: "numbering gap: receipt 9 from K8EZ7FBZ has not arrived",
+    "repeated HUID XY9Z8W: also on RS-KTNVW27Z-000013 (Bangle, 18.65 g)" (11 Dec). flagText puts them in the counter's
+    words, run here under Node on notes written the way store.ingest writes them."""
+    import json
+    import shutil
+    import subprocess
+
+    import pytest
+
+    if shutil.which("node") is None:
+        pytest.skip("needs Node 20+")
+    app = (UI / "app/app.js").read_text(encoding="utf-8")
+    assert app.count("esc(flagText(f))") == 4 and "${esc(f)}</p>" not in app
+    store = (UI.parent / "store.py").read_text(encoding="utf-8")
+    assert 'f"numbering gap: {gap} from {kid} {\'has\' if' in store and "flags.append(f\"repeated HUID {huid}: also on {other['id']} ({other['item']}, \"" in store
+    fn = app[app.index("const capFirst"):app.index("function placeToast")]
+    notes = ["numbering gap: receipt 9 from K8EZ7FBZ has not arrived", "numbering gap: receipts 9-10 from K8EZ7FBZ have not arrived",
+             "repeated HUID XY9Z8W: also on RS-KTNVW27Z-000013 (Bangle, 18.65 g)",
+             "chain break: this receipt does not follow the previous one from this phone",
+             "family disagreed: hold the piece for a re-test before melting"]
+    js = fn + f";process.stdout.write(JSON.stringify({json.dumps(notes)}.map(flagText)))"
+    out = subprocess.run(["node", "-e", js], capture_output=True, text=True, encoding="utf-8", timeout=60)
+    assert out.returncode == 0, out.stderr
+    said = json.loads(out.stdout)
+    assert said[0] == "Receipt 9 from this phone never reached the server. Tell the owner if it isn't waiting to sync here."
+    assert said[1].startswith("Receipts 9 to 10 from this phone") and "if they aren't" in said[1]
+    assert said[2] == "HUID XY9Z8W is also on another piece (Bangle, 18.65 g). Check the piece: resale or repair can explain it."
+    assert said[3].startswith("This record doesn't follow") and said[4] == "Family disagreed: hold the piece for a re-test before melting."
+    assert not any("K8EZ7FBZ" in s or "RS-" in s for s in said)
