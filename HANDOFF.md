@@ -228,6 +228,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - A gold loan's step 2 card is called "The loan terms" (it said Pledge certificate, the step after it), "The most
     the RBI allows" on screen and on the certificate, and the RBI's loan-to-value note is folded under "How the loan
     limit is set" (sw v69).
+  - The landing page's five steps use the counter app's names: Weigh and test, The AI reads, The bill, read aloud,
+    The family confirms, Anyone checks.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     214 tests pass.
