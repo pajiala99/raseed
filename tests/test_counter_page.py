@@ -80,3 +80,16 @@ def test_the_camera_buttons_wrap_on_narrow_phones():
     """Cancel, Gallery, Simulated and Capture don't fit in one row at 375 px; without wrapping, Capture ran off the
     right edge of the screen (sw v27 and before)."""
     assert "flex-wrap:wrap" in rule(".cam .ctl")
+
+
+def test_with_no_camera_the_camera_screen_points_at_what_works():
+    """On a laptop (no camera) the camera screen said "No camera here" and still offered Capture, which could only say
+    "Camera not ready" (10 Dec). Capture is now off and Simulated is the lit button until the camera or the simulated
+    display is in use."""
+    app = (UI / "app/app.js").read_text(encoding="utf-8")
+    start = app.index("async function camera(kind)")
+    cam = app[start:app.index("function closeCam()", start)]
+    assert '$("#camShot").disabled = true; $("#camSim").classList.toggle("gold", !$("#camSim").hidden);' in cam
+    assert '$("#camSim").classList.remove("gold"); $("#camShot").disabled = false;' in cam   # a fresh start
+    sim = app[app.index('$("#camSim").onclick'):app.index("startLive();", app.index('$("#camSim").onclick'))]
+    assert '$("#camShot").disabled = false' in sim   # the simulated display can be captured

@@ -444,3 +444,16 @@ def test_the_rate_never_waits_on_ibja_and_a_failed_refresh_keeps_the_last_real_r
     clock[0] += 121
     assert rates.current() == live and len(calls) == 4
 
+
+
+def test_alerts_name_the_piece_and_the_counter_not_a_receipt_number():
+    """A first-time visitor read "Re-test requested on RS-K8EZ7FBZ-000014" and "Missing receipt 9 from Counter phone
+    2" on Today and couldn't tell what either was about (10 Dec). An alert's title now names the piece and the counter;
+    the receipt it is about is one click away."""
+    from raseed import seed, store
+
+    seed.seed(reset=True)
+    titles = {a["kind"]: a["title"] for a in store.alerts(seed.SHOP)}
+    assert titles["dispute"].startswith("Family asked for a re-test: ") and " from Counter " in titles["dispute"]
+    assert titles["numbering_gap"] == "Counter 2's phone: receipt 9 never arrived"
+    assert not any("RS-" in t for k, t in titles.items() if k in ("dispute", "numbering_gap", "expert_check", "cash_limit"))
