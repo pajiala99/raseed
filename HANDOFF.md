@@ -3,8 +3,8 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 691782d (deployed 11 Dec,
-15:21 IST, sw v92; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of a788081 (deployed 11 Dec,
+15:25 IST, sw v93; every page and script it serves matches `main` byte for byte, checked after the deploy). The
 Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 250 tests pass on Windows (3 font
 tests skip); CI runs 248 of the 253 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
@@ -384,6 +384,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       read-aloud language: read in Hindi, chip moved to English, signed "en" (and the owner's view now shows it).
       They sign the language it was read in (sw v92); the loan already did. Checked: read in Hindi, chip on English,
       agreed in person, signed "hi", signature valid.
+    - A text box that can't take input (the OTP box after the number or the bill changed) looked ready to type in;
+      it now has the sand fill a disabled box should (raseed.css, sw v93).
     - The video script now turns airplane mode off right after the offline read-aloud: "Ask by voice" needs data
       (offline it says "Tap a question instead"), and the receipt must sync for the code check after the jury test.
     - The jury test, with no receipts in the demo shop, said to reset it under "owner's view, Posted policy"; the

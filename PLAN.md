@@ -1133,5 +1133,5 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   melted bar and the loan terms the same (sw v91). The owner's view says how the family agreed as the receipt records
   it. Video script: airplane mode off before Ask by voice. The jury test's reset direction names Settings. Three
   deploys, each checked file by file. Live: 08cade5, sw v91; 250 tests pass, CI runs 248 of 253. Then (15:21) the
-  receipt and the melt record sign the language the bill was read in, not the chip on at agreement (sw v92); live
-  on 691782d.
+  receipt and the melt record sign the language the bill was read in, not the chip on at agreement (sw v92); a
+  disabled text box looks disabled (sw v93). Live on a788081.
