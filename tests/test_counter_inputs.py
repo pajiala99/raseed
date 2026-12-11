@@ -58,3 +58,18 @@ def test_a_gallery_photo_the_phone_cannot_open_says_so():
     message, and the camera sheet stayed up as if the tap had missed (sw v38 and before)."""
     gallery = APP[APP.index('$("#camFile").onchange'):APP.index('$("#camSim").onclick')]
     assert re.search(r"img\.onerror = \(\) => \{[^}]*toast\(", gallery)
+
+
+def test_a_wrong_otp_says_so_and_a_refused_pin_says_what_stays():
+    """Six wrong OTP digits did nothing at all; a wrong owner PIN said "keeping the posted rate" about the melting loss
+    (11 Dec). The second reading says what it agrees with and which purity is used."""
+    assert '<p class="small" id="otpMsg" role="status"' in APP
+    otp = APP[APP.index('if (S.otp) $("#otpIn").oninput'):]
+    otp = otp[:otp.index('$("#inPerson").onclick')]
+    assert 'if (v === S.otp) return finish("otp", "confirmed");' in otp
+    assert "v.length === 6 ? \"That isn't the OTP sent to their phone." in otp
+    assert "keeping the posted rate" not in APP and "Not approved: the melting loss stays at ${K.pct(S.cut_bp)}%" in APP
+    assert 'toast("Wrong PIN: not approved")' in APP
+    assert '"agrees with the hallmark" : "the two agree"' in APP and ">readings agree<" not in APP
+    assert ">Manual entry<" not in APP and APP.count(">Typed by hand<") == 3
+    assert "The gold went to the borrower's legal heir." in APP

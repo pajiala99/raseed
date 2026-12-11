@@ -378,7 +378,9 @@ export function printedFigures(p) {
     { key: "net", label: "NET g", text: grams(p.w.net_mg) },
     { key: "purity", label: "PURITY %", text: pct(p.p.used_bp) },
     { key: "rate", label: "RATE Rs/g", text: ratePerG(p.rate.g24_paise) },
-    { key: "payout", label: "PAYOUT Rs", text: String(Math.round(p.payout_paise / 100)) },
+    // with a new piece bought against it, the signed figure is the old gold's credit, printed above as "Old gold
+    // credited", not what the family receives: labelled PAYOUT it read as the wrong amount (11 Dec)
+    { key: "payout", label: p.buy ? "OLD GOLD Rs" : "PAYOUT Rs", text: String(Math.round(p.payout_paise / 100)) },
   ];
 }
 

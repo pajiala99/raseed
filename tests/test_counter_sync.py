@@ -89,7 +89,10 @@ def test_queued_receipts_go_100_at_a_time():
     # the next batch only after this one made progress, so a server that keeps refusing can't loop it
     assert "if (waiting.length > q.length && q.some((x) => x.synced || x.refused)) { attempt = -1; continue; }" in sync
     assert "attempt < 2 && round < 50" in sync
-    assert 'toast(`Synced ${count} receipt(s)`)' in sync
+    # receipts and melts counted apart and named in words: "Synced 1 receipt(s)" counted melts as receipts (11 Dec)
+    assert 'const n = (k, one) => `${k} ${one}${k === 1 ? "" : "s"}`;' in sync
+    assert 'toast(`Synced ${count || !mcount ? n(count, "receipt") : ""}${count && mcount ? " and " : ""}${mcount ? n(mcount, "melt") : ""}`)' in sync
+    assert "receipt(s)" not in sync
 
 
 # syncNow() and what it calls, from app.js, run under Node: the phone's receipts in memory, a connection taking 30 ms
@@ -226,5 +229,5 @@ def test_a_refused_enrolment_says_the_servers_reason():
     wait a minute"}', raw JSON after a sentence about the connection (sw v40 and before)."""
     setup = APP[APP.index('$("#enrol").onclick'):APP.index("// ------------------------------------------------------------------ home")]
     assert "throw new Error(await r.text())" not in setup
-    assert 'toast(`Couldn\'t enrol: ${typeof why === "string" ? why : "the server said " + r.status}`' in setup
-    assert 'catch { toast("Enrolment needs a connection once: try again when this phone is online"' in setup
+    assert 'toast(`Couldn\'t set up this phone: ${typeof why === "string" ? why : "the server said " + r.status}`' in setup
+    assert 'catch { toast("Setting up needs a connection once: try again when this phone is online"' in setup

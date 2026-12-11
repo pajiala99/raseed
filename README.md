@@ -365,8 +365,8 @@ been up).
 
 ## Limits
 
-- A valid signature proves the record hasn't changed since the family confirmed it and that an enrolled counter phone
-  signed it. It does not prove the scale or meter was accurate, or the gold's true purity. Photos of the displays,
+- A valid signature proves the record hasn't changed since the family confirmed it and that a counter phone the shop set
+  up signed it. It does not prove the scale or meter was accurate, or the gold's true purity. Photos of the displays,
   staff alerts and a re-test before melting cover that part.
 - The reader has learned only from synthetic displays. It has been tested on 21 photos of one jeweller's XRF report, not yet on photos of real shop scales or meters.
 - The melt check has been measured on simulated shops only, not on a real shop's melts.

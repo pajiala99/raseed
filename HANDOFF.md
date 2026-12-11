@@ -267,6 +267,23 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     redraw saw a blank paper and said "No Raseed QR found" (found with quick scripted taps). Checked at 1280: clean,
     Valid; one pen stroke (7.418 g printed as 3.418), Altered.
   - Counter app (sw v74): the gold loan counter is described in two plain sentences.
+  - 11 Dec, every flow walked through again (sw v75). Fixed on the way:
+    - Exchange: six wrong OTP digits did nothing; now a line under the box says so. A wrong owner PIN says the melting
+      loss stays at X% (it said "keeping the posted rate"). A typed reading is "Typed by hand", as the receipt says.
+      The second reading says "agrees with the hallmark" or "the two agree" and which purity is used.
+    - With a new piece bought, the printed check box is labelled OLD GOLD Rs (it said PAYOUT under a paper whose
+      Family receives line was a different amount).
+    - Sync says "Synced 1 receipt" (or "2 receipts and 1 melt"), not "receipt(s)" with melts counted as receipts.
+    - Gold loan: a wrong manager PIN says "Wrong PIN"; a legal heir's release says the gold went to the heir.
+    - Dashboard: a refused policy or melt figure stays on the form (the page reloaded and it was gone). Revoke asks by
+      the phone's name. One piece waiting reads "The piece waiting", and the bar's check "the piece that went in".
+    - Checker: percentages written 91.35% like every other page; a piece with no hallmark says so; a melting loss
+      above the posted policy says "above the shop's posted 2.00%, approved by the owner".
+    - "Set up" replaces "enrol" in the counter app's messages, the landing page and the README.
+    - Walked through and fine: review with a note, policy save, revoke and set up again, demo reset (the phone sets
+      itself up again), melt record and undo, dispute, OTP, touchstone with a second spot, offline queue then sync,
+      pledge, release by manager, release that weighs differently, checker by code and by photo (and a photo with no
+      receipt), the simulated instrument's four modes, the landing page's links at 360 and 1280.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

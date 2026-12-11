@@ -614,7 +614,7 @@ def record_batch(shop_id: str, bar_mg, bar_bp, src: str = "xrf", note: str = "",
             raise ValueError("No unmelted pieces to melt" + (f" from {staff}" if staff else ""))
         net = sum(p["net_mg"] for p in pot)
         if bar_mg > net:
-            raise ValueError(f"The bar can't weigh more than the {len(pot)} pieces that went in ({R.grams(net)} g): "
+            raise ValueError(f"The bar can't weigh more than {'the piece' if len(pot) == 1 else f'the {len(pot)} pieces'} that went in ({R.grams(net)} g): "
                              "check the weight")
         counted, got = sum(p["fine_mg"] for p in pot), R.half_up(bar_mg * bar_bp, 10_000)
         off = abs(counted - got) * 10_000

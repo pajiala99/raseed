@@ -104,4 +104,10 @@ check("grams", ["20.40", "20.405", "20.41", "1.005", "0.50", "0.00", "48.00"].jo
 const fine = C.buildPayload({ ...base, gross_mg: 20405, stones_mg: 0 });
 check("a three-decimal weight is printed with its three decimals", C.printedFigures(fine)[0].text === "20.405", C.printedFigures(fine)[0].text);
 
+// 11. with a new piece bought against it, the printed box holds the old gold's credit and says so (11 Dec): labelled
+// PAYOUT, 437345 sat under a paper whose "Family receives" line said 304840
+check("the fourth printed figure is labelled for what it is",
+  C.printedFigures(plain)[3].label === "PAYOUT Rs" && C.printedFigures(cheap)[3].label === "OLD GOLD Rs" &&
+  C.printedFigures(cheap)[3].text === String(Math.round(cheap.payout_paise / 100)), C.printedFigures(cheap)[3].label);
+
 console.log(JSON.stringify({ failures, checked: true }));

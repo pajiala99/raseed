@@ -148,3 +148,15 @@ def test_a_receipt_or_the_measurements_say_so_when_the_server_cannot_be_reached(
     assert "Receipt not found" in out["missing"] and "isn't in this shop's ledger" in out["missing"]
     assert "Couldn't load the measurements" in out["results"][0] and out["results"][1:] == ["function", None]
     assert out["movedOnReceipt"] == out["movedOnResults"] == "TODAY"
+
+
+def test_a_refused_figure_stays_on_the_form_and_a_phone_is_revoked_by_its_name():
+    """A policy figure the server refused reloaded the page, so the owner typed every figure again; the revoke dialog
+    asked "Revoke key K8EZ7FBZ?" though the list names phones by their label (11 Dec)."""
+    refused = PAGE[PAGE.index("async function refused(r, what) {"):PAGE.index("const when = (ts)")]
+    assert "if (r.status !== 400 && r.status !== 422) load();" in refused
+    revoke = PAGE[PAGE.index('("[data-revoke]").forEach'):]
+    revoke = revoke[:revoke.index("if (!ok) return;")]
+    assert "const ph = D.devices.find((d) => d.kid === b.dataset.revoke);" in revoke
+    assert "ph.label.includes(ph.staff) ? ph.label" in revoke and "Revoke key ${" not in revoke
+    assert '${pot.n === 1 ? "The piece waiting" : `All ${pot.n} waiting`}' in PAGE

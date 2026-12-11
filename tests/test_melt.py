@@ -175,7 +175,7 @@ def test_pieces_held_back_stay_out_of_the_pot(fresh):
 
 def test_a_typing_slip_is_refused_or_must_be_confirmed_and_can_be_undone(fresh):
     p = Phone("Counter 1").buy(at(0))[0]   # 20.400 g net at 91.60%: 18.686 g fine counted
-    with pytest.raises(ValueError, match="can't weigh more"):
+    with pytest.raises(ValueError, match="can't weigh more than the piece that went in"):   # "the 1 pieces" before 11 Dec
         store.record_batch(seed.SHOP, 20401, 9160, ts=at(5))
     with pytest.raises(ValueError, match="check the weight and purity typed"):
         store.record_batch(seed.SHOP, 20000, 6000, ts=at(5))   # 12.000 g fine: 36% short, never recorded

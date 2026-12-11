@@ -140,7 +140,7 @@ function setup() {
     the key can't be copied off the phone.</p></div>
     <div class="card sec"><label class="f" id="staffLbl">Who uses this phone</label>
       <div class="chips" id="staff" role="group" aria-labelledby="staffLbl">${staff.map((s, i) => `<button class="chip ${i === 0 ? "on" : ""}">${esc(s)}</button>`).join("")}</div>
-      <label class="f">Shop</label><div>${esc(cfg ? `${cfg.shop.name}, ${cfg.shop.town}` : "Demo Jewellers (connect once to enrol)")}</div>
+      <label class="f">Shop</label><div>${esc(cfg ? `${cfg.shop.name}, ${cfg.shop.town}` : "Demo Jewellers (connect once to set up)")}</div>
       <p class="note" style="margin-top:12px">In this prototype the browser keeps the key (WebCrypto, non-extractable); an
       Android build would keep it in the phone's Keystore. Every reading in this demo is simulated.</p>
     </div>`;
@@ -158,12 +158,12 @@ function setup() {
       const r = await fetch("/api/devices", { method: "POST", headers: { "content-type": "application/json" },
         body: JSON.stringify({ shop: cfg?.shop.id, label: `Counter phone (${staffName})`, staff: staffName, jwk }) });
       // the server's own reason, not 'Enrolment needs a connection once: {"detail":"too many requests: ..."}' (4 Dec)
-      if (!r.ok) { const why = (await r.json().catch(() => ({}))).detail; return toast(`Couldn't enrol: ${typeof why === "string" ? why : "the server said " + r.status}`, 4500); }
+      if (!r.ok) { const why = (await r.json().catch(() => ({}))).detail; return toast(`Couldn't set up this phone: ${typeof why === "string" ? why : "the server said " + r.status}`, 4500); }
       const d = await r.json();
       dev = { kid: d.kid, shop: d.shop, staff: staffName, label: d.label, pair, seq: 0, prev: K.ZERO, enrolled_at: d.enrolled_at };
       await K.kv.set("device", dev);
       toast(`Set up: this phone's key is ${d.kid}`); await refresh(); go("home");
-    } catch { toast("Enrolment needs a connection once: try again when this phone is online", 4000); }
+    } catch { toast("Setting up needs a connection once: try again when this phone is online", 4000); }
     finally { btn.disabled = false; btn.textContent = label; }
   };
 }
@@ -216,7 +216,7 @@ async function home() {
   if (rev) {   // no new exchange: the family would confirm a receipt the server then refuses
     bar.innerHTML = `<button class="btn primary big" id="rekey">Set up with a new key</button>`;
     $("#rekey").onclick = async () => {
-      if (!(await ask({ title: "Set up with a new key?", text: "This phone makes a new signing key and enrols it. The receipts already on it stay here.", ok: "Set up again" }))) return;
+      if (!(await ask({ title: "Set up with a new key?", text: "This phone makes a new signing key, then you pick who uses it, as the first time. The receipts already on it stay here.", ok: "Set up again" }))) return;
       dev = null; await K.kv.set("device", null); go("setup");
     };
     return;
@@ -233,7 +233,7 @@ function fresh() {
 function capture() {
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
       <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
-      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Manual entry</span>`}
+      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Typed by hand</span>`}
       <span class="pill sim">Simulated</span></div></div></div>` : "";
   view.innerHTML = `${stepsBar(1)}
     ${S.mode === "pledge" ? `<div class="note sec">Gold loan: weigh and test the gold with the borrower present (RBI Directions 2025, para 23).</div>` : ""}
@@ -318,7 +318,7 @@ function spotBlock(r) {
     <label class="f" style="margin-top:0">Second reading, at another spot</label>
     ${out ? r(S.p2, "p") + (out.check
         ? `<p class="note" style="margin-top:8px;border-color:var(--bad);background:var(--bad-tint)">The readings don't agree. The receipt will say <b>expert check before melting</b>, and the purity used is the lower reading. Keep the piece unmelted until it is checked.</p>`
-        : `<div class="tags"><span class="pill ok">readings agree</span><span class="small muted">${esc(out.basis)}</span></div>`)
+        : `<div class="tags"><span class="pill ok">${out.basis.startsWith("hallmark") ? "agrees with the hallmark" : "the two agree"}</span><span class="small muted">The purity used is ${out.basis.startsWith("hallmark") ? "the hallmark's" : "their average,"} ${K.pct(out.used_bp)}%.</span></div>`)
       : `<p class="note" style="margin-top:4px">${esc(why)}. ${stone ? "Rub another spot of the piece on the touchstone, then type that estimate." : "Move the piece so the meter reads another spot, then read it again."}</p>`}
     <div class="row" style="margin-top:8px">${stone ? `<button class="btn small ${out ? "" : "gold"}" id="manualP2">${out ? "Type again" : "Type second estimate"}</button>`
       : `<button class="btn small ${out ? "" : "gold"}" id="readP2">${out ? "Read again" : "Photograph second reading"}</button><button class="btn small" id="manualP2">Type second reading</button>`}</div>
@@ -650,7 +650,7 @@ async function itemise() {
     if (!(bp >= 0 && bp <= 1000)) { toast("Enter a percentage between 0 and 10"); return render(); }   // the field shows the cut in use again
     if (bp > pol.owner_approval_above_bp) {
       const pin = await ask({ title: "Owner approval", text: `${K.pct(bp)}% is above the posted ${K.pct(pol.owner_approval_above_bp)}%. The owner types the PIN to approve it (demo PIN ${cfg?.demo_pin || "2468"}).`, input: "Owner PIN", mode: "numeric", secret: true, ok: "Approve" });
-      if (pin !== (cfg?.demo_pin || "2468")) { toast("Not approved; keeping the posted rate"); return render(); }
+      if (pin !== (cfg?.demo_pin || "2468")) { toast(`Not approved: the melting loss stays at ${K.pct(S.cut_bp)}%`); return render(); }
       S.approved = "owner PIN";
     } else S.approved = null;
     S.cut_bp = bp; render();
@@ -679,6 +679,7 @@ async function confirm() {
       <div class="row"><span class="tnum">+91</span><input class="t tnum" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="sendOtp">${S.otp ? "Send OTP again" : "Send OTP by SMS"}</button></div>
       ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6">
+        <p class="small" id="otpMsg" role="status" style="color:var(--bad);margin:6px 0 0"></p>
         <p class="small faint">Prototype: the OTP is ${S.otp} (shown here because the demo has no SMS gateway; the SMS opens from this phone's own messages app).</p>` : ""}
     </div>
     <div class="card sec"><h2>In person</h2>
@@ -699,7 +700,12 @@ async function confirm() {
     location.href = `sms:+91${S.phone}?body=${encodeURIComponent(body)}`;
     setTimeout(render, 400);
   };
-  if (S.otp) $("#otpIn").oninput = (e) => { if (e.target.value === S.otp) finish("otp", "confirmed"); };
+  // a wrong OTP used to do nothing at all: six digits typed, no word (11 Dec)
+  if (S.otp) $("#otpIn").oninput = (e) => {
+    const v = e.target.value.replace(/\D/g, "");
+    if (v === S.otp) return finish("otp", "confirmed");
+    $("#otpMsg").textContent = v.length === 6 ? "That isn't the OTP sent to their phone. Ask them to read it again, or send a new one." : "";
+  };
   $("#inPerson").onclick = () => finish("in_person", "confirmed");
   $("#dispute").onclick = async () => { if (!(await ask({ title: "Hold for a re-test?", text: "The receipt is signed as disputed, and the piece stays unmelted until a BIS-recognised centre re-tests it.", ok: "Sign as disputed", danger: true }))) return; await finish(S.otp ? "otp" : "in_person", "disputed"); };
   bar.innerHTML = `<button class="btn" id="back">Back</button>`;
@@ -789,7 +795,7 @@ function meltStep() {
   const rec = S.rec, p = rec.payload, counted = Math.round((p.w.net_mg * p.p.used_bp) / 10_000);
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
       <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
-      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : `<span class="pill gold">Manual entry</span>`}
+      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : `<span class="pill gold">Typed by hand</span>`}
       <span class="pill sim">Simulated</span></div></div></div>` : "";
   const ready = S.w && S.p && GRAMS.test((S.grains || "0").trim() || "0"), m = ready ? meltPreview() : null, st = m ? K.settlement(p, m) : null;
   const off = m && counted ? Math.round(((counted - m.fine.got_mg) * 10_000) / counted) : 0;
@@ -1169,7 +1175,7 @@ async function releaseCheck() {
     ${keyCard}
     <div class="card sec"><h2>Weigh it again <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${S.w ? `<div class="reading"><img src="${S.w.crop}" alt="scale display"><div><div class="val">${esc(S.w.text)} <span class="small faint">g</span></div>
-        <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(S.w.conf * 100)}% sure</span>` : `<span class="pill gold">Manual entry</span>`}<span class="pill sim">Simulated</span></div></div></div>`
+        <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(S.w.conf * 100)}% sure</span>` : `<span class="pill gold">Typed by hand</span>`}<span class="pill sim">Simulated</span></div></div></div>`
         : `<p class="muted small">Photograph the scale's display with the borrower watching.</p>`}
       <p class="small muted alt">Or <button class="link" id="manualW">type the weight</button> as the scale shows it.</p>
       ${diff === null ? "" : match
@@ -1209,7 +1215,7 @@ async function releaseCheck() {
   view.querySelectorAll("#why .chip").forEach((b) => b.onclick = async () => {
     const pin = await ask({ title: "Branch manager approval", text: `Release without the borrower's code: ${WHY[b.dataset.w]}. It is signed as an exception. The branch manager types the PIN (demo PIN ${cfg?.demo_pin || "2468"}).`, input: "Manager PIN", mode: "numeric", secret: true, ok: "Approve", danger: true });
     if (pin == null) return render();
-    if (pin !== (cfg?.demo_pin || "2468")) { toast("Not approved"); return render(); }
+    if (pin !== (cfg?.demo_pin || "2468")) { toast("Wrong PIN: not approved"); return render(); }
     S.key = { by: "manager", why: b.dataset.w }; S.noKey = false; render();
   });
   bar.innerHTML = `<button class="btn" id="back">Back</button>${diff === null ? "" : match
@@ -1250,7 +1256,7 @@ function releaseDone() {
         ${p.key ? `<tr><td>Borrower's code</td><td>${p.key.by === "code" ? "matched" : "none: manager approved"}</td></tr>` : ""}
       </table>
       ${p.key?.by === "manager" ? `<p class="note" style="margin-top:8px;border-color:var(--warn);background:var(--warn-tint)">Released without the borrower's code (${esc(WHY[p.key.why] || p.key.why)}), with the branch manager's approval: signed as an exception.</p>` : ""}
-      <p class="small muted" style="margin-top:8px">Record code <b class="mono">${code}</b>, signed on this phone on ${K.when(p.ts)}. ${ok ? "The gold went back to the borrower." : "The pledge stays open until the branch manager has checked the piece with the borrower."}</p>
+      <p class="small muted" style="margin-top:8px">Record code <b class="mono">${code}</b>, signed on this phone on ${K.when(p.ts)}. ${ok ? (p.key?.why === "heir" ? "The gold went to the borrower's legal heir." : "The gold went back to the borrower.") : "The pledge stays open until the branch manager has checked the piece with the borrower."}</p>
       ${ok ? "" : `<p class="small" style="border-left:3px solid #B42318;padding:6px 10px;margin:10px 0">If the lender doesn't settle it, the borrower can complain to the RBI Ombudsman at cms.rbi.org.in; the RBI's toll-free line 14448 explains how.</p>`}</div>
     ${sayCard("Read the result aloud")}`;
   wireSay(() => V.releaseText(S.lang, { now_mg: p.w.gross_mg, then_mg: p.w.pledged_mg, tol_mg: p.w.tol_mg, status: p.status, key: p.key }));
@@ -1285,7 +1291,7 @@ async function syncNow(quiet) {
   if (!dev) return;
   if (syncing) { syncAgain = true; if (!quiet) toast("Syncing..."); return; }
   syncing = true;
-  let failed = false, count = 0;
+  let failed = false, count = 0, mcount = 0;
   try {
     for (let attempt = 0, round = 0; attempt < 2 && round < 50; attempt++, round++) {
       // a receipt the server refused (revoked key, bad signature) would be refused again: it isn't sent any more
@@ -1333,12 +1339,13 @@ async function syncNow(quiet) {
           if ($("#mflags")) $("#mflags").innerHTML = rec.melt.flags.map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("");
         }
       }
-      count += (out.melts || []).filter((x) => x.ok).length;
+      mcount += (out.melts || []).filter((x) => x.ok).length;
       if (out.keys) { keys = { keys: out.keys }; await K.kv.set("keys", keys); }   // in memory too: a revocation shows at once
       if (out.rate) await K.kv.set("rate", out.rate);
       count += out.results.filter((x) => x.ok).length;
       if (waiting.length > q.length && q.some((x) => x.synced || x.refused)) { attempt = -1; continue; }   // the next 100
-      if (!quiet) toast(`Synced ${count} receipt(s)`);
+      const n = (k, one) => `${k} ${one}${k === 1 ? "" : "s"}`;   // in words, and melts apart from receipts (11 Dec)
+      if (!quiet) toast(`Synced ${count || !mcount ? n(count, "receipt") : ""}${count && mcount ? " and " : ""}${mcount ? n(mcount, "melt") : ""}`);
       if (step === "home") render();
       if (step === "receipt" && S?.done) {
         const res = out.results.find((x) => x.id === S.done.payload.id);

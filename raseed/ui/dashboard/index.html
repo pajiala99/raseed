@@ -207,7 +207,10 @@ const post = (url, body) => fetch(url, { method: "POST", headers: { "content-typ
 async function refused(r, what) {
   if (!r) return toast(`No connection: couldn't ${what}. Try again when online.`, 4500);
   const d = (await r.json().catch(() => ({}))).detail;
-  toast(`Couldn't ${what}: ${typeof d === "string" ? d : "the server said " + r.status}`, 4500); load();
+  toast(`Couldn't ${what}: ${typeof d === "string" ? d : "the server said " + r.status}`, 4500);
+  // a figure the server refused stays on the form to be corrected; the page reloaded and the owner typed it all again
+  // (11 Dec). Anything else (an alert already reviewed, a phone already revoked) reloads to show how things stand.
+  if (r.status !== 400 && r.status !== 422) load();
 }
 const when = (ts) => K.when(ts, false);   // "30 Nov, 19:56"
 const rs = (paise) => "Rs " + K.rupees(paise);
@@ -567,7 +570,7 @@ function meltPage() {
     </div><div>
       <div class="panel side-card"><div class="card-h"><h2>Waiting to be melted</h2></div><div class="card-b">
         <p class="muted" style="margin:0;font-size:14px">${pot.n ? `${pot.n} piece${pot.n === 1 ? "" : "s"} waiting: ${K.grams(pot.fine_mg)} g fine gold counted, ${K.grams(pot.net_mg)} g net.` : "Nothing waiting: every piece bought has been melted or is held."}</p>
-        ${pot.n ? `<button class="btn primary" id="mOpen" style="margin-top:14px">Record a melt</button><div id="mForm" hidden><label class="f" for="mStaff">Pieces melted</label><select class="t" id="mStaff"><option value="">All ${pot.n} waiting</option>${pot.staff.map((st) => `<option value="${esc(st)}">Only ${esc(st)}'s (${pot.by_staff[st].n})</option>`).join("")}</select>
+        ${pot.n ? `<button class="btn primary" id="mOpen" style="margin-top:14px">Record a melt</button><div id="mForm" hidden><label class="f" for="mStaff">Pieces melted</label><select class="t" id="mStaff"><option value="">${pot.n === 1 ? "The piece waiting" : `All ${pot.n} waiting`}</option>${pot.staff.map((st) => `<option value="${esc(st)}">Only ${esc(st)}'s (${pot.by_staff[st].n})</option>`).join("")}</select>
           <label class="f" for="mW">Bar weight, g</label><input class="t tnum" id="mW" type="number" min="0" step="0.001" inputmode="decimal">
           <label class="f" for="mP">Bar purity, %</label><input class="t tnum" id="mP" type="number" min="0" max="100" step="0.01" inputmode="decimal">
           <label class="f" for="mSrc">Purity from</label><select class="t" id="mSrc">${Object.entries(m.sources).map(([k, v]) => `<option value="${k}">${esc(cap(v))}</option>`).join("")}</select>
@@ -659,7 +662,8 @@ function settings() {
       <span class="cell">${d.revoked_at ? `<span class="status bad">Revoked</span>` : `<span class="status ok">Active</span>`}</span>
       <span class="cell">${d.revoked_at ? `<span class="small faint tnum">${when(d.revoked_at)}</span>` : `<button class="btn small danger" data-revoke="${d.kid}">Revoke</button>`}</span></div>`).join("")}</div>`;
   $$("[data-revoke]").forEach((b) => b.onclick = async () => {
-    const ok = await ask({ title: `Revoke key ${b.dataset.revoke}?`, text: "That phone will no longer be able to sign receipts. Receipts it signed before stay valid.", ok: "Revoke the key", danger: true });
+    const ph = D.devices.find((d) => d.kid === b.dataset.revoke);   // the phone by its name, as the list shows it (11 Dec)
+    const ok = await ask({ title: `Revoke ${ph ? (ph.label.includes(ph.staff) ? ph.label : `${ph.label} (${ph.staff})`) : `key ${b.dataset.revoke}`}?`, text: `It will no longer be able to sign receipts with key ${b.dataset.revoke}. Receipts it signed before stay valid. If the phone turns up, it can be set up again with a new key.`, ok: "Revoke the key", danger: true });
     if (!ok) return;
     const r = await post(`/api/devices/${b.dataset.revoke}/revoke`, {});
     if (r?.ok) { toast("Key revoked"); return load(); }

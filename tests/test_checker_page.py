@@ -65,3 +65,11 @@ def test_the_checker_never_changes_its_own_link():
     assert not re.search(r"location\.hash\s*=(?!=)", PAGE), "the page sets its own hash"
     assert "history.pushState" not in PAGE and "history.replaceState" not in PAGE
     assert 'href="#' not in PAGE
+
+
+def test_the_checker_writes_percentages_as_the_rest_does_and_names_a_cut_above_policy():
+    """The checker printed "91.35 %" where every other page says "91.35%", a piece with no hallmark as "Chain " and a
+    cut above the posted policy with no word of it (11 Dec)."""
+    assert '+ " %"' not in PAGE and "} %," not in PAGE
+    assert '${p.item.hallmark ? " " + p.item.hallmark : ", no hallmark"}' in PAGE
+    assert "(above the shop's posted ${K.pct(p.cuts[0].policy_bp)}%" in PAGE and '", approved by the owner"' in PAGE
