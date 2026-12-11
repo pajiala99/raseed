@@ -30,7 +30,7 @@ aside.side{position:sticky;top:12px;height:calc(100vh - 24px);margin:12px 0 12px
 .container{max-width:1200px;width:100%;margin:0 auto;padding:40px 32px 64px;flex:1}
 .appfoot{padding:20px 32px 28px;color:var(--ink3);font-size:13px;border-top:1px solid var(--border)}
 .appfoot a{color:var(--ink2)}
-/* below 1100 px the sidebar is a bar across the top: its last three links and the PIN move down here (10 Dec) */
+/* below 1210 px (1100 until 11 Dec, when the widest tables ran past the edge just above it) the sidebar is a bar across the top: its last three links and the PIN move down here (10 Dec) */
 .footnav{display:none;flex-wrap:wrap;gap:4px 18px;margin-bottom:8px;font-size:14px}
 /* layouts */
 .cgrid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px;align-items:start}
@@ -123,7 +123,7 @@ details.how summary{font-size:14px}
 .about dl.words dd{margin:0;color:var(--ink2)}
 @media (max-width:640px){.about dl.words{grid-template-columns:minmax(0,1fr);gap:2px}.about dl.words dd{margin-bottom:10px}}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
-@media (max-width:1100px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .sideacts{flex-direction:row;margin:0}.side .runbtn{width:auto}.sidenav{flex-direction:row;flex-wrap:wrap}.sidefoot{display:none}.footnav{display:flex}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.two{grid-template-columns:1fr}}
+@media (max-width:1210px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .sideacts{flex-direction:row;margin:0}.side .runbtn{width:auto}.sidenav{flex-direction:row;flex-wrap:wrap}.sidefoot{display:none}.footnav{display:flex}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.two{grid-template-columns:1fr}}
 @media (max-width:400px){.side .runbtn .ico{display:none}}
 @media (max-width:760px){.pagehead .acts{flex-wrap:wrap;flex:initial}.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:0 1fr auto 1fr 0;gap:0 8px}.container{padding:24px 16px 48px}.appfoot{padding:16px 16px 24px}
   .side .sideacts{gap:6px}.side .runbtn{height:36px;padding:0 13px;font-size:14px;gap:6px}.sidenav a{padding:6px 10px;gap:8px;font-size:14px}
@@ -132,7 +132,10 @@ details.how summary{font-size:14px}
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.kpi{padding:16px 14px}.kpi .n{font-size:28px}
   .pagehead .rateboard{text-align:left}.dayline{font-size:24px}.lede{font-size:16px}
   .need{grid-template-columns:8px minmax(0,1fr);row-gap:8px}.need .btn{grid-column:2;justify-self:start}
-  /* tables become stacked cards: no sideways scrolling, each value named by its column (labelRows) */
+}
+/* tables become stacked cards: no sideways scrolling, each value named by its column (labelRows); up to 960 px, since
+   the widest (the tamper check's seven columns, the HUID register, the phone keys) ran past a tablet's edge (11 Dec) */
+@media (max-width:960px){
   .qrow.head{display:none}
   .qrow:not(.head){display:block;min-height:0;padding:14px 16px}
   .qrow:not(.head) > *{display:block;white-space:normal;overflow:visible;text-overflow:clip;text-align:right;padding:3px 0;min-height:24px}
@@ -726,7 +729,16 @@ function meltResults(mt) {
     <div class="card-b"><details class="how"><summary>About these numbers</summary><p class="muted" style="margin:8px 0 0;font-size:14px">Simulated melts, not a real shop's: every day's old pieces melted together, 0 to 5 pieces a counter a day; honest counters' pieces lose up to 0.2% of their fine gold, counter 1's come up short (or over) by the amount shown on average, most pieces a little and a few a lot, and the bar's own test is off by 0.15%${row(2, 14, 150, 30).found != null ? ` (at 0.30%, 1.5% short is named after 14 melts in ${pc0(row(2, 14, 150, 30).found)} of two-counter shops)` : ""}. Re-run after every melt for 90 days, an honest counter was named in ${q2 ? of(q2.honest_counter_ever_named) : "-"} two-counter shops and ${q4 ? of(q4.honest_counter_ever_named) : "-"} four-counter shops. When every counter's pieces came up 1% short alike, as a meter reading high makes them, the meter was blamed in ${mc ? of(mc.meter_blamed) : "-"} four-counter shops, and a counter named instead in ${mc ? of(mc.a_counter_named_instead) : "-"}. The split is the server's own (<span class="mono">model/melt_sim.py</span>).</p></details></div></div>`;
 }
 // The XRF report reader on real photos: results/xrf_real.json, from model/xrf_bench.mjs (outcomes only; 8 Dec)
-function xrfResults(x, first) {
+function xrfHarder(h, n, base) {
+  // the same photos made harder (11 Dec, results/xrf_whatsapp_harder.json, aggregates only): one sentence
+  const cs = (h && h.conditions) || [], one = cs.filter((c) => !c.harder.includes(",")), all = cs.find((c) => c.harder.includes(","));
+  if (!one.length) return "";
+  const W = ["no", "one", "two", "three", "four", "five", "six"], span = (a) => (Math.min(...a) === Math.max(...a) ? `${a[0]}` : `${Math.min(...a)} to ${Math.max(...a)}`);
+  const wrong = one.reduce((a, c) => a + c.purity_and_karat.wrong, 0), tableWrong = cs.reduce((a, c) => a + c.table.wrong, 0);
+  const off = all && all.purity_off_by && all.purity_off_by.length === 1 ? all.purity_off_by[0] : null, k = all ? all.harder.split(",").length : 0;
+  return ` Made harder one change at a time (turned, shrunk, blurred or saved again as JPEG), the purity was right in ${span(one.map((c) => c.purity_and_karat.right))} of ${n}${wrong ? ` and wrong in ${wrong}` : " and never wrong"}, and the table was declined in ${span(one.map((c) => c.table.declined))} (${base} as delivered)${tableWrong ? `, ${tableWrong} read wrong` : " and never read wrong"}.${all ? ` With all ${W[k] || k} at once, ${all.purity_and_karat.right} were right, ${all.purity_and_karat.declined} declined and ${all.purity_and_karat.wrong} wrong${off ? ` (${Math.abs(off.points).toFixed(2)} points ${off.points < 0 ? "low" : "high"}${off.karat_right ? ", its karat still right" : ""})` : ""}.` : ""}`;
+}
+function xrfResults(x, first, hard) {
   // x: the photos as WhatsApp delivered them (11 Dec), or the 21 the rules were set on (first) when only those are in
   const n = x.photos, pk = x.purity_and_karat, tb = x.table, hm = x.hidden_metal, settled = tb.right_with_a_cell_the_total_settled || 0;
   const wa = !!first, f = first || x, ft = f.table, fs = ft.right_with_a_cell_the_total_settled || 0;
@@ -739,7 +751,7 @@ function xrfResults(x, first) {
     <div class="qrow mmq"><span>The other metals, kept only when they add to 99.99</span><span class="num">${tb.right + settled} of ${n}</span><span class="num">${tb.declined}</span><span class="num">${tb.wrong}</span></div>
     ${hm && hm.photos_with_one ? `<div class="qrow mmq"><span>A hidden metal (iridium, ruthenium, osmium or rhenium) warned about</span><span class="num">${hm.warned} of ${hm.photos_with_one}</span><span class="num">${hm.not_warned}</span><span class="num">${hm.warned_with_none_there}</span></div>` : ""}
     <div class="card-b"><details class="how"><summary>About these numbers</summary><p class="muted" style="margin:8px 0 0;font-size:14px">${wa
-      ? `Photos of the report on the shop's computer screen, ${n} different tests, as WhatsApp delivered them (compressed), read by the same 8-bit model, not retrained. In ${settled} of the tables the exact 99.99 total settled one cell from among its crops' own reads or 0.00. A hidden metal counts as declined when its table wasn't read: the counter app then tells the staff to check the screen. The reader's rules were set on ${f.photos} photos of this jeweller's reports (${f.purity_and_karat.right} of ${f.photos} purities right, the table ${ft.right + fs}, none wrong), ${nw ? `which the team confirmed on 11 Dec came from this batch. So ${nw.photos} of these photos are new to the reader. Which ones isn't recorded, but ${nwAll ? `every purity was right and nothing wrong on all ${n}, so on those too${tb.declined ? `; how many of the ${tb.declined} declined tables are theirs isn't known` : ""}` : `at least ${nw.purity_and_karat_right_at_least} of their purities were right and at most ${nw.wrong_at_most} reading wrong`}. It is one machine's layout.` : "which may be among these, so this is not a held-out test, and it is one machine's layout."}`
+      ? `Photos of the report on the shop's computer screen, ${n} different tests, as WhatsApp delivered them (compressed), read by the same 8-bit model, not retrained. In ${settled} of the tables the exact 99.99 total settled one cell from among its crops' own reads or 0.00. A hidden metal counts as declined when its table wasn't read: the counter app then tells the staff to check the screen. The reader's rules were set on ${f.photos} photos of this jeweller's reports (${f.purity_and_karat.right} of ${f.photos} purities right, the table ${ft.right + fs}, none wrong), ${nw ? `which the team confirmed on 11 Dec came from this batch. So ${nw.photos} of these photos are new to the reader. Which ones isn't recorded, but ${nwAll ? `every purity was right and nothing wrong on all ${n}, so on those too${tb.declined ? `; how many of the ${tb.declined} declined tables are theirs isn't known` : ""}` : `at least ${nw.purity_and_karat_right_at_least} of their purities were right and at most ${nw.wrong_at_most} reading wrong`}. It is one machine's layout.` : "which may be among these, so this is not a held-out test, and it is one machine's layout."}${xrfHarder(hard, n, tb.declined)}`
       : `Photos of the report on the shop's computer screen, sent by one jeweller on 7 and 8 Dec, read by the same 8-bit model, not retrained. In ${settled} of the tables the exact 99.99 total settled one cell from among its crops' own reads or 0.00. The rules were set while looking at these photos, so this is not a held-out test, and it is one machine's layout.`} The photos stay private: a report can carry a customer's name.</p></details></div></div>`;
 }
 async function results() {
@@ -762,7 +774,7 @@ async function results() {
       ${Object.entries(v).map(([k, r]) => `<div class="qrow mq"><span>${names[k] || k}</span><span class="num">${r.n}</span><span class="num">${pc(r.exact)}</span><span class="num">${(r.char_acc * 100).toFixed(2)}%</span><span class="num">${q ? pc(q.synthetic_validation[k].exact) : "-"}</span></div>`).join("")}
       ${sp ? `<div class="qrow mq"><span>Framed in its instrument, often with moire</span><span class="num">${sp.n}</span><span class="num">${pc(sp.exact)}</span><span class="num">${(sp.char_acc * 100).toFixed(2)}%</span><span class="num">${q && q.screen_photo_validation ? pc(q.screen_photo_validation.exact) : "-"}</span></div>` : ""}
       ${pv ? `<div class="card-b"><details class="how"><summary>About these numbers</summary><p class="muted" style="margin:8px 0 0;font-size:14px">Version ${m.version}, ${esc(pv.replaced)}: ${esc(pv.why)}. Framed displays at 8-bit went from ${pc(pv.screen_photo_exact_int8)} to ${q && q.screen_photo_validation ? pc(q.screen_photo_validation.exact) : "-"}; the six sets above from ${pc(pv.synthetic_validation_overall_exact_int8)} to ${q ? pc(q.synthetic_validation_overall_exact) : "-"}.</p></details></div>` : ""}</div>
-    ${m.xrf_whatsapp ? xrfResults(m.xrf_whatsapp, m.xrf_real) : m.xrf_real ? xrfResults(m.xrf_real) : ""}
+    ${m.xrf_whatsapp ? xrfResults(m.xrf_whatsapp, m.xrf_real, m.xrf_whatsapp_harder) : m.xrf_real ? xrfResults(m.xrf_real) : ""}
     ${t ? `<div class="panel side-card"><div class="card-h"><h2>Catching a changed digit</h2><span class="aside">the whole checker, on simulated photos</span></div>
       <div class="qrow head tq" style="border-radius:0"><span>Photo conditions</span><span class="num">Caught</span><span class="num">Retake</span><span class="num">Missed</span><span class="num">Clean, Valid</span><span class="num">False alarms</span><span class="num">QR not found</span></div>
       ${t.runs.map((r, i) => `<div class="qrow tq"><span>${["Jury-test default", "Moderate: angle, scale, blur, JPEG", "Harsh: steep, small, heavy blur"][i] || esc(r.variant)}</span><span class="num">${r.caught} of ${r.edited}</span><span class="num">${r.unclear}</span><span class="num">${r.missed}</span><span class="num">${r.clean_valid} of ${r.clean}</span><span class="num">${r.clean_false_alarm}</span><span class="num">${r.qr_not_found} of ${r.trials}</span></div>`).join("")}</div>` : ""}

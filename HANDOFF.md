@@ -172,7 +172,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     toast also say to photograph it again closer (sw v96). Walked through on the local app with two of the real photos
     as gallery photos (served from a git-ignored folder, deleted after): wa_06, a declined table, gave the new toast,
     the capture-step note and the bill's note; wa_04 gave the hidden-metal warning with its table read. Nothing was
-    signed.
+    signed. The owner's How well it works says it too, in one sentence under the XRF card's About these numbers
+    (`xrfHarder` in the dashboard, from `/api/metrics`, which serves `xrf_whatsapp_harder` since 11 Dec, aggregates
+    only).
   - README's Measured section is written by `model/report.py` from `results/`: the 39-photo and harder-photo bullets
     had been added by hand, and the next run ("For a Claude session", step 1) would have dropped them. The script now
     writes both, from fields the bench adds (when the tests were made, the photos' size, the same-name groups' purity

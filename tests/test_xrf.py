@@ -30,7 +30,10 @@ def test_a_receipt_may_carry_the_xrf_report_and_the_measurements_show_it():
     assert nw["purity_and_karat_right_at_least"] == max(0, nw["photos"] - (w["photos"] - w["purity_and_karat"]["right"]))
     assert nw["wrong_at_most"] == min(nw["photos"], w["purity_and_karat"]["wrong"] + w["table"]["wrong"])
     page = (ROOT / "raseed/ui/dashboard/index.html").read_text(encoding="utf-8")
-    assert '${m.xrf_whatsapp ? xrfResults(m.xrf_whatsapp, m.xrf_real) : m.xrf_real ? xrfResults(m.xrf_real) : ""}' in page
+    assert '${m.xrf_whatsapp ? xrfResults(m.xrf_whatsapp, m.xrf_real, m.xrf_whatsapp_harder) : m.xrf_real ? xrfResults(m.xrf_real) : ""}' in page
+    # and the same photos made harder (11 Dec), in one sentence from the aggregates the endpoint serves
+    assert [c["harder"] for c in m["xrf_whatsapp_harder"]["conditions"]] and "per_photo" not in json.dumps(m["xrf_whatsapp_harder"])
+    assert "Made harder one change at a time (turned, shrunk, blurred or saved again as JPEG)" in page
     assert "Gold purity on the ${nw.photos} photos it wasn't built from" in page   # only when all of theirs were right
     # and the checker shows the report's karat and other metals in their own row, escaped like every other row
     html = (ROOT / "raseed/ui/verify/index.html").read_text()

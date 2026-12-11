@@ -1181,3 +1181,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   description was 75 words under its "about 60" heading; now 63, with the same points (spoken not written, the
   on-phone model, IBJA rate and posted policy, read-aloud, the signed receipt, Altered). The longer one is 284 words
   for "about 250", left as it is.
+- 11 Dec, 22:37, Windows (Claude): the owner's How well it works gives the harder-photo result in one sentence (from
+  /api/metrics, which now serves results/xrf_whatsapp_harder.json and reads every results file as UTF-8). Its tables
+  ran past the window's edge at tablet widths (about 770 to 930 px, an iPad upright) and just above 1100 px: the
+  tamper check's seven columns, the HUID register and the phone keys. Tables now become stacked cards up to 960 px
+  (760 before) and the sidebar is a bar across the top up to 1210 px (1100 before). Every owner's page fits at 375,
+  768, 834, 915, 965, 1110, 1205, 1215, 1280 and 1366 px.

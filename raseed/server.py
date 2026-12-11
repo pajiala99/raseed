@@ -558,12 +558,12 @@ def undo_melt(mid: str, body: dict = Body(...)):
 def metrics():
     res = store.ROOT / "results"
     p = res / "model_metrics.json"
-    out = json.loads(p.read_text()) if p.exists() else {"status": "model not trained yet"}
+    out = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {"status": "model not trained yet"}
     for key, name in (("tamper_check", "tamper_check.json"), ("screen_test", "screen_test.json"), ("confidence", "confidence.json"),
                       ("melt_match", "melt_match.json"), ("xrf_real", "xrf_real.json"),
-                      ("xrf_whatsapp", "xrf_whatsapp.json")):
+                      ("xrf_whatsapp", "xrf_whatsapp.json"), ("xrf_whatsapp_harder", "xrf_whatsapp_harder.json")):
         if (res / name).exists():
-            out[key] = json.loads((res / name).read_text())
+            out[key] = json.loads((res / name).read_text(encoding="utf-8"))
     return JSONResponse(out)
 
 
