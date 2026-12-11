@@ -834,7 +834,9 @@ The measurement scripts:
 - Checker: 199 of 200 pen edits caught at normal and moderate angles, no false alarms.
 - The commonest confident error is a display cut at the frame's edge: the reader reads what is left. The multi-box
   checks are what catch it.
-- Nothing has been measured on real photos yet. That is the biggest gap.
+- Real photos: one jeweller's XRF reports only. On 39 as WhatsApp delivered them, purity and karat 39 of 39, the
+  table 31 (8 declined), none wrong; a hidden metal warned on 10 of 12, never without one. 21 of them set the reader's
+  rules; on the other 18 every purity was right and nothing wrong. No real scale or meter photos yet: the biggest gap.
 - A receipt image shared over WhatsApp still checks: the jury-test printout, re-encoded as JPEG at 80%, 60%, 50%,
   35% and 25% quality and shrunk to as little as 560x224 px, read Valid every time (4 Dec, in the browser with
   `core.js` readPrintout). The QR and the four printed figures survive heavy compression.

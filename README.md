@@ -199,7 +199,7 @@ The rules allow simulated integrations if they are disclosed. Here is the list.
 | P-256 signatures, the hash chain, per-phone numbering, revocation, and the server's checks. | The demo shop's receipts from two demo phones: a week of history, then a few exchanges a day in shop hours. They are signed with real keys, and their four seeded alerts are a dispute, a repeated HUID, a numbering gap and a staff member over policy. |
 | The day's rate: fetched live from ibjarates.com (IBJA 999, per 10 g). On weekends and holidays, when IBJA publishes none, the newest published rate, named with its date. | The OTP: there is no SMS gateway. The phone's own SMS app opens with the OTP filled in, and the prototype also shows the OTP on screen. |
 | Reading printouts: QR corners, homography, the same reader, then a comparison with the signed record. | HUID: typed by staff. Raseed only notices the same HUID on two different pieces in its own ledger. Official HUID checks are in BIS CARE, which is not connected. |
-| Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested on synthetic held-out images and on photos of one jeweller's XRF reports (21, then 39 as WhatsApp delivered them), not yet on photos of real scales and meters. |
+| Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested on synthetic held-out images and on photos of one jeweller's XRF reports (21, then 39 as WhatsApp delivered them, 18 of them new to it), not yet on photos of real scales and meters. |
 | Melts against counters: matching each bar with the fine gold counted into it, the split across counters, the meter check and the alerts. | The demo shop's melts: each day at 20:30 each counter's pieces are melted in a bar of their own, Counter 1's pieces are set to come up about 1.5% short, and one piece is settled on its own bar. Each melt record carries `sim`. |
 
 This prototype is a web app, so the signing key is a non-extractable WebCrypto key held by the browser, not a key in
@@ -373,7 +373,7 @@ dashboard shows the count under Settings, "Demo server").
 - A valid signature proves the record hasn't changed since the family confirmed it and that a counter phone the shop set
   up signed it. It does not prove the scale or meter was accurate, or the gold's true purity. Photos of the displays,
   staff alerts and a re-test before melting cover that part.
-- The reader has learned only from synthetic displays. It has been tested on photos of one jeweller's XRF reports (21, then 39 as WhatsApp delivered them), not yet on photos of real shop scales or meters.
+- The reader has learned only from synthetic displays. It has been tested on photos of one jeweller's XRF reports (21, then 39 as WhatsApp delivered them, 18 of them new to it), not yet on photos of real shop scales or meters.
 - The melt check has been measured on simulated shops only, not on a real shop's melts.
 - The read-aloud has been tested with native speakers of each of its languages (7 Dec 2026).
 
