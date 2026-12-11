@@ -10,8 +10,8 @@ separately, the laptop screen. Speak in Hindi or English; the lines below are wh
   so the model is cached, then turn on airplane mode to show offline reading.
 - Phone volume up. Check the Hindi voice once (Settings > Text-to-speech > Google, Hindi installed).
 - Laptop brightness up, the instrument page in full screen.
-- Deploy first: the button names below are the 10 Dec night ones (the counter app's cache v67), and the live demo
-  shows them only after a deploy. Check `/app/sw.js` on the live demo names the same `raseed-v..` cache as `raseed/ui/app/sw.js` on main.
+- Deploy first: the button names below are the ones on main (checked 11 Dec), and the live demo shows them only
+  after a deploy. Check `/app/sw.js` on the live demo names the same `raseed-v..` cache as `raseed/ui/app/sw.js` on main.
 
 ## 0:00 to 0:15 · The problem
 

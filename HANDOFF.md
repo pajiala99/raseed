@@ -305,6 +305,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     91.49%, within 0.50% of the hallmark, so the hallmark's figure is used", "...: they agree, so their average is
     used", "...: they disagree, so the lower is used", "..., used as read". It read "hallmark, meter within 0.50%; meter
     91.49%". core.js purityLine; the signed basis is unchanged, and a basis it doesn't know is shown as before.
+  - Video script and SUBMISSION checked against the app: every bold button name in the script is still on screen; its
+    deploy note no longer names a cache version, and SUBMISSION says CI runs 229 of the 234 tests (the 5 synthetic-data
+    ones need OpenCV). CI on GitHub passed for every 11 Dec push.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
