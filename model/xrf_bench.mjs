@@ -1,10 +1,12 @@
 // Measures the XRF report reader (raseed/ui/shared/xrf.js) as the counter app runs it, on real photos of an XRF
 // machine's report: headless Chrome, the app's own 8-bit reader, each photo drawn at most 1600 px on its long side.
-//   node model/xrf_bench.mjs [base URL] [folder]   (defaults: http://127.0.0.1:8791 and field/xrf; Node 22 or later)
+//   node model/xrf_bench.mjs [base URL] [folder] [output]   (defaults: http://127.0.0.1:8791, field/xrf and
+//   results/xrf_real.json; Node 22 or later; on Windows set CHROME to chrome.exe)
 // The folder holds the photos and labels.json: each report's figures, typed by hand from the photo and checked by the
-// report's own two rules (the parts add to 99.99, karat = purity x 24 / 100). Writes results/xrf_real.json with, per
-// photo, only whether the purity and the table were read right, declined or wrong, and the totals: never the figures
-// or the photos, which are the jeweller's (field/ is not in git).
+// report's own two rules (the parts add to 99.99, karat = purity x 24 / 100), and optionally "about": what the photos
+// are. Writes the output with, per photo, only whether the purity and the table were read right, declined or wrong,
+// and whether a hidden metal on the report was warned about, and the totals: never the figures or the photos, which
+// are the jeweller's (field/ is not in git).
 import { spawn } from "node:child_process";
 import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -14,6 +16,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const BASE = (process.argv[2] || "http://127.0.0.1:8791").replace(/\/$/, "");
 const DIR = path.resolve(ROOT, process.argv[3] || "field/xrf");
+const OUT = path.resolve(ROOT, process.argv[4] || "results/xrf_real.json");
+const HIDDEN = ["Iridium", "Ruthenium", "Osmium", "Rhenium"];   // as in shared/xrf.js: the app warns about these
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 9334, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -52,11 +56,11 @@ const READ = (b64, debug) => `(async () => {
   const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
   c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
   const t0 = performance.now(), dbg = ${debug ? "{}" : "null"}, r = await X.readXrf(c, K.readCrops, dbg), ms = Math.round(performance.now() - t0);
-  return { ms, dbg, r: r && { purity: r.purity, karat: r.karat, table: r.table && { layout: r.table.layout, ok: r.table.ok, cells: r.table.cells, implied: r.table.implied } } };
+  return { ms, dbg, r: r && { purity: r.purity, karat: r.karat, table: r.table && { layout: r.table.layout, ok: r.table.ok, cells: r.table.cells, implied: r.table.implied, hidden: r.table.hidden } } };
 })()`;
 
 try {
-  const labels = JSON.parse(readFileSync(path.join(DIR, "labels.json"), "utf8")).reports;
+  const set = JSON.parse(readFileSync(path.join(DIR, "labels.json"), "utf8")), labels = set.reports;
   await connect();
   await send("Page.enable");
   await send("Page.navigate", { url: `${BASE}/app/` });
@@ -84,27 +88,36 @@ try {
         const top = Object.entries(v).sort((a, b) => b[1] - a[1])[0], truth = want.nonzero[k] || "0.00";
         return top && top[1] >= 3 && top[0] === truth ? null : `${k}=${truth} ${JSON.stringify(v)} low:${(dbg.low?.[k] || []).join(",")}`;
       }).filter(Boolean).join(" | "));
-    per.push({ photo: name, purity, table });
-    console.log(name, purity, "|", table, `${t} ms`);
+    // the app shows the hidden-metal warning only from a table it read (app.js readReport: t.ok ? t.hidden : [])
+    const has = HIDDEN.filter((k) => want.nonzero[k]), warned = r?.table?.ok ? r.table.hidden || [] : [];
+    const hidden = has.length ? (warned.length ? "warned" : `not warned: the table ${table}`) : warned.length ? "warned, though none is there" : null;
+    per.push({ photo: name, purity, table, ...(hidden ? { hidden_metal: hidden } : {}) });
+    console.log(name, purity, "|", table, "|", hidden || "-", `${t} ms`);
   }
   const count = (k, v) => per.filter((p) => p[k] === v).length, sorted = [...ms].sort((a, b) => a - b);
+  const settled = "A table counts as right with a cell the total settled when the crops' majority reads didn't add to 99.99 "
+    + "and exactly one way of changing one cell, to one of its crops' own reads (or 0.00), did (resolveTable).";
+  const hid = (v) => per.filter((p) => p.hidden_metal && p.hidden_metal.startsWith(v)).length;
   const out = {
-    what: "The counter app's XRF report reader (raseed/ui/shared/xrf.js) on photos of one jeweller's XRF machine report, "
+    what: set.about
+      ? `The counter app's XRF report reader (raseed/ui/shared/xrf.js), run in headless Chrome by model/xrf_bench.mjs, on ${set.about} `
+        + `The display reader was not retrained for this report. ${settled}`
+      : "The counter app's XRF report reader (raseed/ui/shared/xrf.js) on photos of one jeweller's XRF machine report, "
       + "run in headless Chrome by model/xrf_bench.mjs. The display reader was not retrained for this report. The reader's "
-      + "rules were set while looking at these photos, so this is not a held-out test. A table counts as right with a cell the "
-    + "total settled when the crops' majority reads didn't add to 99.99 and exactly one way of changing one cell, to one of "
-    + "its crops' own reads (or 0.00), did (resolveTable).",
+      + "rules were set while looking at these photos, so this is not a held-out test. " + settled,
     when: new Date().toISOString().slice(0, 10),
     photos: per.length,
     purity_and_karat: { right: count("purity", "right"), declined: count("purity", "declined"), wrong: count("purity", "wrong") },
     table: { right: count("table", "right"), right_with_a_cell_the_total_settled: count("table", "right, with a cell the 99.99 total settled"),
       declined: count("table", "declined"), wrong: count("table", "wrong") },
+    hidden_metal: { photos_with_one: per.filter((p) => p.hidden_metal && !p.hidden_metal.startsWith("warned,")).length,
+      warned: hid("warned") - hid("warned,"), not_warned: hid("not warned"), warned_with_none_there: hid("warned,") },
     ms_median: sorted[Math.floor(sorted.length / 2)],
     per_photo: per,
   };
   if (process.env.XRF_VOTES) writeFileSync(process.env.XRF_VOTES, JSON.stringify(votesOut));   // never inside the repository
-  writeFileSync(path.join(ROOT, "results/xrf_real.json"), JSON.stringify(out, null, 1) + "\n");
-  console.log(JSON.stringify({ purity_and_karat: out.purity_and_karat, table: out.table, ms_median: out.ms_median }));
+  writeFileSync(OUT, JSON.stringify(out, null, 1) + "\n");
+  console.log(JSON.stringify({ purity_and_karat: out.purity_and_karat, table: out.table, hidden_metal: out.hidden_metal, ms_median: out.ms_median }));
 } finally {
   quit();
 }

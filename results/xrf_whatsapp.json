@@ -1,0 +1,232 @@
+{
+ "what": "The counter app's XRF report reader (raseed/ui/shared/xrf.js), run in headless Chrome by model/xrf_bench.mjs, on 39 photos of the same jeweller's XRF reports, 39 different tests (3 to 7 Dec), as WhatsApp delivered them on 7 Dec: 899 x 1599 px JPEGs of about 100 KB. Each report's figures were typed from its photo, and every one passes the report's own two rules (the parts add to 99.99, karat = purity x 24 / 100). The reader's rules were set on 21 photos of this jeweller's reports (7-8 Dec), which may be among these, so this is not a held-out test either. The display reader was not retrained for this report. A table counts as right with a cell the total settled when the crops' majority reads didn't add to 99.99 and exactly one way of changing one cell, to one of its crops' own reads (or 0.00), did (resolveTable).",
+ "when": "2026-12-11",
+ "photos": 39,
+ "purity_and_karat": {
+  "right": 39,
+  "declined": 0,
+  "wrong": 0
+ },
+ "table": {
+  "right": 24,
+  "right_with_a_cell_the_total_settled": 7,
+  "declined": 8,
+  "wrong": 0
+ },
+ "hidden_metal": {
+  "photos_with_one": 12,
+  "warned": 10,
+  "not_warned": 2,
+  "warned_with_none_there": 0
+ },
+ "ms_median": 1490,
+ "per_photo": [
+  {
+   "photo": "wa_01",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_02",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_03",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "wa_04",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_05",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_06",
+   "purity": "right",
+   "table": "declined",
+   "hidden_metal": "not warned: the table declined"
+  },
+  {
+   "photo": "wa_07",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_08",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "wa_09",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_10",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_11",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "wa_12",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_13",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_14",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "wa_15",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_16",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "wa_17",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "wa_18",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_19",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_20",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_21",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "wa_22",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_23",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "wa_24",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_25",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_26",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled"
+  },
+  {
+   "photo": "wa_27",
+   "purity": "right",
+   "table": "right, with a cell the 99.99 total settled",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_28",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "wa_29",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_30",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_31",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_32",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_33",
+   "purity": "right",
+   "table": "declined"
+  },
+  {
+   "photo": "wa_34",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_35",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_36",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_37",
+   "purity": "right",
+   "table": "right",
+   "hidden_metal": "warned"
+  },
+  {
+   "photo": "wa_38",
+   "purity": "right",
+   "table": "right"
+  },
+  {
+   "photo": "wa_39",
+   "purity": "right",
+   "table": "declined",
+   "hidden_metal": "not warned: the table declined"
+  }
+ ]
+}

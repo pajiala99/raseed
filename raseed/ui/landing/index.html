@@ -108,9 +108,10 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
   <figure class="slip" aria-label="A sample receipt and what the checker says about it">
     <div class="head"><b>Demo Jewellers</b><span>Old gold: a necklace</span></div>
     <table class="lines">
-      <tr><td>Gross weight<small>read by AI from the scale photo</small></td><td>20.40 g</td></tr>
+      <tr><td>Net gold<small>20.40 g read by AI from the scale photo, less 0.40 g of declared stones</small></td><td>20.00 g</td></tr>
       <tr><td>Purity used<small>meter 91.42%, within 0.50% of hallmark 916, so the hallmark is used</small></td><td>91.60%</td></tr>
       <tr><td>Day's rate, 24K<small>IBJA 999, with time</small></td><td>Rs 12,529.20/g</td></tr>
+      <tr><td>Gold value<small>net × purity × rate</small></td><td>Rs 2,29,535</td></tr>
       <tr><td>Melting loss 2.00%<small>the shop's posted policy</small></td><td>- Rs 4,591</td></tr>
       <tr class="total"><td>Family receives</td><td>Rs 2,24,944</td></tr>
     </table>
@@ -157,7 +158,7 @@ footer .links{display:flex;flex-wrap:wrap;gap:6px 20px}
 
 <section class="block" id="measured"><div class="wrap">
   <div class="split"><div><h2>The model, on images it never saw.</h2>
-  <p class="lede">Every number here comes from the results folder in the repository. Photos of real shop instruments haven't been tested yet.</p></div>
+  <p class="lede">Every number here comes from the results folder in the repository. The only real photos tested so far are of one jeweller's XRF reports; real scales and meters are next.</p></div>
   <ul class="figs" id="nums" aria-busy="true"><li>Loading the measured results.</li></ul></div>
   <div class="two">
     <div><h3>What a valid receipt proves</h3><ul><li>The record wasn't changed after the family confirmed it.</li><li>A counter phone the shop set up signed it, and its key wasn't revoked.</li><li>Every printed figure matches the signed one, or the checker says which one doesn't.</li></ul></div>
@@ -201,6 +202,7 @@ fetch("/api/metrics").then((r) => r.json()).then((m) => {
     t ? [`${caught} of ${edited}`, "pen-edited printouts caught by the checker, with no false alarms (simulated photos)."] : null,
     m.screen_test ? ((o) => [(o.locked_within_3s * 100).toFixed(1) + "%", `of simulated tries, pointing a phone at the test display on a laptop, lock a reading within 3 seconds; ${o.locked_wrong} wrong in ${o.trials.toLocaleString("en-IN")}.`])(m.screen_test[m.screen_test.shipped || "three_reads_then_vote"].overall) : null,
     bytes ? [bytes >= 1e6 ? (bytes / 1e6).toFixed(1) + " MB" : Math.round(bytes / 1e3) + " kB", "is the whole model, on the phone, so it reads with no connection."] : null,
+    ((x) => x && x.purity_and_karat.wrong === 0 && x.table.wrong === 0 ? [`${x.purity_and_karat.right} of ${x.photos}`, "purities read right from real photos of one jeweller's XRF reports, none wrong; not a held-out test."] : null)(m.xrf_whatsapp || m.xrf_real),
   ].filter(Boolean).map(([b, s]) => `<li><b>${b}</b> ${s}</li>`).join("");
 }).catch(() => {
   nums.innerHTML = `<li>The measured results are in the <a href="https://github.com/pajiala99/raseed/tree/main/results">results folder</a> of the repository.</li>`;

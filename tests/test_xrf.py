@@ -15,14 +15,18 @@ def test_the_reader_rules_in_node():
 def test_a_receipt_may_carry_the_xrf_report_and_the_measurements_show_it():
     from raseed import receipts
     assert receipts.SHAPE["p"]["xrf"] == "text"
-    # the owner's How well it works shows the real-photo outcomes (9 Dec): /api/metrics serves results/xrf_real.json
+    # the owner's How well it works shows the real-photo outcomes (9 Dec): /api/metrics serves results/xrf_real.json,
+    # and since 11 Dec results/xrf_whatsapp.json (39 photos as WhatsApp delivered them), shown first
     import json
     from raseed import server
-    x = json.loads(server.metrics().body)["xrf_real"]
-    for part in ("purity_and_karat", "table"):
-        assert sum(v for v in x[part].values()) == x["photos"]
+    m = json.loads(server.metrics().body)
+    for x in (m["xrf_real"], m["xrf_whatsapp"]):
+        for part in ("purity_and_karat", "table"):
+            assert sum(v for v in x[part].values()) == x["photos"]
+    h = m["xrf_whatsapp"]["hidden_metal"]
+    assert h["warned"] + h["not_warned"] == h["photos_with_one"] == sum("hidden_metal" in p for p in m["xrf_whatsapp"]["per_photo"])
     page = (ROOT / "raseed/ui/dashboard/index.html").read_text(encoding="utf-8")
-    assert '${m.xrf_real ? xrfResults(m.xrf_real) : ""}' in page
+    assert '${m.xrf_whatsapp ? xrfResults(m.xrf_whatsapp, m.xrf_real) : m.xrf_real ? xrfResults(m.xrf_real) : ""}' in page
     # and the checker shows the report's karat and other metals in their own row, escaped like every other row
     html = (ROOT / "raseed/ui/verify/index.html").read_text()
     assert '...(p.p.xrf ? [["XRF report", p.p.xrf]] : [])' in html
@@ -38,3 +42,29 @@ def test_the_app_caches_the_reader():
     body = app[app.index("async function readReport"):]
     assert body.index('if (!validReading("p", r.purity)) return toast(') < body.index('useReading("p", r.crop')
 
+
+
+def test_a_report_table_the_reader_declined_tells_the_staff_to_check_the_screen():
+    """11 Dec, on 39 WhatsApp photos of the jeweller's reports (results/xrf_whatsapp.json): 8 tables declined, 2 of them
+    with ruthenium or iridium on the report, and all the bill showed was "table not read" in small grey type on the
+    capture step. A declined table now leaves a note there and on the bill telling the staff to check the screen, and a
+    hidden metal opens Change the deal, where Settle on the melted bar is."""
+    import json
+    import re
+    js = ('const X = await import("' + (ROOT / "raseed/ui/shared/xrf.js").as_uri() + '");'
+          'console.log(JSON.stringify([X.reportText("20.69", { ok: false }), X.reportText("20.88", null),'
+          ' X.reportText("21.12", { ok: true, cells: { Silver: "2.30", Ruthenium: "0.46", Cadmium: "0.17" } })]));')   # made-up figures
+    r = subprocess.run([shutil.which("node"), "--input-type=module", "-e", js], capture_output=True, text=True, timeout=60)
+    unread, read = json.loads(r.stdout)[:2], json.loads(r.stdout)[2]
+    app = (ROOT / "raseed/ui/app/app.js").read_text(encoding="utf-8")
+    test = re.search(r'const xrfUnread = \(\) => S\.p\?\.src === "xrf" && /(.+?)/\.test\(S\.p\.xrf \|\| ""\);', app)
+    assert test, "the app tells an unread table by the reader's own text"
+    assert all(re.search(test.group(1), t) for t in unread) and not re.search(test.group(1), read)
+    note = app[app.index("const xrfNote"):]
+    assert note.index("xrfUnread() ?") < note.index("From the XRF report:") and "Check it on the shop's screen" in note
+    bill = app[app.index("<h2>The bill"):]
+    assert "(S.p.hidden?.length || xrfUnread())" in bill[:bill.index("Change the deal")]
+    assert '|| (S.p?.src === "xrf" && S.p.hidden?.length) ? " open"' in bill
+    res = json.loads((ROOT / "results/xrf_whatsapp.json").read_text(encoding="utf-8"))
+    missed = [p for p in res["per_photo"] if p.get("hidden_metal", "").startswith("not warned")]
+    assert res["hidden_metal"]["not_warned"] == len(missed) and all(p["table"] == "declined" for p in missed)

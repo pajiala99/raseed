@@ -56,7 +56,8 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
    the red Gold Purity line and keeps the purity only with a karat that matches it (karat = purity x 24 / 100, to the
    cent). It then reads the table of other metals, and keeps the table only if the parts add to exactly 99.99. A metal
    that melting finds and a surface reading can miss (iridium, ruthenium, osmium, rhenium) puts a warning on the
-   reading: settle on the melted bar.
+   reading and the bill: settle on the melted bar. When the table can't be read, the bill says to check it on the
+   screen.
 3. **Itemise.** Net weight; the purity used (the hallmark grade only if the meter agrees within 0.50%, otherwise the
    meter's reading); the day's IBJA rate with its source and time; the melting-loss cut against the shop's posted
    policy. A cut above the policy needs the owner's PIN.
@@ -185,7 +186,8 @@ With every counter honest and the split re-run after each melt for 90 days, an h
 
 - Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.
 - Real photos of an XRF report: 21 photos of one jeweller's XRF report on the shop's computer screen (sent 7 and 8 Dec), read by the same model, not retrained, with the report's own checks (`model/xrf_bench.mjs`). Purity and karat: 21 of 21 right, 0 wrong. The table of other metals: 17 of 21 right (in 3, the exact 99.99 total settled one cell from among its crops' own reads or 0.00), 4 declined, 0 wrong. The rules were set while looking at these photos, so this is not a held-out test, and it is one machine's layout.
-- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`, `capture_test.json`, `melt_match.json`, `xrf_real.json`. The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.
+- The same jeweller's reports as WhatsApp delivered them: 39 photos of 39 different tests (3 to 7 Dec), compressed to 899 x 1599 px, read with nothing changed (`model/xrf_bench.mjs`, `results/xrf_whatsapp.json`). Purity and karat: 39 of 39 right, 0 wrong. The table: 31 of 39 right (in 7, the total settled a cell), 8 declined, 0 wrong. 12 of the reports show a hidden metal (iridium, ruthenium or rhenium): the app warned on 10, and the other 2 were declined tables, which since 11 Dec tell the staff to check the screen. No warning came without a hidden metal. The 21 photos above may be among these, so this is not a held-out test either. Four groups of these tests were saved under one name with _1, _2 and so on added, which looks like more spots on the same piece; within each group the purity differs by 1.5 to 5.3 points, against the app's 0.50% tolerance. The report itself says it pertains to one point: a reason to settle on the melted bar when readings disagree.
+- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, `screen_test.json`, `capture_test.json`, `melt_match.json`, `xrf_real.json`, `xrf_whatsapp.json`. The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.
 
 ## What is real and what is simulated
 
@@ -197,7 +199,7 @@ The rules allow simulated integrations if they are disclosed. Here is the list.
 | P-256 signatures, the hash chain, per-phone numbering, revocation, and the server's checks. | The demo shop's receipts from two demo phones: a week of history, then a few exchanges a day in shop hours. They are signed with real keys, and their four seeded alerts are a dispute, a repeated HUID, a numbering gap and a staff member over policy. |
 | The day's rate: fetched live from ibjarates.com (IBJA 999, per 10 g). On weekends and holidays, when IBJA publishes none, the newest published rate, named with its date. | The OTP: there is no SMS gateway. The phone's own SMS app opens with the OTP filled in, and the prototype also shows the OTP on screen. |
 | Reading printouts: QR corners, homography, the same reader, then a comparison with the signed record. | HUID: typed by staff. Raseed only notices the same HUID on two different pieces in its own ledger. Official HUID checks are in BIS CARE, which is not connected. |
-| Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested on synthetic held-out images and on 21 photos of one jeweller's XRF report, not yet on photos of real scales and meters. |
+| Text-to-speech and speech recognition: the phone's own engines. | The reader has been tested on synthetic held-out images and on photos of one jeweller's XRF reports (21, then 39 as WhatsApp delivered them), not yet on photos of real scales and meters. |
 | Melts against counters: matching each bar with the fine gold counted into it, the split across counters, the meter check and the alerts. | The demo shop's melts: each day at 20:30 each counter's pieces are melted in a bar of their own, Counter 1's pieces are set to come up about 1.5% short, and one piece is settled on its own bar. Each melt record carries `sim`. |
 
 This prototype is a web app, so the signing key is a non-extractable WebCrypto key held by the browser, not a key in
@@ -371,7 +373,7 @@ dashboard shows the count under Settings, "Demo server").
 - A valid signature proves the record hasn't changed since the family confirmed it and that a counter phone the shop set
   up signed it. It does not prove the scale or meter was accurate, or the gold's true purity. Photos of the displays,
   staff alerts and a re-test before melting cover that part.
-- The reader has learned only from synthetic displays. It has been tested on 21 photos of one jeweller's XRF report, not yet on photos of real shop scales or meters.
+- The reader has learned only from synthetic displays. It has been tested on photos of one jeweller's XRF reports (21, then 39 as WhatsApp delivered them), not yet on photos of real shop scales or meters.
 - The melt check has been measured on simulated shops only, not on a real shop's melts.
 - The read-aloud has been tested with native speakers of each of its languages (7 Dec 2026).
 

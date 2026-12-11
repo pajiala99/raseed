@@ -527,8 +527,12 @@ async function readReport(full) {
     toast(`XRF report: gold ${r.purity}%, karat ${r.karat} matches. ${t?.ok ? "The table adds up to 99.99." : "The table couldn't be read: check it on the screen."}`, 4000);
   } catch (e) { toast("Reader failed: " + e.message); }
 }
+// A table the reader declined hides what it shows, so the staff check the screen themselves (11 Dec: of 39 WhatsApp
+// photos of the jeweller's reports, 8 tables declined, 2 of them with ruthenium or iridium on the report).
+const xrfUnread = () => S.p?.src === "xrf" && /; table not read$/.test(S.p.xrf || "");
 const xrfNote = () => S.p?.src !== "xrf" ? "" : S.p.hidden?.length
   ? `<p class="note" style="margin-top:8px;border-color:var(--bad);background:var(--bad-tint)"><b>Hidden metal on the XRF report: ${esc(S.p.hidden.join(", "))}.</b> The machine reads one spot on the surface; melting finds the rest. Settle on the melted bar so the bar decides.</p>`
+  : xrfUnread() ? `<p class="note" style="margin-top:8px;border-color:var(--warn);background:var(--warn-tint)"><b>The report's table of other metals couldn't be read from this photo.</b> Check it on the shop's screen: if iridium, ruthenium, osmium or rhenium is above 0.00, settle on the melted bar.</p>`
   : `<p class="small muted" style="margin-top:8px">From the XRF report: ${esc(S.p.xrf)}.</p>`;
 
 function useReading(kind, crop, res, how) {
@@ -621,7 +625,10 @@ async function itemise() {
     </table>
     ${p.settle ? `<p class="note" style="margin-top:10px"><b>Settled on the melted bar.</b> Nothing is cut for melting loss. The piece is melted alone, in front of the family, and the amount becomes what the bar gives at this rate. The figure above is an estimate until then.</p>` : ""}
     ${p.p.check === "expert" ? `<p class="note" style="margin-top:10px;border-color:var(--bad);background:var(--bad-tint)"><b>Expert check before melting.</b> The two ${p.p.src === "touchstone" ? "touchstone estimates" : "meter readings"} disagree, so the purity used is the lower one. Keep the piece unmelted until it is checked, or settle on the melted bar: melting it alone, in front of the family, settles the purity.</p>` : ""}
-    <details class="more deal"${p.settle || S.buy || S.cut_bp !== pol.melting_loss_bp ? " open" : ""}><summary>Change the deal<span class="small faint">melting loss, melt first, a new piece</span></summary>
+    ${S.p?.src === "xrf" && !p.settle && (S.p.hidden?.length || xrfUnread()) ? (S.p.hidden?.length
+      ? `<p class="note" style="margin-top:10px;border-color:var(--bad);background:var(--bad-tint)"><b>Hidden metal on the XRF report: ${esc(S.p.hidden.join(", "))}.</b> The machine reads one spot on the surface. To let the melted bar decide, tap Settle on the melted bar under Change the deal.</p>`
+      : `<p class="note" style="margin-top:10px;border-color:var(--warn);background:var(--warn-tint)"><b>The XRF report's table of other metals wasn't read.</b> Check it on the shop's screen before the family agrees: iridium, ruthenium, osmium or rhenium above 0.00 means settling on the melted bar.</p>`) : ""}
+    <details class="more deal"${p.settle || S.buy || S.cut_bp !== pol.melting_loss_bp || (S.p?.src === "xrf" && S.p.hidden?.length) ? " open" : ""}><summary>Change the deal<span class="small faint">melting loss, melt first, a new piece</span></summary>
       ${p.settle ? "" : `<div class="row" style="margin-top:12px"><label class="small muted" for="cut">Melting loss %</label>
       <input class="t tnum" id="cut" style="width:90px" value="${K.pct(S.cut_bp)}" inputmode="decimal"></div>
       <p class="small faint opt">Above the posted ${K.pct(pol.owner_approval_above_bp)}%, the owner approves it with the PIN.</p>`}

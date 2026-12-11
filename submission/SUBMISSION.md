@@ -83,9 +83,12 @@ before melting cover that.
 - Melts against counters (statistics, not AI), on simulated shops with the server's own split: after 14 melts, a
   counter whose pieces came up 1.5% short was named in 91% of 300 two-counter shops; with every counter honest for
   90 days, re-checked after each melt, a counter was wrongly named in 1 of 600 shops (`results/melt_match.json`).
-- The first real photos: 21 of one jeweller's XRF report on the shop's computer. The same reader, not retrained, read
-  the purity and karat in 21 of 21 right, and the table of other metals in 17 (the other 4 declined, none wrong)
-  (`results/xrf_real.json`). Not yet tested on photos of real shop scales and meters, or on a real shop's melts.
+- The real photos so far: one jeweller's XRF reports on the shop's computer. On 39 photos of 39 tests, as WhatsApp
+  delivered them, the same reader, not retrained, read the purity and karat in 39 of 39 right and the table of other
+  metals in 31 (8 declined, none wrong), and warned about a hidden metal on 10 of the 12 reports that show one; the
+  other 2 were declined tables, which now tell the staff to check the screen (`results/xrf_whatsapp.json`). On the 21
+  photos its rules were set on: 21 of 21, and the table in 17 (`results/xrf_real.json`). Not a held-out test. Not yet
+  tested on photos of real shop scales and meters, or on a real shop's melts.
 
 ## What's real and what's simulated (the rules ask for this)
 
@@ -108,7 +111,7 @@ opens with the OTP), HUID checks (BIS CARE is not connected).
 
 Counter app: installable web app (PWA), plain JavaScript, works offline (service worker, IndexedDB), WebCrypto
 ECDSA P-256, onnxruntime-web, Web Speech API. Server: Python, FastAPI, SQLite. Model: PyTorch, exported to ONNX and
-quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 248 of the 253 tests on every push (the synthetic-data
+quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 251 of the 256 tests on every push (the synthetic-data
 generator's 5 need OpenCV, which CI doesn't install), including JavaScript/Python signature parity and the seven-language read-aloud.
 
 ## Two-minute test for a judge

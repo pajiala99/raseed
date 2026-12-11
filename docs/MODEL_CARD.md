@@ -155,8 +155,15 @@ read as 3.59 and 0.06 as 0.00), and the one-cell rule declined that table. Every
 with its dot missed (260) is taken as 2.60. On 21 photos of one jeweller's reports (`model/xrf_bench.mjs`,
 `results/xrf_real.json`), the purity and karat were 21 of 21 right and the table 17 of 21 right (in 3 the total
 settled a cell), 4 declined, 0 wrong. The declined tables have a
-faint cell no crop read, a confident misread the total can't pin down, or heavy screen moire. The rules were set while looking at these photos, so this is not a held-out test, and it is one
-machine's layout.
+faint cell no crop read, a confident misread the total can't pin down, or heavy screen moire. The rules were set
+while looking at these photos, so this is not a held-out test, and it is one machine's layout.
+
+On 39 photos of the same jeweller's reports as WhatsApp delivered them (39 different tests, compressed to 899 x 1599
+px; `results/xrf_whatsapp.json`, 11 Dec), with nothing changed: the purity and karat 39 of 39 right, the table 31 of
+39 right (in 7 the total settled a cell), 8 declined, 0 wrong. 12 of these reports show a hidden metal (iridium,
+ruthenium or rhenium); the app warned on 10, and the other 2 were declined tables, which now tell the staff to check
+the screen. None was warned about without a hidden metal. The 21 may be among these 39, so this is not a held-out
+test either. Each report's figures were typed from its photo and pass the report's own two rules.
 
 ## Not yet measured
 
