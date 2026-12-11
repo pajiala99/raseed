@@ -25,8 +25,9 @@ the purity meter's screen from photos, offline. It does not guess purity from a 
 </p>
 
 *Top: the owner's day, and one receipt with its checks. Below: the jury test, where one pen stroke turned a 5 in the
-payout into a 6 and the checker read the paper with the on-phone model and said Altered; and the counter app's
-itemised bill on a phone, with the weight read by the model from the scale's display (all 10 Dec).*
+payout into a 6 and the checker read the paper with the on-phone model and said Altered; and the same receipt's
+bill on the counter phone, with the weight read by the model from the scale's display (the receipt and its bill
+11 Dec, the others 10 Dec).*
 
 ## Try it
 

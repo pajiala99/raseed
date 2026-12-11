@@ -346,6 +346,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     13:55. Kept awake by 32 visits since then: ...". The count starts again at every start (a deploy, or Render
     waking it), since the free instance keeps no files. Tested with a local server pointed at an address that can't
     be reached (visits every 20 s, so they show as missed) and at 360 px. SUBMISSION: CI runs 238 of the 243 tests.
+  - README screenshots: the bill (docs/screens/counter.png) and the receipt (receipt.png) retaken on 11 Dec. They
+    showed the old purity line ("hallmark, meter within 0.50%; meter 91.71%"), "net x purity x rate", and a receipt
+    at "Sample rate (simulated)"; now one exchange, signed in person at the day's IBJA rate, all 8 checks passed.
+    `tools/readme_shots.mjs` retakes them from a local server (headless Chrome; never the live demo). Today and the
+    jury test were still current.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
