@@ -115,3 +115,20 @@ def test_a_piece_settled_after_melting_is_read_as_an_estimate_then_as_its_bar(ou
     for figure in ("260400", "300000", "39600"):
         assert figure in s["buyEstimate"], f"{lang}: {figure} missing from the estimate with a new piece"
     assert not any(bad in t for t in s.values() for bad in ("undefined", "null", "NaN", "${"))
+
+
+@pytest.mark.parametrize("lang", LANGS)
+def test_a_cut_other_than_the_posted_policy_is_never_read_as_the_policy(out, lang):
+    """Above the posted 2% with the owner's approval, the family heard "as per the shop's posted policy, 3 percent"
+    (11 Dec). Now the policy and the cut are said apart, in the words the "Why this cut?" answer already uses."""
+    o = out[lang]["over"]
+    assert o["line"] != o["atLine"] and "2.00" in o["line"] and "3.00" in o["line"] and "2.00" not in o["atLine"]
+    assert o["line"] in o["explain"] and o["atLine"] not in o["explain"]
+    policy = out[lang]["answers"][0].split(";")[0].split(". ")[-1].split("। ")[-1]   # "The shop's posted policy is 2.00 percent"
+    assert "2.00" in policy and policy in o["line"]
+
+
+def test_the_english_cut_line_above_policy(out):
+    assert ("The shop's posted policy is 2.00 percent; this receipt uses 3.00 percent, approved by the owner. "
+            "3.00 percent melting loss, 7812 rupees, is deducted.") in out["en"]["over"]["explain"]
+    assert "As per the shop's posted policy" not in out["en"]["over"]["explain"]

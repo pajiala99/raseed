@@ -11,7 +11,7 @@ const L = {
     end: (d) => !d.buy ? `आपको ${d.payout} रुपये मिलेंगे।`
       : `कटौती के बाद आपके पुराने सोने के ${d.payout} रुपये जमा हुए। नए गहने की कीमत ${d.buy} रुपये है, इसलिए ${d.pays ? `आपको ${d.settle} रुपये देने होंगे।` : `आपको ${d.settle} रुपये मिलेंगे।`}`,
     explain: (d) => `आपके ${d.item} का कुल वज़न ${d.gross} ग्राम है। नग और दूसरी चीज़ों का ${d.stones} ग्राम घटाकर सोना ${d.net} ग्राम है। शुद्धता ${d.pur} प्रतिशत मानी गई है। आज का भाव ${d.rate} रुपये प्रति ग्राम शुद्ध सोना है, इसलिए सोने की कीमत ${d.value} रुपये है। ${d.cutLine} ${d.end} अगर कोई आंकड़ा ठीक नहीं लगे, तो सोना गलाने से पहले दोबारा जाँच माँग सकते हैं।`,
-    cutLine: (d) => `दुकान की लिखी नीति के अनुसार ${d.cut} प्रतिशत गलाई घटौती, यानी ${d.cutAmt} रुपये, काटे गए हैं।`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
+    cutLine: (d) => `${d.atPolicy ? "दुकान की लिखी नीति के अनुसार " : `दुकान की लिखी नीति ${d.policy} प्रतिशत है; इस रसीद में ${d.cut} प्रतिशत लिया गया है${d.approved ? ", मालिक की मंज़ूरी से" : ""}। `}${d.cut} प्रतिशत गलाई घटौती, यानी ${d.cutAmt} रुपये, काटे गए हैं।`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
     answers: (d) => [
       `सोना गलाने में थोड़ा धातु कम होता है और पुराने गहनों में टांका होता है। दुकान की लिखी नीति ${d.policy} प्रतिशत है; इस रसीद में ${d.cut} प्रतिशत लिया गया है${d.approved ? ", मालिक की मंज़ूरी से" : ""}। यह आपकी रसीद पर छपा है, ताकि आप दुकानों की तुलना कर सकें।`,
       `भाव ${d.src} का है। यह 24 कैरेट शुद्ध सोने का प्रति ग्राम भाव है, टैक्स से पहले।`,
@@ -26,7 +26,7 @@ const L = {
     end: (d) => !d.buy ? `You receive ${d.payout} rupees.`
       : `After the cut, your old gold is credited at ${d.payout} rupees. The new piece costs ${d.buy} rupees, so you ${d.pays ? "pay" : "receive"} ${d.settle} rupees.`,
     explain: (d) => `Your ${d.item} ${/[^s]s$/i.test(d.item) ? "weigh" : "weighs"} ${d.gross} grams. Taking off ${d.stones} grams of stones and other parts, the gold weighs ${d.net} grams. Purity used is ${d.pur} percent. Today's rate is ${d.rate} rupees per gram of pure gold, so the gold is worth ${d.value} rupees. ${d.cutLine} ${d.end} If any figure looks wrong, you can ask for a re-test before the gold is melted.`,
-    cutLine: (d) => `As per the shop's posted policy, ${d.cut} percent melting loss, ${d.cutAmt} rupees, is deducted.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
+    cutLine: (d) => `${d.atPolicy ? "As per the shop's posted policy, " : `The shop's posted policy is ${d.policy} percent; this receipt uses ${d.cut} percent${d.approved ? ", approved by the owner" : ""}. `}${d.cut} percent melting loss, ${d.cutAmt} rupees, is deducted.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
     answers: (d) => [
       `Melting gold loses a little metal, and old jewellery has solder. The shop's posted policy is ${d.policy} percent; this receipt uses ${d.cut} percent${d.approved ? ", approved by the owner" : ""}. It is printed on your receipt, so you can compare shops.`,
       `The rate is from ${d.src}. It is the price of pure, 24 carat gold per gram, before tax.`,
@@ -42,7 +42,7 @@ const L = {
     end: (d) => !d.buy ? `ನಿಮಗೆ ${d.payout} ರೂಪಾಯಿ ಸಿಗುತ್ತದೆ.`
       : `ಕಡಿತದ ನಂತರ ನಿಮ್ಮ ಹಳೆಯ ಚಿನ್ನಕ್ಕೆ ${d.payout} ರೂಪಾಯಿ ಜಮೆ ಆಗಿದೆ. ಹೊಸ ಆಭರಣದ ಬೆಲೆ ${d.buy} ರೂಪಾಯಿ, ಆದ್ದರಿಂದ ${d.pays ? `ನೀವು ${d.settle} ರೂಪಾಯಿ ಕೊಡಬೇಕು.` : `ನಿಮಗೆ ${d.settle} ರೂಪಾಯಿ ಸಿಗುತ್ತದೆ.`}`,
     explain: (d) => `ನಿಮ್ಮ ${d.item} ಒಟ್ಟು ತೂಕ ${d.gross} ಗ್ರಾಂ. ಕಲ್ಲು ಮತ್ತು ಇತರ ಭಾಗಗಳ ${d.stones} ಗ್ರಾಂ ಕಳೆದರೆ, ಚಿನ್ನ ${d.net} ಗ್ರಾಂ. ಶುದ್ಧತೆ ${d.pur} ಶೇಕಡಾ ಎಂದು ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ. ಇಂದಿನ ದರ ಶುದ್ಧ ಚಿನ್ನಕ್ಕೆ ಗ್ರಾಂಗೆ ${d.rate} ರೂಪಾಯಿ, ಆದ್ದರಿಂದ ಚಿನ್ನದ ಬೆಲೆ ${d.value} ರೂಪಾಯಿ. ${d.cutLine} ${d.end} ಯಾವುದಾದರೂ ಅಂಕಿ ತಪ್ಪು ಅನಿಸಿದರೆ, ಚಿನ್ನ ಕರಗಿಸುವ ಮೊದಲು ಮರುಪರೀಕ್ಷೆ ಕೇಳಬಹುದು.`,
-    cutLine: (d) => `ಅಂಗಡಿಯ ಪ್ರಕಟಿತ ನೀತಿಯಂತೆ ${d.cut} ಶೇಕಡಾ ಕರಗಿಸುವ ನಷ್ಟ, ಅಂದರೆ ${d.cutAmt} ರೂಪಾಯಿ, ಕಡಿತ ಮಾಡಲಾಗಿದೆ.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
+    cutLine: (d) => `${d.atPolicy ? "ಅಂಗಡಿಯ ಪ್ರಕಟಿತ ನೀತಿಯಂತೆ " : `ಅಂಗಡಿಯ ಪ್ರಕಟಿತ ನೀತಿ ${d.policy} ಶೇಕಡಾ; ಈ ರಸೀದಿಯಲ್ಲಿ ${d.cut} ಶೇಕಡಾ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ${d.approved ? ", ಮಾಲೀಕರ ಅನುಮೋದನೆಯೊಂದಿಗೆ" : ""}. `}${d.cut} ಶೇಕಡಾ ಕರಗಿಸುವ ನಷ್ಟ, ಅಂದರೆ ${d.cutAmt} ರೂಪಾಯಿ, ಕಡಿತ ಮಾಡಲಾಗಿದೆ.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
     answers: (d) => [
       `ಚಿನ್ನ ಕರಗಿಸುವಾಗ ಸ್ವಲ್ಪ ಲೋಹ ಕಡಿಮೆಯಾಗುತ್ತದೆ, ಮತ್ತು ಹಳೆಯ ಆಭರಣಗಳಲ್ಲಿ ಬೆಸುಗೆ ಇರುತ್ತದೆ. ಅಂಗಡಿಯ ಪ್ರಕಟಿತ ನೀತಿ ${d.policy} ಶೇಕಡಾ; ಈ ರಸೀದಿಯಲ್ಲಿ ${d.cut} ಶೇಕಡಾ ತೆಗೆದುಕೊಳ್ಳಲಾಗಿದೆ${d.approved ? ", ಮಾಲೀಕರ ಅನುಮೋದನೆಯೊಂದಿಗೆ" : ""}. ಇದು ನಿಮ್ಮ ರಸೀದಿಯಲ್ಲಿ ಮುದ್ರಿತವಾಗಿದೆ, ಆದ್ದರಿಂದ ನೀವು ಅಂಗಡಿಗಳನ್ನು ಹೋಲಿಸಬಹುದು.`,
       `ದರ ${d.src} ನಿಂದ ಪ್ರಕಟವಾದದ್ದು. ಇದು 24 ಕ್ಯಾರೆಟ್ ಶುದ್ಧ ಚಿನ್ನದ ಒಂದು ಗ್ರಾಂ ಬೆಲೆ, ತೆರಿಗೆಗೆ ಮೊದಲು.`,
@@ -57,7 +57,7 @@ const L = {
     end: (d) => !d.buy ? `உங்களுக்கு ${d.payout} ரூபாய் கிடைக்கும்.`
       : `கழிவுக்குப் பிறகு உங்கள் பழைய தங்கத்துக்கு ${d.payout} ரூபாய் வரவு வைக்கப்பட்டது. புதிய நகையின் விலை ${d.buy} ரூபாய், எனவே ${d.pays ? `நீங்கள் ${d.settle} ரூபாய் செலுத்த வேண்டும்.` : `உங்களுக்கு ${d.settle} ரூபாய் கிடைக்கும்.`}`,
     explain: (d) => `உங்கள் ${d.item} மொத்த எடை ${d.gross} கிராம். கற்கள் மற்றும் பிற பாகங்களின் ${d.stones} கிராம் கழித்தால், தங்கம் ${d.net} கிராம். தூய்மை ${d.pur} சதவீதம் என எடுத்துக்கொள்ளப்பட்டது. இன்றைய விலை சுத்த தங்கம் ஒரு கிராமுக்கு ${d.rate} ரூபாய், எனவே தங்கத்தின் மதிப்பு ${d.value} ரூபாய். ${d.cutLine} ${d.end} ஏதாவது எண் தவறாகத் தோன்றினால், தங்கத்தை உருக்கும் முன் மறுபரிசோதனை கேட்கலாம்.`,
-    cutLine: (d) => `கடையின் அறிவிக்கப்பட்ட கொள்கைப்படி, உருக்கும்போது ஏற்படும் இழப்புக்காக ${d.cut} சதவீதம், அதாவது ${d.cutAmt} ரூபாய், கழிக்கப்பட்டுள்ளது.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
+    cutLine: (d) => `${d.atPolicy ? "கடையின் அறிவிக்கப்பட்ட கொள்கைப்படி, " : `கடையின் அறிவிக்கப்பட்ட கொள்கை ${d.policy} சதவீதம்; இந்த ரசீதில் ${d.cut} சதவீதம் எடுக்கப்பட்டுள்ளது${d.approved ? ", உரிமையாளரின் ஒப்புதலுடன்" : ""}. `}உருக்கும்போது ஏற்படும் இழப்புக்காக ${d.cut} சதவீதம், அதாவது ${d.cutAmt} ரூபாய், கழிக்கப்பட்டுள்ளது.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
     answers: (d) => [
       `தங்கத்தை உருக்கும்போது சிறிது உலோகம் குறையும், பழைய நகைகளில் பற்றாசு இருக்கும். கடையின் அறிவிக்கப்பட்ட கொள்கை ${d.policy} சதவீதம்; இந்த ரசீதில் ${d.cut} சதவீதம் எடுக்கப்பட்டுள்ளது${d.approved ? ", உரிமையாளரின் ஒப்புதலுடன்" : ""}. இது உங்கள் ரசீதில் அச்சிடப்பட்டுள்ளது, எனவே நீங்கள் கடைகளை ஒப்பிடலாம்.`,
       `விலை ${d.src} இலிருந்து வெளியிடப்பட்டது. இது 24 காரட் சுத்த தங்கம் ஒரு கிராமின் விலை, வரிக்கு முன்.`,
@@ -72,7 +72,7 @@ const L = {
     end: (d) => !d.buy ? `మీకు ${d.payout} రూపాయలు వస్తాయి.`
       : `తగ్గింపు తర్వాత మీ పాత బంగారానికి ${d.payout} రూపాయలు జమ అయ్యాయి. కొత్త నగ ధర ${d.buy} రూపాయలు, కాబట్టి ${d.pays ? `మీరు ${d.settle} రూపాయలు చెల్లించాలి.` : `మీకు ${d.settle} రూపాయలు వస్తాయి.`}`,
     explain: (d) => `మీ ${d.item} మొత్తం బరువు ${d.gross} గ్రాములు. రాళ్లు మరియు ఇతర భాగాల ${d.stones} గ్రాములు తీసివేస్తే, బంగారం ${d.net} గ్రాములు. స్వచ్ఛత ${d.pur} శాతంగా తీసుకున్నాం. ఈరోజు ధర స్వచ్ఛమైన బంగారం గ్రాముకు ${d.rate} రూపాయలు, కాబట్టి బంగారం విలువ ${d.value} రూపాయలు. ${d.cutLine} ${d.end} ఏ అంకె అయినా తప్పుగా అనిపిస్తే, బంగారం కరిగించే ముందు మళ్ళీ పరీక్ష అడగవచ్చు.`,
-    cutLine: (d) => `దుకాణం ప్రకటించిన విధానం ప్రకారం కరిగించే నష్టం ${d.cut} శాతం, అంటే ${d.cutAmt} రూపాయలు, తగ్గించాం.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
+    cutLine: (d) => `${d.atPolicy ? "దుకాణం ప్రకటించిన విధానం ప్రకారం " : `దుకాణం ప్రకటించిన విధానం ${d.policy} శాతం; ఈ రసీదులో ${d.cut} శాతం తీసుకున్నాం${d.approved ? ", యజమాని ఆమోదంతో" : ""}. `}కరిగించే నష్టం ${d.cut} శాతం, అంటే ${d.cutAmt} రూపాయలు, తగ్గించాం.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
     answers: (d) => [
       `బంగారం కరిగించినప్పుడు కొంచెం లోహం తగ్గుతుంది, పాత నగల్లో టంకం ఉంటుంది. దుకాణం ప్రకటించిన విధానం ${d.policy} శాతం; ఈ రసీదులో ${d.cut} శాతం తీసుకున్నాం${d.approved ? ", యజమాని ఆమోదంతో" : ""}. ఇది మీ రసీదుపై ముద్రించబడింది, కాబట్టి మీరు దుకాణాలను పోల్చవచ్చు.`,
       `ధర ${d.src} నుండి ప్రచురించినది. ఇది 24 క్యారెట్ స్వచ్ఛమైన బంగారం గ్రాము ధర, పన్నుకు ముందు.`,
@@ -87,7 +87,7 @@ const L = {
     end: (d) => !d.buy ? `तुम्हाला ${d.payout} रुपये मिळतील.`
       : `घट वजा केल्यावर तुमच्या जुन्या सोन्याचे ${d.payout} रुपये जमा झाले. नवीन दागिन्याची किंमत ${d.buy} रुपये आहे, म्हणून ${d.pays ? `तुम्हाला ${d.settle} रुपये द्यावे लागतील.` : `तुम्हाला ${d.settle} रुपये मिळतील.`}`,
     explain: (d) => `तुमचा दागिना, ${d.item}: एकूण वजन ${d.gross} ग्रॅम आहे. खडे आणि इतर भागांचे ${d.stones} ग्रॅम वजा केल्यावर सोने ${d.net} ग्रॅम आहे. शुद्धता ${d.pur} टक्के धरली आहे. आजचा भाव शुद्ध सोन्याचा प्रति ग्रॅम ${d.rate} रुपये आहे, म्हणून सोन्याची किंमत ${d.value} रुपये आहे. ${d.cutLine} ${d.end} कोणताही आकडा चुकीचा वाटल्यास, सोने वितळवण्यापूर्वी पुन्हा तपासणी मागू शकता.`,
-    cutLine: (d) => `दुकानाच्या जाहीर धोरणानुसार ${d.cut} टक्के घट, म्हणजे ${d.cutAmt} रुपये, वजा केले आहेत.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
+    cutLine: (d) => `${d.atPolicy ? "दुकानाच्या जाहीर धोरणानुसार " : `दुकानाचे जाहीर धोरण ${d.policy} टक्के आहे; या पावतीत ${d.cut} टक्के घेतले आहेत${d.approved ? ", मालकाच्या मंजुरीने" : ""}. `}${d.cut} टक्के घट, म्हणजे ${d.cutAmt} रुपये, वजा केले आहेत.`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
     answers: (d) => [
       `सोने वितळवताना थोडा धातू कमी होतो, आणि जुन्या दागिन्यांमध्ये झाळ असते. दुकानाचे जाहीर धोरण ${d.policy} टक्के आहे; या पावतीत ${d.cut} टक्के घेतले आहेत${d.approved ? ", मालकाच्या मंजुरीने" : ""}. हे तुमच्या पावतीवर छापलेले आहे, त्यामुळे तुम्ही दुकानांची तुलना करू शकता.`,
       `भाव ${d.src} चा आहे. हा 24 कॅरेट शुद्ध सोन्याचा प्रति ग्रॅम भाव आहे, करापूर्वी.`,
@@ -102,7 +102,7 @@ const L = {
     end: (d) => !d.buy ? `আপনি ${d.payout} টাকা পাবেন।`
       : `কাটার পরে আপনার পুরনো সোনার জন্য ${d.payout} টাকা জমা হয়েছে। নতুন গয়নার দাম ${d.buy} টাকা, তাই ${d.pays ? `আপনাকে ${d.settle} টাকা দিতে হবে।` : `আপনি ${d.settle} টাকা পাবেন।`}`,
     explain: (d) => `আপনার ${d.item}-এর মোট ওজন ${d.gross} গ্রাম। পাথর ও অন্যান্য অংশের ${d.stones} গ্রাম বাদ দিলে সোনা ${d.net} গ্রাম। বিশুদ্ধতা ${d.pur} শতাংশ ধরা হয়েছে। আজকের দর খাঁটি সোনার প্রতি গ্রাম ${d.rate} টাকা, তাই সোনার দাম ${d.value} টাকা। ${d.cutLine} ${d.end} কোনো সংখ্যা ভুল মনে হলে, সোনা গলানোর আগে আবার পরীক্ষা চাইতে পারেন।`,
-    cutLine: (d) => `দোকানের ঘোষিত নীতি অনুযায়ী ${d.cut} শতাংশ গলানোর ক্ষতি, অর্থাৎ ${d.cutAmt} টাকা, কাটা হয়েছে।`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
+    cutLine: (d) => `${d.atPolicy ? "দোকানের ঘোষিত নীতি অনুযায়ী " : `দোকানের ঘোষিত নীতি ${d.policy} শতাংশ; এই রসিদে ${d.cut} শতাংশ ধরা হয়েছে${d.approved ? ", মালিকের অনুমোদনে" : ""}। `}${d.cut} শতাংশ গলানোর ক্ষতি, অর্থাৎ ${d.cutAmt} টাকা, কাটা হয়েছে।`,   // the cut, as said before 7 Dec (a piece settled after melting has none)
     answers: (d) => [
       `সোনা গলালে সামান্য ধাতু কমে যায়, আর পুরনো গয়নায় ঝালাই থাকে। দোকানের ঘোষিত নীতি ${d.policy} শতাংশ; এই রসিদে ${d.cut} শতাংশ ধরা হয়েছে${d.approved ? ", মালিকের অনুমোদনে" : ""}। এটা আপনার রসিদে ছাপা আছে, তাই আপনি দোকানগুলোর তুলনা করতে পারেন।`,
       `দর ${d.src} থেকে প্রকাশিত। এটা 24 ক্যারেট খাঁটি সোনার প্রতি গ্রামের দাম, করের আগে।`,
@@ -278,7 +278,10 @@ function facts(lang, p, rate, pol) {
     item: T.items[p.item.desc] || (lang === "en" ? p.item.desc.toLowerCase() : T.other),
     gross: K.grams(p.w.gross_mg), stones: K.grams(p.w.stones_mg), net: K.grams(p.w.net_mg), pur: K.pct(p.p.used_bp),
     rate: K.ratePerG(rate.g24_paise), value: n2(p.value_paise), cut: K.pct(c.bp), cutAmt: n2(c.amt), payout: n2(p.payout_paise),
-    policy: K.pct(pol.melting_loss_bp), approved: !!c.approved, src: rate.src.replace("(ibjarates.com)", "").trim(),   // names the IBJA session and its date
+    policy: K.pct(c.policy_bp ?? pol.melting_loss_bp), approved: !!c.approved,
+    // a cut other than the posted policy (above it with the owner's approval, or below it) was read out "as per the
+    // shop's posted policy" all the same; now the policy and the cut are said apart, as in "Why this cut?" (11 Dec)
+    atPolicy: c.bp === (c.policy_bp ?? pol.melting_loss_bp), src: rate.src.replace("(ibjarates.com)", "").trim(),   // names the IBJA session and its date
     // With a new piece bought in the same visit, the old gold is only credited: what changes hands is the difference,
     // and the family may be the one who pays (as on the screen, the SMS and the checker).
     buy: p.buy ? n2(p.buy.total_paise) : "", settle: n2(s.paise), pays: s.pays,

@@ -290,6 +290,12 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     "ask him". Walked through and fine: payment notes (cash over Rs 10,000 and Rs 2 lakh, PAN or Form No. 97), the
     scale certificate lapsed and renewed, the collect page saving a photo, the dashboard's receipt search and filters,
     and every dashboard page at 360 px with nothing cut off.
+  - Read-aloud (sw v77): a melting loss other than the posted policy was read out "as per the shop's posted policy,
+    3.00 percent" in all seven languages, though the policy was 2.00 and the owner had approved 3.00. Now it says the
+    policy and the cut apart ("The shop's posted policy is 2.00 percent; this receipt uses 3.00 percent, approved by
+    the owner. 3.00 percent melting loss, 7098 rupees, is deducted."), reusing each language's own "Why this cut?"
+    sentence, so no new translation. The policy read out is the one on the receipt (cuts[0].policy_bp). Also read
+    through and fine: the purity answer for AI, typed, touchstone and XRF readings, and the release texts.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

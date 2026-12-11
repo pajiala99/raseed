@@ -35,4 +35,12 @@ out.spoken = JSON.parse(process.argv[2] || "[]").map(([l, t]) => V.intentOf(l, t
 const earrings = { ...p, item: { desc: "Earrings" } };
 if (!V.explain("en", earrings, rate, pol).startsWith("Your earrings weigh 20.40 grams.") || !V.explain("en", p, rate, pol).startsWith("Your chain weighs 20.40"))
   throw new Error("English plural: " + V.explain("en", earrings, rate, pol).slice(0, 40));
+// a cut other than the posted policy (11 Dec): above it with the owner's approval, it was read out "as per the shop's
+// posted policy" all the same. The cut line names the policy and the cut apart, as "Why this cut?" does.
+const over = { ...p, cuts: [{ ...p.cuts[0], bp: 300, amt: 781201, policy_bp: 200, approved: "owner PIN" }] };
+for (const l of V.ORDER) {
+  const d0 = { cut: "3.00", cutAmt: "7812", policy: "2.00", approved: true };
+  out[l].over = { explain: V.explain(l, over, rate, pol), line: V.LANGS[l].cutLine({ ...d0, atPolicy: false }),
+                  atLine: V.LANGS[l].cutLine({ ...d0, atPolicy: true }) };
+}
 console.log(JSON.stringify(out));
