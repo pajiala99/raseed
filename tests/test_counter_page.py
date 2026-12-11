@@ -1,6 +1,11 @@
 """Phone-width checks in the stylesheets: things a 360 px test (4 Dec) found cut off or covered."""
+import json
 import re
+import shutil
+import subprocess
 from pathlib import Path
+
+import pytest
 
 UI = Path(__file__).resolve().parent.parent / "raseed/ui"
 PAGE = (UI / "app/index.html").read_text(encoding="utf-8")
@@ -147,3 +152,33 @@ def test_the_font_stylesheet_is_fetched_so_the_service_worker_can_keep_it():
     assert 'rel="stylesheet" crossorigin>' in link
     sw = (UI / "app/sw.js").read_text(encoding="utf-8")
     assert 'u.hostname.endsWith("googleapis.com")' in sw and "r.ok &&" in sw
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_a_long_value_on_a_drawn_receipt_never_runs_into_its_label():
+    """11 Dec: with the day's rate not live, the receipt image and the loan certificate drew "Rate 24KRs 12,529.20/g
+    Sample rate: IBJA 999 AM, 30 Nov 2026": the value ran into its label. drawRows sets such a value smaller, down to
+    22px, and only then cuts it short. Run here on a canvas whose type is monospace, 0.6 em a character, as Plex Mono."""
+    app = (UI / "app/app.js").read_text(encoding="utf-8")
+    m = re.search(r"^(function drawRows\(x, lines, y, W\) \{.*?^\})$", app, re.M | re.S)
+    assert m, "app.js no longer has drawRows as this test expects"
+    assert app.count("drawRows(x, lines, 230, W)") == 2   # the receipt image and the certificate
+    js = m.group(1) + r"""
+    const drawn = [];
+    const x = { font: "", fillText(t, at, y) { drawn.push({ t, at, y, px: parseInt(this.font) }); },
+                measureText(t) { return { width: t.length * parseInt(this.font) * 0.6 }; } };
+    const lines = [["Rate 24K", "Rs 12,529.20/g  Sample rate: IBJA 999 AM, 30 Nov 2026"], ["Rate 24K", "Rs 12,529.20/g  IBJA 999 AM"],
+                   ["Confirmed", "x".repeat(200)]];
+    const end = drawRows(x, lines, 230, 1200);
+    console.log(JSON.stringify({ end, drawn }));"""
+    out = json.loads(subprocess.run(["node", "-"], input=js, capture_output=True, text=True, encoding="utf-8",
+                                    check=True, timeout=30).stdout)
+    assert out["end"] == 230 + 3 * 50
+    labels, values = out["drawn"][0::2], out["drawn"][1::2]
+    for label, value in zip(labels, values):
+        label_end = 60 + len(label["t"]) * 30 * 0.6
+        assert value["at"] >= label_end + 30, (label, value)   # a gap is left after the label
+        assert 22 <= value["px"] <= 30 and value["at"] + len(value["t"]) * value["px"] * 0.6 <= 1200 - 60 + 0.01
+    assert values[0]["px"] < 30 and values[0]["t"].endswith("30 Nov 2026")   # set smaller, whole
+    assert values[1]["px"] == 30 and values[1]["y"] == 280                    # short values are as before
+    assert values[2]["px"] == 22 and values[2]["t"].endswith("\u2026")       # cut short only at the smallest size

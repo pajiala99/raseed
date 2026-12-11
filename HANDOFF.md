@@ -381,6 +381,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     strict-origin-when-cross-origin` (`SafeHeaders` in `raseed/server.py`). Deliberately no content policy (the model
     runs as WebAssembly with workers) and no frame rules (a page can still be shown in another site's frame).
     Checked after: the jury test reads its printout and the counter app the simulated scale.
+  - With the day's rate not live (IBJA's site down, or just after a deploy), the receipt image and the loan
+    certificate drew "Rate 24KRs 12,529.20/g  Sample rate: IBJA 999 AM, 30 Nov 2026": the value ran into its label.
+    Both now draw their lines through `drawRows` in `raseed/ui/app/app.js`, which sets a value too long for its room
+    smaller, down to 22px, and only then cuts it short (sw v89). Looked at both images after, on a sample rate.
   - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
     (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
     Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780

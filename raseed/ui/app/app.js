@@ -886,6 +886,22 @@ async function finishMelt(status) {
 }
 // The receipt's lines: the bill it always had, then the expert check, how the money moved, the scale's verification
 // (7 Dec) and, for a piece settled after melting, the melted bar (7 Dec). The canvas is as tall as its lines.
+// The lines of a drawn receipt or certificate: the label at the left, the value at the right, in 30px type. A value
+// too long for the room its label leaves is set smaller, down to 22px, and only then cut short: a sample rate's source
+// ran into "Rate 24K" ("Rate 24KRs 12,529.20/g  Sample rate: ...", 11 Dec). Returns where the next line goes.
+function drawRows(x, lines, y, W) {
+  for (const [a, b] of lines) {
+    x.font = "30px IBM Plex Mono, monospace"; x.fillText(a, 60, y);
+    const room = W - 120 - x.measureText(a).width - 36;
+    let size = 30, t = b;
+    while (size > 22 && x.measureText(t).width > room) x.font = `${--size}px IBM Plex Mono, monospace`;
+    while (t.length > 1 && x.measureText(t).width > room) t = t.slice(0, -2) + "…";
+    x.fillText(t, W - 60 - x.measureText(t).width, y + Math.round((30 - size) * 0.8));   // on the label's baseline
+    y += 50;
+  }
+  x.font = "30px IBM Plex Mono, monospace";
+  return y;
+}
 export async function drawReceipt(c, rec) {
   const p = rec.payload, m = rec.melt?.payload;
   const lines = [
@@ -912,8 +928,7 @@ export async function drawReceipt(c, rec) {
   x.font = "28px Inter, sans-serif"; x.fillStyle = "#555"; x.fillText(`${cfg?.shop.town ? cfg.shop.town + ". " : ""}Old-gold exchange receipt, ${p.ts.slice(0, 16).replace("T", " ")}`, 60, 120);
   x.fillStyle = "#B42318"; x.font = "600 26px Inter, sans-serif"; x.fillText("Prototype: the readings are simulated", 60, 162);
   x.fillStyle = "#111"; x.font = "30px IBM Plex Mono, monospace";
-  let y = 230;
-  for (const [a, b] of lines) { x.fillText(a, 60, y); const tw = x.measureText(b).width; x.fillText(b, W - 60 - tw, y); y += 50; }
+  let y = drawRows(x, lines, 230, W);
   const url = await K.packQR(p, rec.sig);
   const qr = qrcode(0, "L"); qr.addData(url); qr.make();
   const S0 = 330, oy = y + 50;
@@ -1088,8 +1103,7 @@ async function drawCert(c, rec, rcode) {
   x.font = "28px Inter, sans-serif"; x.fillStyle = "#555"; x.fillText(`${cfg?.shop.town ? cfg.shop.town + ". " : ""}Gold loan pledge certificate, ${p.ts.slice(0, 16).replace("T", " ")}`, 60, 120);
   x.fillStyle = "#B42318"; x.font = "600 26px Inter, sans-serif"; x.fillText("Prototype: the readings are simulated", 60, 162);
   x.fillStyle = "#111"; x.font = "30px IBM Plex Mono, monospace";
-  let y = 230;
-  for (const [a, b] of lines) { x.fillText(a, 60, y); x.fillText(b, W - 60 - x.measureText(b).width, y); y += 50; }
+  let y = drawRows(x, lines, 230, W);
   x.font = "28px IBM Plex Mono, monospace"; x.fillText(`Code ${rec.code}, pledge ${p.id}`, 60, y + 40);
   x.fillStyle = "#555"; x.font = "24px Inter, sans-serif";
   x.fillText(`Signed on the branch phone (key ${p.kid}). At release the gold is weighed again and`, 60, y + 90);
