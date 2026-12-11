@@ -3,7 +3,7 @@
 [![ci](https://github.com/pajiala99/raseed/actions/workflows/ci.yml/badge.svg)](https://github.com/pajiala99/raseed/actions/workflows/ci.yml)
 
 **A receipt nobody can quietly change.**
-Tech4Bharat 2026 · Theme 2 Jeweltech · Problem 2.1, verifying gold value · Team Lightfos
+Built by Team Lightfos for Tech4Bharat 2026 (Theme 2, Jeweltech; problem 2.1, verifying gold value).
 
 **Live demo: <https://raseed-dfym.onrender.com>** (a free server, kept awake until 28 Dec 2026).
 
