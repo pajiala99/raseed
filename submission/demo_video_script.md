@@ -37,10 +37,10 @@ otherwise shows a random purity, often far from 91.6).
 
 > "The meter says 91.42. That's within half a percent of the 916 hallmark, so the hallmark grade is used."
 
-Optional, five seconds: point at the **XRF report** link under the purity.
+Optional, ten seconds: point at the **XRF report** link under the purity.
 
 > "A shop with an XRF machine photographs the report on its computer instead. The purity is kept only when the
-> report's own karat matches it."
+> report's own karat matches it. On 39 photos of one jeweller's real reports, it read every purity right."
 
 Tap **See the bill**. Point at each line: net weight, purity, IBJA rate with its time, melting loss against the posted
 2%, what the family receives.

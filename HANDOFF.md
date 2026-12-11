@@ -3,8 +3,8 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 02109d8 (deployed 11 Dec,
-19:52 IST, sw v94; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of c952abb (deployed 11 Dec,
+21:30 IST, sw v94; every page and script it serves matches `main` byte for byte, checked after the deploy). The
 Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 253 tests pass on Windows (3 font
 tests skip); CI runs 251 of the 256 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
@@ -135,7 +135,7 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (11 Dec, 19:55) nothing claimed. Everything is pushed and deployed (02109d8, sw v94, 19:52 IST);
+- Windows laptop: (11 Dec, 21:31) nothing claimed. Everything is pushed and deployed (c952abb, sw v94, 21:30 IST);
   what changed is under "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
@@ -155,6 +155,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     too: the bench writes that as `new_to_the_reader` (from `built_from` in labels.json), and the owner's view (a row
     of its own), the landing, README, MODEL_CARD and SUBMISSION say it. How many of the 8 declined tables are among
     the 18 isn't known.
+  - Don't tune the reader on these 39 photos: the 18 new ones are the only real held-out test there is. If
+    `shared/xrf.js` or the model changes, re-run both sets (`field/xrf_wa` here, `field/xrf` on the Mac) and stop
+    calling the 18 new: set `built_from` in labels.json to 39, or drop it.
   - The app: a declined table left only "karat ...; table not read" in grey on the capture step and nothing on the
     bill. Now both say to check the shop's screen for iridium, ruthenium, osmium or rhenium; a hidden metal shows on
     the bill too and opens Change the deal (sw v94). Checked locally: a simulated report blurred under the red line
@@ -627,8 +630,8 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
   an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
-0. Deployed 11 Dec, 19:52 IST (02109d8, cache v94): `/app/sw.js` names `raseed-v94`, `/api/melts` shows Counter 1
-   short and Counter 2 within, `/api/metrics` serves the 39 XRF photos' results, and every page matches `main`.
+0. Deployed 11 Dec, 21:30 IST (c952abb, cache v94): `/app/sw.js` names `raseed-v94`, `/api/melts` shows Counter 1
+   short and Counter 2 within, `/api/metrics` serves the 39 XRF photos' results (18 new to the reader), and every page matches `main`.
    Before it (19:12) the 15:25 build had been up 3 h 46 min with 45 keep-awake visits and none missed, and the demo
    shop was untouched (5 alerts open, both phones active). A deploy reseeds it, so it is untouched again.
    After any later push that changes the app or the server, deploy again (Render: service raseed, Manual Deploy,
