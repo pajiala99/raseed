@@ -1169,3 +1169,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   app. Landing, checker, owner's view, /collect/ and /instrument/: every image has alt text, every button and link
   a name, every field a label, no duplicate ids. The tab titles were the last middle-dot strings outside what the
   measurements draw: "Today · Raseed" is now "Today - Raseed" on every page (sw v97).
+- 11 Dec, 22:27, Windows (Claude): SUBMISSION's measured figures checked against results/ and README: 65
+  figures, all found except the live lock's 1.1 s against 3.4 s, which only the 1 Dec log and commit 66efa67 had;
+  the model card now gives it with its source. Its "as good as 27 nudges" is now what was measured: 4 wrong locks
+  in 3,600 simulated photos against 3, the same share locked. The tamper re-run's 547, 282 and 71 are the sums of
+  `rerun_6dec` in results/tamper_check.json; the capture rule's 7,200, 88 to 9 and 68 those of capture_test.json.

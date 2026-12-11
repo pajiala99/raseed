@@ -75,9 +75,10 @@ before melting cover that.
   defocus, exposure, reflections, glare, noise, JPEG), read live the way the app reads: 1,800 trials; 97.3% locked a
   value within 3 seconds; 1,751 right and 1 wrong (version 1 with its rule then: 95.9%, 1,721 right, 5 wrong). On a
   second set of 1,800, looked at only after retraining: 96.7% locked, 2 wrong (version 1: 95.2%, 2 wrong). Before a
-  value locks, the frame is read at 3 sizes and 3 heights (as good as 27 nudges, about 1.1 s instead of 3.4 s on a
-  phone 6x slower than a laptop), and once a phone has two confirmed receipts from an instrument, a live read must show
-  that instrument's number of decimals, which stops a last digit cut off by the frame.
+  value locks, the frame is read at 3 sizes and 3 heights (4 wrong locks in 3,600 simulated photos against 3 with all
+  27 nudges, the same share locked, about 1.1 s instead of 3.4 s on a phone 6x slower than a laptop), and once a phone
+  has two confirmed receipts from an instrument, a live read must show that instrument's number of decimals, which
+  stops a last digit cut off by the frame.
 - About 19 ms per display crop in Chrome on a laptop (WebAssembly, one thread). The dashboard's How well it works page
   times it on any phone.
 - Melts against counters (statistics, not AI), on simulated shops with the server's own split: after 14 melts, a

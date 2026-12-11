@@ -19,6 +19,9 @@ On the counter phone, offline, inside the browser: onnxruntime-web 1.20.1 (WebAs
   read correctly).
 - In onnxruntime, one laptop CPU thread: 1.11 ms at 8-bit, 0.89 ms at full precision.
 - On a phone about six times slower than that laptop: about 105 ms per read.
+- Before a live value locks, the frame is read in 9 boxes (3 sizes x 3 heights) instead of all 27 nudges: about
+  1.1 s instead of 3.4 s on that phone. On 3,600 simulated photos of the test display (`model/screen_test.py`), 9
+  boxes locked the same share with 4 wrong locks, 27 boxes with 3 (1 Dec, commit 66efa67).
 
 ## Model
 
