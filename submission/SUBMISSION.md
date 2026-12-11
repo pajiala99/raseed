@@ -34,12 +34,13 @@ What Raseed does. Staff photograph the scale's display and the purity meter's sc
 the phone, offline, and returns each reading with a confidence; low-confidence reads ask for a retake, and typed values
 are labelled. The app builds an itemised bill (net weight, purity used, the day's IBJA rate with its source and time,
 the melting-loss cut against the shop's posted policy) and reads it aloud in Hindi, English, Kannada, Tamil, Telugu,
-Marathi or Bengali. The family confirms by OTP or in person, or disagrees and the piece is held for a re-test. The phone
-signs the receipt with a P-256 key it cannot export; receipts are numbered and chained per phone. The printout carries
-a QR and the four key figures; the checker reads the printed figures with the same model and compares them with the
-signed record. The family also gets the receipt by SMS or WhatsApp with a link that opens the check. The owner's
-dashboard flags cuts above policy, repeated HUIDs, missing receipts and disputes, and matches every melt with the fine
-gold each counter counted in, naming a counter whose pieces keep coming up short.
+Marathi or Bengali. The family confirms by OTP or in person, or disagrees and the piece is held for a re-test; a
+changed figure needs a new read-aloud or OTP. The phone signs the receipt with a P-256 key it cannot export; receipts
+are numbered and chained per phone. The printout carries a QR and the four key figures; the checker reads the printed
+figures with the same model and compares them with the signed record. The family also gets the receipt by SMS or
+WhatsApp with a link that opens the check. The owner's dashboard flags cuts above policy, repeated HUIDs, missing
+receipts and disputes, and matches every melt with the fine gold each counter counted in, naming a counter whose pieces
+keep coming up short.
 
 What it proves and what it doesn't. A valid signature proves the record wasn't changed after the family confirmed it.
 It doesn't prove the scale or meter was accurate or the gold's purity: display photos, staff alerts and a re-test

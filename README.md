@@ -64,7 +64,8 @@ Open the live demo on a laptop and a phone (the phone needs the HTTPS link for i
    using its own text-to-speech engine. The family can tap or say four questions: why this cut, which rate, how was purity
    checked, what if I disagree.
 5. **Confirm.** An OTP goes from the counter phone's own SMS app to the family's number. They can also confirm in person
-   after the read-aloud, or disagree, which marks the receipt for a re-test and keeps the piece unmelted.
+   after the read-aloud, or disagree, which marks the receipt for a re-test and keeps the piece unmelted. They agree
+   only to the figures they were given: if one changes afterwards, the bill is read aloud again or a new OTP is sent.
 6. **Sign.** ECDSA P-256 with a key the phone generated and cannot export. Receipts are numbered per phone and each one
    carries the hash of the one before, so a deleted or swapped receipt shows up.
 7. **Print.** A QR code (receipt id and signature) and, beside it, the four figures that matter (net grams, purity,
