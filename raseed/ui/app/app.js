@@ -594,8 +594,15 @@ function payBlock(p, r) {
     ${r.warn.map((c) => `<p class="note" ${c === "pan" ? "" : `style="border-color:var(--bad);background:var(--bad-tint)"`}>${K.PAY_WARN[c]}</p>`).join("")}
     ${mode || pan || r.warn.length ? `<p class="small faint" style="margin:6px 0 0">This goes on the receipt as a record, not tax advice.</p>` : ""}`;
 }
+// What the family heard, by its words in English: a reading taken again, the cut, the settlement, a new piece or the
+// day's rate changed after the read-aloud, and they heard other figures, so the bill is read aloud again before they
+// can agree in person, and the receipt never signs "heard" for figures they didn't hear (11 Dec). The gold loan's
+// terms and the melted bar work the same way; the release already did (S.heardR.mg).
+const stillHeard = (on, said, now) => !!on && said === now;
 async function itemise() {
   const { p, rate, pol, stale } = await quote();
+  const said = V.explain("en", p, rate, pol);
+  if (!stillHeard(S.heard, S.heardSaid, said)) S.heard = false;
   const cut = p.cuts[0], over = cut.bp > pol.owner_approval_above_bp;
   view.innerHTML = `${stepsBar(2)}
     <div class="card sec"><h2>The bill <span class="pill sim">Simulated readings</span></h2>
@@ -638,7 +645,7 @@ async function itemise() {
     const spoke = V.say(S.lang, text);
     cap.innerHTML = `${heading ? `<b>${esc(heading)}</b>` : ""}<p>${esc(text)}</p>${spoke === "ok" ? "" : `<p class="small faint" lang="en">${spoke === "fallback" ? `No ${esc(V.LANGS[S.lang].name)} voice on this phone, so the Hindi voice is reading it.` : `No ${esc(V.LANGS[S.lang].name)} voice is installed on this phone, so the text is shown instead.`} Add the language in the phone's text-to-speech settings.</p>`}`;
   };
-  $("#speak").onclick = () => { speak(V.explain(S.lang, p, rate, pol)); S.heard = true; };
+  $("#speak").onclick = () => { speak(V.explain(S.lang, p, rate, pol)); S.heard = true; S.heardSaid = said; };
   $("#stop").onclick = () => V.stop();
   view.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => speak(V.answer(S.lang, +b.dataset.q, p, rate, pol), V.questions(S.lang)[+b.dataset.q]));
   if ($("#ask")) $("#ask").onclick = () => {
@@ -675,9 +682,15 @@ async function itemise() {
 // An OTP shows the family holds the number it went to. Typed over after sending, the receipt would have named a number
 // the OTP never reached, so the OTP stops counting until it is sent to the new one (11 Dec).
 const OTP_MOVED = "The number has changed since the OTP was sent. Send a new OTP to this number.";
+// What the OTP's SMS tells the family they get. The family shares the OTP to agree to those figures, so an OTP counts
+// only while the bill still says them: a cut changed after it was sent needs a new OTP (11 Dec).
+const otpSays = (p) => `${p.settle ? `settled on the melted bar, no melting-loss cut, estimate Rs ${K.rupees(p.payout_paise)}${p.buy ? ` against the new piece Rs ${K.rupees(p.buy.total_paise)}` : ""}` : p.buy ? `old gold Rs ${K.rupees(p.payout_paise)} against the new piece Rs ${K.rupees(p.buy.total_paise)}, so you ${K.settlement(p).pays ? "pay" : "receive"} Rs ${K.rupees(K.settlement(p).paise)}` : `you receive Rs ${K.rupees(p.payout_paise)}`}`;
+const OTP_OLD = "The bill has changed since the OTP was sent. Send a new OTP with these figures.";
 async function confirm() {
   S.pay = S.pay || { mode: "", pan: "" };
-  const { p, pay } = await quote();
+  const { p, pay, rate, pol } = await quote();
+  if (!stillHeard(S.heard, S.heardSaid, V.explain("en", p, rate, pol))) S.heard = false;
+  const oldBill = !!S.otp && S.otpSays !== otpSays(p), otpOk = () => S.phone === S.otpTo && !oldBill;
   view.innerHTML = `${stepsBar(3)}
     <div class="card sec"><h2>${K.settlement(p).label} Rs ${K.rupees(K.settlement(p).paise)}</h2>${p.buy ? `<p class="small">Old gold Rs ${K.rupees(p.payout_paise)}${p.settle ? " (estimate)" : ""}, set against the new piece at Rs ${K.rupees(p.buy.total_paise)}.</p>` : ""}
       ${p.settle ? `<p class="small">Settled on the melted bar: the family agrees to these readings and to settling on the bar. The amount is final at the melt, with no melting-loss cut, and is paid then.</p>` : payBlock(p, pay)}
@@ -687,12 +700,12 @@ async function confirm() {
       <label class="f" for="phone" style="margin-top:0">Family's mobile number (the receipt code goes there too)</label>
       <div class="row"><span class="tnum">+91</span><input class="t tnum" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="sendOtp">${S.otp ? "Send OTP again" : "Send OTP by SMS"}</button></div>
-      ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6" ${S.phone === S.otpTo ? "" : "disabled"}>
-        <p class="small" id="otpMsg" role="status" style="color:var(--bad);margin:6px 0 0">${S.phone === S.otpTo ? "" : OTP_MOVED}</p>
+      ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6" ${otpOk() ? "" : "disabled"}>
+        <p class="small" id="otpMsg" role="status" style="color:var(--bad);margin:6px 0 0">${oldBill ? OTP_OLD : otpOk() ? "" : OTP_MOVED}</p>
         <p class="small faint">Prototype: the OTP is ${S.otp} (shown here because the demo has no SMS gateway; the SMS opens from this phone's own messages app).</p>` : ""}
     </div>
     <div class="card sec"><h2>In person</h2>
-      <p class="small muted">${S.heard ? "The bill has been read aloud to them. If they agree, tap below." : "Read them the bill first: go Back and tap <b>Read the breakdown aloud</b>."}</p>
+      <p class="small muted">${S.heard ? "The bill has been read aloud to them. If they agree, tap below." : S.heardSaid ? "The bill changed after it was read aloud: go Back and tap <b>Read the breakdown aloud</b> again." : "Read them the bill first: go Back and tap <b>Read the breakdown aloud</b>."}</p>
       <button class="btn" id="inPerson" ${S.heard ? "" : "disabled"}>Family agrees in person</button>
     </div>
     <div class="card sec" style="border-color:#F0CFCA"><h2>They disagree</h2>
@@ -700,22 +713,22 @@ async function confirm() {
       <button class="btn danger" id="dispute">Hold for re-test</button></div>`;
   $("#phone").oninput = (e) => {
     S.phone = e.target.value.replace(/\D/g, "");
-    if (S.otp) { const moved = S.phone !== S.otpTo; $("#otpIn").disabled = moved; $("#otpMsg").textContent = moved ? OTP_MOVED : ""; }
+    if (S.otp) { $("#otpIn").disabled = !otpOk(); $("#otpMsg").textContent = oldBill ? OTP_OLD : otpOk() ? "" : OTP_MOVED; }
   };
   $("#phone").onchange = () => { if (S.pay.mode === "cash") render(); };   // today's cash is counted by this number
   view.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { S.pay.mode = S.pay.mode === b.dataset.mode ? "" : b.dataset.mode; render(); });
   view.querySelectorAll("[data-pan]").forEach((b) => b.onclick = () => { S.pay.pan = S.pay.pan === b.dataset.pan ? "" : b.dataset.pan; render(); });
   $("#sendOtp").onclick = () => {
     if (!/^\d{10}$/.test(S.phone)) return toast("Enter the family's 10-digit number");
-    S.otp = String(Math.floor(100000 + Math.random() * 900000)); S.otpTo = S.phone;
-    const body = `Raseed OTP ${S.otp} to confirm your old-gold exchange at ${cfg?.shop.name || "the shop"}: ${p.settle ? `settled on the melted bar, no melting-loss cut, estimate Rs ${K.rupees(p.payout_paise)}${p.buy ? ` against the new piece Rs ${K.rupees(p.buy.total_paise)}` : ""}` : p.buy ? `old gold Rs ${K.rupees(p.payout_paise)} against the new piece Rs ${K.rupees(p.buy.total_paise)}, so you ${K.settlement(p).pays ? "pay" : "receive"} Rs ${K.rupees(K.settlement(p).paise)}` : `you receive Rs ${K.rupees(p.payout_paise)}`}. Share it only if you agree.`;
+    S.otp = String(Math.floor(100000 + Math.random() * 900000)); S.otpTo = S.phone; S.otpSays = otpSays(p);
+    const body = `Raseed OTP ${S.otp} to confirm your old-gold exchange at ${cfg?.shop.name || "the shop"}: ${S.otpSays}. Share it only if you agree.`;
     location.href = `sms:+91${S.phone}?body=${encodeURIComponent(body)}`;
     setTimeout(render, 400);
   };
   // a wrong OTP used to do nothing at all: six digits typed, no word (11 Dec)
   if (S.otp) $("#otpIn").oninput = (e) => {
     const v = e.target.value.replace(/\D/g, "");
-    if (v === S.otp && S.phone === S.otpTo) return finish("otp", "confirmed");
+    if (v === S.otp && otpOk()) return finish("otp", "confirmed");
     $("#otpMsg").textContent = v.length === 6 ? "That isn't the OTP sent to their phone. Ask them to read it again, or send a new one." : "";
   };
   $("#inPerson").onclick = () => finish("in_person", "confirmed");
@@ -811,6 +824,8 @@ function meltStep() {
       <span class="pill sim">Simulated</span></div></div></div>` : "";
   const ready = S.w && S.p && GRAMS.test((S.grains || "0").trim() || "0"), m = ready ? meltPreview() : null, st = m ? K.settlement(p, m) : null;
   const off = m && counted ? Math.round(((counted - m.fine.got_mg) * 10_000) / counted) : 0;
+  const said = m ? V.meltText("en", m, p) : "";
+  if (!stillHeard(S.heard, S.heardSaid, said)) S.heard = false;
   view.innerHTML = `
     <div class="card sec"><h2>Melt and settle</h2>
       <p class="small muted">${esc(p.item.desc)}, ${K.grams(p.w.net_mg)} g net at ${K.pct(p.p.used_bp)}%: ${K.grams(counted)} g fine gold counted at the counter. Estimate Rs ${K.rupees(K.settlement(p).paise)}. Receipt <span class="mono">${esc(rec.code)}</span>.</p>
@@ -834,9 +849,9 @@ function meltStep() {
       <tr class="total"><td>${st.label}</td><td>Rs ${K.rupees(st.paise)}</td></tr></table>
       ${m.bar.mg > p.w.net_mg ? `<p class="note" style="margin-top:10px;border-color:var(--bad);background:var(--bad-tint)">The bar weighs more than the piece's net gold did. Check the scale reading before going on.</p>` : ""}
       <div class="chips" id="mlang" role="group" aria-label="Language to read aloud in" style="margin-top:12px">${V.ORDER.map((l) => `<button class="chip ${S.lang === l ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
-      <div class="row" style="margin-top:10px"><button class="btn gold" id="mspeak">Read it aloud</button><button class="btn ghost" id="mstop">Stop</button>
-        ${S.heard ? `<span class="pill ok">read aloud</span>` : ""}</div>
-      <div class="caption" id="mcaption" aria-live="polite" lang="${V.LANGS[S.lang].tag}" hidden></div></div>` : ""}`;
+      <div class="row" style="margin-top:10px"><button class="btn gold" id="mspeak">Read it aloud</button><button class="btn ghost" id="mstop">Stop</button></div>
+      <div class="caption" id="mcaption" aria-live="polite" lang="${V.LANGS[S.lang].tag}" hidden></div></div>
+    <p class="small muted sec" id="mheard">Settle after the bar's figures have been read aloud to the family. ${heardPill(S.heard)}</p>` : ""}`;
   $("#readW").onclick = () => camera("w"); $("#readP").onclick = () => camera("p");
   $("#manualW").onclick = () => manual("w"); $("#manualP").onclick = () => manual("p");
   $("#grains").onchange = (e) => {   // empty means none: the field starts empty, so typing 0.02 doesn't give 00.02
@@ -849,11 +864,12 @@ function meltStep() {
     $("#mspeak").onclick = () => {
       const text = V.meltText(S.lang, m, p), cap = $("#mcaption"), spoke = V.say(S.lang, text);
       cap.hidden = false; cap.innerHTML = `<p>${esc(text)}</p>${spoke === "ok" ? "" : `<p class="small faint" lang="en">No ${esc(V.LANGS[S.lang].name)} voice on this phone${spoke === "fallback" ? ", so the Hindi voice is reading it" : ", so the text is shown instead"}.</p>`}`;
-      if (!S.heard) { S.heard = true; const tag = document.createElement("span"); tag.className = "pill ok"; tag.textContent = "read aloud"; $("#mstop").after(tag); }
+      S.heard = true; S.heardSaid = said;
+      $("#mheard").innerHTML = `Settle after the bar's figures have been read aloud to the family. ${heardPill(true)}`; $("#magree").disabled = false;
     };
     $("#mstop").onclick = () => V.stop();
   }
-  bar.innerHTML = `<button class="btn" id="back">Back</button><button class="btn danger" id="mdispute" ${m ? "" : "disabled"}>Family disputes</button><button class="btn primary" id="magree" ${m ? "" : "disabled"}>Family agrees</button>`;
+  bar.innerHTML = `<button class="btn" id="back">Back</button><button class="btn danger" id="mdispute" ${m ? "" : "disabled"}>Family disputes</button><button class="btn primary" id="magree" ${m && S.heard ? "" : "disabled"}>Family agrees</button>`;
   $("#back").onclick = () => { V.stop(); S = { done: rec }; go("receipt"); };
   $("#magree").onclick = () => {
     if (!m) return;
@@ -998,6 +1014,8 @@ const tierText = (loan) => `${K.pct(K.ltvFor(loan))}% of the value for a loan ${
 async function pledgeTerms() {
   const { p: x, rate, stale } = await quote(), max = K.maxLoan(x.value_paise), expert = x.p.check === "expert";
   if (S.loan == null || S.loan > max) S.loan = max;
+  const terms = () => V.pledgeText("en", { ...x, loan: { paise: S.loan, max_paise: max } });
+  if (!stillHeard(S.heardP, S.heardSaidP, terms())) S.heardP = null;
   view.innerHTML = `${stepsBar(2)}
     <div class="card sec"><h2>The loan terms <span class="pill sim">Simulated readings</span></h2>
     <table class="bill">
@@ -1027,7 +1045,7 @@ async function pledgeTerms() {
     <p class="small muted sec" id="heard">Sign after the terms have been read aloud to the borrower. ${heardPill(S.heardP)}</p>`;
   $("#phone").oninput = (e) => (S.phone = e.target.value.replace(/\D/g, ""));
   wireSay(() => V.pledgeText(S.lang, { ...x, loan: { paise: S.loan, max_paise: max } }), () => {
-    S.heardP = S.lang; $("#heard").innerHTML = `Sign after the terms have been read aloud to the borrower. ${heardPill(true)}`;
+    S.heardP = S.lang; S.heardSaidP = terms(); $("#heard").innerHTML = `Sign after the terms have been read aloud to the borrower. ${heardPill(true)}`;
     if (!expert) $("#signP").disabled = false;
   });
   $("#loan").onchange = (e) => {

@@ -71,7 +71,7 @@ def test_a_wrong_otp_says_so_and_a_refused_pin_says_what_stays():
     assert '<p class="small" id="otpMsg" role="status"' in APP
     otp = APP[APP.index('if (S.otp) $("#otpIn").oninput'):]
     otp = otp[:otp.index('$("#inPerson").onclick')]
-    assert 'if (v === S.otp && S.phone === S.otpTo) return finish("otp", "confirmed");' in otp
+    assert 'if (v === S.otp && otpOk()) return finish("otp", "confirmed");' in otp
     assert "v.length === 6 ? \"That isn't the OTP sent to their phone." in otp
     assert "keeping the posted rate" not in APP and "Not approved: the melting loss stays at ${K.pct(S.cut_bp)}%" in APP
     assert 'toast("Wrong PIN: not approved")' in APP
@@ -125,9 +125,10 @@ def test_an_otp_counts_only_for_the_number_it_was_sent_to():
     assert "S.otpTo = S.phone;" in send[:send.index("location.href")]
     typed = APP[APP.index('$("#phone").oninput = (e) => {'):]
     typed = typed[:typed.index('$("#phone").onchange')]
-    assert "const moved = S.phone !== S.otpTo;" in typed and '$("#otpIn").disabled = moved;' in typed
-    assert '$("#otpMsg").textContent = moved ? OTP_MOVED : "";' in typed
-    assert 'maxlength="6" ${S.phone === S.otpTo ? "" : "disabled"}>' in APP   # and so when the step is drawn again
+    assert "otpOk = () => S.phone === S.otpTo && !oldBill" in APP
+    assert '$("#otpIn").disabled = !otpOk();' in typed
+    assert '$("#otpMsg").textContent = oldBill ? OTP_OLD : otpOk() ? "" : OTP_MOVED;' in typed
+    assert 'maxlength="6" ${otpOk() ? "" : "disabled"}>' in APP   # and so when the step is drawn again
     assert 'const OTP_MOVED = "The number has changed since the OTP was sent. Send a new OTP to this number.";' in APP
 
 
@@ -145,3 +146,55 @@ def test_a_reading_is_never_shown_as_100_percent_sure():
     pages = [APP] + [(ROOT / f"raseed/ui/{p}/index.html").read_text(encoding="utf-8") for p in ("dashboard", "verify")]
     assert all("conf * 100)}%" not in page and "conf}% sure" not in page for page in pages)
     assert APP.count("Read by AI, ${K.sure(") == 3 and "w_conf: Math.round(S.w.conf * 100)" in APP   # signed as read
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_the_family_agrees_only_to_the_figures_they_were_told():
+    """11 Dec: the bill read aloud, then Back, the cut raised or a reading taken again, and "Family agrees in person"
+    still signed "heard" for figures nobody read out; an OTP sent with one amount confirmed another. Now the words read
+    (in English, whatever the language) and the figures in the OTP's SMS are kept, and a change to either needs them
+    again. The melted bar and the gold loan's terms work the same way; drawing a step again changes nothing."""
+    import subprocess
+
+    says = APP[APP.index("const otpSays = (p) => `"):]
+    says = says[:says.index("`;\n") + 2]
+    core, voice = ((ROOT / f"raseed/ui/{f}").as_uri() for f in ("shared/core.js", "app/voice.js"))
+    js = f"""import * as K from {json.dumps(core)}; import * as V from {json.dumps(voice)};
+{says}
+const rate = {{ g24_paise: 1421400, src: "IBJA 999 AM (ibjarates.com)", at: "2026-12-11T11:30:00+05:30" }}, pol = {{ melting_loss_bp: 200 }};
+const p = {{ ts: "2026-12-11T14:00:00+05:30", seq: 4, item: {{ desc: "Chain" }}, rate,
+  w: {{ gross_mg: 20400, stones_mg: 400, net_mg: 20000, src: "ai" }}, p: {{ used_bp: 9160, src: "ai" }},
+  cuts: [{{ k: "melting_loss", bp: 200, amt: 520801, approved: null }}], value_paise: 26040048, payout_paise: 25519247 }};
+const later = {{ ...p, ts: "2026-12-11T14:07:00+05:30", seq: 5 }};   // the same bill drawn again
+const raised = {{ ...p, cuts: [{{ ...p.cuts[0], bp: 300, amt: 781201 }}], payout_paise: 25258847 }};
+const reread = {{ ...p, w: {{ ...p.w, gross_mg: 20390, net_mg: 19990 }} }};
+const settled = {{ ...p, settle: "melt", cuts: [{{ ...p.cuts[0], bp: 0, amt: 0 }}], payout_paise: 26040048 }};
+const m = {{ bar: {{ mg: 19900, bp: 9171, grains_mg: 0 }}, fine: {{ counted_mg: 18320, got_mg: 18250 }}, value_paise: 25940000, status: "confirmed" }};
+const loan = (x, paise) => V.pledgeText("en", {{ ...x, loan: {{ paise, max_paise: 19530000 }} }});
+const said = (x) => V.explain("en", x, rate, pol);
+console.log(JSON.stringify({{
+  drawnAgain: [said(p) === said(later), otpSays(p) === otpSays(later), loan(p, 15000000) === loan(later, 15000000)],
+  changed: [said(p) !== said(raised), said(p) !== said(reread), otpSays(p) !== otpSays(raised),
+            V.meltText("en", m, settled) !== V.meltText("en", {{ ...m, bar: {{ ...m.bar, mg: 19850 }} }}, settled),
+            V.meltText("en", m, settled) !== V.meltText("en", {{ ...m, bar: {{ ...m.bar, grains_mg: 20 }} }}, settled),
+            loan(p, 15000000) !== loan(reread, 15000000)],
+  otp: otpSays(p) }}));"""
+    out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True,
+                                    encoding="utf-8", check=True, timeout=30).stdout)
+    assert out["drawnAgain"] == [True, True, True] and out["changed"] == [True] * 6
+    assert out["otp"] == "you receive Rs 2,55,192"
+    # where the app keeps and checks them
+    bill = APP[APP.index("async function itemise() {"):APP.index("async function confirm() {")]
+    assert 'const said = V.explain("en", p, rate, pol);' in bill and "if (!stillHeard(S.heard, S.heardSaid, said)) S.heard = false;" in bill
+    assert "S.heard = true; S.heardSaid = said;" in bill
+    agree = APP[APP.index("async function confirm() {"):]
+    agree = agree[:agree.index('$("#inPerson").onclick')]
+    assert agree.index('if (!stillHeard(S.heard, S.heardSaid, V.explain("en", p, rate, pol))) S.heard = false;') < agree.index("view.innerHTML")
+    assert '<button class="btn" id="inPerson" ${S.heard ? "" : "disabled"}>' in agree
+    assert "The bill changed after it was read aloud" in agree
+    assert "const oldBill = !!S.otp && S.otpSays !== otpSays(p)" in agree and "S.otpSays = otpSays(p);" in agree
+    assert ": ${S.otpSays}. Share it only if you agree." in agree
+    melt = APP[APP.index("function meltStep() {"):APP.index("async function finishMelt(")]
+    assert 'const said = m ? V.meltText("en", m, p) : "";' in melt and "if (!stillHeard(S.heard, S.heardSaid, said)) S.heard = false;" in melt
+    assert 'id="magree" ${m && S.heard ? "" : "disabled"}>' in melt and "S.heard = true; S.heardSaid = said;" in melt
+    assert "if (!stillHeard(S.heardP, S.heardSaidP, terms())) S.heardP = null;" in APP and "S.heardSaidP = terms();" in APP
