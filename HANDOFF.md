@@ -3,10 +3,10 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 04d4989 (deployed 11 Dec,
-14:22 IST, sw v86; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 242 tests pass on Windows (3 font
-tests skip); CI runs 240 of the 245 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 025a77d (deployed 11 Dec,
+14:32 IST, sw v87; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 244 tests pass on Windows (3 font
+tests skip); CI runs 242 of the 247 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -540,7 +540,7 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
   an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
-0. Deployed 11 Dec, 14:22 IST (04d4989, cache v86): `/app/sw.js` names `raseed-v86`, `/api/melts` shows Counter 1
+0. Deployed 11 Dec, 14:32 IST (025a77d, cache v87): `/app/sw.js` names `raseed-v87`, `/api/melts` shows Counter 1
    short and Counter 2 within, the rate is IBJA's, and every page matches `main`. After any later push that changes
    the app or the server, deploy again (Render: service raseed, Manual Deploy, "Deploy latest commit") and check the
    same. The video can be recorded on this build: its button names are the ones on screen.
