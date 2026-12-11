@@ -3,10 +3,10 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 60e6a40 (deployed 11 Dec,
-14:49 IST, sw v90; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 247 tests pass on Windows (3 font
-tests skip); CI runs 245 of the 250 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 4e80c37 (deployed 11 Dec,
+15:06 IST, sw v91; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 248 tests pass on Windows (3 font
+tests skip); CI runs 246 of the 251 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -368,6 +368,14 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       with a number the OTP never reached. Now the OTP box is disabled, and says why, until the OTP is sent to the
       number shown (sw v87). Checked in the app: edited, the right OTP did nothing; put back, it worked; sent again
       to the new number, the receipt was signed with that number and checks as valid.
+    - The family could agree to figures nobody read out: the bill read aloud, then Back, the cut changed (or the
+      scale read again), and "Family agrees in person" still signed "heard". An OTP whose SMS said one amount also
+      confirmed another after the cut changed. Now the app keeps the words read (in English, whatever language was
+      chosen) and the figures in the OTP's SMS: a change to the bill closes "Family agrees in person" until it is read
+      again (it says so), and the OTP box until a new OTP is sent. The melted bar (weighed again after the read-aloud)
+      and the gold loan's terms (gold weighed again) work the same way; going Back and forward with nothing changed
+      keeps them (sw v91). Checked in the app: cut lowered after the read-aloud, agreement closed, read again, open;
+      OTP sent, cut changed, refused; cut put back, the OTP signed, with "heard: false" as it was.
     - A melt record's language must be one of the seven too, as a receipt's.
   - The receipt image sent to the family and the gold loan's certificate wrote "91.60 %"; now "91.60%", as every
     screen does, and the scale's certificate line reads "valid to 31 Mar 2027, cert ..." without a middle dot (sw
