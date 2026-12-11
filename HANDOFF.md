@@ -392,6 +392,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - Walked through a gold loan end to end on a local server: pledge (terms read aloud first, the certificate's
     "has the borrower got it?" check before leaving), then release: a wrong code is refused with a plain message,
     the right one matches, the gold weighed again matches within 0.01 g, and release waits for the read-aloud.
+    And an exchange settled on the melted bar: no melting-loss cut and "Estimate, until the melt" on the bill, then
+    Melt and settle (bar weighed and tested, read aloud first, the family agrees); the melt synced and the checker
+    shows the bar, its fine gold against what was counted, and the family's agreement.
   - Seen on the live jury test (11 Dec, 14:50): the newest demo receipt had a three-decimal net weight, 44.999 g, and
     the checker read it right but only 57% sure (the other figures 98-99%). A matching read counts as the same
     whatever its confidence, so a clean printout still shows Valid; and every pen stroke tried on that figure was
