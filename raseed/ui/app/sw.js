@@ -1,5 +1,5 @@
 // Raseed service worker: the app, its model and libraries work with no data connection once loaded.
-const CACHE = "raseed-v84";
+const CACHE = "raseed-v85";
 const SHELL = ["/app/", "/app/app.js", "/app/voice.js", "/app/manifest.webmanifest", "/app/icon.svg", "/app/icon-192.png", "/shared/core.js", "/shared/xrf.js",
   "/shared/raseed.css", "/vendor/ort.wasm.min.js", "/vendor/ort-wasm-simd-threaded.wasm", "/vendor/ort-wasm-simd-threaded.mjs",
   "/vendor/qrcode.js", "/vendor/jsQR.js", "/app/model/reader_int8.onnx"];   // jsQR: scanning a release code offline (7 Dec)

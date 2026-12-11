@@ -337,6 +337,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     screen takes Enter, and leaving the certificate asks whether the borrower has it, as before.
   - Scale certificate, settle on the melted bar and a new piece read through again: all clear. One fix (sw v84): a
     purity reading showed "91.50 %"; it is "91.50%" like the bill (grams keep the space, "35.90 g").
+  - "net × purity × rate" on the bill and the loan terms, as on the owner's receipt page (they said "net x purity x
+    rate"; sw v85), and "3 sizes × 3 heights" on How well it works.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

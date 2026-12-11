@@ -605,7 +605,7 @@ async function itemise() {
       <tr><td>Net gold</td><td>${K.grams(p.w.net_mg)} g</td></tr>
       <tr><td>Purity used<span class="sub">${esc(K.purityLine(p.p))}</span></td><td>${K.pct(p.p.used_bp)}%</td></tr>
       <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}, as of ${esc(K.when(rate.at))}${stale ? ". Stale: confirm it with the family" : ""}</span></td><td>Rs ${K.rateText(p.rate.g24_paise)}/g</td></tr>
-      <tr><td>Gold value<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
+      <tr><td>Gold value<span class="sub">net × purity × rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
       ${p.settle ? `<tr><td>Melting loss<span class="sub">none: settled on the melted bar</span></td><td>Rs 0</td></tr>`
         : `<tr><td>Melting loss ${K.pct(cut.bp)}%<span class="sub">posted policy ${K.pct(pol.melting_loss_bp)}%${over ? (S.approved ? ", approved by the owner" : ", so the owner must approve") : ""}</span></td><td>- Rs ${K.rupees(cut.amt)}</td></tr>`}
       ${p.buy ? `<tr><td>Old gold credited<span class="sub">${p.settle ? "estimated, until the bar is weighed" : "gold value minus the melting loss"}</span></td><td>Rs ${K.rupees(p.payout_paise)}</td></tr>` : ""}
@@ -985,7 +985,7 @@ async function pledgeTerms() {
       <tr><td>Net gold</td><td>${K.grams(x.w.net_mg)} g</td></tr>
       <tr><td>Purity used<span class="sub">${esc(K.purityLine(x.p))}</span></td><td>${K.pct(x.p.used_bp)}%</td></tr>
       <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}${stale ? ", stale" : ""}</span></td><td>Rs ${K.rateText(x.rate.g24_paise)}/g</td></tr>
-      <tr><td>Value at sanction<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(x.value_paise)}</td></tr>
+      <tr><td>Value at sanction<span class="sub">net × purity × rate</span></td><td>Rs ${K.rupees(x.value_paise)}</td></tr>
       <tr><td>The most the RBI allows<span class="sub">${tierText(max)}</span></td><td>Rs ${K.rupees(max)}</td></tr>
       <tr class="total"><td>Loan</td><td>Rs ${K.rupees(S.loan)}</td></tr>
     </table>
