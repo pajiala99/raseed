@@ -314,6 +314,12 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     fonts; and the top bar said "online" while Sync said "Offline: receipts stay queued" (shop Wi-Fi with no internet,
     server down): a sync that can't reach the server now turns it to "offline: receipts will queue" until the next
     answer. The restart toasts say "this phone set itself up again" (they said "re-enrolled").
+  - Contrast and keyboard checked on every page and step: all text meets WCAG AA (4.5:1, 3:1 when large); the only
+    flags were gradient buttons (checked by hand, the gold one is 4.95:1) and disabled buttons. Every control takes the
+    keyboard except the jury printout, which now does: it takes focus, the arrow keys pick a digit (outlined over the
+    canvas, never drawn on it, so a scan doesn't see it, and only for keyboard focus), Enter adds a stroke; tested, a
+    stroke added by keyboard scans as Altered. Gold loan card (sw v80): with no pledges it says "No pledges on this
+    phone yet, so none to release" beside the greyed Release button, and "None open" rather than "0 open".
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

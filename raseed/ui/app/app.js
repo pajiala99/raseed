@@ -932,7 +932,7 @@ async function loanCard() {
   const ex = all.filter((r) => r.released && (r.checks || []).some((c) => c.payload.key?.by === "manager")).length;
   return `<div class="card sec" style="margin-top:14px"><h2>Gold loan counter</h2>
     <p class="small muted" style="margin:0 0 10px">For a lender's branch. The borrower gets a signed certificate with a release code only
-    they hold, and the gold goes back after it is weighed again against the certificate. ${all.length ? `${open} open, ${all.length - open} released on this phone.` : ""}
+    they hold, and the gold goes back after it is weighed again against the certificate. ${all.length ? `${open || "None"} open, ${all.length - open} released on this phone.` : "No pledges on this phone yet, so none to release."}
     ${ex ? `<b>${ex} released without the borrower's code</b>, with the manager's approval.` : ""}</p>
     <div class="row"><button class="btn" id="pledgeNew">New pledge</button><button class="btn" id="pledgeRelease" ${open ? "" : "disabled"}>Release a pledge</button></div></div>`;
 }

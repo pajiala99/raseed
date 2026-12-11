@@ -83,3 +83,15 @@ def test_a_broken_qr_link_says_so_and_a_phone_is_told_the_printout_scrolls():
     assert 'if (!s) { v.className = "verdict show bad"; v.innerHTML = `<h2>Not a receipt Raseed can read</h2>' in link
     assert '<p class="small faint" id="swipeHint" hidden' in PAGE
     assert '$("#swipeHint").hidden = w.scrollWidth <= w.clientWidth;' in PAGE
+
+
+def test_the_jury_printout_takes_the_keyboard_too():
+    """The printout took taps only, so a keyboard couldn't add a stroke (11 Dec). It takes focus; the arrow keys pick a
+    digit, outlined over the canvas and never drawn on it (a scan would read the outline); Enter adds a stroke."""
+    assert '<canvas id="paper" width="1400" height="560" tabindex="0"' in PAGE
+    assert '<div id="digitPick" hidden></div>' in PAGE and '#digitPick{position:absolute;' in PAGE
+    keys = PAGE[PAGE.index('$("#paper").onkeydown'):PAGE.index('$("#paper").onfocus')]
+    assert 'e.key === "Enter" || e.key === " "' in keys and "strokeOn(...all[pick])" in keys
+    show = PAGE[PAGE.index("function showPick() {"):PAGE.index('$("#paper").onkeydown')]
+    assert 'c.matches(":focus-visible")' in show and "getContext" not in show
+    assert "strokeOn(...hit);" in PAGE

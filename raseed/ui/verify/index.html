@@ -41,7 +41,8 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 /* on a phone the four-column comparison keeps every column on screen: smaller crops, tighter cells */
 @media (max-width:600px){.cmp td,.cmp th{padding:8px 4px}.cmp{font-size:13px}.crops img{height:24px}.cmp th{font-size:12px}}
 #paper{width:100%;background:#fff;border:1px solid var(--hair);border-radius:14px;box-shadow:var(--depth2);cursor:crosshair;touch-action:manipulation;display:block;margin:4px 0 0}
-.paperwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;padding:2px 2px 14px}
+.paperwrap{position:relative;overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:14px;padding:2px 2px 14px}
+#digitPick{position:absolute;border:3px solid var(--brand);border-radius:8px;pointer-events:none}
 /* on a phone the printout is drawn twice as large, so each digit is big enough to tap; it opens on the figures */
 @media (max-width:600px){#paper{width:200%;max-width:none}}
 .hear{margin-top:16px;padding-top:14px;border-top:1px solid var(--hair)}
@@ -77,12 +78,13 @@ main.wrap{padding-top:40px;padding-bottom:64px}
 <section id="t-test" hidden>
   <div class="panel"><div class="card-h"><h2>Jury test</h2><span class="aside">a real signed receipt from the demo shop</span></div><div class="card-b">
     <p style="margin-top:0" class="muted">Tap any digit of the four large figures to add a pen stroke (a 0 becomes 8, a 1 becomes 7), then scan the printout. Tap again for another stroke, or to remove it.</p>
-    <div class="paperwrap" id="paperWrap"><canvas id="paper" width="1400" height="560" aria-label="A Raseed printout: tap a digit to add a pen stroke"></canvas></div>
+    <div class="paperwrap" id="paperWrap"><canvas id="paper" width="1400" height="560" tabindex="0" aria-label="A Raseed printout: tap a digit to add a pen stroke, or pick one with the arrow keys and press Enter"></canvas><div id="digitPick" hidden></div></div>
     <p class="small faint" id="swipeHint" hidden style="margin:-6px 0 8px">The printout is wider than this screen: swipe it sideways to see its QR code.</p>
     <div class="row" style="margin-top:12px"><button class="btn" id="undo">Remove pen strokes</button>
       <label class="check"><input type="checkbox" id="tilt" checked> photograph at an angle, with blur</label>
       <button class="btn primary" id="scanPaper" style="margin-left:auto">Scan this printout</button></div>
-    <p class="small faint" id="penNote" style="margin:10px 0 0"></p></div></div>
+    <p class="small faint" id="penNote" style="margin:10px 0 0"></p>
+    <p class="small" id="pickNote" role="status" hidden style="margin:6px 0 0"></p></div></div>
 </section>
 
 <section id="t-code" hidden>
@@ -282,12 +284,39 @@ $("#paper").onclick = (e) => {
     if (d < best && d < b.w * 1.2) { best = d; hit = [k, b]; }
   }));
   if (!hit) return;
-  const [k, b] = hit, opts = EDITS[b.char];
+  pick = Math.max(0, pickable().findIndex(([k, b]) => k === hit[0] && b.index === hit[1].index));
+  strokeOn(...hit);
+};
+function strokeOn(k, b) {
+  const opts = EDITS[b.char];
   if (!opts) { $("#penNote").textContent = `A pen can't turn ${b.char === "8" ? "an 8" : "a " + b.char} into another digit by adding a stroke. Try another digit.`; return; }
   pen[k] ||= {}; const cur = pen[k][b.index], i = opts.findIndex((o) => o[1] === cur), next = opts[i + 1];
   if (next) pen[k][b.index] = next[1]; else delete pen[k][b.index];
-  drawPaper();
+  drawPaper().then(showPick);
+}
+// The printout took taps only, so a keyboard couldn't add a stroke (11 Dec). The arrow keys now pick a digit, outlined
+// over the canvas (never drawn on it: a scan would see it), and Enter or Space adds a stroke as a tap does.
+let pick = 0;
+const pickable = () => (boxes || []).flatMap((line, k) => line.map((b) => [k, b]));
+function showPick() {
+  const c = $("#paper"), f = $("#digitPick"), all = pickable(), on = c.matches(":focus-visible") && all.length > 0 && !!SAMPLE;
+  f.hidden = $("#pickNote").hidden = !on;
+  if (!on) return;
+  pick = Math.min(pick, all.length - 1);
+  const [k, b] = all[pick], s = c.clientWidth / c.width, L = c.offsetLeft + c.clientLeft, T = c.offsetTop + c.clientTop;
+  Object.assign(f.style, { left: `${L + (b.x - 8) * s}px`, top: `${T + (b.y - 8) * s}px`, width: `${(b.w + 16) * s}px`, height: `${(b.h + 16) * s}px` });
+  f.scrollIntoView({ block: "nearest", inline: "nearest" });
+  $("#pickNote").textContent = `Picked: ${K.printedFigures(SAMPLE.payload)[k].label} digit ${b.index + 1}. The arrow keys pick another; Enter adds a pen stroke.`;
+}
+$("#paper").onkeydown = (e) => {
+  const all = pickable(); if (!all.length) return;
+  if (e.key === "ArrowRight" || e.key === "ArrowDown") pick = (pick + 1) % all.length;
+  else if (e.key === "ArrowLeft" || e.key === "ArrowUp") pick = (pick - 1 + all.length) % all.length;
+  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); strokeOn(...all[pick]); return; }
+  else return;
+  e.preventDefault(); showPick();
 };
+$("#paper").onfocus = $("#paper").onblur = showPick;
 $("#undo").onclick = () => { pen = {}; SAMPLE ? drawPaper() : loadPaper(); };
 $("#scanPaper").onclick = async () => {
   if (!SAMPLE) return loadPaper();   // nothing printed yet: scanning the blank paper said "no QR"
