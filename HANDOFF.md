@@ -857,6 +857,9 @@ The measurement scripts:
 5. After 27 Dec: delete `.github/workflows/keepalive.yml`.
 6. The deck: `deck/round2/` has the 8-slide prototype-round deck (.pptx and .pdf); `deck/round1/` keeps the deck as
    submitted in round 1, untouched. See `deck/README.md`.
+   Slide 7 still gives the 21 XRF photos. If it is rebuilt on the Mac, the measured line could read: "39 real photos
+   of one jeweller's XRF reports: every purity read right, none wrong, 18 of them new to the reader" (from
+   `results/xrf_whatsapp.json`; the same words as the landing page). Then export the PDF again.
 
 ## Ideas not started
 
