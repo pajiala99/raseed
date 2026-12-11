@@ -217,6 +217,27 @@ class WriteLimit:
 app.add_middleware(WriteLimit)
 
 
+class StorageCap:
+    """Past a size (RASEED_DB_CAP_MB, 200 MB by default) the demo takes no more receipts, phones or melts, so a script
+    that gets past WriteLimit (with an X-Forwarded-For of its own) can't fill the free instance's disk and take the
+    demo down (11 Dec). Everything else goes on: reading and checking receipts, the owner's review, policy and
+    revocations, and the reset on the dashboard's Settings page, which empties it."""
+    GROWS = {"/api/sync", "/api/devices", "/api/melts"}
+
+    def __init__(self, app, cap_mb: float | None = None):
+        self.app = app
+        self.cap = int(float(cap_mb if cap_mb is not None else os.environ.get("RASEED_DB_CAP_MB", "200")) * 1024 * 1024)
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] == "http" and scope["method"] == "POST" and scope["path"] in self.GROWS and store.db_bytes() > self.cap:
+            return await JSONResponse({"detail": "the demo is full. Reset it on the dashboard's Settings page."},
+                                      status_code=507)(scope, receive, send)
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(StorageCap)
+
+
 # slim Linux images may lack these, and the browser refuses a module or WebAssembly file sent with the wrong type
 for _type, _ext in (("application/wasm", ".wasm"), ("text/javascript", ".mjs"), ("application/manifest+json", ".webmanifest")):
     mimetypes.add_type(_type, _ext)

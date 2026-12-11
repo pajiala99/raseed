@@ -101,6 +101,11 @@ def db() -> sqlite3.Connection:
     return _db
 
 
+def db_bytes() -> int:
+    """The database's size on disk (StorageCap in server.py keeps the demo under a cap)."""
+    return DB_PATH.stat().st_size if DB_PATH.exists() else 0
+
+
 def reset():
     """Drop everything (used before reseeding the demo)."""
     global _db

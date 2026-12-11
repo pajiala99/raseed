@@ -320,6 +320,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     canvas, never drawn on it, so a scan doesn't see it, and only for keyboard focus), Enter adds a stroke; tested, a
     stroke added by keyboard scans as Altered. Gold loan card (sw v80): with no pledges it says "No pledges on this
     phone yet, so none to release" beside the greyed Release button, and "None open" rather than "0 open".
+  - The demo can't be filled (sw v81): past 200 MB (`RASEED_DB_CAP_MB`) the server turns away syncs, new phones and
+    melts with 507, "the demo is full. Reset it on the dashboard's Settings page."; reading, checking, review, policy,
+    revoking and the reset go on. Tested on a local server capped at 0.1 MB: setting up a phone says "Couldn't set up
+    this phone: the demo is full. Reset it on the dashboard's Settings page.", the policy still saves. A phone's sync
+    says the demo is full and keeps its receipts queued.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
@@ -717,8 +722,9 @@ The measurement scripts:
 - The write limit (`WriteLimit` in `raseed/server.py`, 60 a minute per address) keys on the first X-Forwarded-For
   entry. Render's own forum has reports both that its proxy appends to a client-sent header (so a script could set
   its own address and skip the limit) and that the first entry is the real client; Render's docs don't say
-  (searched 4 Dec). Not changed blind. A cap on the disk the demo may use would be the real guard against a script
-  filling it.
+  (searched 4 Dec). Not changed blind. Done 11 Dec instead: a cap on the database (`StorageCap` in
+  `raseed/server.py`, `RASEED_DB_CAP_MB`, 200 MB by default; the seeded demo is about 170 KB) turns away syncs, new
+  phones and melts past it with 507, so a script can't fill the disk; the reset on Settings empties it.
 - Done 6 Dec: the demo shop's own receipts no longer pass made-up rates off as IBJA's. The week of history seeded at
   start says "Sample rate (simulated)"; the exchanges it adds as the day goes on take the server's live IBJA rate,
   with its own name and time, when it was read before the exchange and within 6 hours (`seed.top_up(rate=...)`,

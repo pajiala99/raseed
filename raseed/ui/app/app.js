@@ -1313,7 +1313,9 @@ async function syncNow(quiet) {
           melts: melts.map((x) => ({ payload: x.melt.payload, sig: x.melt.sig })) }) });
       if (!r.ok) {   // 429 when the demo server is busy, 5xx while it restarts: keep everything queued and retry
         failed = true;
-        if (!quiet) toast(r.status === 429 ? "The server is busy: receipts stay queued and go again in a minute" : "The server didn't answer properly: receipts stay queued and go again soon", 3500);
+        if (!quiet) toast(r.status === 429 ? "The server is busy: receipts stay queued and go again in a minute"
+          : r.status === 507 ? "The demo is full: receipts stay queued on this phone until it is reset on the dashboard's Settings page"
+          : "The server didn't answer properly: receipts stay queued and go again soon", 3500);
         return;
       }
       const out = await r.json(); unreachable = false;

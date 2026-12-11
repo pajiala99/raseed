@@ -3,6 +3,7 @@ import asyncio
 import os
 import tempfile
 from datetime import date
+from pathlib import Path
 
 os.environ.setdefault("RASEED_DB", os.path.join(tempfile.mkdtemp(), "test.db"))
 
@@ -372,6 +373,23 @@ def test_one_address_cannot_flood_the_demo_with_writes():
     assert statuses[:60] == [400] * 60   # read and refused for what they say (no key)
     assert statuses[60] == 429            # the 61st write in a minute is turned away
     assert _post("/api/devices", b"{}", forwarded_for="203.0.113.10") == 400   # another address is unaffected
+
+
+def test_a_full_demo_takes_no_more_receipts_but_still_resets(monkeypatch):
+    """A script past WriteLimit could fill the free instance's disk with signed receipts and photos (HANDOFF's open
+    idea since 4 Dec). Past the cap, syncs, new phones and melts get 507; the owner's other writes and the reset don't."""
+    from raseed import store
+    cap = next(m for m in app.user_middleware if m.cls.__name__ == "StorageCap")
+    assert cap.kwargs == {} and cap.cls.GROWS == {"/api/sync", "/api/devices", "/api/melts"}
+    monkeypatch.setattr(store, "db_bytes", lambda: 10 ** 12)
+    for i, path in enumerate(["/api/sync", "/api/devices", "/api/melts"]):
+        assert _post(path, b'{"receipts": []}', forwarded_for=f"198.51.100.{i + 1}") == 507
+    assert _post("/api/policy", b"{}", forwarded_for="198.51.100.20") != 507
+    assert _post("/api/demo/reset", b'{"pin": "0000"}', forwarded_for="198.51.100.21") != 507
+    server = (Path(__file__).resolve().parent.parent / "raseed/server.py").read_text(encoding="utf-8")
+    assert '"the demo is full. Reset it on the dashboard\'s Settings page."' in server   # after "Couldn't set up this phone: "
+    monkeypatch.setattr(store, "db_bytes", lambda: 0)
+    assert _post("/api/devices", b"{}", forwarded_for="198.51.100.22") == 400   # under the cap: read as before
 
 
 def test_many_phones_at_once_never_break_the_database():
