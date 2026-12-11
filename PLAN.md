@@ -1164,3 +1164,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   wrong purity's offset and whether its karat was right, hidden metals seen; aggregates only), and reads and writes
   UTF-8 on Windows. tests/test_report.py keeps the section as the script writes it. The photos are about
   900 x 1600 px, not all 899 x 1599. Outcomes unchanged on the reruns. 255 tests pass, CI 253 of 258.
+- 11 Dec, 22:31, Windows (Claude): checks before the video. Every link in the repo's markdown resolves; GitHub
+  renders the README's new table and the CI badge. The 22 bold button names in the video script all exist in the
+  app. Landing, checker, owner's view, /collect/ and /instrument/: every image has alt text, every button and link
+  a name, every field a label, no duplicate ids. The tab titles were the last middle-dot strings outside what the
+  measurements draw: "Today · Raseed" is now "Today - Raseed" on every page (sw v97).

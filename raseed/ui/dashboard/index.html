@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Raseed's owner dashboard: every old-gold exchange signed at the counter, staff cuts against the posted policy, repeated HUIDs, missing receipts and phone keys.">
-<title>Today · Raseed</title>
+<title>Today - Raseed</title>
 <link rel="icon" href="/app/icon.svg">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@500;600&display=swap" rel="stylesheet">
@@ -263,7 +263,7 @@ function route() {
   if (h === "model") h = "results";
   const [page, arg] = h.split("/"), tab = UNDER[page] || page;
   $$("[data-tab]").forEach((a) => (a.dataset.tab === tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")));
-  document.title = `${TITLES[page] || TITLES[tab] || "Today"} · Raseed`;
+  document.title = `${TITLES[page] || TITLES[tab] || "Today"} - Raseed`;
   window.scrollTo(0, 0);
   if (page === "receipts" && arg) return receipt(decodeURIComponent(arg));
   (PAGES[page] || today)();

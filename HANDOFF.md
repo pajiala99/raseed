@@ -446,9 +446,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     - A melt record's language must be one of the seven too, as a receipt's.
   - The receipt image sent to the family and the gold loan's certificate wrote "91.60 %"; now "91.60%", as every
     screen does, and the scale's certificate line reads "valid to 31 Mar 2027, cert ..." without a middle dot (sw
-    v88). Two middle dots stay on purpose: the simulated display's label in the app (the reader's nudged boxes reach
-    it, so changing it could move the measured lock results) and the /instrument/ faceplate (model/screen_test.py
-    draws it as the page does).
+    v88). Middle dots stay on purpose only where something is drawn for the measurements: the simulated display's
+    label in the app (the reader's nudged boxes reach it, so changing it could move the measured lock results), the
+    /instrument/ faceplate (model/screen_test.py draws it as the page does) and the receipt `shared/bench.js` draws
+    for the tamper check. The pages' tab titles had them too ("Today · Raseed"); since 11 Dec they read
+    "Today - Raseed", "Check a receipt - Raseed" and so on (sw v97).
   - "Seven Indian languages" (landing, SUBMISSION, video script) counted English as one; now "six Indian languages
     and English", and the landing page names them. The deck still says seven Indian languages (the deck isn't
     changed).
