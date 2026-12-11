@@ -1127,3 +1127,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   no longer runs into "Rate 24K", and "91.60%". Readings show at most 99% sure. "Six Indian languages and English".
   Gold loan pledge and release, and a melt settlement, walked through end to end. Live: 60e6a40, sw v90; 247 tests
   pass, CI runs 245 of 250.
+- 11 Dec, 15:17, Windows (Claude): the family could agree to figures nobody read out. Read the bill aloud, go Back,
+  change the cut, and "Family agrees in person" still signed "heard"; an OTP whose SMS said one amount confirmed
+  another. Now the words read and the OTP's figures are kept, and a change needs a new read-aloud or a new OTP; the
+  melted bar and the loan terms the same (sw v91). The owner's view says how the family agreed as the receipt records
+  it. Video script: airplane mode off before Ask by voice. The jury test's reset direction names Settings. Three
+  deploys, each checked file by file. Live: 08cade5, sw v91; 250 tests pass, CI runs 248 of 253.

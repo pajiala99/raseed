@@ -3,10 +3,10 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 36d9107 (deployed 11 Dec,
-15:11 IST, sw v91; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 249 tests pass on Windows (3 font
-tests skip); CI runs 247 of the 252 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 08cade5 (deployed 11 Dec,
+15:17 IST, sw v91; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 250 tests pass on Windows (3 font
+tests skip); CI runs 248 of the 253 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -380,6 +380,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       whatever it recorded, and nothing about the read-aloud for one confirmed by OTP. It now says what the receipt
       records: "By OTP to +91******89, after the breakdown was read aloud in Hindi", or "The breakdown wasn't read
       aloud".
+    - The video script now turns airplane mode off right after the offline read-aloud: "Ask by voice" needs data
+      (offline it says "Tap a question instead"), and the receipt must sync for the code check after the jury test.
+    - The jury test, with no receipts in the demo shop, said to reset it under "owner's view, Posted policy"; the
+      button has been in Settings since 10 Dec, and it now says so.
     - A melt record's language must be one of the seven too, as a receipt's.
   - The receipt image sent to the family and the gold loan's certificate wrote "91.60 %"; now "91.60%", as every
     screen does, and the scale's certificate line reads "valid to 31 Mar 2027, cert ..." without a middle dot (sw
