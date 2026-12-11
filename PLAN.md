@@ -1135,3 +1135,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   deploys, each checked file by file. Live: 08cade5, sw v91; 250 tests pass, CI runs 248 of 253. Then (15:21) the
   receipt and the melt record sign the language the bill was read in, not the chip on at agreement (sw v92); a
   disabled text box looks disabled (sw v93). Live on a788081.
+- 11 Dec, 19:12, Windows (Claude): HANDOFF said the Mac's 7-8 Dec work was not pushed (it went in on 9 Dec,
+  a6ce722), named the 14:49 deploy as the latest, and said the melt fix still needed a deploy; corrected. Live
+  check, read-only: up 3 h 46 min, 45 keep-awake visits and none missed, IBJA's rate, the demo shop untouched (5
+  alerts open, both phones active, no visitor changes). CI green on 5bba2ab.

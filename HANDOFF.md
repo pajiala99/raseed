@@ -11,7 +11,8 @@ tests skip); CI runs 248 of the 253 (the synthetic-data generator's 5 need OpenC
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
 
-On the Mac only since 7 Dec: not committed, pushed or deployed (Hardik decides when). Four additions, each optional
+The Mac's work of 7 and 8 Dec, below, was pushed on 9 Dec (a6ce722) and is live; the "not committed, pushed or
+deployed" notes in it date from before then. On 7 Dec, four additions, each optional
 in the signed receipt, so every earlier receipt still verifies: a second purity reading when the meter and the
 hallmark differ by more than 0.5% or there is no hallmark, with "expert check before melting" when the two readings
 disagree; each photo's SHA-256 signed inside the receipt; pledge mode for a gold-loan branch (a pledge certificate and
@@ -134,9 +135,8 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (10 Dec, 22:07) nothing claimed. The screens made easier to follow (below), the simpler counter
-  app, checker and landing page, the dashboard's second cut, the old look and the melt demo fix are all pushed and
-  need a deploy. See "From the Windows laptop, 10 Dec".
+- Windows laptop: (11 Dec, 19:12) nothing claimed. Everything is pushed and deployed (a788081, sw v93, 15:25 IST);
+  what changed is under "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
@@ -570,7 +570,9 @@ The melt demo problem, measured, for the Windows claim on `raseed/seed.py` and `
   hours), the test checks more than today's date and hour, CI is green, then a deploy and `/api/melts` on the live
   demo shows Counter 1 short and Counter 2 within. Every deploy reseeds, so check right after it.
 - Until then the owner's view shows Counter 2 as unclear: don't record the video's Melt match part yet.
-- Fixed on the Windows laptop, 10 Dec: see "From the Windows laptop, 10 Dec". It still needs a deploy.
+- Fixed on the Windows laptop, 10 Dec (see "From the Windows laptop, 10 Dec"; the sweep to 31 Dec: 0 starts not as
+  intended) and deployed: since 11 Dec every deploy's check shows Counter 1 short and Counter 2 within, so the
+  video's Melt match part can be recorded.
 
 Tonight the Mac reviewed d189fda (works, deployed with a8cd053, sw v62) and made 7b429ec (sw v63: receipt codes stay
 whole on a narrow phone; a pledge and a release show three steps). Both are in the review notes below.
@@ -596,10 +598,12 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
   an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
-0. Deployed 11 Dec, 14:49 IST (60e6a40, cache v90): `/app/sw.js` names `raseed-v90`, `/api/melts` shows Counter 1
-   short and Counter 2 within, the rate is IBJA's, and every page matches `main`. After any later push that changes
-   the app or the server, deploy again (Render: service raseed, Manual Deploy, "Deploy latest commit") and check the
-   same. The video can be recorded on this build: its button names are the ones on screen.
+0. Deployed 11 Dec, 15:25 IST (a788081, cache v93): `/app/sw.js` names `raseed-v93`, `/api/melts` shows Counter 1
+   short and Counter 2 within, and every page matches `main`. At 19:12 it had been up 3 h 46 min with 45 keep-awake
+   visits and none missed, the rate was IBJA's, and the demo shop was untouched (5 alerts open, both phones active).
+   After any later push that changes the app or the server, deploy again (Render: service raseed, Manual Deploy,
+   "Deploy latest commit") and check the same. The video can be recorded on this build: its button names are the
+   ones on screen.
 1. Real photos, the biggest gap in the measurements. A jeweller's counter is best; a pocket scale will do.
    - At a shop, ask the owner first. Photograph only the scale's display and the purity meter's screen: no
      customers, no stock. The photos stay off GitHub (`data/real/` is gitignored); only the numbers are published,
