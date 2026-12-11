@@ -71,12 +71,12 @@ Laptop: `/verify/`, **Jury test** tab.
 
 (Tap a payout digit; each tap cycles through the strokes a pen could add to that digit.)
 
-Tap the digit and the stroke appears. Scan.
+Tap the digit and the stroke appears. Tap **Scan this printout**.
 
 > "Altered. The verifier reads the printed figures with the same model and compares them with what the family
 > signed. It shows which figure changed."
 
-Remove the stroke and scan again: Valid. Then open the link from the family's SMS or WhatsApp message (or the
+Tap **Remove pen strokes** and scan again: Valid. Then open the link from the family's SMS or WhatsApp message (or the
 **Receipt code** tab and type the code).
 
 > "No printout? The link in the family's message opens the same signed record."
