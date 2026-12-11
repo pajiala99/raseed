@@ -1,0 +1,138 @@
+{
+ "what": "The counter app's XRF report reader (raseed/ui/shared/xrf.js), unchanged, on the photos of field/xrf_wa (results/xrf_whatsapp.json reads them as they are), each first made to look taken less carefully (XRF_HARDER in model/xrf_bench.mjs, run by model/xrf_harder.py): turned by 3 degrees either way, shrunk to 60%, blurred by 1.5 px, saved again as JPEG at quality 0.5, and all four at once, milder (2 degrees, 75%, 1 px, 0.6). A turned photo's corners are filled grey. Outcomes only.",
+ "when": "2026-12-11",
+ "conditions": [
+  {
+   "harder": "rotate:3",
+   "photos": 39,
+   "purity_and_karat": {
+    "right": 39,
+    "declined": 0,
+    "wrong": 0
+   },
+   "table": {
+    "right": 17,
+    "right_with_a_cell_the_total_settled": 6,
+    "declined": 16,
+    "wrong": 0
+   },
+   "hidden_metal": {
+    "photos_with_one": 12,
+    "warned": 7,
+    "not_warned": 5,
+    "warned_with_none_there": 0
+   },
+   "ms_median": 1325
+  },
+  {
+   "harder": "rotate:-3",
+   "photos": 39,
+   "purity_and_karat": {
+    "right": 39,
+    "declined": 0,
+    "wrong": 0
+   },
+   "table": {
+    "right": 19,
+    "right_with_a_cell_the_total_settled": 6,
+    "declined": 14,
+    "wrong": 0
+   },
+   "hidden_metal": {
+    "photos_with_one": 12,
+    "warned": 9,
+    "not_warned": 3,
+    "warned_with_none_there": 0
+   },
+   "ms_median": 1399
+  },
+  {
+   "harder": "scale:0.6",
+   "photos": 39,
+   "purity_and_karat": {
+    "right": 39,
+    "declined": 0,
+    "wrong": 0
+   },
+   "table": {
+    "right": 0,
+    "right_with_a_cell_the_total_settled": 0,
+    "declined": 39,
+    "wrong": 0
+   },
+   "hidden_metal": {
+    "photos_with_one": 12,
+    "warned": 0,
+    "not_warned": 12,
+    "warned_with_none_there": 0
+   },
+   "ms_median": 1291
+  },
+  {
+   "harder": "blur:1.5",
+   "photos": 39,
+   "purity_and_karat": {
+    "right": 34,
+    "declined": 5,
+    "wrong": 0
+   },
+   "table": {
+    "right": 0,
+    "right_with_a_cell_the_total_settled": 0,
+    "declined": 39,
+    "wrong": 0
+   },
+   "hidden_metal": {
+    "photos_with_one": 12,
+    "warned": 0,
+    "not_warned": 12,
+    "warned_with_none_there": 0
+   },
+   "ms_median": 203
+  },
+  {
+   "harder": "jpeg:0.5",
+   "photos": 39,
+   "purity_and_karat": {
+    "right": 39,
+    "declined": 0,
+    "wrong": 0
+   },
+   "table": {
+    "right": 18,
+    "right_with_a_cell_the_total_settled": 8,
+    "declined": 13,
+    "wrong": 0
+   },
+   "hidden_metal": {
+    "photos_with_one": 12,
+    "warned": 8,
+    "not_warned": 4,
+    "warned_with_none_there": 0
+   },
+   "ms_median": 1232
+  },
+  {
+   "harder": "rotate:2,scale:0.75,blur:1,jpeg:0.6",
+   "photos": 39,
+   "purity_and_karat": {
+    "right": 29,
+    "declined": 9,
+    "wrong": 1
+   },
+   "table": {
+    "right": 0,
+    "right_with_a_cell_the_total_settled": 0,
+    "declined": 39,
+    "wrong": 0
+   },
+   "hidden_metal": {
+    "photos_with_one": 12,
+    "warned": 0,
+    "not_warned": 12,
+    "warned_with_none_there": 0
+   },
+   "ms_median": 144
+  }
+ ]
+}

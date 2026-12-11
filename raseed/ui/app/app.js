@@ -353,7 +353,7 @@ async function camera(kind) {
   camKind = kind; $("#cam").classList.add("show"); $("#simCanvas").hidden = true; $("#video").hidden = false;
   $("#cam").classList.toggle("hallmark", kind === "hallmark" || kind === "xrf");   // the frame takes the shape of what is kept (guideRect)
   $("#cam").classList.remove("sim"); $("#camSim").classList.remove("gold"); $("#camShot").disabled = false;
-  $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : kind === "xrf" ? "Photograph the XRF report on the computer: the red Gold Purity line and the table under it, straight on" : "Fit the display's digits inside the frame. It reads live and locks when steady.";
+  $("#camHint").textContent = kind === "hallmark" ? "Fill the frame with the hallmark and HUID" : kind === "xrf" ? "Photograph the XRF report straight on and close: the red Gold Purity line and the table under it filling the frame, sharp" : "Fit the display's digits inside the frame. It reads live and locks when steady.";
   $("#camSim").hidden = kind === "hallmark" || kind === "xrf";
   try {
     stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment", width: { ideal: 1920 } }, audio: false });

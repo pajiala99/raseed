@@ -88,8 +88,10 @@ before melting cover that.
   metals in 31 (8 declined, none wrong), and warned about a hidden metal on 10 of the 12 reports that show one; the
   other 2 were declined tables, which now tell the staff to check the screen (`results/xrf_whatsapp.json`). The 21
   photos its rules were set on are among these (21 of 21 then, the table in 17, `results/xrf_real.json`), so 18 were
-  new to it, and every purity on them was right and nothing wrong, as on all 39. Not yet tested on photos of real shop
-  scales and meters, or on a real shop's melts.
+  new to it, and every purity on them was right and nothing wrong, as on all 39. Made harder (turned, shrunk, blurred,
+  saved again; `results/xrf_whatsapp_harder.json`), the purity held in 34 to 39 of 39 and the table was declined more
+  often, never read wrong; with all four at once, one purity of 39 was read 0.03 points low. Not yet tested on photos
+  of real shop scales and meters, or on a real shop's melts.
 
 ## What's real and what's simulated (the rules ask for this)
 
@@ -112,7 +114,7 @@ opens with the OTP), HUID checks (BIS CARE is not connected).
 
 Counter app: installable web app (PWA), plain JavaScript, works offline (service worker, IndexedDB), WebCrypto
 ECDSA P-256, onnxruntime-web, Web Speech API. Server: Python, FastAPI, SQLite. Model: PyTorch, exported to ONNX and
-quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 251 of the 256 tests on every push (the synthetic-data
+quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 252 of the 257 tests on every push (the synthetic-data
 generator's 5 need OpenCV, which CI doesn't install), including JavaScript/Python signature parity and the seven-language read-aloud.
 
 ## Two-minute test for a judge

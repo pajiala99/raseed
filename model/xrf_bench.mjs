@@ -1,5 +1,7 @@
 // Measures the XRF report reader (raseed/ui/shared/xrf.js) as the counter app runs it, on real photos of an XRF
 // machine's report: headless Chrome, the app's own 8-bit reader, each photo drawn at most 1600 px on its long side.
+// XRF_HARDER=rotate:3,scale:0.6,blur:1.5,jpeg:0.5 (any of them, in order) first makes each photo look taken less
+// carefully: turned by degrees, shrunk, blurred by pixels, saved again as JPEG at that quality. The reader is unchanged.
 //   node model/xrf_bench.mjs [base URL] [folder] [output]   (defaults: http://127.0.0.1:8791, field/xrf and
 //   results/xrf_real.json; Node 22 or later; on Windows set CHROME to chrome.exe)
 // The folder holds the photos and labels.json: each report's figures, typed by hand from the photo and checked by the
@@ -18,6 +20,7 @@ const BASE = (process.argv[2] || "http://127.0.0.1:8791").replace(/\/$/, "");
 const DIR = path.resolve(ROOT, process.argv[3] || "field/xrf");
 const OUT = path.resolve(ROOT, process.argv[4] || "results/xrf_real.json");
 const HIDDEN = ["Iridium", "Ruthenium", "Osmium", "Rhenium"];   // as in shared/xrf.js: the app warns about these
+const HARDER = process.env.XRF_HARDER || "";
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const PORT = 9334, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -53,8 +56,20 @@ async function js(expression) {
 const READ = (b64, debug) => `(async () => {
   const K = await import("/shared/core.js"), X = await import("/shared/xrf.js");
   const img = new Image(); img.src = "data:image/jpeg;base64,${b64}"; await img.decode();
-  const s = Math.min(1, 1600 / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  const s = Math.min(1, 1600 / Math.max(img.width, img.height));
+  let c = document.createElement("canvas");
   c.width = Math.round(img.width * s); c.height = Math.round(img.height * s); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  for (const part of ${JSON.stringify(HARDER)}.split(",").filter(Boolean)) {   // XRF_HARDER: a photo taken less carefully
+    const [k, v] = part.split(":"), n = Number(v), d = document.createElement("canvas"), g = d.getContext("2d");
+    d.width = k === "scale" ? Math.round(c.width * n) : c.width; d.height = k === "scale" ? Math.round(c.height * n) : c.height;
+    if (k === "scale") g.drawImage(c, 0, 0, d.width, d.height);
+    else if (k === "rotate") { g.fillStyle = "#808080"; g.fillRect(0, 0, d.width, d.height); g.translate(d.width / 2, d.height / 2);
+      g.rotate(n * Math.PI / 180); g.drawImage(c, -c.width / 2, -c.height / 2); }
+    else if (k === "blur") { g.filter = "blur(" + n + "px)"; g.drawImage(c, 0, 0); }
+    else if (k === "jpeg") { const b = await new Promise((ok) => c.toBlob(ok, "image/jpeg", n)); g.drawImage(await createImageBitmap(b), 0, 0); }
+    else throw new Error("XRF_HARDER: unknown " + k);
+    c = d;
+  }
   const t0 = performance.now(), dbg = ${debug ? "{}" : "null"}, r = await X.readXrf(c, K.readCrops, dbg), ms = Math.round(performance.now() - t0);
   return { ms, dbg, r: r && { purity: r.purity, karat: r.karat, table: r.table && { layout: r.table.layout, ok: r.table.ok, cells: r.table.cells, implied: r.table.implied, hidden: r.table.hidden } } };
 })()`;
@@ -77,6 +92,7 @@ try {
     if (dbg && !process.env.XRF_DIAG) console.log(JSON.stringify(dbg, null, 1));
     ms.push(t);
     const purity = !r ? "declined" : r.purity === want.purity && r.karat === want.karat ? "right" : "wrong";
+    if (process.env.XRF_DIAG && purity === "wrong") console.log(name, "purity read", r.purity, r.karat, "labelled", want.purity, want.karat);   // private, on screen only
     let table = "declined";
     if (r?.table?.ok) {
       const ok = Object.entries(r.table.cells).every(([k, v]) => v === (want.nonzero[k] || "0.00")) && r.table.layout === want.layout;
@@ -106,10 +122,12 @@ try {
     what: set.about
       ? `The counter app's XRF report reader (raseed/ui/shared/xrf.js), run in headless Chrome by model/xrf_bench.mjs, on ${set.about} `
         + `The display reader was not retrained for this report. ${settled}`
+        + (HARDER ? ` Each photo was first made harder (XRF_HARDER ${HARDER}: turned by degrees, shrunk, blurred by pixels, saved again as JPEG at that quality).` : "")
       : "The counter app's XRF report reader (raseed/ui/shared/xrf.js) on photos of one jeweller's XRF machine report, "
       + "run in headless Chrome by model/xrf_bench.mjs. The display reader was not retrained for this report. The reader's "
       + "rules were set while looking at these photos, so this is not a held-out test. " + settled,
     when: new Date().toISOString().slice(0, 10),
+    ...(HARDER ? { harder: HARDER } : {}),
     photos: per.length,
     purity_and_karat: { right: count("purity", "right"), declined: count("purity", "declined"), wrong: count("purity", "wrong") },
     table: { right: count("table", "right"), right_with_a_cell_the_total_settled: count("table", "right, with a cell the 99.99 total settled"),

@@ -73,3 +73,21 @@ def test_a_report_table_the_reader_declined_tells_the_staff_to_check_the_screen(
     res = json.loads((ROOT / "results/xrf_whatsapp.json").read_text(encoding="utf-8"))
     missed = [p for p in res["per_photo"] if p.get("hidden_metal", "").startswith("not warned")]
     assert res["hidden_metal"]["not_warned"] == len(missed) and all(p["table"] == "declined" for p in missed)
+
+
+def test_the_harder_photos_name_each_condition_and_add_up():
+    """11 Dec: the same 39 photos, each first made to look taken less carefully (model/xrf_harder.py). Outcomes only,
+    each condition over every photo, and the same reports' hidden metals."""
+    import importlib.util
+    import json
+    spec = importlib.util.spec_from_file_location("xrf_harder", ROOT / "model/xrf_harder.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    res = json.loads((ROOT / "results/xrf_whatsapp_harder.json").read_text(encoding="utf-8"))
+    base = json.loads((ROOT / "results/xrf_whatsapp.json").read_text(encoding="utf-8"))
+    assert [c["harder"] for c in res["conditions"]] == mod.CONDITIONS and "per_photo" not in json.dumps(res)
+    for c in res["conditions"]:
+        pk, t, h = c["purity_and_karat"], c["table"], c["hidden_metal"]
+        assert c["photos"] == base["photos"] == sum(pk.values())
+        assert t["right"] + t["right_with_a_cell_the_total_settled"] + t["declined"] + t["wrong"] == c["photos"]
+        assert h["warned"] + h["not_warned"] == h["photos_with_one"] == base["hidden_metal"]["photos_with_one"]

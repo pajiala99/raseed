@@ -5,8 +5,8 @@ every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
 State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of c952abb (deployed 11 Dec,
 21:30 IST, sw v94; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 253 tests pass on Windows (3 font
-tests skip); CI runs 251 of the 256 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 254 tests pass on Windows (3 font
+tests skip); CI runs 252 of the 257 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -160,6 +160,15 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     calling the 18 new: set `built_from` in labels.json to 39, or drop it. To name the 18: if the Mac's labels in
     `field/xrf/` give each report's test name, as `labels.json` here does (`test`, such as a date, a time and GOLD),
     matching them names the 21, and the 18 could be scored one by one instead of only bounded.
+  - Made harder (11 Dec, night): `CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe"
+    .venv/Scripts/python.exe model/xrf_harder.py http://127.0.0.1:8791 field/xrf_wa results/xrf_whatsapp_harder.json`
+    runs the bench once per condition (`XRF_HARDER` in the bench: turned, shrunk, blurred, saved again as JPEG), about
+    7 minutes. The purity held: 39 of 39 turned 3 degrees either way, shrunk to 60% or saved again at quality 0.5; 34
+    (5 declined) blurred by 1.5 px. The table was declined more, never read wrong (all 39 declined when shrunk or
+    blurred), so the declined-table note matters more than the hidden-metal warning. All four at once, milder: 29
+    right, 9 declined and 1 wrong (wa_09, 0.03 points low, its karat right either way: one karat step is about 0.04
+    points of purity, so the karat check can't catch that). `XRF_DIAG=1` prints a wrong purity's figures on screen
+    only. The camera's hint for the report now asks for it close and sharp (sw v95).
   - The app: a declined table left only "karat ...; table not read" in grey on the capture step and nothing on the
     bill. Now both say to check the shop's screen for iridium, ruthenium, osmium or rhenium; a hidden metal shows on
     the bill too and opens Change the deal (sw v94). Checked locally: a simulated report blurred under the red line

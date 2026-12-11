@@ -166,6 +166,14 @@ the screen. None was warned about without a hidden metal. The 21 are among these
 is the same batch), so 18 are new to the reader: which isn't recorded, but every purity was right and nothing wrong
 on all 39, so on those 18 too. Each report's figures were typed from its photo and pass the report's own two rules.
 
+Made harder, the way a hurried photo might be (`model/xrf_harder.py`, `results/xrf_whatsapp_harder.json`; the reader
+unchanged): turned 3 degrees either way, shrunk to 60% or saved again as JPEG at quality 0.5, the purity and karat
+stayed 39 of 39 right; blurred by 1.5 px, 34 right and 5 declined. The table suffers first, though it was never read
+wrong: 23 and 25 of 39 read when turned, 26 when saved again, none when shrunk or blurred. With all four at once,
+milder (2 degrees, 75%, 1 px, quality 0.6), 29 purities right, 9 declined and 1 wrong: read 0.03 points low, its karat
+right either way. One karat step is about 0.04 points of purity, so the karat check can't catch a last digit that far
+off; such a slip moves the gold's value by about 0.04%.
+
 ## Not yet measured
 
 Photos of real shop scales and meters. `model/bench.py` is ready for them: name each photo by what the display shows (for

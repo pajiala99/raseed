@@ -1151,3 +1151,10 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   18 of the 39 are new to the reader. Which ones isn't recorded, but all 39 purities were right and none wrong, so
   theirs were too: the bench now writes new_to_the_reader (bounds that hold for whichever 18), and the owner's view,
   the landing, README, MODEL_CARD and SUBMISSION say it. Outcomes unchanged on the re-run. 253 tests pass.
+- 11 Dec, 21:52, Windows (Claude): the 39 XRF photos made harder, the reader unchanged (model/xrf_harder.py runs
+  the bench once per XRF_HARDER condition; results/xrf_whatsapp_harder.json). Purity 39/39 turned 3 degrees either
+  way, shrunk to 60% or re-saved at JPEG 0.5; 34 (5 declined) blurred 1.5 px. The table declined more (all 39 when
+  shrunk or blurred), never wrong, no false hidden-metal warning. All four at once, milder: 29 right, 9 declined,
+  1 wrong (0.03 points low, karat right either way: the karat check can't catch a last digit that far off). The
+  XRF camera hint asks for the report close and sharp (sw v95). README, MODEL_CARD, SUBMISSION, HANDOFF updated.
+  254 tests pass, CI 252 of 257.
