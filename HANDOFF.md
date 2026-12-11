@@ -157,7 +157,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     the 18 isn't known.
   - Don't tune the reader on these 39 photos: the 18 new ones are the only real held-out test there is. If
     `shared/xrf.js` or the model changes, re-run both sets (`field/xrf_wa` here, `field/xrf` on the Mac) and stop
-    calling the 18 new: set `built_from` in labels.json to 39, or drop it.
+    calling the 18 new: set `built_from` in labels.json to 39, or drop it. To name the 18: if the Mac's labels in
+    `field/xrf/` give each report's test name, as `labels.json` here does (`test`, such as a date, a time and GOLD),
+    matching them names the 21, and the 18 could be scored one by one instead of only bounded.
   - The app: a declined table left only "karat ...; table not read" in grey on the capture step and nothing on the
     bill. Now both say to check the shop's screen for iridium, ruthenium, osmium or rhenium; a hidden metal shows on
     the bill too and opens Change the deal (sw v94). Checked locally: a simulated report blurred under the red line
