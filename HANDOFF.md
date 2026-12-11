@@ -3,10 +3,10 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of a788081 (deployed 11 Dec,
-15:25 IST, sw v93; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 250 tests pass on Windows (3 font
-tests skip); CI runs 248 of the 253 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 02109d8 (deployed 11 Dec,
+19:52 IST, sw v94; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 253 tests pass on Windows (3 font
+tests skip); CI runs 251 of the 256 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -135,11 +135,37 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (11 Dec, 19:12) nothing claimed. Everything is pushed and deployed (a788081, sw v93, 15:25 IST);
+- Windows laptop: (11 Dec, 19:55) nothing claimed. Everything is pushed and deployed (02109d8, sw v94, 19:52 IST);
   what changed is under "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
+- 11 Dec, evening: the jeweller's XRF reports as WhatsApp delivered them. The team couldn't get photos of scales or
+  meters, so these are the real data there is ("use them instead for testing"). 39 photos, 39 different tests (3 to 7
+  Dec): on the Windows laptop in `Desktop/data raseed`, copied to `field/xrf_wa/` as wa_01 to wa_39, with
+  `originals.json` (the WhatsApp names) and `labels.json` (each report's figures, typed from its photo; all 39 pass
+  the report's two rules). `field/` is now in this laptop's `.git/info/exclude`, as on the Mac: it was not excluded
+  here before. Never publish the photos or the figures.
+  - Measured with `CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe" node model/xrf_bench.mjs
+    http://127.0.0.1:8791 field/xrf_wa results/xrf_whatsapp.json` (the bench now takes an output file and scores the
+    hidden-metal warning): purity and karat 39 of 39, the table 31 (7 settled by the total), 8 declined, 0 wrong; a
+    hidden metal on 12 reports, warned on 10, the other 2 were declined tables; no false warning. The reader
+    (`shared/xrf.js`) is unchanged. Whether the Mac's 21 are among these 39 isn't known here, so every page calls it
+    not a held-out test. Ask Hardik; if they aren't, it is one.
+  - The app: a declined table left only "karat ...; table not read" in grey on the capture step and nothing on the
+    bill. Now both say to check the shop's screen for iridium, ruthenium, osmium or rhenium; a hidden metal shows on
+    the bill too and opens Change the deal (sw v94). Checked locally: a simulated report blurred under the red line
+    (declined, the note on both screens) and a clean one with iridium (the warning on both, Change the deal open, gone
+    after Settle on the melted bar).
+  - Shown: the owner's How well it works (the 39, a hidden-metal row, the 21 in its notes), the landing's measured
+    list ("39 of 39 purities read right from real photos of one jeweller's XRF reports, none wrong; not a held-out
+    test", and its lede no longer says no real photo was tested), README, MODEL_CARD and SUBMISSION. README adds: in 4
+    groups of tests saved under one name with _1, _2 added (more spots on one piece, by the look of it) the purity
+    differs by 1.5 to 5.3 points. Not changed: the deck (slide 7 still says 21; rebuild it on the Mac if wanted).
+  - The landing's sample receipt didn't add up: it showed the 20.40 g gross weight and Rs 2,24,944, but neither the
+    0.40 g of stones nor the gold value, so a judge working it out got about Rs 4,500 more. It now shows Net gold
+    20.00 g (20.40 less 0.40) and Gold value Rs 2,29,535, and `tests/test_landing_page.py` works each figure out as
+    the app signs it. The link preview (`landing/og.jpg`) is retaken to match.
 - The visionOS-style UI (4bf02ba, sw v64) is rolled back: Hardik found it "very AI". Every page is back to the 9 Dec
   look (the Maryada system in `shared/raseed.css`), file for file as at 4b49858, with `shared/room.svg` and
   `shared/spatial.js` removed and the app's cache at v65, so phones drop the glass version.
@@ -598,13 +624,16 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
   an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
-0. Deployed 11 Dec, 15:25 IST (a788081, cache v93): `/app/sw.js` names `raseed-v93`, `/api/melts` shows Counter 1
-   short and Counter 2 within, and every page matches `main`. At 19:12 it had been up 3 h 46 min with 45 keep-awake
-   visits and none missed, the rate was IBJA's, and the demo shop was untouched (5 alerts open, both phones active).
+0. Deployed 11 Dec, 19:52 IST (02109d8, cache v94): `/app/sw.js` names `raseed-v94`, `/api/melts` shows Counter 1
+   short and Counter 2 within, `/api/metrics` serves the 39 XRF photos' results, and every page matches `main`.
+   Before it (19:12) the 15:25 build had been up 3 h 46 min with 45 keep-awake visits and none missed, and the demo
+   shop was untouched (5 alerts open, both phones active). A deploy reseeds it, so it is untouched again.
    After any later push that changes the app or the server, deploy again (Render: service raseed, Manual Deploy,
    "Deploy latest commit") and check the same. The video can be recorded on this build: its button names are the
    ones on screen.
 1. Real photos, the biggest gap in the measurements. A jeweller's counter is best; a pocket scale will do.
+   On 11 Dec the team said no photos of scales or meters could be had; the jeweller's 39 XRF report photos
+   are measured instead ("From the Windows laptop", 11 Dec, evening). Scales and meters stay the gap.
    - At a shop, ask the owner first. Photograph only the scale's display and the purity meter's screen: no
      customers, no stock. The photos stay off GitHub (`data/real/` is gitignored); only the numbers are published,
      so ask whether the shop may be named.

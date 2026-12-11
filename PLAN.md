@@ -1139,3 +1139,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   a6ce722), named the 14:49 deploy as the latest, and said the melt fix still needed a deploy; corrected. Live
   check, read-only: up 3 h 46 min, 45 keep-awake visits and none missed, IBJA's rate, the demo shop untouched (5
   alerts open, both phones active, no visitor changes). CI green on 5bba2ab.
+- 11 Dec, 19:55, Windows (Claude): the jeweller's XRF reports as WhatsApp delivered them, the only real data the
+  team could get (39 photos, 39 tests, in field/xrf_wa/, private). Typed each report's figures (all pass its two
+  rules) and ran model/xrf_bench.mjs, now with an output file and a hidden-metal score: purity and karat 39/39, the
+  table 31/39 (8 declined), 0 wrong; a hidden metal warned on 10 of 12, the 2 others declined tables, no false
+  warning (results/xrf_whatsapp.json). Reader unchanged. A declined table now tells the staff to check the screen,
+  on the capture step and the bill; a hidden metal shows on the bill and opens Change the deal (sw v94). Shown in
+  the owner's view, the landing, README, MODEL_CARD, SUBMISSION. The landing's sample receipt adds up (net gold,
+  gold value) and og.jpg is retaken. 253 tests pass, CI 251 of 256. Live: 02109d8, checked file by file.
