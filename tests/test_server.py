@@ -14,7 +14,7 @@ RENDER = {"RENDER_EXTERNAL_URL": "https://raseed-dfym.onrender.com/"}
 
 def test_stays_awake_on_render_until_after_the_finale():
     url, until = stay_awake_plan(RENDER, today=date(2026, 12, 1))
-    assert url == "https://raseed-dfym.onrender.com/api/health"
+    assert url == "https://raseed-dfym.onrender.com/api/health?wake=self"   # counted as the server's own visit
     assert until == date(2026, 12, 28)
     assert stay_awake_plan(RENDER, today=date(2026, 12, 28))[0]
 
@@ -31,7 +31,7 @@ def test_never_runs_locally_or_when_switched_off():
 
 def test_own_address_and_end_date_can_be_set():
     env = {"RASEED_PUBLIC_URL": "https://example.org", "RASEED_STAY_AWAKE_UNTIL": "2027-01-05"}
-    assert stay_awake_plan(env, today=date(2027, 1, 5)) == ("https://example.org/api/health", date(2027, 1, 5))
+    assert stay_awake_plan(env, today=date(2027, 1, 5)) == ("https://example.org/api/health?wake=self", date(2027, 1, 5))
 
 
 def test_health_reports_uptime_and_that_stay_awake_is_off_here():
@@ -40,7 +40,37 @@ def test_health_reports_uptime_and_that_stay_awake_is_off_here():
             return health()
     r = asyncio.run(start_and_ask())
     assert r["ok"] is True and r["up_for_s"] >= 0 and r["up_since"] > 0
-    assert r["stay_awake"] == {"on": False, "until": None}
+    w = r["stay_awake"]
+    assert w["on"] is False and w["until"] is None and w["every_s"] == 300
+    assert set(w["visits"]) == {"self", "github"} and w["missed"] >= 0
+
+
+def test_health_counts_the_visits_that_keep_it_awake_by_who_sent_them():
+    """The server's own visit every 5 minutes says ?wake=self, GitHub's backup schedule ?wake=github (11 Dec: asked
+    for "a counter of waking it up"). A plain visit, or one naming anyone else, isn't counted."""
+    import json
+
+    before = json.loads(_get("/api/health", with_body=True)[2])["stay_awake"]["visits"]
+    for q in ("wake=self", "wake=github", "wake=github", "wake=someone", ""):
+        assert _get("/api/health" + (f"?{q}" if q else ""))[0] == 200
+    w = json.loads(_get("/api/health", with_body=True)[2])["stay_awake"]
+    assert w["visits"] == {"self": before["self"] + 1, "github": before["github"] + 2}
+    assert w["last_visit"] > 0
+
+
+def test_a_keep_awake_visit_that_fails_is_counted_as_missed(monkeypatch):
+    from raseed import server
+
+    def unreachable(url):
+        raise OSError("no route to host")
+
+    monkeypatch.setattr(server, "_visit", unreachable)
+    before = server.WAKE["missed"]
+    assert server._wake_visit("https://raseed-dfym.onrender.com/api/health?wake=self") is False
+    assert server.WAKE["missed"] == before + 1
+    monkeypatch.setattr(server, "_visit", lambda url: 200)
+    assert server._wake_visit("https://raseed-dfym.onrender.com/api/health?wake=self") is True
+    assert server.WAKE["missed"] == before + 1
 
 
 def test_demo_shop_keeps_trading_without_breaking_its_chains():
@@ -123,6 +153,8 @@ def test_the_dashboard_says_when_an_earlier_visitor_changed_the_demo():
 
 def _get(path: str, with_body: bool = False):
     """One GET straight through the ASGI app (no HTTP client needed): returns (status, headers), and the body if asked."""
+    route, _, query = path.partition("?")
+
     async def run():
         sent, done, asked = [], asyncio.Event(), []
 
@@ -139,7 +171,7 @@ def _get(path: str, with_body: bool = False):
                 done.set()
 
         scope = {"type": "http", "asgi": {"version": "3.0"}, "http_version": "1.1", "method": "GET", "scheme": "http",
-                 "path": path, "raw_path": path.encode(), "query_string": b"", "headers": [(b"host", b"test")],
+                 "path": route, "raw_path": route.encode(), "query_string": query.encode(), "headers": [(b"host", b"test")],
                  "server": ("test", 80), "client": ("127.0.0.1", 1), "root_path": ""}
         await app(scope, receive, send)
         start = next(m for m in sent if m["type"] == "http.response.start")

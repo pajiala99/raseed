@@ -11,7 +11,8 @@ Pages
 
 API
   GET  /api/config                shop, posted policy, the day's rate, demo PIN
-  GET  /api/health                up and since when (shows whether the free instance slept)
+  GET  /api/health                up and since when (shows whether the free instance slept), and the visits that
+                                  keep it awake: ?wake=self or ?wake=github counts one
   GET  /api/rate                  the day's rate with source and time
   POST /api/devices               enrol a counter phone's public key        {shop, label, staff, jwk}
   POST /api/devices/{kid}/revoke  stop a lost phone signing new receipts    {pin}
@@ -60,6 +61,11 @@ log = logging.getLogger("uvicorn.error")
 # "off" to stop it sooner. It runs only where Render (or RASEED_PUBLIC_URL) gives a public address, never locally.
 STAY_AWAKE_UNTIL = "2026-12-28"
 STAY_AWAKE_EVERY_S = 300
+# The keep-awake visits since this server started, counted where they arrive, by who sent them: the server itself
+# ("self", every 5 minutes) and GitHub's backup schedule ("github", .github/workflows/keepalive.yml). "missed" counts
+# the server's own visits that didn't get through. All start again from 0 whenever the server starts (a deploy, or
+# Render waking it), because the free instance keeps no files; up_since says when that was. Shown under Settings.
+WAKE = {"self": 0, "github": 0, "missed": 0, "last": None}
 
 
 def stay_awake_plan(env=os.environ, today: date | None = None) -> tuple[str, date | None]:
@@ -72,7 +78,7 @@ def stay_awake_plan(env=os.environ, today: date | None = None) -> tuple[str, dat
         return "", None
     if not base.startswith("https://") or (today or date.today()) > until:
         return "", None
-    return base + "/api/health", until
+    return base + "/api/health?wake=self", until
 
 
 def _visit(url: str) -> int:
@@ -81,13 +87,22 @@ def _visit(url: str) -> int:
         return r.status
 
 
+def _wake_visit(url: str) -> bool:
+    """One keep-awake visit. One that doesn't get through is counted; it still leaves ten minutes before Render would
+    put the instance to sleep, so the next one in five minutes is in time."""
+    try:
+        _visit(url)
+        return True
+    except Exception as e:
+        WAKE["missed"] += 1
+        log.warning("stay-awake visit failed: %s", e)
+        return False
+
+
 async def _stay_awake(url: str, until: date):
     while date.today() <= until:
         await asyncio.sleep(STAY_AWAKE_EVERY_S)
-        try:
-            await asyncio.to_thread(_visit, url)
-        except Exception as e:  # one missed visit still leaves ten minutes before Render would sleep
-            log.warning("stay-awake visit failed: %s", e)
+        await asyncio.to_thread(_wake_visit, url)
     log.info("stay-awake ended on %s; the free instance may sleep again", until)
 
 
@@ -329,10 +344,17 @@ def config(shop: str = seed.SHOP):
 
 
 @app.get("/api/health")
-def health():
-    """Cheap to answer. up_since shows whether the instance slept: it changes every time Render wakes it."""
-    return {"ok": True, "up_since": UP_SINCE, "up_for_s": int(time.time()) - UP_SINCE,
-            "stay_awake": getattr(app.state, "stay_awake", {"on": False, "until": None})}
+def health(wake: str = ""):
+    """Cheap to answer. up_since shows whether the instance slept: it changes every time Render wakes it. A keep-awake
+    visit says who sent it (?wake=self or ?wake=github) and is counted in stay_awake.visits."""
+    now = int(time.time())
+    if wake in ("self", "github"):
+        WAKE[wake] += 1
+        WAKE["last"] = now
+    return {"ok": True, "up_since": UP_SINCE, "up_for_s": now - UP_SINCE,
+            "stay_awake": {**getattr(app.state, "stay_awake", {"on": False, "until": None}), "every_s": STAY_AWAKE_EVERY_S,
+                           "visits": {"self": WAKE["self"], "github": WAKE["github"]}, "missed": WAKE["missed"],
+                           "last_visit": WAKE["last"]}}
 
 
 @app.get("/api/rate")

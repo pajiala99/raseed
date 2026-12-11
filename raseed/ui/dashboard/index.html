@@ -638,7 +638,23 @@ function huid() {
       <span class="cell num">${K.grams(h.net_mg)} g</span><span class="cell">${count(h.huid) > 1 ? `<span class="status bad">Seen ${count(h.huid) === 2 ? "twice" : `${count(h.huid)} times`}</span>` : `<span class="status ok">First time</span>`}</span>
       <span class="cell">${esc(h.staff || "")}</span><span class="cell tnum">${when(h.ts)}</span></a>`).join("")}</div>`;
 }
-// Settings (10 Dec): the posted policy, the counter phones and the demo shop, which were two pages
+// The demo server (11 Dec): how long it has been awake, and the visits that keep Render's free instance from sleeping,
+// from /api/health. The count starts again whenever the server starts: a deploy, or Render waking it.
+const upFor = (s) => s < 60 ? "under a minute" : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`
+  : `${Math.floor(s / 86400)} ${s < 172800 ? "day" : "days"} ${Math.floor(s % 86400 / 3600)} h`;
+const istWhen = (s) => when(new Date((s + 19800) * 1000).toISOString());   // seconds since 1970 -> "11 Dec, 13:55", IST
+function awakeText(h) {
+  const w = h.stay_awake || {}, v = w.visits || { self: 0, github: 0 }, n = v.self + v.github, every = w.every_s || 300;
+  const up = `Awake for ${upFor(h.up_for_s)}, since ${istWhen(h.up_since)}.`;
+  if (!w.on) return [up, "Not kept awake: only the live demo, on Render's free plan, needs that."];
+  const mins = every < 90 ? `${every} seconds` : `${Math.round(every / 60)} minutes`;
+  return [up, (n ? `Kept awake by ${n} ${n === 1 ? "visit" : "visits"} since then: ${v.self || "none"} from the server itself, which visits every ${mins}, and ${v.github || "none"} from GitHub's backup schedule.`
+      : `No keep-awake visits yet: the server visits itself every ${mins}, the first by ${istWhen(h.up_since + every).slice(-5)}, and GitHub visits as a backup.`)
+    + (w.missed ? ` ${w.missed} of the server's own ${w.missed === 1 ? "visit" : "visits"} didn't get through.` : "")
+    + ` The visits go on until ${K.dateText(w.until)}: Render's free plan puts a server to sleep after 15 minutes without one.`];
+}
+// Settings (10 Dec): the posted policy, the counter phones and the demo shop, which were two pages; the demo server's
+// keep-awake count since 11 Dec
 function settings() {
   const p = D.shop.policy;
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Settings</h1><p>What the shop has promised, and the phones that sign its receipts.</p></div></div>
@@ -653,7 +669,8 @@ function settings() {
       <dt>Hallmark grade is used when the meter agrees within</dt><dd>${K.pct(p.purity_agree_bp)}%</dd>
       <dt>A rate older than this is flagged as stale</dt><dd>${p.rate_stale_hours} h</dd></dl></div></div>
       <div class="panel side-card"><div class="card-h"><h2>Demo shop</h2></div><div class="card-b"><p class="muted" style="margin:0 0 12px;font-size:14px">Replace this week's receipts with a fresh simulated week. Phones already set up for the demo set themselves up again.</p>
-        <button class="btn danger" id="reset">Reset the demo shop</button></div></div></div></div>
+        <button class="btn danger" id="reset">Reset the demo shop</button></div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Demo server</h2></div><div class="card-b" id="awake"><p class="muted" style="margin:0;font-size:14px">Asking the server how long it has been awake.</p></div></div></div></div>
     <div class="worklist" id="phonesCard"><div class="wh"><h2>Counter phones</h2><a class="aside btn small" href="/app/" target="_blank" rel="noopener">${ico("plus")}Set up a phone</a></div>
       <p class="muted" style="margin:0;padding:12px 20px;font-size:14px;border-bottom:1px solid var(--hair)">Each phone signs with its own key, made on the phone. Revoke a lost phone: it can't sign new receipts, and the ones it signed still check out.</p>
       <div class="qrow head pq"><span>Phone</span><span>Key</span><span>Set up</span><span class="num">Receipts</span><span>Last sync</span><span>Status</span><span></span></div>
@@ -675,6 +692,10 @@ function settings() {
     await refused(r, "save the policy");
   };
   $("#reset").onclick = resetDemo;
+  const awake = (html) => { const el = $("#awake"); if (el) el.innerHTML = html; };   // gone if the owner moved on
+  fetch("/api/health").then((r) => r.json()).then((h) => awake(awakeText(h).map((t, i) =>
+    `<p class="${i ? "muted" : ""}" style="margin:${i ? "8px 0 0" : "0"};font-size:14px">${esc(t).replace(/^Kept awake by (\d+ visits?)/, "Kept awake by <b>$1</b>")}</p>`).join("")))
+    .catch(() => awake(`<p class="muted" style="margin:0;font-size:14px">Couldn't reach the server to ask.</p>`));
 }
 async function resetDemo() {
   if (!(await ask({ title: "Reset the demo shop?", text: "This replaces the week of simulated receipts and clears the alerts.", ok: "Reset", danger: true }))) return;

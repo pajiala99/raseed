@@ -160,3 +160,40 @@ def test_a_refused_figure_stays_on_the_form_and_a_phone_is_revoked_by_its_name()
     assert "const ph = D.devices.find((d) => d.kid === b.dataset.revoke);" in revoke
     assert "ph.label.includes(ph.staff) ? ph.label" in revoke and "Revoke key ${" not in revoke
     assert '${pot.n === 1 ? "The piece waiting" : `All ${pot.n} waiting`}' in PAGE
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_settings_counts_the_visits_that_keep_the_live_demo_awake():
+    """11 Dec, asked for "a counter of waking it up": Settings, Demo server, says how long the server has been awake
+    and how many visits have kept it so, from /api/health."""
+    from datetime import datetime, timezone
+
+    m = re.search(r"^(// The demo server \(11 Dec\).*?^})$", PAGE, re.M | re.S)
+    assert m, "the dashboard no longer has the demo server's awakeText() as this test expects"
+    since = int(datetime(2026, 12, 11, 8, 25, tzinfo=timezone.utc).timestamp())   # 11 Dec, 13:55 IST
+    live = {"on": True, "until": "2026-12-28", "every_s": 300, "last_visit": since}
+    cases = {
+        "live": {"up_since": since, "up_for_s": 9600, "stay_awake": {**live, "visits": {"self": 31, "github": 1}, "missed": 0}},
+        "fresh": {"up_since": since, "up_for_s": 20, "stay_awake": {**live, "visits": {"self": 0, "github": 0}, "missed": 0}},
+        "missed": {"up_since": since, "up_for_s": 900, "stay_awake": {**live, "visits": {"self": 1, "github": 0}, "missed": 2}},
+        "local": {"up_since": since, "up_for_s": 273600, "stay_awake": {"on": False, "until": None, "every_s": 300,
+                                                                       "visits": {"self": 0, "github": 0}, "missed": 0}},
+    }
+    core = (ROOT / "raseed/ui/shared/core.js").as_uri()
+    js = (f'import * as K from "{core}"; const when = (ts) => K.when(ts, false);\n{m.group(1)}\n'
+          f'const cases = {json.dumps(cases)};\n'
+          'console.log(JSON.stringify(Object.fromEntries(Object.entries(cases).map(([k, h]) => [k, awakeText(h)]))));')
+    out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True,
+                                    encoding="utf-8", check=True, timeout=30).stdout)
+    until = " The visits go on until 28 Dec 2026: Render's free plan puts a server to sleep after 15 minutes without one."
+    assert out["live"] == ["Awake for 2 h 40 min, since 11 Dec, 13:55.",
+                           "Kept awake by 32 visits since then: 31 from the server itself, which visits every 5 minutes, "
+                           "and 1 from GitHub's backup schedule." + until]
+    assert out["fresh"] == ["Awake for under a minute, since 11 Dec, 13:55.",
+                            "No keep-awake visits yet: the server visits itself every 5 minutes, the first by 14:00, and "
+                            "GitHub visits as a backup." + until]
+    assert out["missed"][1] == ("Kept awake by 1 visit since then: 1 from the server itself, which visits every 5 minutes, "
+                                "and none from GitHub's backup schedule. 2 of the server's own visits didn't get through." + until)
+    assert out["local"] == ["Awake for 3 days 4 h, since 11 Dec, 13:55.",
+                            "Not kept awake: only the live demo, on Render's free plan, needs that."]
+    assert 'fetch("/api/health")' in PAGE and '<h2>Demo server</h2>' in PAGE

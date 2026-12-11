@@ -2,7 +2,8 @@ name: keep the live demo awake
 
 # Backup only. The server keeps itself awake until 28 Dec (raseed/server.py, stay_awake_plan), because GitHub delays or
 # skips 5-minute schedules too often to beat Render's 15-minute sleep. If the instance does fall asleep, this wakes it
-# on GitHub's next scheduled run. Delete this file after the finale (27 Dec).
+# on GitHub's next scheduled run. Each visit is counted as GitHub's (?wake=github; the dashboard's Settings, Demo
+# server, shows the count) and the log prints what the server said. Delete this file after the finale (27 Dec).
 on:
   schedule:
     - cron: "*/5 * * * *"
@@ -15,5 +16,5 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     steps:
-      - name: Ask the live demo for its config
-        run: curl -sS --retry 3 --retry-delay 20 --max-time 90 -o /dev/null -w "HTTP %{http_code} in %{time_total}s\n" https://raseed-dfym.onrender.com/api/config
+      - name: Visit the live demo, counted as a keep-awake visit from GitHub
+        run: curl -sS --retry 3 --retry-delay 20 --max-time 90 -w "\nHTTP %{http_code} in %{time_total}s\n" "https://raseed-dfym.onrender.com/api/health?wake=github"

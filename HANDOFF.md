@@ -339,6 +339,13 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     purity reading showed "91.50 %"; it is "91.50%" like the bill (grams keep the space, "35.90 g").
   - "net × purity × rate" on the bill and the loan terms, as on the owner's receipt page (they said "net x purity x
     rate"; sw v85), and "3 sizes × 3 heights" on How well it works.
+  - A counter of the visits that keep the live demo awake (asked for on 11 Dec). The server's own visit every 5
+    minutes is `/api/health?wake=self`, GitHub's backup schedule `?wake=github` (keepalive.yml now prints the answer
+    in its log); `/api/health` counts them by sender in `stay_awake.visits`, with `missed` for the server's own visits
+    that didn't get through. The dashboard's Settings has a "Demo server" card: "Awake for 2 h 40 min, since 11 Dec,
+    13:55. Kept awake by 32 visits since then: ...". The count starts again at every start (a deploy, or Render
+    waking it), since the free instance keeps no files. Tested with a local server pointed at an address that can't
+    be reached (visits every 20 s, so they show as missed) and at 360 px. SUBMISSION: CI runs 238 of the 243 tests.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
@@ -644,8 +651,9 @@ python3 -m venv .venv && .venv/bin/pip install -r requirements.txt pytest
     done
     ```
 - Every deploy starts a fresh disk. The demo shop reseeds itself, so receipt codes change.
-- Until 28 Dec the server visits its own `/api/health` every 5 minutes so the free instance stays awake
-  (`STAY_AWAKE_UNTIL` in `raseed/server.py`); it stops by itself. `.github/workflows/keepalive.yml` is a backup
+- Until 28 Dec the server visits its own `/api/health?wake=self` every 5 minutes so the free instance stays awake
+  (`STAY_AWAKE_UNTIL` in `raseed/server.py`); it stops by itself. Settings, "Demo server", counts the visits since the
+  last start: if the server's own ones stop arriving, or `missed` grows, the keep-awake is failing. `.github/workflows/keepalive.yml` is a backup
   waker: delete it after the finale.
 
 ## Rules this project keeps

@@ -6,7 +6,8 @@ repo's `results/` folder or from the round-1 deck's checked sources; don't add n
 ## Links
 
 - Live demo: https://raseed-dfym.onrender.com
-  (free server, kept awake by the server itself until 28 Dec; `/api/health` shows how long it has been up)
+  (free server, kept awake by the server itself until 28 Dec; the dashboard's Settings, "Demo server", shows how long
+  it has been awake and counts the visits that keep it so)
 - Code: https://github.com/pajiala99/raseed
 - Demo video: (record from `demo_video_script.md`, upload unlisted to YouTube or Drive, paste the link here)
 - Deck: https://github.com/pajiala99/raseed/blob/main/deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf
@@ -106,7 +107,7 @@ opens with the OTP), HUID checks (BIS CARE is not connected).
 
 Counter app: installable web app (PWA), plain JavaScript, works offline (service worker, IndexedDB), WebCrypto
 ECDSA P-256, onnxruntime-web, Web Speech API. Server: Python, FastAPI, SQLite. Model: PyTorch, exported to ONNX and
-quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 229 of the 234 tests on every push (the synthetic-data
+quantised to 8-bit. Hosting: Render (Docker). CI: GitHub Actions, 238 of the 243 tests on every push (the synthetic-data
 generator's 5 need OpenCV, which CI doesn't install), including JavaScript/Python signature parity and the seven-language read-aloud.
 
 ## Two-minute test for a judge

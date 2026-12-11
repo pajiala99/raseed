@@ -361,7 +361,8 @@ instance that sleeps and loses its disk comes back with the same demo data. A co
 forgotten its key enrols the same key again and re-sends every receipt it signed, so nothing signed on a phone is lost.
 Until 28 Dec 2026 the server also visits its own public address every five minutes, so the free instance doesn't fall
 asleep while the jury is looking (`STAY_AWAKE_UNTIL` in `raseed/server.py`; `GET /api/health` shows how long it has
-been up).
+been up and counts the visits that keep it awake, from the server itself and from GitHub's backup schedule; the
+dashboard shows the count under Settings, "Demo server").
 
 ## Limits
 
