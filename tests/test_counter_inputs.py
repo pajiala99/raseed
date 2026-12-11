@@ -186,7 +186,7 @@ console.log(JSON.stringify({{
     # where the app keeps and checks them
     bill = APP[APP.index("async function itemise() {"):APP.index("async function confirm() {")]
     assert 'const said = V.explain("en", p, rate, pol);' in bill and "if (!stillHeard(S.heard, S.heardSaid, said)) S.heard = false;" in bill
-    assert "S.heard = true; S.heardSaid = said;" in bill
+    assert "S.heard = true; S.heardSaid = said; S.heardLang = S.lang;" in bill
     agree = APP[APP.index("async function confirm() {"):]
     agree = agree[:agree.index('$("#inPerson").onclick')]
     assert agree.index('if (!stillHeard(S.heard, S.heardSaid, V.explain("en", p, rate, pol))) S.heard = false;') < agree.index("view.innerHTML")
@@ -196,5 +196,7 @@ console.log(JSON.stringify({{
     assert ": ${S.otpSays}. Share it only if you agree." in agree
     melt = APP[APP.index("function meltStep() {"):APP.index("async function finishMelt(")]
     assert 'const said = m ? V.meltText("en", m, p) : "";' in melt and "if (!stillHeard(S.heard, S.heardSaid, said)) S.heard = false;" in melt
-    assert 'id="magree" ${m && S.heard ? "" : "disabled"}>' in melt and "S.heard = true; S.heardSaid = said;" in melt
+    assert 'id="magree" ${m && S.heard ? "" : "disabled"}>' in melt and "S.heard = true; S.heardSaid = said; S.heardLang = S.lang;" in melt
+    # the language signed is the one it was read in, not the chip that is on when the family agrees
+    assert APP.count("lang: S.heard ? S.heardLang : S.lang, heard: S.heard") == 2 and "lang: S.lang, heard: S.heard" not in APP
     assert "if (!stillHeard(S.heardP, S.heardSaidP, terms())) S.heardP = null;" in APP and "S.heardSaidP = terms();" in APP

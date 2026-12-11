@@ -558,7 +558,7 @@ async function quote() {
     w_src: S.w.src, w_conf: Math.round(S.w.conf * 100), p_src: S.p.src, p_conf: Math.round(S.p.conf * 100), p_xrf: S.p.src === "xrf" ? S.p.xrf : undefined,
     rate_paise: rate.g24_paise, rate_src: rate.src, rate_at: rate.at, rate_stale: stale,
     cut_bp: S.cut_bp, policy_bp: pol.melting_loss_bp, approved: S.approved, settle: S.settle ? "melt" : null,
-    conf_by: S.by, conf_at: IST(), phone: /^\d{10}$/.test(S.phone) ? "+91******" + S.phone.slice(-2) : "", lang: S.lang, heard: S.heard, status: S.status, buy: S.buy,
+    conf_by: S.by, conf_at: IST(), phone: /^\d{10}$/.test(S.phone) ? "+91******" + S.phone.slice(-2) : "", lang: S.heard ? S.heardLang : S.lang, heard: S.heard, status: S.status, buy: S.buy,
     spot2_bp: S.p2 ? K.toBp(S.p2.text) : 0, spot2_src: S.p2?.src, spot2_conf: S.p2 ? Math.round(S.p2.conf * 100) : undefined,
     ph: await K.photoPrints(S.photos),   // the photos synced with the receipt, fingerprinted inside the signature (7 Dec)
     lm: await K.kv.get("scale"),   // the scale's Legal Metrology verification, as noted on this phone (7 Dec)
@@ -645,7 +645,8 @@ async function itemise() {
     const spoke = V.say(S.lang, text);
     cap.innerHTML = `${heading ? `<b>${esc(heading)}</b>` : ""}<p>${esc(text)}</p>${spoke === "ok" ? "" : `<p class="small faint" lang="en">${spoke === "fallback" ? `No ${esc(V.LANGS[S.lang].name)} voice on this phone, so the Hindi voice is reading it.` : `No ${esc(V.LANGS[S.lang].name)} voice is installed on this phone, so the text is shown instead.`} Add the language in the phone's text-to-speech settings.</p>`}`;
   };
-  $("#speak").onclick = () => { speak(V.explain(S.lang, p, rate, pol)); S.heard = true; S.heardSaid = said; };
+  // the language it was read in is the one signed, not whichever chip is on when the family agrees (11 Dec)
+  $("#speak").onclick = () => { speak(V.explain(S.lang, p, rate, pol)); S.heard = true; S.heardSaid = said; S.heardLang = S.lang; };
   $("#stop").onclick = () => V.stop();
   view.querySelectorAll("[data-q]").forEach((b) => b.onclick = () => speak(V.answer(S.lang, +b.dataset.q, p, rate, pol), V.questions(S.lang)[+b.dataset.q]));
   if ($("#ask")) $("#ask").onclick = () => {
@@ -814,7 +815,7 @@ function meltPreview() {
   return K.buildMelt({ kid: dev.kid, shop: dev.shop, seq: (dev.mseq || 0) + 1, prev: dev.mprev || K.ZERO, ts: IST(), staff: dev.staff,
     receipt: rec.payload, receipt_hash: "", receipt_code: rec.code, bar_mg: K.toMg(S.w.text), bar_bp: K.toBp(S.p.text),
     grains_mg: K.toMg((S.grains || "0").trim() || "0"), bar_src: S.w.src === "ai" && (S.p.src === "ai" || S.p.src === "xrf") ? "ai" : "manual",
-    lang: S.lang, heard: S.heard, status: "confirmed" });
+    lang: S.heard ? S.heardLang : S.lang, heard: S.heard, status: "confirmed" });
 }
 function meltStep() {
   const rec = S.rec, p = rec.payload, counted = Math.round((p.w.net_mg * p.p.used_bp) / 10_000);
@@ -864,7 +865,7 @@ function meltStep() {
     $("#mspeak").onclick = () => {
       const text = V.meltText(S.lang, m, p), cap = $("#mcaption"), spoke = V.say(S.lang, text);
       cap.hidden = false; cap.innerHTML = `<p>${esc(text)}</p>${spoke === "ok" ? "" : `<p class="small faint" lang="en">No ${esc(V.LANGS[S.lang].name)} voice on this phone${spoke === "fallback" ? ", so the Hindi voice is reading it" : ", so the text is shown instead"}.</p>`}`;
-      S.heard = true; S.heardSaid = said;
+      S.heard = true; S.heardSaid = said; S.heardLang = S.lang;
       $("#mheard").innerHTML = `Settle after the bar's figures have been read aloud to the family. ${heardPill(true)}`; $("#magree").disabled = false;
     };
     $("#mstop").onclick = () => V.stop();
