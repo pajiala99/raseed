@@ -3,8 +3,8 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 480766e (deployed 11 Dec,
-22:29 IST, sw v97; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 1f8c3c3 (deployed 11 Dec,
+22:38 IST, sw v97; every page and script it serves matches `main` byte for byte, checked after the deploy). The
 Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 255 tests pass on Windows (3 font
 tests skip); CI runs 253 of the 258 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
@@ -135,7 +135,7 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (11 Dec, 22:30) nothing claimed. Everything is pushed and deployed (480766e, sw v97, 22:29 IST);
+- Windows laptop: (11 Dec, 22:39) nothing claimed. Everything is pushed and deployed (1f8c3c3, sw v97, 22:38 IST);
   what changed is under "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
@@ -655,7 +655,7 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
   an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
-0. Deployed 11 Dec, 22:29 IST (480766e, cache v97): `/app/sw.js` names `raseed-v97`, `/api/melts` shows Counter 1
+0. Deployed 11 Dec, 22:38 IST (1f8c3c3, cache v97): `/app/sw.js` names `raseed-v97`, `/api/melts` shows Counter 1
    short and Counter 2 within, `/api/metrics` serves the 39 XRF photos' results (18 new to the reader), and every
    page matches `main`.
    Before it (19:12) the 15:25 build had been up 3 h 46 min with 45 keep-awake visits and none missed, and the demo
