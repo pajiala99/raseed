@@ -469,7 +469,7 @@ async function receipt(id) {
           <dt>Gross weight<small>${p.w.src === "ai" ? `read by AI from the scale photo, ${p.w.conf}% sure` : "typed by hand"}</small></dt><dd>${K.grams(p.w.gross_mg)} g</dd>
           <dt>Stones and non-gold<small>declared</small></dt><dd>- ${K.grams(p.w.stones_mg)} g</dd>
           <dt>Net gold</dt><dd>${K.grams(p.w.net_mg)} g</dd>
-          <dt>Purity used<small>${esc(p.p.basis)}; ${esc(K.purityFigures(p.p))}</small></dt><dd>${K.pct(p.p.used_bp)}%</dd>
+          <dt>Purity used<small>${esc(K.purityLine(p.p))}</small></dt><dd>${K.pct(p.p.used_bp)}%</dd>
           <dt>Day's rate, 24K<small>${esc(p.rate.src)}, ${when(p.rate.at)}</small></dt><dd>Rs ${(p.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}/g</dd>
           <dt>Gold value<small>net × purity × rate</small></dt><dd>${rs(p.value_paise)}</dd>
           ${p.settle === "melt" ? `<dt>Melting loss<small>none: the family chose to settle on the melted bar</small></dt><dd>Rs 0</dd>

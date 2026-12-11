@@ -175,6 +175,19 @@ export function purityFigures(p, short = false) {
     : `meter ${a}%${typed(p.src)}${b ? `, second spot ${b}%${typed(p.spot2_src)}` : ""}`;
 }
 
+/** The line under "Purity used" on the bill, the pledge certificate and the owner's receipt page: the figures, then
+ *  why the purity used is what it is. It read "hallmark, meter within 0.50%; meter 91.49%" (11 Dec). Only the showing
+ *  changes: the signed basis is as it was, and a basis this doesn't know is shown as before. */
+export function purityLine(pp) {
+  const f = purityFigures(pp), b = pp.basis || "", tol = /within ([\d.]+%)/.exec(b)?.[1] || "0.50%";
+  if (b.startsWith("hallmark, second")) return `${f}: the second is within ${tol} of the hallmark, so the hallmark's figure is used`;
+  if (b.startsWith("hallmark,")) return `${f}, within ${tol} of the hallmark, so the hallmark's figure is used`;
+  if (b.startsWith("average of two")) return `${f}: they agree, so their average is used`;
+  if (b.startsWith("lower of two")) return `${f}: they disagree, so the lower is used`;
+  if (b === "meter reading" || b === "touchstone estimate") return `${f}, used as read`;
+  return `${b}; ${f}`;
+}
+
 // ------------------------------------------------------------------ spot readings (since 7 Dec)
 /** Why the counter should take a second purity reading at another spot on the piece, or "" when one is enough: a
  *  meter reading the hallmark agrees with needs nothing more. Plated or mixed gold shows up as a spot that disagrees. */

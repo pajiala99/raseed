@@ -600,7 +600,7 @@ async function itemise() {
       <tr><td>Gross weight<span class="sub">${p.w.src === "ai" ? "read by AI from the scale photo" : "typed by hand"}</span></td><td>${K.grams(p.w.gross_mg)} g</td></tr>
       <tr><td>Stones and non-gold<span class="sub">declared</span></td><td>- ${K.grams(p.w.stones_mg)} g</td></tr>
       <tr><td>Net gold</td><td>${K.grams(p.w.net_mg)} g</td></tr>
-      <tr><td>Purity used<span class="sub">${esc(p.p.basis)}; ${esc(K.purityFigures(p.p))}</span></td><td>${K.pct(p.p.used_bp)}%</td></tr>
+      <tr><td>Purity used<span class="sub">${esc(K.purityLine(p.p))}</span></td><td>${K.pct(p.p.used_bp)}%</td></tr>
       <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}, as of ${esc(K.when(rate.at))}${stale ? ". Stale: confirm it with the family" : ""}</span></td><td>Rs ${K.rateText(p.rate.g24_paise)}/g</td></tr>
       <tr><td>Gold value<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(p.value_paise)}</td></tr>
       ${p.settle ? `<tr><td>Melting loss<span class="sub">none: settled on the melted bar</span></td><td>Rs 0</td></tr>`
@@ -980,7 +980,7 @@ async function pledgeTerms() {
       <tr><td>Gross weight<span class="sub">${x.w.src === "ai" ? "read by AI from the scale photo" : "typed by hand"}</span></td><td>${K.grams(x.w.gross_mg)} g</td></tr>
       <tr><td>Stones and non-gold<span class="sub">deducted: only the gold counts (para 18)</span></td><td>- ${K.grams(x.w.stones_mg)} g</td></tr>
       <tr><td>Net gold</td><td>${K.grams(x.w.net_mg)} g</td></tr>
-      <tr><td>Purity used<span class="sub">${esc(x.p.basis)}; ${esc(K.purityFigures(x.p))}</span></td><td>${K.pct(x.p.used_bp)}%</td></tr>
+      <tr><td>Purity used<span class="sub">${esc(K.purityLine(x.p))}</span></td><td>${K.pct(x.p.used_bp)}%</td></tr>
       <tr><td>Day's rate, 24K<span class="sub">${esc(rate.src)}${stale ? ", stale" : ""}</span></td><td>Rs ${K.rateText(x.rate.g24_paise)}/g</td></tr>
       <tr><td>Value at sanction<span class="sub">net x purity x rate</span></td><td>Rs ${K.rupees(x.value_paise)}</td></tr>
       <tr><td>The most the RBI allows<span class="sub">${tierText(max)}</span></td><td>Rs ${K.rupees(max)}</td></tr>

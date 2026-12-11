@@ -110,4 +110,12 @@ check("the fourth printed figure is labelled for what it is",
   C.printedFigures(plain)[3].label === "PAYOUT Rs" && C.printedFigures(cheap)[3].label === "OLD GOLD Rs" &&
   C.printedFigures(cheap)[3].text === String(Math.round(cheap.payout_paise / 100)), C.printedFigures(cheap)[3].label);
 
+// 12. the purity line under "Purity used", in words (11 Dec): it read "hallmark, meter within 0.50%; meter 91.49%"
+check("purity line, the hallmark used", C.purityLine({ basis: "hallmark, meter within 0.50%", meter_bp: 9149, src: "ai" }) ===
+  "meter 91.49%, within 0.50% of the hallmark, so the hallmark's figure is used");
+check("purity line, typed and used as read", C.purityLine({ basis: "meter reading", meter_bp: 9010, src: "manual" }) === "meter 90.10% (typed by hand), used as read");
+check("purity line, two readings that disagree", C.purityLine({ basis: "lower of two meter readings", meter_bp: 8950, spot2_bp: 9140, src: "ai", spot2_src: "ai" }) ===
+  "meter 89.50%, second spot 91.40%: they disagree, so the lower is used");
+check("purity line, a basis it doesn't know is shown as before", C.purityLine({ basis: "something older", meter_bp: 9160, src: "ai" }) === "something older; meter 91.60%");
+
 console.log(JSON.stringify({ failures, checked: true }));

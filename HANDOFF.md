@@ -301,6 +301,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     it now says to swipe sideways for the QR.
   - How well it works: the reader-errors table's columns say "Wrong, yet 75% sure" and "Wrong, still accepted: photo,
     live" (they were "Past 0.75" and "Past the app").
+  - The purity line under "Purity used" (bill, pledge certificate, owner's receipt page; sw v78) is in words: "meter
+    91.49%, within 0.50% of the hallmark, so the hallmark's figure is used", "...: they agree, so their average is
+    used", "...: they disagree, so the lower is used", "..., used as read". It read "hallmark, meter within 0.50%; meter
+    91.49%". core.js purityLine; the signed basis is unchanged, and a basis it doesn't know is shown as before.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
