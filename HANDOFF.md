@@ -3,10 +3,10 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 4e80c37 (deployed 11 Dec,
-15:06 IST, sw v91; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 248 tests pass on Windows (3 font
-tests skip); CI runs 246 of the 251 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 36d9107 (deployed 11 Dec,
+15:11 IST, sw v91; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 249 tests pass on Windows (3 font
+tests skip); CI runs 247 of the 252 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -376,6 +376,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       and the gold loan's terms (gold weighed again) work the same way; going Back and forward with nothing changed
       keeps them (sw v91). Checked in the app: cut lowered after the read-aloud, agreement closed, read again, open;
       OTP sent, cut changed, refused; cut put back, the OTP signed, with "heard: false" as it was.
+    - The owner's view said "In person, after the breakdown was read aloud" for every receipt confirmed in person,
+      whatever it recorded, and nothing about the read-aloud for one confirmed by OTP. It now says what the receipt
+      records: "By OTP to +91******89, after the breakdown was read aloud in Hindi", or "The breakdown wasn't read
+      aloud".
     - A melt record's language must be one of the seven too, as a receipt's.
   - The receipt image sent to the family and the gold loan's certificate wrote "91.60 %"; now "91.60%", as every
     screen does, and the scale's certificate line reads "valid to 31 Mar 2027, cert ..." without a middle dot (sw
