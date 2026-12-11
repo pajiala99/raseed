@@ -558,7 +558,7 @@ async function quote() {
     w_src: S.w.src, w_conf: Math.round(S.w.conf * 100), p_src: S.p.src, p_conf: Math.round(S.p.conf * 100), p_xrf: S.p.src === "xrf" ? S.p.xrf : undefined,
     rate_paise: rate.g24_paise, rate_src: rate.src, rate_at: rate.at, rate_stale: stale,
     cut_bp: S.cut_bp, policy_bp: pol.melting_loss_bp, approved: S.approved, settle: S.settle ? "melt" : null,
-    conf_by: S.by, conf_at: IST(), phone: S.phone ? "+91******" + S.phone.slice(-2) : "", lang: S.lang, heard: S.heard, status: S.status, buy: S.buy,
+    conf_by: S.by, conf_at: IST(), phone: /^\d{10}$/.test(S.phone) ? "+91******" + S.phone.slice(-2) : "", lang: S.lang, heard: S.heard, status: S.status, buy: S.buy,
     spot2_bp: S.p2 ? K.toBp(S.p2.text) : 0, spot2_src: S.p2?.src, spot2_conf: S.p2 ? Math.round(S.p2.conf * 100) : undefined,
     ph: await K.photoPrints(S.photos),   // the photos synced with the receipt, fingerprinted inside the signature (7 Dec)
     lm: await K.kv.get("scale"),   // the scale's Legal Metrology verification, as noted on this phone (7 Dec)
@@ -1028,7 +1028,7 @@ async function signPledge() {
   try {
     const { p: x } = await quote(), seq = (dev.pseq || 0) + 1, rcode = K.newReleaseCode();
     const p = K.buildPledge(x, { seq, prev: dev.pprev || K.ZERO, loan_paise: S.loan, conf_by: "in_person",
-      conf_at: IST(), phone: S.phone ? "+91******" + S.phone.slice(-2) : "", rk: await K.releaseKey(K.pledgeId(x.kid, seq), rcode),
+      conf_at: IST(), phone: /^\d{10}$/.test(S.phone) ? "+91******" + S.phone.slice(-2) : "", rk: await K.releaseKey(K.pledgeId(x.kid, seq), rcode),
       heard: S.heardP });
     const sig = await K.sign(dev.pair.privateKey, p), code = await K.receiptCode(p, sig);
     const rec = { payload: p, sig, code, photos: S.photos, phone: S.phone, released: null };

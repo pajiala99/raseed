@@ -211,6 +211,40 @@ def test_a_signed_receipt_not_shaped_like_a_counter_phones_is_refused():
         assert res["ok"] is False and res["errors"], name
 
 
+def test_how_the_family_confirmed_and_their_number_are_as_a_counter_phone_signs_them():
+    """11 Dec: a hand-made receipt whose conf.by was anything but "otp" showed as "confirmed in person" on the checker
+    and the owner's view, and one with a full or odd phone number as Not valid on the public checker (it re-masks the
+    number before checking the signature) while the owner's view showed it as fine."""
+    import copy
+
+    key, kid = enrolled()
+    good, _ = make(key, kid, 1, R.ZERO)
+    for ok in ({"by": "otp", "phone": "+91******12"}, {"by": "in_person", "phone": ""}, {"by": "in_person"},
+               {"lang": "bn"}, {"lang": "en"}, {"phone": "+91******9"}):
+        p = copy.deepcopy(good)
+        p["conf"].update(ok)
+        if "phone" not in ok and ok.get("by") == "in_person":
+            p["conf"].pop("phone")
+        assert R.problems(p) == [], ok
+    for name, bad in {"by nobody": {"by": "<u>x</u>"}, "by sms": {"by": "sms"}, "by empty": {"by": ""},
+                      "a full number": {"phone": "+919876543210"}, "markup": {"phone": "<img src=x onerror=1>"},
+                      "masked to three digits": {"phone": "+91*****123"}, "a language nobody reads": {"lang": "fr"}}.items():
+        p = copy.deepcopy(good)
+        p["conf"].update(bad)
+        assert R.problems(p), name
+        res = store.ingest(p, R.sign(p, key))
+        assert res["ok"] is False and res["errors"], name
+    p = copy.deepcopy(good)
+    p["conf"].pop("by")
+    assert R.problems(p) == ['conf.by must be "otp" or "in_person"']
+    # What the checker shows is what was signed, so its signature check passes: "+91******9" (a number only begun, as
+    # counter apps sent it before 11 Dec) was shown as "+91*******9", and the public checker said Not valid.
+    for ph in ("+91******12", "+91******9", ""):
+        p = copy.deepcopy(good)
+        p["conf"]["phone"] = ph
+        assert R.masked(p)["conf"]["phone"] == ph and R.verify(R.masked(p), R.sign(p, key), R.jwk_of(key))
+
+
 def test_a_receipt_dated_more_than_a_day_ahead_is_refused():
     """A receipt dated 31 Dec 9999 sat at the top of the owner's lists for good (4 Dec and before)."""
     from datetime import datetime, timedelta

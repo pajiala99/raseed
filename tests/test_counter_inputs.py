@@ -98,3 +98,12 @@ def test_a_purity_reading_is_written_without_a_space_before_the_percent():
     val = '<div><div class="val">${esc(x.text)}${kind === "w" ? " " : ""}<span class="small faint">${kind === "w" ? "g" : "%"}</span></div>'
     assert APP.count(val) == 2
     assert '<div class="val">${esc(x.text)} <span' not in APP
+
+
+def test_only_a_whole_number_is_kept_masked_on_the_receipt():
+    """11 Dec: one digit typed and then "Family agrees in person" signed "+91******9". The public checker masks the
+    number again before it checks the signature, made it "+91*******9" and said Not valid. A number only begun is left
+    out; a whole one keeps its last two digits."""
+    kept = 'phone: /^\\d{10}$/.test(S.phone) ? "+91******" + S.phone.slice(-2) : ""'
+    assert APP.count(kept) == 2   # the exchange receipt and the gold loan's certificate
+    assert 'phone: S.phone ? "+91******"' not in APP

@@ -115,7 +115,7 @@ def grams(mg: int) -> str:
 def masked(payload: dict) -> dict:
     """What the public verifier may show: no full phone number, no photos, no names."""
     conf = dict(payload.get("conf") or {})
-    if conf.get("phone"):
+    if conf.get("phone") and not MASKED_PHONE.match(conf["phone"]):   # signed masked: shown as signed, or the check fails
         conf["phone"] = conf["phone"][:3] + "******" + conf["phone"][-2:]
     conf.pop("name", None)
     out = {k: v for k, v in payload.items() if k != "conf"}
@@ -156,6 +156,11 @@ KIND_WORDS = {"text": "text", "int": "a whole number", "bool": "true or false"}
 HEX64 = re.compile(r"^[0-9a-f]{64}$")
 PAY_MODES, PAN_TICKS = ("set_off", "upi", "bank", "cash"), ("", "pan", "form97")
 PAY_WARN = re.compile(r"^(?:[a-z0-9_]{1,24}(?:,[a-z0-9_]{1,24}){0,7})?$")   # core.js payWarnings codes, comma-joined
+# How the family confirmed, their number and the read-aloud language, as every counter app has signed them since the
+# first version (11 Dec): every page says "confirmed in person" for anything but "otp", and the public checker
+# re-masks the number before it checks the signature.
+CONF_BY, LANGS = ("otp", "in_person"), ("hi", "en", "kn", "ta", "te", "mr", "bn")
+MASKED_PHONE = re.compile(r"^(?:\+91\*{6}\d{1,2})?$")   # one digit: a number only begun, as counter apps before 11 Dec sent it
 
 
 def _added_fields(payload: dict) -> list[str]:
@@ -274,6 +279,16 @@ def problems(payload) -> list[str]:
         out.append("ts must be the time in India to the second, like 2026-12-04T10:30:00+05:30")
     if payload.get("status", "confirmed") not in ("confirmed", "disputed"):
         out.append('status must be "confirmed" or "disputed"')
+    # A hand-made receipt with another value was shown as confirmed in person, and one with a full or odd number as Not
+    # valid on the public checker while the owner's view showed it as fine (11 Dec). The number is masked on the phone,
+    # so a full one never reaches the server.
+    conf = payload.get("conf") if isinstance(payload.get("conf"), dict) else {}
+    if isinstance(payload.get("conf"), dict) and conf.get("by") not in CONF_BY:
+        out.append('conf.by must be "otp" or "in_person"')
+    if isinstance(conf.get("phone"), str) and not MASKED_PHONE.match(conf["phone"]):
+        out.append("conf.phone must be the family's number masked to its last two digits, like +91******12, or empty")
+    if isinstance(conf.get("lang"), str) and conf["lang"] not in LANGS:
+        out.append(f"conf.lang must be one of {', '.join(LANGS)}")
     if payload.get("pay") is not None and not isinstance(payload.get("pay"), dict):
         out.append("pay must be an object")
     return out + _added_fields(payload)

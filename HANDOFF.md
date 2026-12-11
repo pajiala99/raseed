@@ -351,6 +351,18 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     at "Sample rate (simulated)"; now one exchange, signed in person at the day's IBJA rate, all 8 checks passed.
     `tools/readme_shots.mjs` retakes them from a local server (headless Chrome; never the live demo). Today and the
     jury test were still current.
+  - Escaping, tested the hard way on a local server: markup that counts its own runs planted in every free-text field
+    a hand-made receipt, a phone's label and staff name, a review note and a melt can carry. Every dashboard page,
+    each receipt page and the checker showed it as text; none of it ran. Two things the planted receipts showed,
+    fixed (sw v86):
+    - A conf.by other than "otp" showed everywhere as "confirmed in person". The server now refuses it, and a
+      conf.lang outside the seven languages.
+    - A number not masked the way the app masks it made the public checker say Not valid (it masks the number again
+      before checking the signature) while the owner's view showed the receipt as fine. A real case: one digit
+      typed, then "Family agrees in person", signed "+91******9", shown as "+91*******9". The server now refuses a
+      number that isn't "+91******" and one or two digits, and leaves a masked one as signed; the app keeps a number
+      only when all 10 digits are there. Three exchanges signed in person (no number, one digit, all ten) synced and
+      check as Genuine.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
