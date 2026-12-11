@@ -178,7 +178,7 @@ async function judge(res) {
   v.className = `verdict show ${cls}`;
   v.innerHTML = `<h2>${title}</h2><p>${lead}</p>
     <table class="cmp"><tr><th>Figure</th><th>On the paper <span class="faint">(read by the model)</span></th><th>Signed</th><th>Result</th></tr>
-    ${rows.map((r) => `<tr><td>${r.label}</td><td class="m"><span class="crops"><img src="${r.crop}" alt=""></span><br>${esc(r.printed || "?")} <span class="faint small">${Math.round(r.conf * 100)}%</span></td>
+    ${rows.map((r) => `<tr><td>${r.label}</td><td class="m"><span class="crops"><img src="${r.crop}" alt=""></span><br>${esc(r.printed || "?")} <span class="faint small">${K.sure(r.conf)}%</span></td>
       <td class="m">${r.text}</td><td>${r.same ? `<span class="pill ok">same</span>` : r.unsure ? `<span class="pill gold">unclear</span>` : `<span class="pill bad">changed</span>`}</td></tr>`).join("")}</table>
     <p class="small muted" style="margin-top:10px">Receipt ${esc(payload.id)}: ${esc(payload.item.desc)} ${esc(payload.item.hallmark)}. The family
     ${payload.status === "disputed" ? "<b>disagreed, and the piece is held for a re-test</b>" : payload.conf.by === "otp" ? "confirmed it by OTP" : "confirmed it in person"}.

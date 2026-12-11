@@ -117,6 +117,9 @@ export function grams(mg) {
   return (mg < 0 ? "-" : "") + (a % 10 ? s : s.slice(0, -1));
 }
 export const pct = (bp) => (bp / 100).toFixed(2);
+/** How sure the reader was, as shown: 0.997 -> 99. A reading is never shown as 100% sure: rounded, nearly every reading
+ *  of a clean simulated display said so (11 Dec). What is signed keeps the reader's own figure. */
+export const sure = (conf) => Math.min(99, Math.round(conf * 100));
 export const ratePerG = (paise) => (paise / 100).toFixed(2);   // printed figure: digits and a point only, for the reader
 /** How many decimals a display reading shows: "39.51" has 2. */
 export const decimals = (t) => (String(t).split(".")[1] || "").length;

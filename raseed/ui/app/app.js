@@ -239,7 +239,7 @@ function fresh() {
 function capture() {
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
       <div><div class="val">${esc(x.text)}${kind === "w" ? " " : ""}<span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
-      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Typed by hand</span>`}
+      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${K.sure(x.conf)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Typed by hand</span>`}
       <span class="pill sim">Simulated</span></div></div></div>` : "";
   view.innerHTML = `${stepsBar(1)}
     ${S.mode === "pledge" ? `<div class="note sec">Gold loan: weigh and test the gold with the borrower present (RBI Directions 2025, para 23).</div>` : ""}
@@ -421,7 +421,7 @@ function startLive() {
         const dp = knownDp(kind), shows = `this ${kind === "w" ? "scale" : "meter"} shows ${dp} decimal${dp === 1 ? "" : "s"}`;
         const other = !sure || ok ? ""   // read clearly, but not with this instrument's decimals: usually a cut-off digit
           : K.decimals(res.text) < dp ? `Move back a little: ${shows}` : `${res.text} ${unit}? ${shows[0].toUpperCase() + shows.slice(1)}: centre the digits`;
-        el.textContent = ok ? `${res.text} ${unit}, ${Math.round(res.conf * 100)}% sure: ${locked ? "locked" : "hold steady"}`
+        el.textContent = ok ? `${res.text} ${unit}, ${K.sure(res.conf)}% sure: ${locked ? "locked" : "hold steady"}`
           : me.hint || other || "Looking for the digits...";
         if (locked) { navigator.vibrate?.(40); closeCam(); useReading(kind, crop, res, "live"); return; }
       } catch { /* the model may still be loading; try again on the next tick */ }
@@ -807,7 +807,7 @@ function meltStep() {
   const rec = S.rec, p = rec.payload, counted = Math.round((p.w.net_mg * p.p.used_bp) / 10_000);
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
       <div><div class="val">${esc(x.text)}${kind === "w" ? " " : ""}<span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
-      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : `<span class="pill gold">Typed by hand</span>`}
+      <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${K.sure(x.conf)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : `<span class="pill gold">Typed by hand</span>`}
       <span class="pill sim">Simulated</span></div></div></div>` : "";
   const ready = S.w && S.p && GRAMS.test((S.grains || "0").trim() || "0"), m = ready ? meltPreview() : null, st = m ? K.settlement(p, m) : null;
   const off = m && counted ? Math.round(((counted - m.fine.got_mg) * 10_000) / counted) : 0;
@@ -1202,7 +1202,7 @@ async function releaseCheck() {
     ${keyCard}
     <div class="card sec"><h2>Weigh it again <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
       ${S.w ? `<div class="reading"><img src="${S.w.crop}" alt="scale display"><div><div class="val">${esc(S.w.text)} <span class="small faint">g</span></div>
-        <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(S.w.conf * 100)}% sure</span>` : `<span class="pill gold">Typed by hand</span>`}<span class="pill sim">Simulated</span></div></div></div>`
+        <div class="tags">${S.w.src === "ai" ? `<span class="pill info">Read by AI, ${K.sure(S.w.conf)}% sure</span>` : `<span class="pill gold">Typed by hand</span>`}<span class="pill sim">Simulated</span></div></div></div>`
         : `<p class="muted small">Photograph the scale's display with the borrower watching.</p>`}
       <p class="small muted alt">Or <button class="link" id="manualW">type the weight</button> as the scale shows it.</p>
       ${diff === null ? "" : match

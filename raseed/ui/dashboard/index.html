@@ -466,7 +466,7 @@ async function receipt(id) {
     <div class="cgrid"><div>
       <div class="panel side-card"><div class="card-h"><h2>What the family was told</h2><span class="aside"><span class="pill sim">Simulated readings</span></span></div>
         <div class="card-b"><dl class="bill">
-          <dt>Gross weight<small>${p.w.src === "ai" ? `read by AI from the scale photo, ${p.w.conf}% sure` : "typed by hand"}</small></dt><dd>${K.grams(p.w.gross_mg)} g</dd>
+          <dt>Gross weight<small>${p.w.src === "ai" ? `read by AI from the scale photo, ${K.sure(p.w.conf / 100)}% sure` : "typed by hand"}</small></dt><dd>${K.grams(p.w.gross_mg)} g</dd>
           <dt>Stones and non-gold<small>declared</small></dt><dd>- ${K.grams(p.w.stones_mg)} g</dd>
           <dt>Net gold</dt><dd>${K.grams(p.w.net_mg)} g</dd>
           <dt>Purity used<small>${esc(K.purityLine(p.p))}</small></dt><dd>${K.pct(p.p.used_bp)}%</dd>

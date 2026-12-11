@@ -1,8 +1,13 @@
 """What the counter app accepts as typed input before anything is itemised or signed (checks found 4 Dec)."""
+import json
 import re
+import shutil
 from pathlib import Path
 
-APP = (Path(__file__).resolve().parent.parent / "raseed/ui/app/app.js").read_text(encoding="utf-8")
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+APP = (ROOT / "raseed/ui/app/app.js").read_text(encoding="utf-8")
 
 
 def rule(name: str) -> re.Pattern:
@@ -124,3 +129,19 @@ def test_an_otp_counts_only_for_the_number_it_was_sent_to():
     assert '$("#otpMsg").textContent = moved ? OTP_MOVED : "";' in typed
     assert 'maxlength="6" ${S.phone === S.otpTo ? "" : "disabled"}>' in APP   # and so when the step is drawn again
     assert 'const OTP_MOVED = "The number has changed since the OTP was sent. Send a new OTP to this number.";' in APP
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_a_reading_is_never_shown_as_100_percent_sure():
+    """11 Dec: rounded, nearly every reading of a clean simulated display said "Read by AI, 100% sure". Every screen
+    now shows at most 99% (core.js sure); the signed record keeps the reader's own figure."""
+    import subprocess
+
+    core = (ROOT / "raseed/ui/shared/core.js").as_uri()
+    js = f"import {{ sure }} from {json.dumps(core)}; console.log(JSON.stringify([1, 0.9999, 0.995, 0.994, 0.8, 0.6].map(sure)));"
+    out = subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True, encoding="utf-8",
+                         check=True, timeout=30).stdout
+    assert json.loads(out) == [99, 99, 99, 99, 80, 60]
+    pages = [APP] + [(ROOT / f"raseed/ui/{p}/index.html").read_text(encoding="utf-8") for p in ("dashboard", "verify")]
+    assert all("conf * 100)}%" not in page and "conf}% sure" not in page for page in pages)
+    assert APP.count("Read by AI, ${K.sure(") == 3 and "w_conf: Math.round(S.w.conf * 100)" in APP   # signed as read

@@ -385,6 +385,13 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     certificate drew "Rate 24KRs 12,529.20/g  Sample rate: IBJA 999 AM, 30 Nov 2026": the value ran into its label.
     Both now draw their lines through `drawRows` in `raseed/ui/app/app.js`, which sets a value too long for its room
     smaller, down to 22px, and only then cuts it short (sw v89). Looked at both images after, on a sample rate.
+  - A reading is never shown as "100% sure" (sw v90): rounded, nearly every reading of a clean simulated display said
+    so, which a sceptical judge could fairly question. `K.sure` in `core.js` shows at most 99% on the counter app,
+    the checker's verdict and the owner's receipt page; what is signed keeps the reader's own figure. The README's
+    receipt screenshot says 98% and stands.
+  - Walked through a gold loan end to end on a local server: pledge (terms read aloud first, the certificate's
+    "has the borrower got it?" check before leaving), then release: a wrong code is refused with a plain message,
+    the right one matches, the gold weighed again matches within 0.01 g, and release waits for the read-aloud.
   - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
     (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
     Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780
