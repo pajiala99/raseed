@@ -420,8 +420,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - Seen on the live jury test (11 Dec, 14:50): the newest demo receipt had a three-decimal net weight, 44.999 g, and
     the checker read it right but only 57% sure (the other figures 98-99%). A matching read counts as the same
     whatever its confidence, so a clean printout still shows Valid; and every pen stroke tried on that figure was
-    caught as Altered, 63-97% sure, with and without "photograph at an angle, with blur". Nothing changed; if a
-    judge asks, the reader is least sure of long runs of one digit.
+    caught as Altered, 63-97% sure, with and without "photograph at an angle, with blur". Nothing changed. Measured
+    after (15:30, local, the same printout fed other demo receipts): 44.999 read 80% sure, a two-decimal 32.86 only
+    69%, the other figures 96-99%. So it isn't the third decimal: NET is the figure the reader is least sure of on
+    this printout, and printing another receipt wouldn't help. Every scan said Valid. A fix would be the model's
+    (trained on the Mac), not the page's.
   - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
     (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
     Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780
