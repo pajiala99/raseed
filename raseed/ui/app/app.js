@@ -524,7 +524,7 @@ async function readReport(full) {
     useReading("p", r.crop, { text: r.purity, conf: 1, ms: 0 }, "capture");
     Object.assign(S.p, { src: "xrf", xrf: X.reportText(r.karat, t), hidden: t?.ok ? t.hidden : [] });   // fits the server's 200 characters
     render();
-    toast(`XRF report: gold ${r.purity}%, karat ${r.karat} matches. ${t?.ok ? "The table adds up to 99.99." : "The table couldn't be read: check it on the screen."}`, 4000);
+    toast(`XRF report: gold ${r.purity}%, karat ${r.karat} matches. ${t?.ok ? "The table adds up to 99.99." : "The table couldn't be read: photograph it again closer, or check it on the screen."}`, 4000);
   } catch (e) { toast("Reader failed: " + e.message); }
 }
 // A table the reader declined hides what it shows, so the staff check the screen themselves (11 Dec: of 39 WhatsApp
@@ -532,7 +532,7 @@ async function readReport(full) {
 const xrfUnread = () => S.p?.src === "xrf" && /; table not read$/.test(S.p.xrf || "");
 const xrfNote = () => S.p?.src !== "xrf" ? "" : S.p.hidden?.length
   ? `<p class="note" style="margin-top:8px;border-color:var(--bad);background:var(--bad-tint)"><b>Hidden metal on the XRF report: ${esc(S.p.hidden.join(", "))}.</b> The machine reads one spot on the surface; melting finds the rest. Settle on the melted bar so the bar decides.</p>`
-  : xrfUnread() ? `<p class="note" style="margin-top:8px;border-color:var(--warn);background:var(--warn-tint)"><b>The report's table of other metals couldn't be read from this photo.</b> Check it on the shop's screen: if iridium, ruthenium, osmium or rhenium is above 0.00, settle on the melted bar.</p>`
+  : xrfUnread() ? `<p class="note" style="margin-top:8px;border-color:var(--warn);background:var(--warn-tint)"><b>The report's table of other metals couldn't be read from this photo.</b> Photograph the report again, close and sharp, or check the table on the shop's screen: if iridium, ruthenium, osmium or rhenium is above 0.00, settle on the melted bar.</p>`
   : `<p class="small muted" style="margin-top:8px">From the XRF report: ${esc(S.p.xrf)}.</p>`;
 
 function useReading(kind, crop, res, how) {

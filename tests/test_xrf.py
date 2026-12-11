@@ -52,7 +52,8 @@ def test_the_app_caches_the_reader():
 def test_a_report_table_the_reader_declined_tells_the_staff_to_check_the_screen():
     """11 Dec, on 39 WhatsApp photos of the jeweller's reports (results/xrf_whatsapp.json): 8 tables declined, 2 of them
     with ruthenium or iridium on the report, and all the bill showed was "table not read" in small grey type on the
-    capture step. A declined table now leaves a note there and on the bill telling the staff to check the screen, and a
+    capture step. A declined table now leaves a note there and on the bill telling the staff to check the screen (on the
+    capture step, or to photograph it again closer: made smaller or blurred, every table was declined), and a
     hidden metal opens Change the deal, where Settle on the melted bar is."""
     import json
     import re
@@ -66,7 +67,7 @@ def test_a_report_table_the_reader_declined_tells_the_staff_to_check_the_screen(
     assert test, "the app tells an unread table by the reader's own text"
     assert all(re.search(test.group(1), t) for t in unread) and not re.search(test.group(1), read)
     note = app[app.index("const xrfNote"):]
-    assert note.index("xrfUnread() ?") < note.index("From the XRF report:") and "Check it on the shop's screen" in note
+    assert note.index("xrfUnread() ?") < note.index("From the XRF report:") and "Photograph the report again, close and sharp, or check the table on the shop's screen" in note
     bill = app[app.index("<h2>The bill"):]
     assert "(S.p.hidden?.length || xrfUnread())" in bill[:bill.index("Change the deal")]
     assert '|| (S.p?.src === "xrf" && S.p.hidden?.length) ? " open"' in bill
