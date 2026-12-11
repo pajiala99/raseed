@@ -168,7 +168,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     blurred), so the declined-table note matters more than the hidden-metal warning. All four at once, milder: 29
     right, 9 declined and 1 wrong (wa_09, 0.03 points low, its karat right either way: one karat step is about 0.04
     points of purity, so the karat check can't catch that). `XRF_DIAG=1` prints a wrong purity's figures on screen
-    only. The camera's hint for the report now asks for it close and sharp (sw v95).
+    only. The camera's hint for the report now asks for it close and sharp (sw v95), and a declined table's note and
+    toast also say to photograph it again closer (sw v96).
   - README's Measured section is written by `model/report.py` from `results/`: the 39-photo and harder-photo bullets
     had been added by hand, and the next run ("For a Claude session", step 1) would have dropped them. The script now
     writes both, from fields the bench adds (when the tests were made, the photos' size, the same-name groups' purity
@@ -853,6 +854,9 @@ The measurement scripts:
 - Real photos: one jeweller's XRF reports only. On 39 as WhatsApp delivered them, purity and karat 39 of 39, the
   table 31 (8 declined), none wrong; a hidden metal warned on 10 of 12, never without one. 21 of them set the reader's
   rules; on the other 18 every purity was right and nothing wrong. No real scale or meter photos yet: the biggest gap.
+- The same photos made harder (`results/xrf_whatsapp_harder.json`): the purity held (34 to 39 of 39 per change), the
+  table was declined more and never read wrong; with all four changes at once, 1 purity of 39 was read 0.03 points
+  low, its karat right, which the karat check can't catch.
 - A receipt image shared over WhatsApp still checks: the jury-test printout, re-encoded as JPEG at 80%, 60%, 50%,
   35% and 25% quality and shrunk to as little as 560x224 px, read Valid every time (4 Dec, in the browser with
   `core.js` readPrintout). The QR and the four printed figures survive heavy compression.
