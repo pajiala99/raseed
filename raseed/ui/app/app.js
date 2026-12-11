@@ -254,12 +254,12 @@ function capture() {
       <p class="small faint" style="margin:6px 0 0">Tap Photo to keep a picture of the hallmark. A typed HUID is marked as typed.</p>${S.photos.hallmark ? `<div class="tags"><span class="pill ok">hallmark photo kept</span></div>` : ""}
     </div>
     <div class="card sec"><h2>Weight <button class="btn small" id="readW">${S.w ? "Read again" : "Photograph"}</button></h2>
-      ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. The model on this phone reads the digits, with no connection.</p>`}
+      ${r(S.w, "w") || `<p class="muted small">Photograph the scale's display. This phone reads the digits itself, with no connection.</p>`}
       <p class="small muted alt">Or <button class="link" id="manualW">type the weight</button> as the scale shows it.</p>
       <label class="f" for="stones">Stones and non-gold parts (declared, grams)</label><input class="t tnum" id="stones" inputmode="decimal" value="${esc(S.stones)}">
     </div>
     <div class="card sec"><h2>Purity <button class="btn small" id="readP">${S.p ? "Read again" : "Photograph"}</button></h2>
-      ${r(S.p, "p") || `<p class="muted small">Photograph the purity meter's screen. The same model reads it.</p>`}
+      ${r(S.p, "p") || `<p class="muted small">Photograph the purity meter's screen. This phone reads it the same way.</p>`}
       <p class="small muted alt">Or <button class="link" id="manualP">type the reading</button>, photograph the shop's <button class="link" id="xrfP">XRF report</button>, or, with no meter, type the jeweller's <button class="link" id="stoneP">touchstone estimate</button>.</p>${xrfNote()}
       ${spotBlock(r)}
     </div>`;
@@ -754,7 +754,7 @@ async function receipt() {
     <div class="card sec"><h2>${p.status === "disputed" ? "Signed: held for re-test" : p.p.check === "expert" && !p.settle ? "Signed: expert check before melting" : p.settle && !m ? "Signed: settles on the melted bar" : "Signed receipt"} <span class="pill ${rec.synced ? "ok" : rec.refused ? "bad" : "gold"}">${rec.synced ? "synced" : rec.refused ? "refused" : "queued"}</span></h2>
       <div id="printArea"><canvas id="rc" width="1200" height="1260"></canvas></div>
       <p class="small muted" style="margin-top:8px">Receipt code <b class="mono" style="white-space:nowrap">${rec.code}</b>, signed on this phone (key <span class="mono">${p.kid}</span>) on ${K.when(p.ts)}.</p>
-      <p class="small muted" style="margin-top:6px">Give the family the printout, or send it with SMS code or Share. They can check it any time on the <a href="/verify/#c=${encodeURIComponent(rec.code)}" target="_blank" rel="noopener">checker</a>.</p>
+      <p class="small muted" style="margin-top:6px">Print it for the family, or send it to their phone: SMS code texts the receipt code, and Share sends the receipt as a picture. They can check it any time on the <a href="/verify/#c=${encodeURIComponent(rec.code)}" target="_blank" rel="noopener">checker</a>.</p>
       ${p.status === "disputed" ? `<p class="note">${K.HELPLINE}</p>` : ""}
       <div id="rflags">${(rec.flags || []).map((f) => `<p class="note">${esc(flagText(f))}</p>`).join("")}</div>
     </div>`;

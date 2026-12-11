@@ -327,6 +327,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     says the demo is full and keeps its receipts queued.
   - Landing: the sample receipt's purity line reads like the bill's, "meter 91.42%, within 0.50% of hallmark 916, so
     the hallmark is used" (it said "hallmark 916, meter 91.42%").
+  - Counter app, every word of the four exchange steps read again (sw v82): step 1 says "This phone reads the digits
+    itself" (it said "The model on this phone reads the digits"); the signed receipt says "Print it for the family, or
+    send it to their phone: SMS code texts the receipt code, and Share sends the receipt as a picture" (it said "send it
+    with SMS code or Share").
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
