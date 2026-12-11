@@ -173,6 +173,32 @@ class CacheRules:
 app.add_middleware(CacheRules)
 
 
+class SafeHeaders:
+    """On every answer (11 Dec): a browser never guesses a file's type from its bytes (a receipt photo can't be run as a
+    script), and another site a page links to learns only this one's address, never a page's path. No content policy:
+    the model runs as WebAssembly with workers, and a policy that allows that would add little. No frame rules either,
+    so a page can still be shown inside another site's frame."""
+
+    HEADERS = [(b"x-content-type-options", b"nosniff"), (b"referrer-policy", b"strict-origin-when-cross-origin")]
+
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            return await self.app(scope, receive, send)
+
+        async def send_with_headers(message):
+            if message["type"] == "http.response.start":
+                message = {**message, "headers": list(message.get("headers", [])) + self.HEADERS}
+            await send(message)
+
+        await self.app(scope, receive, send_with_headers)
+
+
+app.add_middleware(SafeHeaders)
+
+
 class BodyLimit:
     """The demo is public and the free instance has 512 MB, so refuse a request body over 25 MB (a counter phone's
     whole day of receipts with their display photos is a few MB) instead of reading it into memory."""

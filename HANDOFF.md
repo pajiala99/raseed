@@ -377,6 +377,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - "Seven Indian languages" (landing, SUBMISSION, video script) counted English as one; now "six Indian languages
     and English", and the landing page names them. The deck still says seven Indian languages (the deck isn't
     changed).
+  - Every answer from the server now says `X-Content-Type-Options: nosniff` and `Referrer-Policy:
+    strict-origin-when-cross-origin` (`SafeHeaders` in `raseed/server.py`). Deliberately no content policy (the model
+    runs as WebAssembly with workers) and no frame rules (a page can still be shown in another site's frame).
+    Checked after: the jury test reads its printout and the counter app the simulated scale.
   - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
     (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
     Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780

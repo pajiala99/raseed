@@ -196,6 +196,13 @@ def test_crawlers_and_agents_find_the_pages():
     assert status == 301 and headers["location"] == "/app/icon-192.png"
 
 
+def test_every_answer_says_never_guess_its_type_and_keep_paths_to_this_site():
+    for path in ("/", "/app/app.js", "/api/health", "/landing/og.jpg", "/no-such-page"):
+        _, headers = _get(path)
+        assert headers["x-content-type-options"] == "nosniff", path
+        assert headers["referrer-policy"] == "strict-origin-when-cross-origin", path
+
+
 def test_a_shared_link_to_the_demo_shows_a_preview():
     """11 Dec: the demo's link pasted in a chat showed the page's title and nothing else. The landing page now names a
     1200 x 630 picture of its opening at the live demo's address, small enough for chat apps to show."""
