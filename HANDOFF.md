@@ -284,6 +284,12 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       itself up again), melt record and undo, dispute, OTP, touchstone with a second spot, offline queue then sync,
       pledge, release by manager, release that weighs differently, checker by code and by photo (and a photo with no
       receipt), the simulated instrument's four modes, the landing page's links at 360 and 1280.
+  - Then (sw v76): the home screen's "More at this counter" fold stays open after saving the scale's certificate (it
+    closed and hid the result); a phone set up from the counter app is named "Counter phone 1" like the demo's own (it
+    was "Counter phone (Counter 1)"); the photo guide's captions are sentence case and it says "ask the owner", not
+    "ask him". Walked through and fine: payment notes (cash over Rs 10,000 and Rs 2 lakh, PAN or Form No. 97), the
+    scale certificate lapsed and renewed, the collect page saving a photo, the dashboard's receipt search and filters,
+    and every dashboard page at 360 px with nothing cut off.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

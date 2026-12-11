@@ -73,3 +73,12 @@ def test_a_wrong_otp_says_so_and_a_refused_pin_says_what_stays():
     assert '"agrees with the hallmark" : "the two agree"' in APP and ">readings agree<" not in APP
     assert ">Manual entry<" not in APP and APP.count(">Typed by hand<") == 3
     assert "The gold went to the borrower's legal heir." in APP
+
+
+def test_the_home_fold_stays_open_and_a_new_phone_is_named_like_the_demos():
+    """Saving the scale's certificate closed the fold it was saved in; a phone set up here was "Counter phone (Counter
+    1)" beside the demo's "Counter phone 1" (11 Dec)."""
+    assert 'const more = view.querySelector("details.more"); if (more) more.ontoggle = () => (moreOpen = more.open);' in APP
+    assert 'scaleEdit || lapsed || moreOpen ? " open" : ""' in APP
+    assert "label: /^Counter \\d+$/.test(staffName) ? `Counter phone ${staffName.slice(8)}` : `${staffName} phone`" in APP
+    assert "label: `Counter phone (${staffName})`" not in APP

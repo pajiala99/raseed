@@ -8,6 +8,7 @@ const $ = (s) => document.querySelector(s);
 const view = $("#view"), bar = $("#bar");
 const IST = () => { const d = new Date(Date.now() + 5.5 * 3600e3); return d.toISOString().slice(0, 19) + "+05:30"; };
 let scaleRec = null, scaleEdit = false;   // the scale's Legal Metrology verification, as noted on this phone (7 Dec)
+let moreOpen = false;   // the home screen's fold stays as the counter left it: it closed on every save inside it (11 Dec)
 // Pledge mode (a gold-loan pledge and its release, built 7 Dec): switched off on 7 Dec, back on 9 Dec at Hardik's request.
 const PLEDGES = true;
 const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -156,7 +157,8 @@ function setup() {
       const pair = await K.newKeyPair();
       const jwk = await K.publicJwk(pair);
       const r = await fetch("/api/devices", { method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ shop: cfg?.shop.id, label: `Counter phone (${staffName})`, staff: staffName, jwk }) });
+        body: JSON.stringify({ shop: cfg?.shop.id, staff: staffName, jwk,   // named as the demo's own phones are (11 Dec)
+          label: /^Counter \d+$/.test(staffName) ? `Counter phone ${staffName.slice(8)}` : `${staffName} phone` }) });
       // the server's own reason, not 'Enrolment needs a connection once: {"detail":"too many requests: ..."}' (4 Dec)
       if (!r.ok) { const why = (await r.json().catch(() => ({}))).detail; return toast(`Couldn't set up this phone: ${typeof why === "string" ? why : "the server said " + r.status}`, 4500); }
       const d = await r.json();
@@ -201,7 +203,7 @@ async function home() {
       <a href="/verify/">checker</a>.</div>
     ${await (async () => {   // the counter's less frequent tools, folded so the home screen leads to New exchange (9 Dec)
       const scale = await scaleCard(), lapsed = scaleRec && scaleRec.until < IST().slice(0, 10);
-      return `<details class="more"${scaleEdit || lapsed ? " open" : ""}><summary>More at this counter<span class="small faint">${PLEDGES ? "gold loans, " : ""}the scale's certificate</span></summary>
+      return `<details class="more"${scaleEdit || lapsed || moreOpen ? " open" : ""}><summary>More at this counter<span class="small faint">${PLEDGES ? "gold loans, " : ""}the scale's certificate</span></summary>
         ${PLEDGES ? await loanCard() : ""}${scale}</details>`;
     })()}`;
   view.querySelectorAll(".rec").forEach((el) => {
@@ -209,6 +211,7 @@ async function home() {
     el.onkeydown = (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); el.onclick(); } };
   });
   $("#sync").onclick = () => syncNow(false);
+  const more = view.querySelector("details.more"); if (more) more.ontoggle = () => (moreOpen = more.open);
   wireScale();
   if (rev) view.querySelectorAll("#pledgeNew, #pledgeRelease").forEach((b) => (b.disabled = true));   // a revoked key signs nothing
   else if ($("#pledgeNew")) { $("#pledgeNew").onclick = () => { S = { ...fresh(), mode: "pledge", loan: null }; go("capture"); };
