@@ -335,6 +335,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     as on the exchange's bill (heading and button both said "Read the terms aloud", "Read the check aloud", "Read the
     result aloud"); the release check says "22K916, no HUID" (it said "22K916, none"). The pledge row on the release
     screen takes Enter, and leaving the certificate asks whether the borrower has it, as before.
+  - Scale certificate, settle on the melted bar and a new piece read through again: all clear. One fix (sw v84): a
+    purity reading showed "91.50 %"; it is "91.50%" like the bill (grams keep the space, "35.90 g").
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

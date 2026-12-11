@@ -238,7 +238,7 @@ function fresh() {
 // ------------------------------------------------------------------ step 1: capture, AI reads
 function capture() {
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
-      <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
+      <div><div class="val">${esc(x.text)}${kind === "w" ? " " : ""}<span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
       <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : x.src === "touchstone" ? `<span class="pill gold">Touchstone estimate, typed</span>` : `<span class="pill gold">Typed by hand</span>`}
       <span class="pill sim">Simulated</span></div></div></div>` : "";
   view.innerHTML = `${stepsBar(1)}
@@ -800,7 +800,7 @@ function meltPreview() {
 function meltStep() {
   const rec = S.rec, p = rec.payload, counted = Math.round((p.w.net_mg * p.p.used_bp) / 10_000);
   const r = (x, kind) => x ? `<div class="reading"><img src="${x.crop}" alt="display crop">
-      <div><div class="val">${esc(x.text)} <span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
+      <div><div class="val">${esc(x.text)}${kind === "w" ? " " : ""}<span class="small faint">${kind === "w" ? "g" : "%"}</span></div>
       <div class="tags">${x.src === "ai" ? `<span class="pill info">Read by AI, ${Math.round(x.conf * 100)}% sure</span>` : x.src === "xrf" ? `<span class="pill info">Read from the XRF report</span>` : `<span class="pill gold">Typed by hand</span>`}
       <span class="pill sim">Simulated</span></div></div></div>` : "";
   const ready = S.w && S.p && GRAMS.test((S.grains || "0").trim() || "0"), m = ready ? meltPreview() : null, st = m ? K.settlement(p, m) : null;

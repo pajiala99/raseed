@@ -90,3 +90,11 @@ def test_the_gold_loan_read_aloud_cards_head_like_the_bill():
     assert "<h2>Explain it aloud</h2>" in card and "<h2>${esc(title)}</h2>" not in card
     assert '<button class="btn gold" id="speak">${esc(title)}</button>' in card
     assert '${esc(p.item.huid ? `HUID ${p.item.huid}` : "no HUID")}' in APP and '${esc(p.item.huid || "none")}' not in APP
+
+
+def test_a_purity_reading_is_written_without_a_space_before_the_percent():
+    """A reading showed "91.50 %" while the bill, the receipt and the checker write "91.50%" (11 Dec); grams keep the
+    space ("35.90 g")."""
+    val = '<div><div class="val">${esc(x.text)}${kind === "w" ? " " : ""}<span class="small faint">${kind === "w" ? "g" : "%"}</span></div>'
+    assert APP.count(val) == 2
+    assert '<div class="val">${esc(x.text)} <span' not in APP
