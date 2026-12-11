@@ -51,6 +51,10 @@ Pick हिन्दी, then **Read the breakdown aloud** and let it play for a
 
 > "Six Indian languages and English, in the phone's own voice, offline."
 
+Now turn airplane mode off (swipe down, tap it). Asking by voice uses the phone's speech recogniser, which needs data
+(offline it says so: "Tap a question instead"), and the receipt has to reach the server for the code check after the
+jury test.
+
 Tap **Ask by voice** and say "कटौती क्यों?". It answers.
 
 Tap **Family confirms**. Under **By OTP on their phone**, type the family's number and tap **Send OTP by SMS**. The
