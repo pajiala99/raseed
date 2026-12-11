@@ -1104,8 +1104,9 @@ async function drawCert(c, rec, rcode) {
 // ---- read aloud to the borrower (7 Dec): the pledge terms before signing, the check at release and its result
 const LANG_EN = { hi: "Hindi", en: "English", kn: "Kannada", ta: "Tamil", te: "Telugu", mr: "Marathi", bn: "Bengali" };
 const heardPill = (on) => on ? `<span class="pill ok">read aloud</span>` : `<span class="pill gold">not read aloud yet</span>`;
+// the heading as on the exchange's bill, the button saying what it reads (both said "Read the terms aloud", 11 Dec)
 function sayCard(title) {
-  return `<div class="card sec"><h2>${esc(title)}</h2>
+  return `<div class="card sec"><h2>Explain it aloud</h2>
     <div class="chips" id="lang" role="group" aria-label="Language to read aloud in">${V.ORDER.map((l) => `<button class="chip ${S.lang === l ? "on" : ""}" data-l="${l}" lang="${V.LANGS[l].tag}">${V.LANGS[l].name}</button>`).join("")}</div>
     <div class="row" style="margin-top:10px"><button class="btn gold" id="speak">${esc(title)}</button><button class="btn ghost" id="stop">Stop</button></div>
     <div class="caption" id="caption" aria-live="polite" lang="${V.LANGS[S.lang].tag}" hidden></div></div>`;
@@ -1171,7 +1172,7 @@ async function releaseCheck() {
       <table class="bill">
         <tr><td>Gross weight at pledge</td><td>${K.grams(p.w.gross_mg)} g</td></tr>
         <tr><td>Net gold and purity</td><td>${K.grams(p.w.net_mg)} g at ${K.pct(p.p.used_bp)}%</td></tr>
-        <tr><td>Hallmark and HUID</td><td>${esc(p.item.hallmark || "none")}, ${esc(p.item.huid || "none")}</td></tr>
+        <tr><td>Hallmark and HUID</td><td>${esc(p.item.hallmark || "no hallmark")}, ${esc(p.item.huid ? `HUID ${p.item.huid}` : "no HUID")}</td></tr>
         <tr><td>Loan</td><td>Rs ${K.rupees(p.loan.paise)}</td></tr>
       </table>
       <div class="tags" style="margin-top:10px">${sigOk ? `<span class="pill ok">certificate signature valid</span>` : `<span class="pill bad">certificate signature not valid</span>`}

@@ -82,3 +82,11 @@ def test_the_home_fold_stays_open_and_a_new_phone_is_named_like_the_demos():
     assert 'scaleEdit || lapsed || moreOpen ? " open" : ""' in APP
     assert "label: /^Counter \\d+$/.test(staffName) ? `Counter phone ${staffName.slice(8)}` : `${staffName} phone`" in APP
     assert "label: `Counter phone (${staffName})`" not in APP
+
+
+def test_the_gold_loan_read_aloud_cards_head_like_the_bill():
+    """The pledge, check and release cards said "Read the terms aloud" twice, as heading and as button (11 Dec)."""
+    card = APP[APP.index("function sayCard(title) {"):APP.index("function wireSay(")]
+    assert "<h2>Explain it aloud</h2>" in card and "<h2>${esc(title)}</h2>" not in card
+    assert '<button class="btn gold" id="speak">${esc(title)}</button>' in card
+    assert '${esc(p.item.huid ? `HUID ${p.item.huid}` : "no HUID")}' in APP and '${esc(p.item.huid || "none")}' not in APP

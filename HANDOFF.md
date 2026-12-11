@@ -331,6 +331,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     itself" (it said "The model on this phone reads the digits"); the signed receipt says "Print it for the family, or
     send it to their phone: SMS code texts the receipt code, and Share sends the receipt as a picture" (it said "send it
     with SMS code or Share").
+  - Gold loans walked through again, pledge to release (sw v83): the read-aloud cards are headed "Explain it aloud"
+    as on the exchange's bill (heading and button both said "Read the terms aloud", "Read the check aloud", "Read the
+    result aloud"); the release check says "22K916, no HUID" (it said "22K916, none"). The pledge row on the release
+    screen takes Enter, and leaving the certificate asks whether the borrower has it, as before.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
