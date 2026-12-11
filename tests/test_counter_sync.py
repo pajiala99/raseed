@@ -110,7 +110,8 @@ const fetch = async (url, opts) => {
   return { ok: true, json: async () => ({ results: body.receipts.map((r) => ({ id: r.payload.id, ok: true, flags: [] })) }) };
 };
 let dev = { kid: "T" }, keys = null, S = null, step = "home";
-const toast = (t) => toasts.push(t), queueLine = () => {}, rateLine = () => {}, render = () => {}, view = null, $ = () => null, esc = (s) => s;
+const toast = (t) => toasts.push(t), queueLine = () => {}, rateLine = () => {}, render = () => {}, view = null, $ = () => null, esc = (s) => s, netState = () => {};
+let unreachable = false;
 /*SYNC*/
 const tick = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
@@ -162,7 +163,8 @@ const fetch = async (url, opts) => {
     ? { id: r.payload.id, ok: true, flags: [] } : { id: r.payload.id, ok: false, errors: ["unknown key: this phone is not enrolled"] }) }) };
 };
 let dev = { kid: "NEW", shop: "S", label: "Counter phone", staff: "Counter 1", pair: {} }, keys = null, S = null, step = "home";
-const toast = (t) => toasts.push(t), queueLine = () => {}, rateLine = () => {}, render = () => {}, view = null, $ = () => null, esc = (s) => s;
+const toast = (t) => toasts.push(t), queueLine = () => {}, rateLine = () => {}, render = () => {}, view = null, $ = () => null, esc = (s) => s, netState = () => {};
+let unreachable = false;
 /*SYNC*/
 (async () => {
   for (const seq of [1, 2]) await K.local.put(rec("OLD", seq, true));   // synced under the key it had before a new setup
@@ -190,7 +192,7 @@ def test_after_a_reset_a_phone_set_up_again_syncs_once():
                                     encoding="utf-8", check=True, timeout=30).stdout)
     assert out["first"] == ["sync NEW-000001 OLD-000003", "/api/devices", "sync NEW-000001 OLD-000003"]
     assert out["second"] == []   # nothing left to send, nothing enrolled again
-    assert out["toasts"] == ["The server had restarted: this phone re-enrolled and is sending its receipts again"]
+    assert out["toasts"] == ["The server had restarted: this phone set itself up again and is resending its receipts"]
     assert out["state"] == {"OLD-000001": "synced", "OLD-000002": "synced", "OLD-000003": "refused", "NEW-000001": "synced"}
     assert out["note"] == ["Signed with this phone's earlier key, which the server no longer has (it was reset): it can't "
                            "be sent again."]
@@ -231,3 +233,14 @@ def test_a_refused_enrolment_says_the_servers_reason():
     assert "throw new Error(await r.text())" not in setup
     assert 'toast(`Couldn\'t set up this phone: ${typeof why === "string" ? why : "the server said " + r.status}`' in setup
     assert 'catch { toast("Setting up needs a connection once: try again when this phone is online"' in setup
+
+
+def test_the_top_bar_says_offline_when_a_sync_cant_reach_the_server():
+    """With the server down (or shop Wi-Fi with no internet) the bar said "online" while Sync said "Offline: receipts
+    stay queued" (11 Dec). A sync that can't reach the server now turns the bar to offline, and the next answer back."""
+    net = APP[APP.index("function netState() {"):APP.index("async function queueLine()")]
+    assert "const on = navigator.onLine && !unreachable;" in net
+    assert "} catch { failed = true; unreachable = true;" in APP
+    assert "const out = await r.json(); unreachable = false;" in APP
+    assert "syncing = false; netState(); rateLine();" in APP
+    assert "re-enrolled" not in APP

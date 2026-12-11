@@ -308,6 +308,12 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - Video script and SUBMISSION checked against the app: every bold button name in the script is still on screen; its
     deploy note no longer names a cache version, and SUBMISSION says CI runs 229 of the 234 tests (the 5 synthetic-data
     ones need OpenCV). CI on GitHub passed for every 11 Dec push.
+  - Counter app offline, tested with the local server stopped (sw v79): it opens from the cache, signs by OTP, queues,
+    and sends by itself about 20 s after the server is back. Fixed on the way: the Google Fonts stylesheet came back
+    opaque (no crossorigin), so the service worker never kept it and a phone offline for over a day lost the app's
+    fonts; and the top bar said "online" while Sync said "Offline: receipts stay queued" (shop Wi-Fi with no internet,
+    server down): a sync that can't reach the server now turns it to "offline: receipts will queue" until the next
+    answer. The restart toasts say "this phone set itself up again" (they said "re-enrolled").
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

@@ -93,7 +93,7 @@ async function refresh() {
     if (!k.value?.ok) throw new Error("keys");
     keys = await k.value.json(); await K.kv.set("keys", keys);
     if (dev && !keys.keys.some((x) => x.kid === dev.kid)) {   // the server forgot this phone (demo server restarted)
-      await reEnrol(); toast("The demo server had restarted: this phone re-enrolled and is re-sending its receipts", 3500);
+      await reEnrol(); toast("The demo server had restarted: this phone set itself up again and is resending its receipts", 3500);
     }
   } catch { keys = await K.kv.get("keys"); }
   if (cfg) $("#shopName").textContent = `${cfg.shop.name}, ${cfg.shop.town}`;
@@ -105,8 +105,11 @@ async function rateLine() {
   const ageH = (Date.now() - Date.parse(r.at)) / 3600e3;
   $("#rateText").textContent = `24K Rs ${K.rateText(r.g24_paise)}/g (${r.live ? "IBJA" : "sample"}${ageH > (cfg?.shop.policy.rate_stale_hours ?? 6) ? ", stale" : ""})`;
 }
+// The phone can have a network and still not reach the server (shop Wi-Fi with no internet, the server down): the top
+// bar said "online" while a sync said "Offline: receipts stay queued" (11 Dec). The last sync's answer now counts too.
+let unreachable = false;
 function netState() {
-  const on = navigator.onLine; $("#net").className = "dot " + (on ? "on" : "off");
+  const on = navigator.onLine && !unreachable; $("#net").className = "dot " + (on ? "on" : "off");
   $("#netText").textContent = on ? "online" : "offline: receipts will queue";
   queueLine();
 }
@@ -1313,12 +1316,12 @@ async function syncNow(quiet) {
         if (!quiet) toast(r.status === 429 ? "The server is busy: receipts stay queued and go again in a minute" : "The server didn't answer properly: receipts stay queued and go again soon", 3500);
         return;
       }
-      const out = await r.json();
+      const out = await r.json(); unreachable = false;
       // "unknown key" for this phone's own key: the server forgot it (a restart, a deploy), so enrol it again
       const forgot = (x) => (x.errors || []).some((e) => /unknown key/.test(e)) && q.find((y) => y.payload.id === x.id)?.payload.kid === dev.kid;
       const mforgot = (x) => (x.errors || []).some((e) => /unknown key/.test(e)) && melts.find((y) => y.melt.payload.id === x.id)?.melt.payload.kid === dev.kid;
       if (attempt === 0 && (out.results.some(forgot) || (out.melts || []).some(mforgot))) {
-        await reEnrol(); toast("The server had restarted: this phone re-enrolled and is sending its receipts again", 3500);
+        await reEnrol(); toast("The server had restarted: this phone set itself up again and is resending its receipts", 3500);
         continue;
       }
       for (const res of out.results) {
@@ -1361,9 +1364,9 @@ async function syncNow(quiet) {
       }
       return;
     }
-  } catch { failed = true; if (!quiet) toast("Offline: receipts stay queued on this phone and go when it can"); }
+  } catch { failed = true; unreachable = true; if (!quiet) toast("Offline: receipts stay queued on this phone and go when it can"); }
   finally {
-    syncing = false; queueLine(); rateLine();
+    syncing = false; netState(); rateLine();
     if (failed) retrySoon(); else { clearTimeout(retryTimer); retryDelay = 20e3; }
     if (syncAgain) { syncAgain = false; if (!failed) syncNow(true); }   // after a failure, the retry takes it
   }

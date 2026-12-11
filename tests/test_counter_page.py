@@ -136,3 +136,12 @@ def test_the_servers_notes_read_as_sentences_at_the_counter():
     assert said[2] == "HUID XY9Z8W is also on another piece (Bangle, 18.65 g). Check the piece: resale or repair can explain it."
     assert said[3].startswith("This record doesn't follow") and said[4] == "Family disagreed: hold the piece for a re-test before melting."
     assert not any("K8EZ7FBZ" in s or "RS-" in s for s in said)
+
+
+def test_the_font_stylesheet_is_fetched_so_the_service_worker_can_keep_it():
+    """Without crossorigin the stylesheet came back opaque (status 0), so sw.js's r.ok check never cached it, and a
+    phone offline for more than a day lost the app's fonts (11 Dec)."""
+    link = next(l for l in PAGE.splitlines() if "fonts.googleapis.com/css2" in l)
+    assert 'rel="stylesheet" crossorigin>' in link
+    sw = (UI / "app/sw.js").read_text(encoding="utf-8")
+    assert 'u.hostname.endsWith("googleapis.com")' in sw and "r.ok &&" in sw
