@@ -1174,3 +1174,6 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   the model card now gives it with its source. Its "as good as 27 nudges" is now what was measured: 4 wrong locks
   in 3,600 simulated photos against 3, the same share locked. The tamper re-run's 547, 282 and 71 are the sums of
   `rerun_6dec` in results/tamper_check.json; the capture rule's 7,200, 88 to 9 and 68 those of capture_test.json.
+- 11 Dec, 22:27, Windows (Claude): the README's opening now gives the one real-data result in a sentence
+  (39 of 39 XRF purities and karats right, 18 of them new to the reader) and says real scale and meter photos are
+  still to come, linking to Measured.

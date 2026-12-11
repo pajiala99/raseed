@@ -14,6 +14,9 @@ any phone can show it.
 
 **Our AI reads the instruments, never the gold.** A small model on the counter phone reads the scale's display and
 the purity meter's screen from photos, offline. It does not guess purity from a picture of jewellery.
+On the only real data we could get, 39 photos of one jeweller's XRF reports as WhatsApp delivered them, it read the
+purity and karat right on all 39, 18 of them new to it. Real photos of shop scales and meters are still to come
+([Measured](#measured)).
 
 <p>
   <img src="docs/screens/today.png" width="49%" alt="The owner's Today page: the day's exchanges in one sentence, the week's melting loss against the posted policy, five alerts to review, the latest receipts and the day's gold rate">
