@@ -196,6 +196,27 @@ def test_crawlers_and_agents_find_the_pages():
     assert status == 301 and headers["location"] == "/app/icon-192.png"
 
 
+def test_a_shared_link_to_the_demo_shows_a_preview():
+    """11 Dec: the demo's link pasted in a chat showed the page's title and nothing else. The landing page now names a
+    1200 x 630 picture of its opening at the live demo's address, small enough for chat apps to show."""
+    import re
+
+    _, _, body = _get("/", with_body=True)
+    html = body.decode()
+    tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)">', html))
+    assert tags["og:title"] == re.search(r"<title>([^<]*)</title>", html).group(1)
+    assert tags["og:description"] == re.search(r'<meta name="description" content="([^"]*)">', html).group(1)
+    assert tags["og:url"] == "https://raseed-dfym.onrender.com/" and tags["twitter:card"] == "summary_large_image"
+    assert tags["og:image"] == "https://raseed-dfym.onrender.com/landing/og.jpg" and tags["og:image:alt"]
+    status, headers, jpg = _get("/landing/og.jpg", with_body=True)
+    assert status == 200 and headers["content-type"] == "image/jpeg" and len(jpg) < 300_000
+    i = 2   # the size, from the JPEG's frame header (CI has no imaging library)
+    while jpg[i + 1] not in (0xC0, 0xC1, 0xC2):
+        i += 2 + int.from_bytes(jpg[i + 2:i + 4], "big")
+    size = int.from_bytes(jpg[i + 7:i + 9], "big"), int.from_bytes(jpg[i + 5:i + 7], "big")
+    assert size == (int(tags["og:image:width"]), int(tags["og:image:height"])) == (1200, 630)
+
+
 def test_pages_and_scripts_are_rechecked_so_a_deploy_never_mixes_versions():
     for path in ("/shared/core.js", "/dashboard/", "/verify/", "/app/app.js", "/app/model/reader_int8.onnx"):
         status, headers = _get(path)

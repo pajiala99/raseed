@@ -3,6 +3,8 @@
 // server; taken together with the receipt shot it also signs that exchange in person, and the receipt shot shows it,
 // at the day's IBJA rate (the demo shop's seeded receipts carry a sample rate). Today looks best on a server whose clock is in the evening, with a day of
 // exchanges behind it.   node tools/readme_shots.mjs http://127.0.0.1:8780 docs/screens [counter] [today] [receipt] [check]
+// The landing page's link preview (the picture a chat app shows for the demo's link) only when asked for by name:
+//   node tools/readme_shots.mjs http://127.0.0.1:8780 raseed/ui/landing og      writes og.jpg, 1200 x 630
 // CHROME=path/to/chrome if it isn't at the Windows default.
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
@@ -48,8 +50,10 @@ async function open(url, width, height, scale, mobile = false) {
   await send("Page.navigate", { url });
   await until("document.readyState === 'complete'", url);
 }
-async function save(file, clip) {
-  const { data } = await send("Page.captureScreenshot", { format: "png", ...(clip && { clip: { ...clip, scale: 1 } }) });
+async function save(file, clip) {   // a .jpg at quality 90: chat apps skip a preview picture much over 300 KB
+  const jpg = file.endsWith(".jpg");
+  const { data } = await send("Page.captureScreenshot", { format: jpg ? "jpeg" : "png", ...(jpg && { quality: 90 }),
+    ...(clip && { clip: { ...clip, scale: 1 } }) });
   writeFileSync(path.join(OUT, file), Buffer.from(data, "base64"));
   console.log("wrote", file);
 }
@@ -122,5 +126,12 @@ try {
       return { x: c.left - 24, y: a.top - 24, width: c.width + 48, height: v.bottom + 24 - (a.top - 24) };
     })()`);
     await save("check.png", clip);
+  }
+  if (ONLY.includes("og")) {   // the landing page's opening, without its top bar, laid out 1280 wide and saved 1200 x 630
+    await open(`${BASE}/`, 1280, 672, 1200 / 1280);
+    await until("document.fonts.status === 'loaded' && document.querySelector('.hero h1')", "the landing page");
+    await js(`(() => { const s = document.createElement('style'); s.textContent = 'nav.top { display: none } .hero { min-height: 100vh; box-sizing: border-box; display: grid; align-content: center; padding: 0 }'; document.head.append(s); return true; })()`);
+    await sleep(900);
+    await save("og.jpg");
   }
 } finally { ws?.close(); quit(); }

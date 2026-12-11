@@ -363,6 +363,10 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       number that isn't "+91******" and one or two digits, and leaves a masked one as signed; the app keeps a number
       only when all 10 digits are there. Three exchanges signed in person (no number, one digit, all ten) synced and
       check as Genuine.
+  - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
+    (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
+    Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780
+    raseed/ui/landing og`. The address in the tags is the live demo's; change it there if the demo moves.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
