@@ -20,10 +20,10 @@ Signed, family-confirmed receipts for old-gold exchange at small jewellers. Our 
 
 ## Short description (about 60 words)
 
-When a family exchanges old gold, the weight, purity, rate and deductions are spoken, not written. Raseed's counter
-app reads the scale and purity-meter displays from photos with a model on the phone, itemises the exchange against the
-day's IBJA rate and the shop's posted policy, reads it aloud in six Indian languages and English, and signs the receipt the family
-confirms. Anyone can later check a printout: change one digit and it shows Altered.
+At old-gold exchanges, weight, purity, rate and deductions are spoken, not written. An AI model on the phone reads
+the scale and purity meter from photos; Raseed itemises the exchange against the day's IBJA rate and posted policy,
+reads it aloud in six Indian languages and English, and signs the receipt the family confirms. Change one printed
+digit and any phone shows Altered.
 
 ## Longer description (about 250 words)
 

@@ -1177,3 +1177,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
 - 11 Dec, 22:27, Windows (Claude): the README's opening now gives the one real-data result in a sentence
   (39 of 39 XRF purities and karats right, 18 of them new to the reader) and says real scale and meter photos are
   still to come, linking to Measured.
+- 11 Dec, 22:30, Windows (Claude): deployed 480766e (22:29 IST, sw v97), checked file by file. SUBMISSION's short
+  description was 75 words under its "about 60" heading; now 63, with the same points (spoken not written, the
+  on-phone model, IBJA rate and posted policy, read-aloud, the signed receipt, Altered). The longer one is 284 words
+  for "about 250", left as it is.
