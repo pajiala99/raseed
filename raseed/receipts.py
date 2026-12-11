@@ -370,8 +370,8 @@ def melt_problems(payload) -> list[str]:
     if not (set(rate) == {"g24_paise"} and whole(rate["g24_paise"], 1, 100_000_000)):
         out.append("rate must give the receipt's 24K rate in paise")
     conf = part("conf")
-    if not (set(conf) == {"by", "at", "lang", "heard"} and conf["by"] == "in_person" and isinstance(conf["lang"], str)
-            and len(conf["lang"]) <= 8 and isinstance(conf["heard"], bool)):
+    if not (set(conf) == {"by", "at", "lang", "heard"} and conf["by"] == "in_person" and conf["lang"] in LANGS
+            and isinstance(conf["heard"], bool)):
         out.append("conf must say the family agreed in person, when, in which language and whether it was read aloud")
     if payload.get("status") not in ("confirmed", "disputed"):
         out.append('status must be "confirmed" or "disputed"')

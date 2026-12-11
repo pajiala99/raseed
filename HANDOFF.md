@@ -363,6 +363,12 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       number that isn't "+91******" and one or two digits, and leaves a masked one as signed; the app keeps a number
       only when all 10 digits are there. Three exchanges signed in person (no number, one digit, all ten) synced and
       check as Genuine.
+    - An OTP counted for whatever number was in the box when it was typed, so the number could be changed after
+      sending: staff could send the OTP to their own phone, type the family's number, and sign "confirmed by OTP"
+      with a number the OTP never reached. Now the OTP box is disabled, and says why, until the OTP is sent to the
+      number shown (sw v87). Checked in the app: edited, the right OTP did nothing; put back, it worked; sent again
+      to the new number, the receipt was signed with that number and checks as valid.
+    - A melt record's language must be one of the seven too, as a receipt's.
   - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
     (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
     Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780

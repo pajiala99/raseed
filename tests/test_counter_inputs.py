@@ -66,7 +66,7 @@ def test_a_wrong_otp_says_so_and_a_refused_pin_says_what_stays():
     assert '<p class="small" id="otpMsg" role="status"' in APP
     otp = APP[APP.index('if (S.otp) $("#otpIn").oninput'):]
     otp = otp[:otp.index('$("#inPerson").onclick')]
-    assert 'if (v === S.otp) return finish("otp", "confirmed");' in otp
+    assert 'if (v === S.otp && S.phone === S.otpTo) return finish("otp", "confirmed");' in otp
     assert "v.length === 6 ? \"That isn't the OTP sent to their phone." in otp
     assert "keeping the posted rate" not in APP and "Not approved: the melting loss stays at ${K.pct(S.cut_bp)}%" in APP
     assert 'toast("Wrong PIN: not approved")' in APP
@@ -107,3 +107,17 @@ def test_only_a_whole_number_is_kept_masked_on_the_receipt():
     kept = 'phone: /^\\d{10}$/.test(S.phone) ? "+91******" + S.phone.slice(-2) : ""'
     assert APP.count(kept) == 2   # the exchange receipt and the gold loan's certificate
     assert 'phone: S.phone ? "+91******"' not in APP
+
+
+def test_an_otp_counts_only_for_the_number_it_was_sent_to():
+    """11 Dec: the number could be typed over after the OTP was sent, and the right OTP then signed "confirmed by OTP"
+    with a number it never reached (staff could send it to their own phone, then type the family's). Now the OTP box
+    is disabled and says why until the OTP is sent to the number shown; sent again, the new one counts."""
+    send = APP[APP.index('$("#sendOtp").onclick'):]
+    assert "S.otpTo = S.phone;" in send[:send.index("location.href")]
+    typed = APP[APP.index('$("#phone").oninput = (e) => {'):]
+    typed = typed[:typed.index('$("#phone").onchange')]
+    assert "const moved = S.phone !== S.otpTo;" in typed and '$("#otpIn").disabled = moved;' in typed
+    assert '$("#otpMsg").textContent = moved ? OTP_MOVED : "";' in typed
+    assert 'maxlength="6" ${S.phone === S.otpTo ? "" : "disabled"}>' in APP   # and so when the step is drawn again
+    assert 'const OTP_MOVED = "The number has changed since the OTP was sent. Send a new OTP to this number.";' in APP

@@ -259,6 +259,8 @@ def test_a_melt_record_that_does_not_fit_its_receipt_is_refused(fresh):
     refused(resign(other), "receipt's own rate")
     refused((m, R.sign(m, ec.generate_private_key(ec.SECP256R1()))), "signature does not match")
     refused(resign({**m, "value_paise": m["value_paise"] + 100, "payout_paise": m["value_paise"] + 100}), "value_paise")
+    refused(resign({**m, "conf": {**m["conf"], "lang": "fr"}}), "in which language")   # as a receipt's: one of the seven
+    refused(resign({**m, "conf": {**m["conf"], "by": "otp"}}), "agreed in person")
     assert store.ingest_melt(*one.melt(p, sig, at(3), 20000, 9200))["ok"]
     refused(one.melt(p, sig, at(4), 20100, 9200), "already on the server")   # same number, another record
     refused(one.melt(p, sig, at(4), 20000, 9200, seq=2, prev=R.digest(m)), "was already melted")

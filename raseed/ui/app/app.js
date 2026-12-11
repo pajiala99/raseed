@@ -672,6 +672,9 @@ async function itemise() {
   $("#back").onclick = () => go("capture"); $("#next").onclick = () => go("confirm");
 }
 // ------------------------------------------------------------------ step 3: the family confirms
+// An OTP shows the family holds the number it went to. Typed over after sending, the receipt would have named a number
+// the OTP never reached, so the OTP stops counting until it is sent to the new one (11 Dec).
+const OTP_MOVED = "The number has changed since the OTP was sent. Send a new OTP to this number.";
 async function confirm() {
   S.pay = S.pay || { mode: "", pan: "" };
   const { p, pay } = await quote();
@@ -684,8 +687,8 @@ async function confirm() {
       <label class="f" for="phone" style="margin-top:0">Family's mobile number (the receipt code goes there too)</label>
       <div class="row"><span class="tnum">+91</span><input class="t tnum" id="phone" inputmode="numeric" maxlength="10" value="${esc(S.phone)}" placeholder="98xxxxxx12" style="flex:1"></div>
       <div class="row" style="margin-top:10px"><button class="btn gold" id="sendOtp">${S.otp ? "Send OTP again" : "Send OTP by SMS"}</button></div>
-      ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6">
-        <p class="small" id="otpMsg" role="status" style="color:var(--bad);margin:6px 0 0"></p>
+      ${S.otp ? `<label class="f" for="otpIn">OTP the family reads out</label><input class="t otp" id="otpIn" inputmode="numeric" maxlength="6" ${S.phone === S.otpTo ? "" : "disabled"}>
+        <p class="small" id="otpMsg" role="status" style="color:var(--bad);margin:6px 0 0">${S.phone === S.otpTo ? "" : OTP_MOVED}</p>
         <p class="small faint">Prototype: the OTP is ${S.otp} (shown here because the demo has no SMS gateway; the SMS opens from this phone's own messages app).</p>` : ""}
     </div>
     <div class="card sec"><h2>In person</h2>
@@ -695,13 +698,16 @@ async function confirm() {
     <div class="card sec" style="border-color:#F0CFCA"><h2>They disagree</h2>
       <p class="small muted">The receipt is signed with their disagreement, and the piece stays unmelted for a re-test at a BIS-recognised hallmarking centre. If that doesn't settle it, the receipt is their evidence for the National Consumer Helpline (1915) or edaakhil.nic.in.</p>
       <button class="btn danger" id="dispute">Hold for re-test</button></div>`;
-  $("#phone").oninput = (e) => (S.phone = e.target.value.replace(/\D/g, ""));
+  $("#phone").oninput = (e) => {
+    S.phone = e.target.value.replace(/\D/g, "");
+    if (S.otp) { const moved = S.phone !== S.otpTo; $("#otpIn").disabled = moved; $("#otpMsg").textContent = moved ? OTP_MOVED : ""; }
+  };
   $("#phone").onchange = () => { if (S.pay.mode === "cash") render(); };   // today's cash is counted by this number
   view.querySelectorAll("[data-mode]").forEach((b) => b.onclick = () => { S.pay.mode = S.pay.mode === b.dataset.mode ? "" : b.dataset.mode; render(); });
   view.querySelectorAll("[data-pan]").forEach((b) => b.onclick = () => { S.pay.pan = S.pay.pan === b.dataset.pan ? "" : b.dataset.pan; render(); });
   $("#sendOtp").onclick = () => {
     if (!/^\d{10}$/.test(S.phone)) return toast("Enter the family's 10-digit number");
-    S.otp = String(Math.floor(100000 + Math.random() * 900000));
+    S.otp = String(Math.floor(100000 + Math.random() * 900000)); S.otpTo = S.phone;
     const body = `Raseed OTP ${S.otp} to confirm your old-gold exchange at ${cfg?.shop.name || "the shop"}: ${p.settle ? `settled on the melted bar, no melting-loss cut, estimate Rs ${K.rupees(p.payout_paise)}${p.buy ? ` against the new piece Rs ${K.rupees(p.buy.total_paise)}` : ""}` : p.buy ? `old gold Rs ${K.rupees(p.payout_paise)} against the new piece Rs ${K.rupees(p.buy.total_paise)}, so you ${K.settlement(p).pays ? "pay" : "receive"} Rs ${K.rupees(K.settlement(p).paise)}` : `you receive Rs ${K.rupees(p.payout_paise)}`}. Share it only if you agree.`;
     location.href = `sms:+91${S.phone}?body=${encodeURIComponent(body)}`;
     setTimeout(render, 400);
@@ -709,7 +715,7 @@ async function confirm() {
   // a wrong OTP used to do nothing at all: six digits typed, no word (11 Dec)
   if (S.otp) $("#otpIn").oninput = (e) => {
     const v = e.target.value.replace(/\D/g, "");
-    if (v === S.otp) return finish("otp", "confirmed");
+    if (v === S.otp && S.phone === S.otpTo) return finish("otp", "confirmed");
     $("#otpMsg").textContent = v.length === 6 ? "That isn't the OTP sent to their phone. Ask them to read it again, or send a new one." : "";
   };
   $("#inPerson").onclick = () => finish("in_person", "confirmed");
