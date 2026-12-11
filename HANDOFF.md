@@ -299,6 +299,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - Checker: a QR link cut short or changed (#i=...) showed nothing; now "Not a receipt Raseed can read" with what to
     do. A changed signature still says Not valid. On a phone the jury printout opens on its four figures; a line under
     it now says to swipe sideways for the QR.
+  - How well it works: the reader-errors table's columns say "Wrong, yet 75% sure" and "Wrong, still accepted: photo,
+    live" (they were "Past 0.75" and "Past the app").
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
