@@ -1107,3 +1107,12 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   owner approved above it, in all seven languages; with a new piece the printed box said PAYOUT under a different
   "Family receives"; a wrong OTP did nothing; a broken QR link showed nothing; refused dashboard figures vanished on
   reload; and wording ("receipt(s)", "the 1 pieces", "Manual entry", enrol, "ask him"). 231 tests pass. Needs a deploy.
+- 11 Dec, 13:50, Windows (Claude): more of the same until the allowance ran down ("use 100 percent"). Offline for
+  real, the local server stopped: the counter app opens from its cache, signs, queues and sends by itself about 20 s
+  after the server is back; fixed on the way, the font stylesheet was never cached (no crossorigin) and the top bar
+  said "online" while a sync said offline. Contrast (WCAG AA) and keyboard checked on every page: the jury printout
+  now takes the arrow keys and Enter. A 200 MB cap on the demo's database (StorageCap) so a script can't fill its
+  disk. Wording: the purity line in words on bill, certificate, receipt page and landing; "This phone reads the
+  digits itself"; what SMS code and Share send; gold loan cards headed "Explain it aloud"; "no HUID"; "91.50%";
+  "net × purity × rate". Video script and SUBMISSION checked against the app (CI runs 229 of 234 tests). sw v85,
+  237 tests pass, CI green on GitHub. Needs a deploy.
