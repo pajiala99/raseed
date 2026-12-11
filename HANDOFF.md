@@ -325,6 +325,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     revoking and the reset go on. Tested on a local server capped at 0.1 MB: setting up a phone says "Couldn't set up
     this phone: the demo is full. Reset it on the dashboard's Settings page.", the policy still saves. A phone's sync
     says the demo is full and keeps its receipts queued.
+  - Landing: the sample receipt's purity line reads like the bill's, "meter 91.42%, within 0.50% of hallmark 916, so
+    the hallmark is used" (it said "hallmark 916, meter 91.42%").
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.
