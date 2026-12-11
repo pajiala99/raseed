@@ -1099,3 +1099,11 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   pieces and counters, the HUID register by counter, melt alerts "give or take, 95% sure". Landing steps use the app's
   names. Later: table headings in sentence case (README's receipt screen retaken), two more glossary words, the jury
   test's printout never blank mid-redraw, a plainer gold-loan description (sw v74). 218 tests pass. Needs a deploy.
+- 11 Dec, 09:00, Windows (Claude): every flow walked through on the local server ("test everything"): the owner's
+  review, policy, revoke, set up again, reset, melt and undo; exchanges by OTP, in person, disputed, with a new piece,
+  above policy, typed, touchstone with a second spot, offline then synced; pledge and release (code, manager, weight
+  that differs); the checker by code, photo, QR link and jury test; instrument, collect and landing pages, at 360 and
+  1280 px. Fixed what that turned up (sw v77): the read-aloud said "as per the shop's posted policy" for a cut the
+  owner approved above it, in all seven languages; with a new piece the printed box said PAYOUT under a different
+  "Family receives"; a wrong OTP did nothing; a broken QR link showed nothing; refused dashboard figures vanished on
+  reload; and wording ("receipt(s)", "the 1 pieces", "Manual entry", enrol, "ask him"). 231 tests pass. Needs a deploy.

@@ -296,6 +296,9 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     the owner. 3.00 percent melting loss, 7098 rupees, is deducted."), reusing each language's own "Why this cut?"
     sentence, so no new translation. The policy read out is the one on the receipt (cuts[0].policy_bp). Also read
     through and fine: the purity answer for AI, typed, touchstone and XRF readings, and the release texts.
+  - Checker: a QR link cut short or changed (#i=...) showed nothing; now "Not a receipt Raseed can read" with what to
+    do. A changed signature still says Not valid. On a phone the jury printout opens on its four figures; a line under
+    it now says to swipe sideways for the QR.
   - Checked on the local server at 360, 375 and 1280 px: an exchange from setup to the signed receipt and its
     checker link (Genuine), a pledge's steps, the dashboard's Today, About and Settings. Nothing runs past the screen.
     Two new tests guard the alert titles and the no-camera screen; 216 tests pass.

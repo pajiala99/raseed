@@ -73,3 +73,13 @@ def test_the_checker_writes_percentages_as_the_rest_does_and_names_a_cut_above_p
     assert '+ " %"' not in PAGE and "} %," not in PAGE
     assert '${p.item.hallmark ? " " + p.item.hallmark : ", no hallmark"}' in PAGE
     assert "(above the shop's posted ${K.pct(p.cuts[0].policy_bp)}%" in PAGE and '", approved by the owner"' in PAGE
+
+
+def test_a_broken_qr_link_says_so_and_a_phone_is_told_the_printout_scrolls():
+    """A QR link cut short or changed showed nothing at all; on a phone the jury printout opened on its digits, with no
+    word that the QR was off to the side (11 Dec)."""
+    link = PAGE[PAGE.index("async function fromLink() {"):PAGE.index("fromLink();\nwindow")]
+    assert "if (!s || location.hash !== hash) return;" not in link
+    assert 'if (!s) { v.className = "verdict show bad"; v.innerHTML = `<h2>Not a receipt Raseed can read</h2>' in link
+    assert '<p class="small faint" id="swipeHint" hidden' in PAGE
+    assert '$("#swipeHint").hidden = w.scrollWidth <= w.clientWidth;' in PAGE

@@ -78,6 +78,7 @@ main.wrap{padding-top:40px;padding-bottom:64px}
   <div class="panel"><div class="card-h"><h2>Jury test</h2><span class="aside">a real signed receipt from the demo shop</span></div><div class="card-b">
     <p style="margin-top:0" class="muted">Tap any digit of the four large figures to add a pen stroke (a 0 becomes 8, a 1 becomes 7), then scan the printout. Tap again for another stroke, or to remove it.</p>
     <div class="paperwrap" id="paperWrap"><canvas id="paper" width="1400" height="560" aria-label="A Raseed printout: tap a digit to add a pen stroke"></canvas></div>
+    <p class="small faint" id="swipeHint" hidden style="margin:-6px 0 8px">The printout is wider than this screen: swipe it sideways to see its QR code.</p>
     <div class="row" style="margin-top:12px"><button class="btn" id="undo">Remove pen strokes</button>
       <label class="check"><input type="checkbox" id="tilt" checked> photograph at an angle, with blur</label>
       <button class="btn primary" id="scanPaper" style="margin-left:auto">Scan this printout</button></div>
@@ -257,6 +258,7 @@ async function loadPaper() {
   await drawPaper();
   const w = $("#paperWrap");
   if (first && w.scrollWidth > w.clientWidth) w.scrollLeft = w.scrollWidth * 0.42;   // the four figures, not the QR
+  $("#swipeHint").hidden = w.scrollWidth <= w.clientWidth;   // a phone saw only digits, with no word of the rest (11 Dec)
 }
 async function drawPaper() {
   const c = $("#paper"), x = c.getContext("2d"), p = SAMPLE.payload;
@@ -365,9 +367,11 @@ async function fromLink() {
     await $("#lookup").onclick(); if (location.hash === hash) $("#verdict").scrollIntoView({ block: "start" });
   }
   if (!hash.includes("i=")) return;   // opened from a QR link: check the signature straight away
-  const s = await K.unpackQR(hash, fetchRecord).catch(() => ({ offline: true })); if (!s || location.hash !== hash) return;
+  const s = await K.unpackQR(hash, fetchRecord).catch(() => ({ offline: true })); if (location.hash !== hash) return;
   const v = $("#verdict");
-  if (s.offline) { v.className = "verdict show info"; v.innerHTML = `<h2>No connection</h2><p>The signed record is fetched from the shop's server. Open this link again when this phone is online.</p>`; }
+  // a link cut short or mistyped showed nothing at all, as if the QR had done nothing (11 Dec)
+  if (!s) { v.className = "verdict show bad"; v.innerHTML = `<h2>Not a receipt Raseed can read</h2><p>This link is incomplete or changed. Scan the QR on the printout again, or type the 8-character code from the SMS.</p>`; }
+  else if (s.offline) { v.className = "verdict show info"; v.innerHTML = `<h2>No connection</h2><p>The signed record is fetched from the shop's server. Open this link again when this phone is online.</p>`; }
   else if (s.missing) { v.className = "verdict show info"; v.innerHTML = `<h2>Not synced yet</h2><p>Receipt ${esc(s.id)} appears here after the shop's phone syncs.</p>`; }
   else {
     const r = await checkSigned(s.payload, s.sig); if (location.hash !== hash) return;
