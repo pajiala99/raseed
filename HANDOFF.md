@@ -3,10 +3,10 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 025a77d (deployed 11 Dec,
-14:32 IST, sw v87; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 244 tests pass on Windows (3 font
-tests skip); CI runs 242 of the 247 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 60e6a40 (deployed 11 Dec,
+14:49 IST, sw v90; every page and script it serves matches `main` byte for byte, checked after the deploy). The
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 247 tests pass on Windows (3 font
+tests skip); CI runs 245 of the 250 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -392,6 +392,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - Walked through a gold loan end to end on a local server: pledge (terms read aloud first, the certificate's
     "has the borrower got it?" check before leaving), then release: a wrong code is refused with a plain message,
     the right one matches, the gold weighed again matches within 0.01 g, and release waits for the read-aloud.
+  - Seen on the live jury test (11 Dec, 14:50): the newest demo receipt had a three-decimal net weight, 44.999 g, and
+    the checker read it right but only 57% sure (the other figures 98-99%). A matching read counts as the same
+    whatever its confidence, so a clean printout still shows Valid; and every pen stroke tried on that figure was
+    caught as Altered, 63-97% sure, with and without "photograph at an angle, with blur". Nothing changed; if a
+    judge asks, the reader is least sure of long runs of one digit.
   - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
     (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
     Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780
@@ -563,7 +568,7 @@ Dec; see "What it is"). Check the submission format on the HackCulture page befo
   an unofficial tracker said 13 Dec, 23:59 IST. HackCulture's schedule showed 13 Dec, 11:59 PM on 6 Dec.
 
 For Hardik and the team (a session can't do these):
-0. Deployed 11 Dec, 14:32 IST (025a77d, cache v87): `/app/sw.js` names `raseed-v87`, `/api/melts` shows Counter 1
+0. Deployed 11 Dec, 14:49 IST (60e6a40, cache v90): `/app/sw.js` names `raseed-v90`, `/api/melts` shows Counter 1
    short and Counter 2 within, the rate is IBJA's, and every page matches `main`. After any later push that changes
    the app or the server, deploy again (Render: service raseed, Manual Deploy, "Deploy latest commit") and check the
    same. The video can be recorded on this build: its button names are the ones on screen.
