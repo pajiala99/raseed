@@ -95,3 +95,13 @@ def test_the_jury_printout_takes_the_keyboard_too():
     show = PAGE[PAGE.index("function showPick() {"):PAGE.index('$("#paper").onkeydown')]
     assert 'c.matches(":focus-visible")' in show and "getContext" not in show
     assert "strokeOn(...hit);" in PAGE
+
+
+def test_the_way_to_reset_the_demo_shop_names_the_page_with_the_button():
+    """11 Dec: the jury test, with no receipts in the demo shop, said to reset it under "owner's view, Posted policy";
+    on 10 Dec the button moved to Settings, in a card of its own."""
+    dash = (Path(__file__).resolve().parent.parent / "raseed/ui/dashboard/index.html").read_text(encoding="utf-8")
+    settings = dash[dash.index("function settings() {"):]
+    settings = settings[:settings.index("\nfunction ")]
+    assert "<h1>Settings</h1>" in settings and 'id="reset">Reset the demo shop</button>' in settings
+    assert "Reset the demo shop (owner's view, Settings), then try again." in PAGE and "Posted policy)" not in PAGE
