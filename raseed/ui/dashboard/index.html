@@ -449,7 +449,7 @@ async function receipt(id) {
         : `${phKinds.length} photo${phKinds.length > 1 ? "s" : ""} (${esc(phKinds.join(", "))}) fingerprinted inside the signed receipt; each one kept here matches.`]] : []),
     ...(p.lm ? [["Scale", K.lmLapsed(p) ? ["Lapsed", "warn"] : ["Verified", "ok"], `Legal Metrology certificate ${esc(p.lm.cert)}, valid to ${K.dateText(p.lm.until)}, as the shop declared it (Raseed can't check a government register).${K.lmLapsed(p) ? " It had lapsed when this receipt was signed." : ""}`]] : []),
     ...(p.pay ? [["Payment", payState(p.pay), `${esc(K.payText(p.pay))}.${payWarns(p.pay).map((w) => " " + esc(K.PAY_WARN[w])).join("")}`]] : []),
-    ["Family", disputed ? ["Disagreed", "bad"] : ["Confirmed", "ok"], disputed ? "Hold the piece unmelted for a re-test." : p.conf.by === "otp" ? `By OTP to ${esc(p.conf.phone)}.` : "In person, after the breakdown was read aloud."],
+    ["Family", disputed ? ["Disagreed", "bad"] : ["Confirmed", "ok"], disputed ? "Hold the piece unmelted for a re-test." : agreedText(p.conf)],
     ...meltCheck(p, r, mp, mi),
   ];
   const photos = Object.entries(r.photos || {});
@@ -520,6 +520,13 @@ function counterLine(s, tol) {
     wait: `${what}. Too few melts to say yet.` }[s.verdict];
 }
 // the receipt page's line about its melt
+// How the family agreed, as the receipt records it (11 Dec): every in-person receipt said "after the breakdown was
+// read aloud" whatever it recorded, and one confirmed by OTP didn't say whether the bill was read out at all.
+const SAID_IN = { hi: "Hindi", en: "English", kn: "Kannada", ta: "Tamil", te: "Telugu", mr: "Marathi", bn: "Bengali" };
+function agreedText(c) {
+  return (c.by === "otp" ? `By OTP${c.phone ? ` to ${esc(c.phone)}` : ""}` : "In person")
+    + (c.heard ? `, after the breakdown was read aloud${SAID_IN[c.lang] ? ` in ${SAID_IN[c.lang]}` : ""}.` : ". The breakdown wasn't read aloud.");
+}
 function meltCheck(p, r, mp, mi) {
   if (p.kind && p.kind !== "exchange") return [];
   if (p.settle === "melt") {

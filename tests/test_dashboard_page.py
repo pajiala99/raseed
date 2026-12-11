@@ -197,3 +197,24 @@ def test_settings_counts_the_visits_that_keep_the_live_demo_awake():
     assert out["local"] == ["Awake for 3 days 4 h, since 11 Dec, 13:55.",
                             "Not kept awake: only the live demo, on Render's free plan, needs that."]
     assert 'fetch("/api/health")' in PAGE and '<h2>Demo server</h2>' in PAGE
+
+
+@pytest.mark.skipif(shutil.which("node") is None, reason="needs Node 20+")
+def test_a_receipt_says_whether_the_bill_was_read_aloud_as_it_records_it():
+    """11 Dec: the owner's view said "after the breakdown was read aloud" for every receipt confirmed in person,
+    whatever the receipt recorded, and nothing about it for one confirmed by OTP (since sw v91 a bill changed after
+    the read-aloud is signed "heard: false" when the family confirms by OTP). It now says what the receipt records."""
+    m = re.search(r"^(const SAID_IN = .*?^})$", PAGE, re.M | re.S)
+    assert m, "the dashboard no longer has agreedText() as this test expects"
+    js = ('const esc = (s) => String(s).replace(/[&<>"\']/g, (c) => `&#${c.charCodeAt(0)};`);\n' + m.group(1) + "\n"
+          'console.log(JSON.stringify([{ by: "otp", phone: "+91******89", lang: "hi", heard: true },'
+          ' { by: "otp", phone: "+91******89", lang: "kn", heard: false }, { by: "in_person", lang: "ta", heard: true },'
+          ' { by: "in_person", lang: "xx", heard: false }, { by: "otp", phone: "", lang: "en", heard: true }].map(agreedText)));')
+    out = json.loads(subprocess.run(["node", "--input-type=module", "-e", js], capture_output=True, text=True,
+                                    encoding="utf-8", check=True, timeout=30).stdout)
+    assert out == ["By OTP to +91******89, after the breakdown was read aloud in Hindi.",
+                   "By OTP to +91******89. The breakdown wasn't read aloud.",
+                   "In person, after the breakdown was read aloud in Tamil.",
+                   "In person. The breakdown wasn't read aloud.",
+                   "By OTP, after the breakdown was read aloud in English."]
+    assert ': agreedText(p.conf)],' in PAGE and "In person, after the breakdown was read aloud.\"" not in PAGE
