@@ -25,8 +25,13 @@ def test_a_receipt_may_carry_the_xrf_report_and_the_measurements_show_it():
             assert sum(v for v in x[part].values()) == x["photos"]
     h = m["xrf_whatsapp"]["hidden_metal"]
     assert h["warned"] + h["not_warned"] == h["photos_with_one"] == sum("hidden_metal" in p for p in m["xrf_whatsapp"]["per_photo"])
+    w = m["xrf_whatsapp"]; nw = w["new_to_the_reader"]   # the team confirmed on 11 Dec the 21 came from this batch
+    assert (w["built_from"], nw["photos"]) == (m["xrf_real"]["photos"], w["photos"] - m["xrf_real"]["photos"])
+    assert nw["purity_and_karat_right_at_least"] == max(0, nw["photos"] - (w["photos"] - w["purity_and_karat"]["right"]))
+    assert nw["wrong_at_most"] == min(nw["photos"], w["purity_and_karat"]["wrong"] + w["table"]["wrong"])
     page = (ROOT / "raseed/ui/dashboard/index.html").read_text(encoding="utf-8")
     assert '${m.xrf_whatsapp ? xrfResults(m.xrf_whatsapp, m.xrf_real) : m.xrf_real ? xrfResults(m.xrf_real) : ""}' in page
+    assert "Gold purity on the ${nw.photos} photos it wasn't built from" in page   # only when all of theirs were right
     # and the checker shows the report's karat and other metals in their own row, escaped like every other row
     html = (ROOT / "raseed/ui/verify/index.html").read_text()
     assert '...(p.p.xrf ? [["XRF report", p.p.xrf]] : [])' in html

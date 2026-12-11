@@ -98,6 +98,10 @@ try {
   const settled = "A table counts as right with a cell the total settled when the crops' majority reads didn't add to 99.99 "
     + "and exactly one way of changing one cell, to one of its crops' own reads (or 0.00), did (resolveTable).";
   const hid = (v) => per.filter((p) => p.hidden_metal && p.hidden_metal.startsWith(v)).length;
+  // The rules were set on built_from of these photos, which aren't named: what holds for whichever ones they are
+  const fresh = (b, f = per.length - b) => ({ built_from: b, new_to_the_reader: { photos: f,
+    purity_and_karat_right_at_least: Math.max(0, f - (per.length - count("purity", "right"))),
+    wrong_at_most: Math.min(f, count("purity", "wrong") + count("table", "wrong")), false_warnings_at_most: Math.min(f, hid("warned,")) } });
   const out = {
     what: set.about
       ? `The counter app's XRF report reader (raseed/ui/shared/xrf.js), run in headless Chrome by model/xrf_bench.mjs, on ${set.about} `
@@ -112,12 +116,13 @@ try {
       declined: count("table", "declined"), wrong: count("table", "wrong") },
     hidden_metal: { photos_with_one: per.filter((p) => p.hidden_metal && !p.hidden_metal.startsWith("warned,")).length,
       warned: hid("warned") - hid("warned,"), not_warned: hid("not warned"), warned_with_none_there: hid("warned,") },
+    ...(set.built_from ? fresh(set.built_from) : {}),
     ms_median: sorted[Math.floor(sorted.length / 2)],
     per_photo: per,
   };
   if (process.env.XRF_VOTES) writeFileSync(process.env.XRF_VOTES, JSON.stringify(votesOut));   // never inside the repository
   writeFileSync(OUT, JSON.stringify(out, null, 1) + "\n");
-  console.log(JSON.stringify({ purity_and_karat: out.purity_and_karat, table: out.table, hidden_metal: out.hidden_metal, ms_median: out.ms_median }));
+  console.log(JSON.stringify({ purity_and_karat: out.purity_and_karat, table: out.table, hidden_metal: out.hidden_metal, new_to_the_reader: out.new_to_the_reader, ms_median: out.ms_median }));
 } finally {
   quit();
 }

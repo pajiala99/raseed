@@ -1147,3 +1147,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   on the capture step and the bill; a hidden metal shows on the bill and opens Change the deal (sw v94). Shown in
   the owner's view, the landing, README, MODEL_CARD, SUBMISSION. The landing's sample receipt adds up (net gold,
   gold value) and og.jpg is retaken. 253 tests pass, CI 251 of 256. Live: 02109d8, checked file by file.
+- 11 Dec, 21:29, Windows (Claude): the team confirmed the Mac's 21 XRF photos came from the same WhatsApp batch, so
+  18 of the 39 are new to the reader. Which ones isn't recorded, but all 39 purities were right and none wrong, so
+  theirs were too: the bench now writes new_to_the_reader (bounds that hold for whichever 18), and the owner's view,
+  the landing, README, MODEL_CARD and SUBMISSION say it. Outcomes unchanged on the re-run. 253 tests pass.

@@ -86,9 +86,10 @@ before melting cover that.
 - The real photos so far: one jeweller's XRF reports on the shop's computer. On 39 photos of 39 tests, as WhatsApp
   delivered them, the same reader, not retrained, read the purity and karat in 39 of 39 right and the table of other
   metals in 31 (8 declined, none wrong), and warned about a hidden metal on 10 of the 12 reports that show one; the
-  other 2 were declined tables, which now tell the staff to check the screen (`results/xrf_whatsapp.json`). On the 21
-  photos its rules were set on: 21 of 21, and the table in 17 (`results/xrf_real.json`). Not a held-out test. Not yet
-  tested on photos of real shop scales and meters, or on a real shop's melts.
+  other 2 were declined tables, which now tell the staff to check the screen (`results/xrf_whatsapp.json`). The 21
+  photos its rules were set on are among these (21 of 21 then, the table in 17, `results/xrf_real.json`), so 18 were
+  new to it, and every purity on them was right and nothing wrong, as on all 39. Not yet tested on photos of real shop
+  scales and meters, or on a real shop's melts.
 
 ## What's real and what's simulated (the rules ask for this)
 

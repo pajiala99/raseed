@@ -1,5 +1,5 @@
 {
- "what": "The counter app's XRF report reader (raseed/ui/shared/xrf.js), run in headless Chrome by model/xrf_bench.mjs, on 39 photos of the same jeweller's XRF reports, 39 different tests (3 to 7 Dec), as WhatsApp delivered them on 7 Dec: 899 x 1599 px JPEGs of about 100 KB. Each report's figures were typed from its photo, and every one passes the report's own two rules (the parts add to 99.99, karat = purity x 24 / 100). The reader's rules were set on 21 photos of this jeweller's reports (7-8 Dec), which may be among these, so this is not a held-out test either. The display reader was not retrained for this report. A table counts as right with a cell the total settled when the crops' majority reads didn't add to 99.99 and exactly one way of changing one cell, to one of its crops' own reads (or 0.00), did (resolveTable).",
+ "what": "The counter app's XRF report reader (raseed/ui/shared/xrf.js), run in headless Chrome by model/xrf_bench.mjs, on 39 photos of the same jeweller's XRF reports, 39 different tests (3 to 7 Dec), as WhatsApp delivered them on 7 Dec: 899 x 1599 px JPEGs of about 100 KB. Each report's figures were typed from its photo, and every one passes the report's own two rules (the parts add to 99.99, karat = purity x 24 / 100). The reader's rules were set on 21 photos of this jeweller's reports (7-8 Dec); the team confirmed on 11 Dec that they came from this same batch, so 21 of these 39 are those and the other 18 are new to the reader. Which 21 isn't recorded, so new_to_the_reader gives only what holds for whichever 18 they are. The display reader was not retrained for this report. A table counts as right with a cell the total settled when the crops' majority reads didn't add to 99.99 and exactly one way of changing one cell, to one of its crops' own reads (or 0.00), did (resolveTable).",
  "when": "2026-12-11",
  "photos": 39,
  "purity_and_karat": {
@@ -19,7 +19,14 @@
   "not_warned": 2,
   "warned_with_none_there": 0
  },
- "ms_median": 1490,
+ "built_from": 21,
+ "new_to_the_reader": {
+  "photos": 18,
+  "purity_and_karat_right_at_least": 18,
+  "wrong_at_most": 0,
+  "false_warnings_at_most": 0
+ },
+ "ms_median": 1349,
  "per_photo": [
   {
    "photo": "wa_01",

@@ -202,7 +202,7 @@ fetch("/api/metrics").then((r) => r.json()).then((m) => {
     t ? [`${caught} of ${edited}`, "pen-edited printouts caught by the checker, with no false alarms (simulated photos)."] : null,
     m.screen_test ? ((o) => [(o.locked_within_3s * 100).toFixed(1) + "%", `of simulated tries, pointing a phone at the test display on a laptop, lock a reading within 3 seconds; ${o.locked_wrong} wrong in ${o.trials.toLocaleString("en-IN")}.`])(m.screen_test[m.screen_test.shipped || "three_reads_then_vote"].overall) : null,
     bytes ? [bytes >= 1e6 ? (bytes / 1e6).toFixed(1) + " MB" : Math.round(bytes / 1e3) + " kB", "is the whole model, on the phone, so it reads with no connection."] : null,
-    ((x) => x && x.purity_and_karat.wrong === 0 && x.table.wrong === 0 ? [`${x.purity_and_karat.right} of ${x.photos}`, "purities read right from real photos of one jeweller's XRF reports, none wrong; not a held-out test."] : null)(m.xrf_whatsapp || m.xrf_real),
+    ((x) => x && x.purity_and_karat.wrong === 0 && x.table.wrong === 0 ? [`${x.purity_and_karat.right} of ${x.photos}`, `purities read right from real photos of one jeweller's XRF reports, none wrong; ${x.new_to_the_reader ? `${x.new_to_the_reader.photos} of the photos were new to the reader.` : "not a held-out test."}`] : null)(m.xrf_whatsapp || m.xrf_real),
   ].filter(Boolean).map(([b, s]) => `<li><b>${b}</b> ${s}</li>`).join("");
 }).catch(() => {
   nums.innerHTML = `<li>The measured results are in the <a href="https://github.com/pajiala99/raseed/tree/main/results">results folder</a> of the repository.</li>`;

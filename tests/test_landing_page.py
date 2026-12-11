@@ -37,9 +37,10 @@ def test_the_sample_receipt_adds_up_as_the_app_would_sign_it():
 
 
 def test_the_measured_figures_name_the_real_photos_honestly():
-    """The figures come from /api/metrics; the real-photo one only while nothing was read wrong, and it says it is not a
-    held-out test. The lede no longer says no real photo was tested (39 of one jeweller's XRF reports were)."""
+    """The figures come from /api/metrics; the real-photo one only while nothing was read wrong, and it says how many
+    of the photos were new to the reader (or, without that, that it is not a held-out test). The lede no longer says no real photo was tested (39 of one jeweller's XRF reports were)."""
     assert "Photos of real shop instruments haven't been tested yet" not in PAGE
     assert "The only real photos tested so far are of one jeweller's XRF reports" in PAGE
     assert "(m.xrf_whatsapp || m.xrf_real)" in PAGE and "not a held-out test" in PAGE
+    assert "of the photos were new to the reader." in PAGE
     assert "x.purity_and_karat.wrong === 0 && x.table.wrong === 0" in PAGE

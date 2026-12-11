@@ -150,8 +150,11 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     http://127.0.0.1:8791 field/xrf_wa results/xrf_whatsapp.json` (the bench now takes an output file and scores the
     hidden-metal warning): purity and karat 39 of 39, the table 31 (7 settled by the total), 8 declined, 0 wrong; a
     hidden metal on 12 reports, warned on 10, the other 2 were declined tables; no false warning. The reader
-    (`shared/xrf.js`) is unchanged. Whether the Mac's 21 are among these 39 isn't known here, so every page calls it
-    not a held-out test. Ask Hardik; if they aren't, it is one.
+    (`shared/xrf.js`) is unchanged. The team confirmed on 11 Dec that the Mac's 21 came from this batch, so 18 of the
+    39 are new to the reader. Which 18 isn't recorded, but all 39 purities were right and none wrong, so theirs were
+    too: the bench writes that as `new_to_the_reader` (from `built_from` in labels.json), and the owner's view (a row
+    of its own), the landing, README, MODEL_CARD and SUBMISSION say it. How many of the 8 declined tables are among
+    the 18 isn't known.
   - The app: a declined table left only "karat ...; table not read" in grey on the capture step and nothing on the
     bill. Now both say to check the shop's screen for iridium, ruthenium, osmium or rhenium; a hidden metal shows on
     the bill too and opens Change the deal (sw v94). Checked locally: a simulated report blurred under the red line
