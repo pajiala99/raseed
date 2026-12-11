@@ -10,6 +10,9 @@ separately, the laptop screen. Speak in Hindi or English; the lines below are wh
   so the model is cached, then turn on airplane mode to show offline reading.
 - Phone volume up. Check the Hindi voice once (Settings > Text-to-speech > Google, Hindi installed).
 - Laptop brightness up, the instrument page in full screen.
+- Check the form's time limit for the video (the organisers' rules weren't found online on 11 Dec; similar
+  programmes ask for 3 minutes or less). If it is 3 minutes, leave out the optional XRF part and the gold loan
+  counter in the close, together about 15 seconds.
 - Deploy first: the button names below are the ones on main (checked 11 Dec), and the live demo shows them only
   after a deploy. Check `/app/sw.js` on the live demo names the same `raseed-v..` cache as `raseed/ui/app/sw.js` on main.
 
@@ -40,7 +43,7 @@ otherwise shows a random purity, often far from 91.6).
 Optional, ten seconds: point at the **XRF report** link under the purity.
 
 > "A shop with an XRF machine photographs the report on its computer instead. The purity is kept only when the
-> report's own karat matches it. On 39 photos of one jeweller's real reports, it read every purity right."
+> report's own karat matches it. On 39 photos of one jeweller's real reports, it read every purity figure right."
 
 Tap **See the bill**. Point at each line: net weight, purity, IBJA rate with its time, melting loss against the posted
 2%, what the family receives.
