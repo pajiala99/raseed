@@ -144,7 +144,7 @@ export const dateText = (d) => !d ? "" : `${+d.slice(8, 10)} ${MONTHS[+d.slice(5
 // The scale's Legal Metrology verification (7 Dec): noted once on the phone and carried by every receipt and pledge it
 // signs. Raseed can't check it against a government register, so every screen says the shop declared it.
 export const lmLapsed = (p) => !!p.lm && p.lm.until < p.ts.slice(0, 10);
-export const lmText = (p, max = 40) => !p.lm ? "" : `${lmLapsed(p) ? "LAPSED" : "valid to"} ${dateText(p.lm.until)} · cert ${
+export const lmText = (p, max = 40) => !p.lm ? "" : `${lmLapsed(p) ? "LAPSED" : "valid to"} ${dateText(p.lm.until)}, cert ${
   p.lm.cert.length > max ? p.lm.cert.slice(0, max - 1) + "…" : p.lm.cert}`;
 // After a dispute: the BIS-recognised re-test first, then the government's consumer channels.
 export const HELPLINE = "If the re-test doesn't settle it, the family can call the National Consumer Helpline (1915) or file a complaint at edaakhil.nic.in, with this receipt as evidence.";

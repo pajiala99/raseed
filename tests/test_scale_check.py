@@ -77,6 +77,6 @@ def test_the_phone_carries_the_scale_record_and_the_server_verifies_it():
     assert out["none"] is False and out["empty"] is False
     assert out["pledgeLm"] == {"cert": "LM/KA/2026/0412-BRANCH-7", "until": "2027-03-31"}
     assert out["lapsed"] == [True, False]
-    assert out["text"] == ["LAPSED 29 Nov 2026 · cert LM/KA/2026/04…", "valid to 31 Mar 2027 · cert LM/KA/2026/0412-BRANCH-7"]
+    assert out["text"] == ["LAPSED 29 Nov 2026, cert LM/KA/2026/04…", "valid to 31 Mar 2027, cert LM/KA/2026/0412-BRANCH-7"]
     assert "1915" in out["helpline"] and "edaakhil.nic.in" in out["helpline"]
     assert R.problems(out["p"]) == [] and R.verify(out["p"], out["sig"], out["jwk"])   # same canonical form both sides

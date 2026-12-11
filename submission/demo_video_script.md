@@ -49,7 +49,7 @@ Tap **See the bill**. Point at each line: net weight, purity, IBJA rate with its
 
 Pick हिन्दी, then **Read the breakdown aloud** and let it play for about 8 seconds. Switch to ಕನ್ನಡ and play a few seconds.
 
-> "Seven Indian languages, using the phone's own voice, offline."
+> "Six Indian languages and English, in the phone's own voice, offline."
 
 Tap **Ask by voice** and say "कटौती क्यों?". It answers.
 

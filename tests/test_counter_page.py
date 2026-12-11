@@ -67,7 +67,9 @@ def test_the_simulated_reading_is_not_printed_over_its_label():
     """The simulated display has "SIMULATED SCALE · g" drawn just above it, where the live reading sits for a real
     camera (12 px above the frame): at 360 px they shared y 277-284 (sw v35 and before). With Simulated on, the
     reading goes 12 px under the frame instead. The drawing itself is unchanged: the reader's nudged boxes reach the
-    label, so moving it could change the measured lock results."""
+    label, so moving it could change the measured lock results. For the same reason the label keeps its middle dot,
+    the one left in the app's text, and /instrument/ keeps the one on its faceplate, which model/screen_test.py draws
+    as the page does (11 Dec)."""
     app = (UI / "app/app.js").read_text(encoding="utf-8")
     assert "bottom:calc(50% + 80vw / 7.2 + 12px)" in rule(".cam .live")
     below = rule(".cam.sim .live")

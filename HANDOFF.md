@@ -369,6 +369,14 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
       number shown (sw v87). Checked in the app: edited, the right OTP did nothing; put back, it worked; sent again
       to the new number, the receipt was signed with that number and checks as valid.
     - A melt record's language must be one of the seven too, as a receipt's.
+  - The receipt image sent to the family and the gold loan's certificate wrote "91.60 %"; now "91.60%", as every
+    screen does, and the scale's certificate line reads "valid to 31 Mar 2027, cert ..." without a middle dot (sw
+    v88). Two middle dots stay on purpose: the simulated display's label in the app (the reader's nudged boxes reach
+    it, so changing it could move the measured lock results) and the /instrument/ faceplate (model/screen_test.py
+    draws it as the page does).
+  - "Seven Indian languages" (landing, SUBMISSION, video script) counted English as one; now "six Indian languages
+    and English", and the landing page names them. The deck still says seven Indian languages (the deck isn't
+    changed).
   - A shared link to the demo now shows a picture: the landing page names a 1200 x 630 JPEG of its opening
     (`raseed/ui/landing/og.jpg`, 110 KB, under the 300 KB chat apps take) with a title, description and alt text.
     Retake it after changing the landing page's opening: `node tools/readme_shots.mjs http://127.0.0.1:8780

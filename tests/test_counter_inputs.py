@@ -98,6 +98,9 @@ def test_a_purity_reading_is_written_without_a_space_before_the_percent():
     val = '<div><div class="val">${esc(x.text)}${kind === "w" ? " " : ""}<span class="small faint">${kind === "w" ? "g" : "%"}</span></div>'
     assert APP.count(val) == 2
     assert '<div class="val">${esc(x.text)} <span' not in APP
+    # nor in the pictures the phone draws: the receipt image sent to the family and the gold loan's certificate
+    assert re.findall(r"\$\{K\.pct\([^)]*\)\} %", APP) == []
+    assert APP.count('`${K.pct(p.p.used_bp)}%  (${K.purityFigures(p.p, true)})`') == 2
 
 
 def test_only_a_whole_number_is_kept_masked_on_the_receipt():
