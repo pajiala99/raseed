@@ -71,7 +71,7 @@ const READ = (b64, debug) => `(async () => {
     c = d;
   }
   const t0 = performance.now(), dbg = ${debug ? "{}" : "null"}, r = await X.readXrf(c, K.readCrops, dbg), ms = Math.round(performance.now() - t0);
-  return { ms, dbg, r: r && { purity: r.purity, karat: r.karat, table: r.table && { layout: r.table.layout, ok: r.table.ok, cells: r.table.cells, implied: r.table.implied, hidden: r.table.hidden } } };
+  return { ms, dbg, px: img.width + " x " + img.height, r: r && { purity: r.purity, karat: r.karat, table: r.table && { layout: r.table.layout, ok: r.table.ok, cells: r.table.cells, implied: r.table.implied, hidden: r.table.hidden } } };
 })()`;
 
 try {
@@ -84,14 +84,20 @@ try {
   const extra = path.join(ROOT, "field/2026-12-07_xrf_report.jpg");   // the first photo he sent, 7 Dec
   const photos = files.map((f) => [path.parse(f).name, path.join(DIR, f)]);
   if (labels["2026-12-07_xrf_report"]) photos.push(["2026-12-07_xrf_report", extra]);
-  const per = [], ms = [], votesOut = [];
+  const per = [], ms = [], votesOut = [], sizes = new Set(), off = [];
   for (const [name, file] of photos) {
     const want = labels[name];
     if (!want) continue;
-    const { r, ms: t, dbg } = await js(READ(readFileSync(file).toString("base64"), process.env.XRF_DEBUG === name || !!process.env.XRF_DIAG || !!process.env.XRF_VOTES));
+    const { r, ms: t, dbg, px } = await js(READ(readFileSync(file).toString("base64"), process.env.XRF_DEBUG === name || !!process.env.XRF_DIAG || !!process.env.XRF_VOTES));
     if (dbg && !process.env.XRF_DIAG) console.log(JSON.stringify(dbg, null, 1));
     ms.push(t);
     const purity = !r ? "declined" : r.purity === want.purity && r.karat === want.karat ? "right" : "wrong";
+    sizes.add(px);
+    if (purity === "wrong") {   // how far off, published; the figures themselves stay private
+      const d = Number(r.purity) - Number(want.purity);
+      off.push({ points: Math.round(d * 100) / 100, share_of_value_pct: Math.round(d / Number(want.purity) * 10000) / 100,
+        karat_right: r.karat === want.karat });
+    }
     if (process.env.XRF_DIAG && purity === "wrong") console.log(name, "purity read", r.purity, r.karat, "labelled", want.purity, want.karat);   // private, on screen only
     let table = "declined";
     if (r?.table?.ok) {
@@ -114,6 +120,18 @@ try {
   const settled = "A table counts as right with a cell the total settled when the crops' majority reads didn't add to 99.99 "
     + "and exactly one way of changing one cell, to one of its crops' own reads (or 0.00), did (resolveTable).";
   const hid = (v) => per.filter((p) => p.hidden_metal && p.hidden_metal.startsWith(v)).length;
+  // From the labels, published only as aggregates: when the tests were made, and the tests saved under one name with
+  // _1, _2 added after it (more spots on one piece, by the look of it): how far apart their purities are
+  const named = Object.values(labels).filter((w) => w.test).sort((a, b) => (a.test < b.test ? -1 : 1)), groups = [];
+  let cur = [];
+  for (const w of named) {
+    const m = /^(\d{8})_(\d{6})_(.+?)(?:_(\d+))?$/.exec(w.test), last = cur[cur.length - 1], x = m && { day: m[1], name: m[3], p: Number(w.purity) };
+    if (x && m[4] && last && last.day === x.day && last.name === x.name) cur.push(x);
+    else { if (cur.length > 1) groups.push(cur); cur = x ? [x] : []; }
+  }
+  if (cur.length > 1) groups.push(cur);
+  const spread = groups.map((g) => Math.round((Math.max(...g.map((x) => x.p)) - Math.min(...g.map((x) => x.p))) * 100) / 100).sort((a, b) => a - b);
+  const day = (t) => `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`;
   // The rules were set on built_from of these photos, which aren't named: what holds for whichever ones they are
   const fresh = (b, f = per.length - b) => ({ built_from: b, new_to_the_reader: { photos: f,
     purity_and_karat_right_at_least: Math.max(0, f - (per.length - count("purity", "right"))),
@@ -129,11 +147,17 @@ try {
     when: new Date().toISOString().slice(0, 10),
     ...(HARDER ? { harder: HARDER } : {}),
     photos: per.length,
+    ...(named.length ? { tests: { different: new Set(named.map((w) => w.test)).size, from: day(named[0].test), to: day(named[named.length - 1].test) } } : {}),
+    photo_px: [...sizes],
     purity_and_karat: { right: count("purity", "right"), declined: count("purity", "declined"), wrong: count("purity", "wrong") },
     table: { right: count("table", "right"), right_with_a_cell_the_total_settled: count("table", "right, with a cell the 99.99 total settled"),
       declined: count("table", "declined"), wrong: count("table", "wrong") },
     hidden_metal: { photos_with_one: per.filter((p) => p.hidden_metal && !p.hidden_metal.startsWith("warned,")).length,
-      warned: hid("warned") - hid("warned,"), not_warned: hid("not warned"), warned_with_none_there: hid("warned,") },
+      warned: hid("warned") - hid("warned,"), not_warned: hid("not warned"), warned_with_none_there: hid("warned,"),
+      seen: HIDDEN.filter((k) => per.some((p) => labels[p.photo].nonzero[k])) },
+    ...(off.length ? { purity_off_by: off } : {}),
+    ...(groups.length ? { same_name_groups: { groups: groups.length, photos: groups.flat().length,
+      purity_spread_points: { least: spread[0], most: spread[spread.length - 1] } } } : {}),
     ...(set.built_from ? fresh(set.built_from) : {}),
     ms_median: sorted[Math.floor(sorted.length / 2)],
     per_photo: per,

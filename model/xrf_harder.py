@@ -14,7 +14,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CONDITIONS = ["rotate:3", "rotate:-3", "scale:0.6", "blur:1.5", "jpeg:0.5", "rotate:2,scale:0.75,blur:1,jpeg:0.6"]
-KEEP = ("harder", "photos", "purity_and_karat", "table", "hidden_metal", "ms_median")
+KEEP = ("harder", "photos", "purity_and_karat", "purity_off_by", "table", "hidden_metal", "ms_median")
 
 
 def main(base, folder, out):

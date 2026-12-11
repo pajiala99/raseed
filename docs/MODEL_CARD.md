@@ -158,8 +158,8 @@ settled a cell), 4 declined, 0 wrong. The declined tables have a
 faint cell no crop read, a confident misread the total can't pin down, or heavy screen moire. The rules were set
 while looking at these photos, so this is not a held-out test, and it is one machine's layout.
 
-On 39 photos of the same jeweller's reports as WhatsApp delivered them (39 different tests, compressed to 899 x 1599
-px; `results/xrf_whatsapp.json`, 11 Dec), with nothing changed: the purity and karat 39 of 39 right, the table 31 of
+On 39 photos of the same jeweller's reports as WhatsApp delivered them (39 different tests, compressed to about 900 x
+1600 px; `results/xrf_whatsapp.json`, 11 Dec), with nothing changed: the purity and karat 39 of 39 right, the table 31 of
 39 right (in 7 the total settled a cell), 8 declined, 0 wrong. 12 of these reports show a hidden metal (iridium,
 ruthenium or rhenium); the app warned on 10, and the other 2 were declined tables, which now tell the staff to check
 the screen. None was warned about without a hidden metal. The 21 are among these 39 (the team confirmed on 11 Dec it

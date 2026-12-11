@@ -1158,3 +1158,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   1 wrong (0.03 points low, karat right either way: the karat check can't catch a last digit that far off). The
   XRF camera hint asks for the report close and sharp (sw v95). README, MODEL_CARD, SUBMISSION, HANDOFF updated.
   254 tests pass, CI 252 of 257.
+- 11 Dec, 22:03, Windows (Claude): README's Measured section is written by model/report.py, and the 39-photo and
+  harder bullets had been added by hand (the next run would have dropped them). report.py now writes both, the
+  harder one as a table, from fields the bench adds (test dates, photo size, same-name groups' purity spread, a
+  wrong purity's offset and whether its karat was right, hidden metals seen; aggregates only), and reads and writes
+  UTF-8 on Windows. tests/test_report.py keeps the section as the script writes it. The photos are about
+  900 x 1600 px, not all 899 x 1599. Outcomes unchanged on the reruns. 255 tests pass, CI 253 of 258.

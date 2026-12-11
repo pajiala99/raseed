@@ -3,7 +3,8 @@
     python model/report.py
 
 Reads results/model_metrics.json (train.py, quantize.py, bench.py), tamper_check.json, gallery_search.json,
-screen_test.json (screen_test.py), capture_test.json and melt_match.json (melt_sim.py), and replaces only
+screen_test.json (screen_test.py), capture_test.json, melt_match.json (melt_sim.py), xrf_real.json,
+xrf_whatsapp.json (xrf_bench.mjs) and xrf_whatsapp_harder.json (xrf_harder.py), and replaces only
 the text between "## Measured" and "## What is real" in README.md.
 """
 from __future__ import annotations
@@ -27,7 +28,7 @@ def pc(x: float) -> str:
 
 
 def section() -> list[str]:
-    m = json.loads((ROOT / "results/model_metrics.json").read_text())
+    m = json.loads((ROOT / "results/model_metrics.json").read_text(encoding="utf-8"))
     v, q, lat = m["synthetic_validation"], m.get("int8"), m.get("latency_cpu_1_thread")
     n_all = sum(r["n"] for r in v.values())
     rows = ["| Display style | Images | Exact | Characters right |" + (" Exact, 8-bit |" if q else ""),
@@ -75,7 +76,7 @@ def section() -> list[str]:
                     f"{b['int8']['mean_ms']:.0f} ms each including preprocessing.")
     cf = ROOT / "results/confidence.json"
     if cf.exists():
-        c = json.loads(cf.read_text())
+        c = json.loads(cf.read_text(encoding="utf-8"))
         h, ha = c["held_out"]["all"], c["held_out"]["app_instrument_displays"]
         crow = [f"| Held out: the {h['n']:,} images above | {pc(h['exact'])} | {h['wrong']} | {h['gate_0.75']['wrong_accepted']} | "
                 f"{ha['wrong_passing_capture']} and {ha['wrong_passing_live']}, of {ha['n']:,} |"]
@@ -100,7 +101,7 @@ def section() -> list[str]:
                  "photos. Details are in `results/confidence.json`."]
     tc = ROOT / "results/tamper_check.json"
     if tc.exists():
-        t = json.loads(tc.read_text())
+        t = json.loads(tc.read_text(encoding="utf-8"))
         text += ["", "**Catching a changed digit.** The checker's whole pipeline (QR corners, homography, crops, the 8-bit "
                  "reader, comparison with the signed record), run in the browser by `raseed/ui/shared/bench.js` on printouts "
                  "of the demo shop's signed receipts. Two in three printouts got one random pen stroke that turns a digit "
@@ -143,7 +144,7 @@ def section() -> list[str]:
                      f"found in {fq} of {ft} (all in the harsh photos). The table above stays the 1 Dec measurement.", ""]
     gs = ROOT / "results/gallery_search.json"
     if gs.exists():
-        g = json.loads(gs.read_text())
+        g = json.loads(gs.read_text(encoding="utf-8"))
         rule, plain = g["search_176_boxes"]["clear_winner_rule"], g["search_176_boxes"]["plain_vote"]
         n = g["old_fixed_centre_crop"]["n"]
         pv = g.get("previous")
@@ -167,7 +168,7 @@ def section() -> list[str]:
                  + " Details are in `results/gallery_search.json`.", ""]
     st = ROOT / "results/screen_test.json"
     if st.exists():
-        sc = json.loads(st.read_text())
+        sc = json.loads(st.read_text(encoding="utf-8"))
         shipped = sc.get("shipped", "three_reads_then_vote")
         a3, av = sc["three_reads"]["overall"], sc[shipped]["overall"]
         a9 = sc.get("three_reads_then_vote9v", {}).get("overall", av)
@@ -221,7 +222,7 @@ def section() -> list[str]:
                               f"({pc(fc['decimals_check']['version_2_locked'])} locked)." if fc.get("decimals_check") else "")]
     ct = ROOT / "results/capture_test.json"
     if ct.exists():
-        c = json.loads(ct.read_text())
+        c = json.loads(ct.read_text(encoding="utf-8"))
         seeds = [str(x) for x in c["seeds"]]
         names = {"plain": "Take a confident first read as it is (until 1 Dec 2026)",
                  "confirm9": "Take it only if the 9 boxes of the live lock agree, else the 27 boxes decide"}
@@ -239,7 +240,7 @@ def section() -> list[str]:
                  "Details are in `results/capture_test.json`.", ""]
     mm = ROOT / "results/melt_match.json"
     if mm.exists():   # melts against counters (7 Dec): the same table as the dashboard's "How well it works"
-        mt = json.loads(mm.read_text())
+        mt = json.loads(mm.read_text(encoding="utf-8"))
         n, tol = mt["trials_per_setting"], mt["tolerance_bp"] / 100
 
         def found(k, melts, off, noise=15):
@@ -286,7 +287,7 @@ def section() -> list[str]:
         text.append("- Real photos of shop scales and meters: none tested yet. These numbers are synthetic only.")
     xr = ROOT / "results/xrf_real.json"   # model/xrf_bench.mjs: photos of one jeweller's XRF report screen
     if xr.exists():
-        x = json.loads(xr.read_text())
+        x = json.loads(xr.read_text(encoding="utf-8"))
         pk, tb, n = x["purity_and_karat"], x["table"], x["photos"]
         text.append(f"- Real photos of an XRF report: {n} photos of one jeweller's XRF report on the shop's computer screen "
                     "(sent 7 and 8 Dec), read by the same model, not retrained, with the report's own checks "
@@ -296,20 +297,118 @@ def section() -> list[str]:
                     f"(in {tb['right_with_a_cell_the_total_settled']}, the exact 99.99 total settled one cell from among its "
                     f"crops' own reads or 0.00), {tb['declined']} declined, {tb['wrong']} wrong. The rules were set while "
                     "looking at these photos, so this is not a held-out test, and it is one machine's layout.")
+    xw = ROOT / "results/xrf_whatsapp.json"   # the same jeweller's reports as WhatsApp delivered them (11 Dec)
+    if xw.exists():
+        text.append(xrf_whatsapp(json.loads(xw.read_text(encoding="utf-8"))))
+    xh = ROOT / "results/xrf_whatsapp_harder.json"   # model/xrf_harder.py: those photos made harder
+    if xh.exists():
+        text += xrf_harder(json.loads(xh.read_text(encoding="utf-8")))
     text.append("- Every number here is in `results/`: `model_metrics.json`, `tamper_check.json`, `gallery_search.json`, "
                 "`screen_test.json`, `capture_test.json`" + (", `melt_match.json`" if mm.exists() else "")
                 + (", `xrf_real.json`" if xr.exists() else "")
+                + (", `xrf_whatsapp.json`" if xw.exists() else "")
+                + (", `xrf_whatsapp_harder.json`" if xh.exists() else "")
                 + (", `real_photos.json`." if rp else ".")
                 + " The reader's model card, with its failure modes and safeguards, is `docs/MODEL_CARD.md`.")
     return text
 
 
+MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split()
+COUNT = {2: "Two", 3: "Three", 4: "Four", 5: "Five", 6: "Six", 7: "Seven", 8: "Eight", 9: "Nine"}
+
+
+def either(names: list[str]) -> str:   # ["Iridium", "Rhenium"] -> "iridium or rhenium"
+    n = [x.lower() for x in names]
+    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + " or " + n[-1]
+
+
+def span(a: str, b: str) -> str:   # "2026-12-03", "2026-12-07" -> "3 to 7 Dec"
+    (da, ma), (db, mb) = [(int(d[8:10]), MONTHS[int(d[5:7]) - 1]) for d in (a, b)]
+    return f"{da} to {db} {mb}" if ma == mb else f"{da} {ma} to {db} {mb}"
+
+
+def xrf_whatsapp(w: dict) -> str:
+    pk, tb, hm, n, t = w["purity_and_karat"], w["table"], w["hidden_metal"], w["photos"], w.get("tests")
+    dims = sorted(tuple(int(v) for v in p.split(" x ")) for p in w.get("photo_px", []))   # sizes a pixel apart: about the largest
+    near = dims and all(max(d[i] for d in dims) - min(d[i] for d in dims) <= 2 for i in (0, 1))
+    size = (f"about {dims[-1][0]} x {dims[-1][1]}" if len(dims) > 1 else f"{dims[0][0]} x {dims[0][1]}") if near else \
+        " or ".join(f"{a} x {b}" for a, b in dims)
+    s = ("- The same jeweller's reports as WhatsApp delivered them: "
+         + (f"{n} photos of {t['different']} different tests ({span(t['from'], t['to'])})" if t else f"{n} photos")
+         + (f", compressed to {size} px" if dims else "")
+         + ", read with nothing changed (`model/xrf_bench.mjs`, `results/xrf_whatsapp.json`). "
+         f"Purity and karat: {pk['right']} of {n} right, {pk['wrong']} wrong"
+         + (f", {pk['declined']} declined" if pk["declined"] else "")
+         + f". The table: {tb['right'] + tb['right_with_a_cell_the_total_settled']} of {n} right (in "
+         f"{tb['right_with_a_cell_the_total_settled']}, the total settled a cell), {tb['declined']} declined, {tb['wrong']} wrong.")
+    if hm.get("photos_with_one"):
+        missed = [p for p in w.get("per_photo", []) if p.get("hidden_metal", "").startswith("not warned")]
+        s += (f" {hm['photos_with_one']} of the reports show a hidden metal" + (f" ({either(hm['seen'])})" if hm.get("seen") else "")
+              + f": the app warned on {hm['warned']}"
+              + ((f", and the other {hm['not_warned']} were declined tables, which since 11 Dec tell the staff to check the screen"
+                  if all(p["table"] == "declined" for p in missed) else f", not on {hm['not_warned']}") if hm["not_warned"] else "")
+              + ". " + ("No warning came without a hidden metal." if not hm["warned_with_none_there"]
+                        else f"{hm['warned_with_none_there']} warned without one."))
+    nw = w.get("new_to_the_reader")
+    if nw:
+        s += (f" The {w['built_from']} photos above are among these (the team confirmed on 11 Dec it is the same batch), so "
+              f"{nw['photos']} are new to the reader: which {nw['photos']} isn't recorded, but "
+              + (f"every purity was read right and nothing wrong on all {n}, so on those {nw['photos']} too."
+                 if nw["purity_and_karat_right_at_least"] == nw["photos"] and nw["wrong_at_most"] == 0 else
+                 f"at least {nw['purity_and_karat_right_at_least']} of their purities were right and at most "
+                 f"{nw['wrong_at_most']} reading wrong."))
+    g = w.get("same_name_groups")
+    if g:
+        sp = g["purity_spread_points"]
+        s += (f" {COUNT.get(g['groups'], g['groups'])} groups of these tests were saved under one name with _1, _2 and so on "
+              f"added, which looks like more spots on the same piece; within each group the purity differs by {sp['least']:.1f} to "
+              f"{sp['most']:.1f} points, against the app's 0.50% tolerance. The report itself says it pertains to one point: a "
+              "reason to settle on the melted bar when readings disagree.")
+    return s
+
+
+def harder_words(spec: str) -> str:   # "rotate:2,scale:0.75" -> "turned 2 degrees clockwise and shrunk to 75%"
+    out = []
+    for part in spec.split(","):
+        k, v = part.split(":")
+        x = float(v)
+        out.append({"rotate": f"turned {abs(x):g} degrees {'clockwise' if x > 0 else 'anticlockwise'}",
+                    "scale": f"shrunk to {x * 100:g}%", "blur": f"blurred by {x:g} px",
+                    "jpeg": f"saved again as JPEG at quality {x:g}"}[k])
+    return out[0] if len(out) == 1 else ", ".join(out[:-1]) + " and " + out[-1]
+
+
+def xrf_harder(h: dict) -> list[str]:
+    rows = ["- The same photos made harder, the way a hurried photo might be, with the reader unchanged "
+            "(`model/xrf_harder.py`, `results/xrf_whatsapp_harder.json`):", "",
+            "| Each photo first | Purity and karat right | Declined | Wrong | Table read | Hidden metal warned |",
+            "|---|---:|---:|---:|---:|---:|"]
+    off, table_wrong, false_warn = [], 0, 0
+    for c in h["conditions"]:
+        pk, tb, hm, n, w = c["purity_and_karat"], c["table"], c["hidden_metal"], c["photos"], harder_words(c["harder"])
+        rows.append(f"| {w[0].upper() + w[1:]} | {pk['right']} of {n} | {pk['declined']} | {pk['wrong']} | "
+                    f"{tb['right'] + tb['right_with_a_cell_the_total_settled']} of {n} | {hm['warned']} of {hm['photos_with_one']} |")
+        off += c.get("purity_off_by", [])
+        table_wrong += tb["wrong"]
+        false_warn += hm["warned_with_none_there"]
+    s = ("The table was never read wrong" if not table_wrong else f"The table was read wrong {table_wrong} times") + (
+        ", and no warning came without a hidden metal" if not false_warn else f", and {false_warn} warnings came without one")
+    s += "; when the table isn't read, the app tells the staff to photograph the report again closer or check it on the screen."
+    if off:
+        each = [f"{abs(o['points']):.2f} points {'low' if o['points'] < 0 else 'high'}, {abs(o['share_of_value_pct']):.2f}% of the "
+                "gold's value" + (", with its karat right either way" if o.get("karat_right") else "") for o in off]
+        s += (f" The wrong purit{'y was' if len(off) == 1 else 'ies were'} read " + "; ".join(each) + ". One karat step is about "
+              f"{0.01 * 100 / 24:.2f} points of purity (karat = purity x 24 / 100), so the karat check can't catch a last digit "
+              "that far off.")
+    return rows + ["", s, ""]
+
+
 def main():
     readme = ROOT / "README.md"
-    s = readme.read_text()
+    s = readme.read_text(encoding="utf-8")
     start = s.index("## Measured\n\n") + len("## Measured\n\n")
     end = s.index("## What is real")
-    readme.write_text(s[:start] + "\n".join(section()) + "\n\n" + s[end:])
+    readme.write_text(s[:start] + "\n".join(section()) + "\n\n" + s[end:], encoding="utf-8")
     print("README.md: Measured section rewritten from results/")
 
 

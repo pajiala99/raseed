@@ -5,8 +5,8 @@ every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
 State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 4f0c445 (deployed 11 Dec,
 21:51 IST, sw v95; every page and script it serves matches `main` byte for byte, checked after the deploy). The
-Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 254 tests pass on Windows (3 font
-tests skip); CI runs 252 of the 257 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
+Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 255 tests pass on Windows (3 font
+tests skip); CI runs 253 of the 258 (the synthetic-data generator's 5 need OpenCV, which CI doesn't install). Pledge mode is back on
 (`PLEDGES = true` in app.js), at Hardik's request on 9 Dec; the deck still keeps lenders to one grey line outside the
 revenue plan. Render doesn't deploy a push by itself: after a push that changes the app or the server, deploy and
 check it as "Run, test, deploy" says.
@@ -169,6 +169,12 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     right, 9 declined and 1 wrong (wa_09, 0.03 points low, its karat right either way: one karat step is about 0.04
     points of purity, so the karat check can't catch that). `XRF_DIAG=1` prints a wrong purity's figures on screen
     only. The camera's hint for the report now asks for it close and sharp (sw v95).
+  - README's Measured section is written by `model/report.py` from `results/`: the 39-photo and harder-photo bullets
+    had been added by hand, and the next run ("For a Claude session", step 1) would have dropped them. The script now
+    writes both, from fields the bench adds (when the tests were made, the photos' size, the same-name groups' purity
+    spread, how far off a wrong purity was, which hidden metals the reports show; aggregates only), and reads and
+    writes UTF-8 on Windows. `tests/test_report.py` fails if the section differs from what the script writes: after
+    changing a results file, run `python model/report.py`.
   - The app: a declined table left only "karat ...; table not read" in grey on the capture step and nothing on the
     bill. Now both say to check the shop's screen for iridium, ruthenium, osmium or rhenium; a hidden metal shows on
     the bill too and opens Change the deal (sw v94). Checked locally: a simulated report blurred under the red line

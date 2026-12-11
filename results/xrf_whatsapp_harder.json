@@ -20,9 +20,14 @@
     "photos_with_one": 12,
     "warned": 7,
     "not_warned": 5,
-    "warned_with_none_there": 0
+    "warned_with_none_there": 0,
+    "seen": [
+     "Iridium",
+     "Ruthenium",
+     "Rhenium"
+    ]
    },
-   "ms_median": 1325
+   "ms_median": 1328
   },
   {
    "harder": "rotate:-3",
@@ -42,9 +47,14 @@
     "photos_with_one": 12,
     "warned": 9,
     "not_warned": 3,
-    "warned_with_none_there": 0
+    "warned_with_none_there": 0,
+    "seen": [
+     "Iridium",
+     "Ruthenium",
+     "Rhenium"
+    ]
    },
-   "ms_median": 1399
+   "ms_median": 1335
   },
   {
    "harder": "scale:0.6",
@@ -64,9 +74,14 @@
     "photos_with_one": 12,
     "warned": 0,
     "not_warned": 12,
-    "warned_with_none_there": 0
+    "warned_with_none_there": 0,
+    "seen": [
+     "Iridium",
+     "Ruthenium",
+     "Rhenium"
+    ]
    },
-   "ms_median": 1291
+   "ms_median": 1188
   },
   {
    "harder": "blur:1.5",
@@ -86,9 +101,14 @@
     "photos_with_one": 12,
     "warned": 0,
     "not_warned": 12,
-    "warned_with_none_there": 0
+    "warned_with_none_there": 0,
+    "seen": [
+     "Iridium",
+     "Ruthenium",
+     "Rhenium"
+    ]
    },
-   "ms_median": 203
+   "ms_median": 199
   },
   {
    "harder": "jpeg:0.5",
@@ -108,9 +128,14 @@
     "photos_with_one": 12,
     "warned": 8,
     "not_warned": 4,
-    "warned_with_none_there": 0
+    "warned_with_none_there": 0,
+    "seen": [
+     "Iridium",
+     "Ruthenium",
+     "Rhenium"
+    ]
    },
-   "ms_median": 1232
+   "ms_median": 1196
   },
   {
    "harder": "rotate:2,scale:0.75,blur:1,jpeg:0.6",
@@ -120,6 +145,13 @@
     "declined": 9,
     "wrong": 1
    },
+   "purity_off_by": [
+    {
+     "points": -0.03,
+     "share_of_value_pct": -0.04,
+     "karat_right": true
+    }
+   ],
    "table": {
     "right": 0,
     "right_with_a_cell_the_total_settled": 0,
@@ -130,9 +162,14 @@
     "photos_with_one": 12,
     "warned": 0,
     "not_warned": 12,
-    "warned_with_none_there": 0
+    "warned_with_none_there": 0,
+    "seen": [
+     "Iridium",
+     "Ruthenium",
+     "Rhenium"
+    ]
    },
-   "ms_median": 144
+   "ms_median": 143
   }
  ]
 }
