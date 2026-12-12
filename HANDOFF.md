@@ -3,6 +3,12 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
+Mac, first (12 Dec, 19:31): the round-2 deck's content was updated and pushed from the Windows laptop, at Daksh's
+request, but its PDF is still the 9 Dec export, and SUBMISSION links the PDF. Before the form goes in (13 Dec,
+11:59 PM): pull, open `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` in Keynote, look at every page in the
+real fonts, fix any text that runs over in `deck/round2/build_deck.js` and rebuild, then export the PDF and push it.
+`deck/README.md` ("12 Dec, from the Windows laptop") says what changed slide by slide and what to look at first.
+
 State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 1f8c3c3 (deployed 11 Dec,
 22:38 IST, sw v97; every page and script it serves matches `main` byte for byte, checked after the deploy). The
 Windows laptop now deploys too, after each batch of pushes (asked for on 11 Dec). 255 tests pass on Windows (3 font
@@ -76,10 +82,9 @@ Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
 - Read-aloud languages: done. Hardik said on 7 Dec that native speakers of each language have tested it, so no review
   step is left, and no corrections were passed on. The sheets stay in `docs/voice-review/` (one per language, every
   spoken line numbered beside the English).
-- Deck: done 6 Dec. `deck/round2/` has new screens from the working demo (`deck/round2/shots.mjs` retakes two of
-  them), slide 7 adds the checker's re-run on new printouts, slide 8 says 118 tests, and the PDF is exported from
-  Keynote again, in the round-1 fonts (`deck/README.md` says how). Rebuild and re-export it only if real-photo
-  numbers come in ("For a Claude session", step 1). `deck/round1/` stays untouched.
+- Deck: content updated 12 Dec on the Windows laptop (the 39 real XRF photos and the harder ones, six Indian
+  languages and English, 258 tests, the XRF report point, all three screens in the 10-11 Dec look); the PDF waits
+  for the Mac's Keynote export (top of this file). `deck/README.md` says how. `deck/round1/` stays untouched.
 - Lyzr (a hackathon partner; the team has credits): not integrated. Problem 2.1 is an Applied AI System judged on
   measured performance; a cloud agent in the counter flow would break offline use, low-cost phones and privacy, and
   nothing in it could be measured by then. Only if the Rules require partner technology: an optional, online-only
@@ -135,10 +140,9 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (12 Dec, 19:18) claimed: the round-2 deck's content (`deck/round2/build_deck.js`, its screens and
-  the .pptx), at Daksh's request. Mac, please don't edit the deck until this line is cleared; the PDF export stays
-  yours (Keynote, the Mac fonts). Earlier: nothing claimed. Everything is pushed and deployed (1f8c3c3, sw v97, 22:38 IST);
-  what changed is under "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
+- Windows laptop: (12 Dec, 19:31) nothing claimed. The deck's content is pushed (top of this file); its PDF export is
+  the Mac's. Everything else is pushed and deployed (1f8c3c3, sw v97, 11 Dec 22:38 IST); what changed is under
+  "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
@@ -192,7 +196,7 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     list ("39 of 39 purities read right from real photos of one jeweller's XRF reports, none wrong; not a held-out
     test", and its lede no longer says no real photo was tested), README, MODEL_CARD and SUBMISSION. README adds: in 4
     groups of tests saved under one name with _1, _2 added (more spots on one piece, by the look of it) the purity
-    differs by 1.5 to 5.3 points. Not changed: the deck (slide 7 still says 21; rebuild it on the Mac if wanted).
+    differs by 1.5 to 5.3 points. Not changed then: the deck (12 Dec: slide 7 now has the 39).
   - The landing's sample receipt didn't add up: it showed the 20.40 g gross weight and Rs 2,24,944, but neither the
     0.40 g of stones nor the gold value, so a judge working it out got about Rs 4,500 more. It now shows Net gold
     20.00 g (20.40 less 0.40) and Gold value Rs 2,29,535, and `tests/test_landing_page.py` works each figure out as
@@ -232,8 +236,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
   - The README's Today and receipt screens are retaken from a local server whose demo clock read 10 Dec, 19:30, so
     the day has exchanges (the bill adds up); its counter and jury-test screens were retaken the same way after the
     counter app and the checker changed (below).
-  - The deck is unchanged ("the old deck was good"); its screens show the 9 Dec dashboard. The demo video is not
-    recorded yet.
+  - The deck was unchanged then ("the old deck was good"); on 12 Dec Daksh asked for it to be brought up to date
+    (top of this file). The demo video is not recorded yet.
 - The counter app, the checker and the landing page got the same treatment at 18:03 (Hardik: "Yes, do them too"), in
   the same look and by the same rules: no middle-dot strings, no monospace for amounts, times or readings (codes, keys
   and HUIDs keep it), no capitals for labels, fewer words.
@@ -456,8 +460,8 @@ From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read
     for the tamper check. The pages' tab titles had them too ("Today · Raseed"); since 11 Dec they read
     "Today - Raseed", "Check a receipt - Raseed" and so on (sw v97).
   - "Seven Indian languages" (landing, SUBMISSION, video script) counted English as one; now "six Indian languages
-    and English", and the landing page names them. The deck still says seven Indian languages (the deck isn't
-    changed).
+    and English", and the landing page names them. The deck said seven Indian languages until 12 Dec; it
+    says six Indian languages and English now.
   - Every answer from the server now says `X-Content-Type-Options: nosniff` and `Referrer-Policy:
     strict-origin-when-cross-origin` (`SafeHeaders` in `raseed/server.py`). Deliberately no content policy (the model
     runs as WebAssembly with workers) and no frame rules (a page can still be shown in another site's frame).

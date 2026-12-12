@@ -1187,3 +1187,13 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   tamper check's seven columns, the HUID register and the phone keys. Tables now become stacked cards up to 960 px
   (760 before) and the sidebar is a bar across the top up to 1210 px (1100 before). Every owner's page fits at 375,
   768, 834, 915, 965, 1110, 1205, 1215, 1280 and 1366 px.
+- 12 Dec, 19:31, Windows (Claude): the round-2 deck brought up to date, at Daksh's request (the fonts stay the
+  Mac's). Slide 3 says six Indian languages and English. Slide 5 gains the XRF report point (a hidden metal warns
+  on the bill). Slide 7's lower half has the 39 WhatsApp photos of one jeweller's XRF reports (39 of 39 purities and
+  karats; table 31, 8 declined, none wrong; hidden metal 10 of 12, no false warning; 18 new to the reader) and the
+  harder photos (34 to 39 of 39, never wrong; all four changes at once, 1 read 0.03 points low, karat right). Slide 8
+  says 258 tests. The three screens are in the 10-11 Dec look (shots.mjs now tries the next digit when an 8 can't
+  take a stroke). build_deck.js reads screen sizes from the PNGs, writes the zip without folder entries, and can
+  write a look-alike copy in Arial for checking. Checked: validate.py passes, numbers against results/, every slide
+  drawn in the look-alike. Left for the Mac: look at every page in Keynote, fix any overflow, export the PDF
+  (HANDOFF, top; deck/README.md, "12 Dec").

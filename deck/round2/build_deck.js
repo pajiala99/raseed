@@ -2,13 +2,23 @@
 // (still true, so unchanged); 3, 5, 6, 7 and 8 are rebuilt for what was built and measured (6 since 7 Dec, and
 // on 7 Dec night 5 to 8 for the melt check: slide 5's screen is now the owner's melt page). Run:
 //   NODE_PATH=<a node_modules with pptxgenjs> node deck/round2/build_deck.js
+// 12 Dec (Windows laptop): the latest results and screens. Slide 7 has the 39 WhatsApp photos of one jeweller's XRF
+// reports (18 new to the reader) and the same photos made harder; slide 5 the hidden-metal warning; slides 3 and 8
+// "six Indian languages and English" and 258 tests; the three screens are in the 10-11 Dec look, each drawn in its
+// own shape (png() reads it). With DECK_FONTS=arial the script writes a look-alike copy in Arial Narrow and Arial
+// (Arial has Helvetica's widths) to DECK_OUT, for a machine without the Mac fonts; the deck itself is always written
+// in the Mac fonts.
 const path = require("path");
 const pptxgen = require("pptxgenjs");
 
 const A = (f) => path.join(__dirname, "assets", f);
+const png = (f) => { const b = require("fs").readFileSync(A(f)); return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) }; };   // a PNG's size, from its header
 const X = { dark: "1A1714", panel: "2A2520", gold: "E3AD3F", goldDeep: "B8862B", paper: "F6F3EE", tan: "F6ECD8",
   ink: "1A1714", grey: "6E6A64", line: "E7E2DA", white: "FFFFFF", red: "B3261E", green: "21774E", soft: "D8D2C8" };
-const HEAD = "Avenir Next Condensed", BODY = "Helvetica Neue", W = 13.333, H = 7.5;
+const ARIAL = process.env.DECK_FONTS === "arial";   // the look-alike copy, to look at on a machine without the Mac fonts
+const HEAD = ARIAL ? "Arial Narrow" : "Avenir Next Condensed", BODY = ARIAL ? "Arial" : "Helvetica Neue", W = 13.333, H = 7.5;
+const OUT = ARIAL ? process.env.DECK_OUT || path.join(require("os").tmpdir(), "raseed_deck_arial.pptx")
+  : path.join(__dirname, "Raseed_Lightfos_Tech4Bharat2026_round2.pptx");
 const pres = new pptxgen();
 pres.layout = "LAYOUT_WIDE";
 pres.author = "Team Lightfos";
@@ -45,7 +55,7 @@ original(2);
   const steps = [
     ["Capture", "Photos of the piece, its hallmark, the scale display and the meter screen."],
     ["AI reads", "Live, on the phone. A value locks when three frames agree and nine nearby framings agree too. Typed values are labelled."],
-    ["Itemise + explain", "The day's IBJA rate with its time, then every cut against the posted policy, read aloud in seven Indian languages."],
+    ["Itemise + explain", "The day's IBJA rate with its time, then every cut against the posted policy, read aloud in six Indian languages and English."],
     ["Confirm", "By OTP, or in person after the read-aloud. The family can disagree, and the piece is held for a re-test."],
     ["Verify", "Scan the printout, or tap the link in the SMS or WhatsApp message. Change one printed digit and the checker says Altered."],
   ];
@@ -56,9 +66,10 @@ original(2);
   tb(s, [{ text: "Our AI reads the instruments,", options: { breakLine: true } }, { text: "never the gold." }], { x: 0.45, y: 6.34, w: 3.8, h: 0.62, fontFace: HEAD, bold: true, fontSize: 17, color: X.gold });
   tb(s, "Photo: Sri Veerabadra Jewellers, Wikimedia Commons, CC0", { x: 0.45, y: 7.1, w: 3.8, h: 0.2, fontSize: 8, color: X.soft });
 
-  shot(s, "counter.png", 4.85, 0.6, 2.45, 2.45 * 1624 / 750);
+  const c = png("counter.png"), k = png("check.png"), kh = Math.min(3.0, 3.45 * k.h / k.w);   // the jury test at most 3 in high, so its caption keeps its place
+  shot(s, "counter.png", 4.85, 0.6, 2.45, 2.45 * c.h / c.w);
   tb(s, "The bill, read from the scale's photo", { x: 4.85, y: 6.02, w: 2.6, h: 0.3, bold: true, fontSize: 12 });
-  shot(s, "check.png", 7.6, 0.6, 3.45, 3.45 * 1503 / 1744);
+  shot(s, "check.png", 7.6, 0.6, kh * k.w / k.h, kh);
   tb(s, "One pen stroke, and the checker says Altered", { x: 7.6, y: 3.74, w: 5.45, h: 0.3, bold: true, fontSize: 12 });
   tb(s, lines([
     ["Jury test: ", "open /verify/ on the live demo, tap a printed digit to add a pen stroke, then scan the printout."],
@@ -93,21 +104,22 @@ original(4);
   let y = 1.75;
   [["Every melt checks the counters: ", "the bar is matched to the gold each counter counted in; a counter that keeps coming up short is named.", 3],
    ["Family-confirmed records, ", "with the photos sealed into the signature: a swapped photo shows.", 2],
-   ["Cuts follow the posted policy; ", "exceptions need the owner, and unusual cuts raise an alert.", 2],
+   ["Cuts follow the posted policy; ", "exceptions need the owner, unusual cuts raise an alert, and cash and PAN limits are warned before signing.", 3],
    ["A second purity reading ", "only when the meter and hallmark differ by over 0.5%, or there's no hallmark. If the two disagree: an expert check before melting.", 3],
+   ["XRF reports, read from a photo: ", "a hidden metal such as iridium puts a warning on the bill and offers to settle on the melted bar.", 3],
    ["HUID register: ", "every piece in and out; repeated HUIDs across Raseed shops are flagged.", 2],
-   ["Cash, PAN and the books: ", "tax-limit warnings before signing; a CSV of every receipt.", 2],
    ["Built on government checks: ", "BIS hallmark and HUID, the scale's Legal Metrology certificate on the receipt, and the consumer helpline (1915).", 3],
   ].forEach(([lead, rest, n]) => {
     tb(s, [{ text: lead, options: { bold: true } }, { text: rest }], { x: 0.6, y, w: 3.9, h: n * 0.21, fontSize: 12 });
-    y += n * 0.21 + 0.13;
+    y += n * 0.21 + 0.1;
   });
-  box(s, { x: 0.6, y: 6.25, w: 3.9, h: 0.62, fill: X.tan });
-  tb(s, [{ text: "To prove in the pilot: ", options: { bold: true } }, { text: "fewer revisits, faster dispute resolution, repeat customers." }], { x: 0.72, y: 6.35, w: 3.7, h: 0.5, fontSize: 11 });
-  tb(s, "Chains' share of jewellery sales, FY19–FY25: Multibagg (Oct 2026)", { x: 0.6, y: 7.0, w: 4, h: 0.2, fontSize: 8, color: X.grey });
-  shot(s, "melt.png", 5.25, 1.6, 7.3, 7.3 * 1175 / 1600);
+  box(s, { x: 0.6, y: 6.5, w: 3.9, h: 0.52, fill: X.tan });
+  tb(s, [{ text: "To prove in the pilot: ", options: { bold: true } }, { text: "fewer revisits, faster dispute resolution, repeat customers." }], { x: 0.72, y: 6.57, w: 3.7, h: 0.42, fontSize: 11 });
+  tb(s, "Chains' share of jewellery sales, FY19–FY25: Multibagg (Oct 2026)", { x: 0.6, y: 7.1, w: 4, h: 0.2, fontSize: 8, color: X.grey });
+  const m = png("melt.png");
+  shot(s, "melt.png", 5.25, 1.6, 7.3, 7.3 * m.h / m.w);
   tb(s, "The owner's melt page in the demo: every bar matched to the gold the counters counted into it. Demo shop: readings and melts simulated, with Counter 1's pieces set to come up about 1.5% short; the split across counters is the real calculation.", { x: 5.25, y: 7.05, w: 7.3, h: 0.3, fontSize: 9, color: X.grey });
-  s.addNotes("The jeweller's side, as built. The screen is the owner's melt page: when the shop melts what it bought, the bar's weight and purity are matched to the fine gold each counter counted in. Over a few weeks of melts, a counter whose pieces keep coming up short is named; when every counter comes up short alike, the meter or the melting is blamed instead of the staff. Everything on the left is in the app and the dashboard, including the second purity reading and its expert-check flag, the photo fingerprints signed with each receipt, the cash and PAN warnings, the CSV export and re-sending a receipt link. The last point leans on government checks without claiming any approval: the BIS hallmark and HUID, the scale's Legal Metrology certificate as the shop declares it, and the National Consumer Helpline after a dispute.");
+  s.addNotes("The jeweller's side, as built. The screen is the owner's melt page: when the shop melts what it bought, the bar's weight and purity are matched to the fine gold each counter counted in. Over a few weeks of melts, a counter whose pieces keep coming up short is named; when every counter comes up short alike, the meter or the melting is blamed instead of the staff. Everything on the left is in the app and the dashboard, including the second purity reading and its expert-check flag, the photo fingerprints signed with each receipt, the cash and PAN warnings, the CSV export and re-sending a receipt link. A shop's XRF report is read from a photo: a hidden metal that a surface reading can miss (iridium, ruthenium, osmium or rhenium) puts a warning on the bill and offers to settle on the melted bar. The last point leans on government checks without claiming any approval: the BIS hallmark and HUID, the scale's Legal Metrology certificate as the shop declares it, and the National Consumer Helpline after a dispute.");
 }
 
 // 6: who pays, and why each would (7 Dec: lenders taken back out; PS 2.1 is about jewellers and the families they serve)
@@ -168,7 +180,7 @@ original(4);
   const s = pres.addSlide();
   s.background = { color: X.paper };
   title(s, "The reader is measured: 99.8% exact, 1 wrong lock in 1,800.", { x: 0.6, y: 0.42, w: 12.2, h: 0.6 });
-  tb(s, "Measured with the app's own code on synthetic and simulated photos, made with fixed seeds the model never saw in training.", { x: 0.6, y: 1.08, w: 12, h: 0.35, fontSize: 13, color: X.grey });
+  tb(s, "Measured with the app's own code on photos the model never saw in training: synthetic, simulated, and real XRF reports.", { x: 0.6, y: 1.08, w: 12, h: 0.35, fontSize: 13, color: X.grey });
   const tiles = [
     ["99.8%", "exact reads on 3,600 held-out displays: LCD and LED scales and meters, and printouts. The 8-bit model is 1.6 MB and runs on the phone."],
     ["97.3%", "of 1,800 simulated phone-at-a-laptop tries lock a reading within 3 seconds, 1 of them wrong. A second set: 96.7%, 2 wrong."],
@@ -181,22 +193,30 @@ original(4);
     tb(s, big, { x, y: 1.85, w: 2.85, h: 0.75, fontFace: HEAD, bold: true, fontSize: 40, color: X.goldDeep });
     tb(s, txt, { x, y: 2.68, w: 2.8, h: 1.35, fontSize: 12 });
   });
-  tb(s, "Where it goes wrong", { x: 0.6, y: 4.25, w: 6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
+  // the real photos (11 Dec): one jeweller's XRF reports as WhatsApp delivered them (results/xrf_whatsapp.json, _harder)
+  tb(s, "Real photos: one jeweller's XRF reports", { x: 0.6, y: 4.2, w: 6.1, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
   tb(s, lines([
-    ["A display cut at the frame's edge ", "is read as what is left (25.68 as 5.68). The nine-box check catches it, and the app asks to fit every digit."],
-    ["A 1 read as a 7 ", "when an LCD's faint segment looks lit. A value needs three matching frames, and the counter and the family check it."],
+    ["39 of 39 purities and karats right ", "from WhatsApp photos of the shop's screen, read by the same model, not retrained; 18 of them were new to it."],
+    ["The table of other metals: ", "read in 31, declined in 8, never wrong. A hidden metal was warned on 10 of the 12 reports that show one."],
+    ["Made harder ", "(turned, shrunk, blurred or saved again), the purity was right in 34 to 39 of 39 and never wrong. All four at once, a little milder: 29 right, and 1 read 0.03 points low, its karat still right."],
+  ], { gap: 6 }), { x: 0.6, y: 4.6, w: 6.1, h: 1.55, fontSize: 11 });
+  tb(s, "Where it goes wrong", { x: 7.0, y: 4.2, w: 5.73, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
+  tb(s, lines([
+    ["A display cut at the frame's edge ", "is read as what is left (25.68 as 5.68); the nine-box check catches it."],
+    ["A 1 read as a 7 ", "when an LCD's faint segment looks lit; a value needs three matching frames, and staff and family check it."],
     ["Confidence alone: ", "of 3,817 held-out reads at 0.75 or more, 3,815 were right."],
-  ], { gap: 8 }), { x: 0.6, y: 4.65, w: 6.1, h: 1.6, fontSize: 11 });
-  tb(s, "Speed, offline", { x: 7.1, y: 4.25, w: 5.6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
-  tb(s, lines([
-    ["About 19 ms a display ", "in Chrome on a laptop, and about 105 ms on a phone six times slower."],
-    ["A live value locks ", "in about 0.6 seconds on the laptop test, and the nine-box check takes about a second on that slower phone."],
-  ], { gap: 8 }), { x: 7.1, y: 4.65, w: 5.6, h: 0.8, fontSize: 11 });
-  tb(s, [{ text: "The melt check, on simulated shops: ", options: { bold: true } }, { text: "after 14 melts, a counter whose pieces came up 1.5% short was named in 91% of 300 two-counter shops. With every counter honest and the check re-run after each melt for 90 days, a counter was wrongly named in 1 of 600 shops." }], { x: 7.1, y: 5.5, w: 5.6, h: 0.65, fontSize: 11 });
-  box(s, { x: 0.6, y: 6.3, w: 12.13, h: 0.58, fill: X.tan });
-  tb(s, [{ text: "First real photos: ", options: { bold: true } }, { text: "21 of one jeweller's XRF report on the shop's computer. The same reader, not retrained, read the purity and karat in all 21 and the table of other metals in 17 (4 declined, none wrong). " }, { text: "Not yet measured: ", options: { bold: true } }, { text: "photos of shop scales and meters, and a real shop's melts." }], { x: 0.75, y: 6.4, w: 11.9, h: 0.45, fontSize: 11 });
-  tb(s, "Sources: the results folder of github.com/pajiala99/raseed (model_metrics, screen_test, tamper_check, capture_test, confidence, melt_match, xrf_real), each with the script that made it.", { x: 0.6, y: 7.05, w: 12.1, h: 0.2, fontSize: 8, color: X.grey });
-  s.addNotes("Problem 2.1 is judged on measured performance. Every number here is in the repository's results folder with the script that produced it. The melt check is measured on simulated shops with the server's own split: model/melt_sim.py, 300 shops a setting, one melt a day. The first real photos are 21 of one jeweller's XRF report screen: the purity and karat were right in all 21, the table of other metals in 17, and the other 4 tables were declined, none wrong. The rules were set while looking at these photos, so it is not a held-out test. The honest gap: no real photos of shop scales or meters, and no real melts, yet.");
+  ], { gap: 6 }), { x: 7.0, y: 4.6, w: 5.73, h: 1.55, fontSize: 11 });
+  box(s, { x: 0.6, y: 6.24, w: 12.13, h: 0.74, fill: X.tan });
+  tb(s, [
+    { text: "The melt check, on simulated shops: ", options: { bold: true } },
+    { text: "after 14 melts, a counter whose pieces came up 1.5% short was named in 91% of 300 two-counter shops; with every counter honest for 90 days, a counter was wrongly named in 1 of 600 shops. " },
+    { text: "Speed: ", options: { bold: true } },
+    { text: "about 19 ms a read on a laptop, 105 ms on a phone six times slower. " },
+    { text: "Not yet measured: ", options: { bold: true } },
+    { text: "photos of shop scales and meters, and a real shop's melts." },
+  ], { x: 0.75, y: 6.32, w: 11.85, h: 0.6, fontSize: 11 });
+  tb(s, "Sources: the results folder of github.com/pajiala99/raseed (model_metrics, screen_test, tamper_check, capture_test, confidence, melt_match, xrf_whatsapp, xrf_whatsapp_harder), each with the script that made it.", { x: 0.6, y: 7.08, w: 12.1, h: 0.2, fontSize: 8, color: X.grey });
+  s.addNotes("Problem 2.1 is judged on measured performance. Every number here is in the repository's results folder with the script that produced it. The real photos are 39 WhatsApp photos of one jeweller's XRF report screen, 39 different tests: the same model, not retrained, read the purity and karat right in all 39, the table of other metals in 31 (8 declined, none wrong), and warned about a hidden metal on 10 of the 12 reports that show one, never on one without. The reader's rules were set on 21 of these photos, so 18 are new to it. Made harder (turned by 3 degrees, shrunk to 60%, blurred, saved again as JPEG), the purity was right in 34 to 39 of 39 for each change, the rest declined, and no table was read wrong; with all four changes at once, a little milder, 29 were right, 9 declined and 1 was read 0.03 points low, its karat still right. The melt check is measured on simulated shops with the server's own split: model/melt_sim.py, 300 shops a setting, one melt a day. The honest gap: no real photos of shop scales or meters, and no real melts, yet.");
 }
 
 // 8: how it's built, and where to try it
@@ -217,7 +237,7 @@ original(4);
   box(s, { x: 0.55, y: 3.05, w: 8.55, h: 0.72, fill: X.goldDeep });
   tb(s, "Live jury test: on raseed-dfym.onrender.com/verify/, tap a printed digit to add a pen stroke and scan. The checker compares the paper with the signed receipt and the shop's enrolled key, and shows “Altered”.", { x: 0.7, y: 3.13, w: 8.3, h: 0.6, fontSize: 12, bold: true, color: X.dark });
   tb(s, lines([
-    ["Built: ", "the counter app (offline, read-aloud in seven languages, reads a shop's XRF report from a photo), the checker with camera scan, the owner's dashboard with the melt check, simulated instruments to test with, and 211 automated tests."],
+    ["Built: ", "the counter app (offline, read-aloud in six Indian languages and English, reads a shop's XRF report from a photo), the checker with camera scan, the owner's dashboard with the melt check, simulated instruments to test with, and 258 automated tests."],
     ["Simulated: ", "every instrument reading in the demo shop (labelled SIMULATED), its melts and sample rates (labelled too), OTP delivery and HUID checks. The web app keeps its key in the browser's key store; an Android build would use the Keystore."],
   ], { lead: X.gold, color: X.white, gap: 6 }), { x: 0.55, y: 3.95, w: 8.55, h: 1.15, fontSize: 11 });
   tb(s, "Risks and mitigations", { x: 0.55, y: 5.18, w: 6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17, color: X.gold });
@@ -244,4 +264,12 @@ original(4);
   s.addNotes("How it is built and what is simulated, said plainly. The QR opens the live demo; the jury test runs in any browser.");
 }
 
-pres.writeFile({ fileName: path.join(__dirname, "Raseed_Lightfos_Tech4Bharat2026_round2.pptx") }).then((f) => console.log("wrote", path.basename(f)));
+// pptxgenjs zips with folder entries ("ppt/", "ppt/slides/"), which some cloud viewers refuse to open; the deck is
+// re-zipped without them, with pptxgenjs's own JSZip.
+const JSZip = require(require.resolve("jszip", { paths: [path.dirname(require.resolve("pptxgenjs"))] }));
+pres.write({ outputType: "nodebuffer" }).then(async (buf) => {
+  const src = await JSZip.loadAsync(buf), out = new JSZip();
+  for (const f of Object.values(src.files)) if (!f.dir) out.file(f.name, await f.async("nodebuffer"), { createFolders: false });
+  require("fs").writeFileSync(OUT, await out.generateAsync({ type: "nodebuffer", compression: "DEFLATE" }));
+  console.log("wrote", path.basename(OUT));
+});

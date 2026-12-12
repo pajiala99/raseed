@@ -45,6 +45,48 @@ Built: `round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` and `.pdf`, 8 slides
 - Slide 7 is new: the measured results, each from `results/`.
 - Slide 8 (how it's built) says what is built and what is simulated, with a QR code to the live demo.
 
+### 12 Dec, from the Windows laptop
+
+The .pptx is rebuilt with the latest results and screens. The PDF is not: it is still the 9 Dec Keynote export, and
+SUBMISSION links it, so the Mac exports it again (below).
+- Slide 3: "read aloud in six Indian languages and English" (it said seven Indian languages, counting English). Both
+  screens are in the 10-11 Dec look: `counter.png` is the README's (`docs/screens/counter.png`), with no monospace
+  amounts, capitals or middle dots, and `check.png` is retaken from the live demo. The jury test is drawn at most 3 in
+  high, so its caption keeps its place.
+- Slide 5: a new point, "XRF reports, read from a photo": a hidden metal such as iridium puts a warning on the bill
+  and offers to settle on the melted bar. The cash and PAN warnings joined the policy point (the CSV is on slide 6).
+  `melt.png` is retaken from the live demo. The pilot box and its source line moved down 0.25 in.
+- Slide 7: a new lower half. On the left are the real photos (`results/xrf_whatsapp.json` and
+  `xrf_whatsapp_harder.json`, which replace `xrf_real`'s 21):
+  - 39 of 39 purities and karats right, from WhatsApp photos of one jeweller's XRF reports, 18 of them new to the
+    reader;
+  - the table of other metals read in 31, declined in 8, never wrong;
+  - a hidden metal warned on 10 of the 12 reports that show one, never on one without;
+  - made harder, the purity right in 34 to 39 of 39 and never wrong; with all four changes at once (milder), 29
+    right and 1 read 0.03 points low, its karat still right.
+
+  On the right is "Where it goes wrong", shortened. The box below holds the melt check, the speed (it was its own
+  column) and what is not yet measured. The sources line and the notes match.
+- Slide 8: 258 automated tests (was 211), and six Indian languages and English.
+- `build_deck.js` reads each screen's size from the PNG itself, so a retake of another size fits without editing it.
+  It also writes the zip without folder entries: `validate.py` warns about them, and some cloud viewers refuse them.
+
+Checked on Windows:
+- pptxgenjs 4.0.1, and the pptx skill's `validate.py` passes.
+- The text was extracted and its numbers compared with `results/`.
+- Every slide was drawn from a look-alike copy set in Arial Narrow and Arial, where everything fits with room. Build
+  that copy with `DECK_FONTS=arial DECK_OUT=/tmp/look.pptx node deck/round2/build_deck.js`. It is only a guide to fit,
+  not the deck: the Mac fonts set differently.
+
+For the Mac, in order:
+1. `git pull`, open the .pptx in Keynote Creator Studio (the commands are below) and look at every page. Look first
+   at slide 5's left column: seven points sit above the pilot box. If one runs into the next, cut words in it rather
+   than the font size. Then look at slide 7's lower half and box, and slide 3's steps.
+2. Fix anything in `build_deck.js`, rebuild, and look again.
+3. Export the PDF and look at every page (`pdftoppm -r 110 -png`). Then commit the .pptx and the PDF, and push.
+
+Nothing else needs the Mac. Slides 1, 2 and 4, the round-1 pages, stay as they are.
+
 Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. The .pptx uses Avenir Next
 Condensed and Helvetica Neue, as in round 1. Since 6 Dec the PDF is exported from Keynote again, in those fonts (how:
 below). From 4 to 6 Dec it was a LibreOffice export of a copy set in Arial Narrow and Arial, because Keynote crashed
@@ -54,13 +96,17 @@ The screens:
 - `node deck/round2/shots.mjs` retakes `melt.png` (slide 5, the owner's melt page) and `check.png` (slide 3, the
   jury test after one pen stroke on the payout) from the live demo, with headless Chrome. It only reads the demo.
   Name one to take only that, or give a local server: `node deck/round2/shots.mjs http://127.0.0.1:8792 melt`.
-  Both were retaken from the live demo on 9 Dec, in the spatial look. `today.png`, the Today
-  page that slide 5 showed until then, stays in `assets/`.
+  Both were retaken from the live demo on 12 Dec, in the 10-11 Dec look (on Windows, set
+  `CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe"`). The jury test taps the payout's second digit,
+  or the next one if a stroke can't change it (an 8 can't take one). `today.png`, the Today page that slide 5 showed
+  until 7 Dec, stays in `assets/`.
 - `counter.png` (slide 3, the bill) needs an exchange made on the counter app, so it is taken by hand on a local
-  server (`/app/` in a 375 px wide window, at 2x), never on the live demo. Check that its figures add up. On 9 Dec:
-  Chrome emulating 375 x 812 at 2x, enrol Counter 1, New exchange, Photograph and then Simulated for the scale
-  (34.95 g) and the meter (91.74%), Itemise: Rs 4,12,026 less Rs 8,241 is Rs 4,03,785. The README's four screens in
-  `docs/screens/` are these two plus the owner's Today page and one receipt (1280 x 940 at 1.25x, scrollbar hidden).
+  server (`/app/` in a 375 px wide window, at 2x), never on the live demo. Check that its figures add up. Since 12 Dec
+  it is the README's `docs/screens/counter.png`, taken 11 Dec the same way (Chrome emulating 375 x 812 at 2x, enrol
+  Counter 1, New exchange, Simulated scale and meter): 35.09 g, a meter reading of 91.27% within 0.50% of the
+  hallmark, so 91.60% is used, at Rs 12,514.50/g. That is Rs 4,02,247, less Rs 8,045, so Rs 3,94,202. The README's
+  four screens in `docs/screens/` are these two plus the owner's Today page and one receipt (1280 x 940 at 1.25x,
+  scrollbar hidden).
 
 ## The team's style rules
 

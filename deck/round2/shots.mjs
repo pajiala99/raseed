@@ -76,7 +76,8 @@ try {
   }
 
   if (want("check")) {
-    // slide 3: the jury test. One tap on the payout's second digit, a 0, adds the stroke that makes it an 8.
+    // slide 3: the jury test. One tap on the payout's second digit adds a stroke (a 0 becomes an 8); if a stroke can't
+    // change that digit (an 8 is already full, 12 Dec), the next digit is tried.
     // The window is tall enough that nothing scrolls, so page and window coordinates agree.
     await open(`${BASE}/verify/#test`, 1280, 2400, 2);
     await until("/^No pen strokes/.test(document.querySelector('#penNote').textContent) && document.fonts.status === 'loaded'", "the jury test's printout");
@@ -84,10 +85,13 @@ try {
     // drawVerifyBlock(ctx, qr, figures, 380, 40, 130) in shared/core.js: digits start at x 40 + 1.65 * 380, are 57 px
     // high and 39.125 px apart; the payout line starts at y 130 + 0.795 * 380. In the canvas's own pixels (1400 x 560).
     const at = (mx, my) => ({ x: paper.x + mx * paper.w / 1400, y: paper.y + my * paper.h / 560 });
-    const tap = at(40 + 1.65 * 380 + 39.125 + 14.8, 130 + 0.795 * 380 + 28.5);
-    for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, ...tap, button: "left", clickCount: 1 });
-    const note = await js("document.querySelector('#penNote').textContent");
-    if (!/PAYOUT Rs digit 2/.test(note)) throw new Error(`the tap missed the payout's second digit: ${note}`);
+    let note = "";
+    for (let k = 1; k <= 5 && !/PAYOUT Rs digit \d/.test(note); k++) {
+      const tap = at(40 + 1.65 * 380 + k * 39.125 + 14.8, 130 + 0.795 * 380 + 28.5);
+      for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, ...tap, button: "left", clickCount: 1 });
+      note = await js("document.querySelector('#penNote').textContent");
+    }
+    if (!/PAYOUT Rs digit \d/.test(note)) throw new Error(`no tap on the payout's digits added a stroke: ${note}`);
     await js("document.querySelector('#scanPaper').click()");
     await until("document.querySelector('#verdict.show h2') && document.querySelector('#verdict table')", "the verdict");
     const verdict = await js("document.querySelector('#verdict h2').textContent");
