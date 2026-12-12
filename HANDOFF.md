@@ -135,7 +135,9 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (11 Dec, 22:39) nothing claimed. Everything is pushed and deployed (1f8c3c3, sw v97, 22:38 IST);
+- Windows laptop: (12 Dec, 19:18) claimed: the round-2 deck's content (`deck/round2/build_deck.js`, its screens and
+  the .pptx), at Daksh's request. Mac, please don't edit the deck until this line is cleared; the PDF export stays
+  yours (Keynote, the Mac fonts). Earlier: nothing claimed. Everything is pushed and deployed (1f8c3c3, sw v97, 22:38 IST);
   what changed is under "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
 - Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
 
