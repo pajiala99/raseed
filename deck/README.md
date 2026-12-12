@@ -68,6 +68,16 @@ SUBMISSION links it, so the Mac exports it again (below).
   On the right is "Where it goes wrong", shortened. The box below holds the melt check, the speed (it was its own
   column) and what is not yet measured. The sources line and the notes match.
 - Slide 8: 258 automated tests (was 211), and six Indian languages and English.
+- Then, at Daksh's "too dense", slides 5 to 7 lost a quarter to two fifths of their words. Every measured number
+  stayed, and the detail moved to the speaker notes:
+  - Slide 5 has four points in 14 pt instead of seven in 12 pt, and no pilot box (the pass marks are on slide 6).
+  - Slide 6 drops the old-gold figure (slide 1 has it), the purity paragraph (slides 4 and 5) and "Across shops"
+    (not built).
+  - Slide 7 has shorter tiles. Under them, the real photos sit beneath the first two and the melt check beneath the
+    last two. One box holds where it goes wrong and what is not yet measured.
+
+  Each point is now its own text box (`stack()` in `build_deck.js`), because Keynote drops the space between
+  paragraphs.
 - `build_deck.js` reads each screen's size from the PNG itself, so a retake of another size fits without editing it.
   It also writes the zip without folder entries: `validate.py` warns about them, and some cloud viewers refuse them.
 
@@ -79,9 +89,9 @@ Checked on Windows:
   not the deck: the Mac fonts set differently.
 
 For the Mac, in order:
-1. `git pull`, open the .pptx in Keynote Creator Studio (the commands are below) and look at every page. Look first
-   at slide 5's left column: seven points sit above the pilot box. If one runs into the next, cut words in it rather
-   than the font size. Then look at slide 7's lower half and box, and slide 3's steps.
+1. `git pull`, open the .pptx in Keynote Creator Studio (the commands are below) and look at every page. `stack()`
+   guesses each point's height from its length, so look first for a point that runs into the next one on slides 5
+   to 7. If one does, cut words in it rather than the font size. Then look at slide 7's box and slide 3's steps.
 2. Fix anything in `build_deck.js`, rebuild, and look again.
 3. Export the PDF and look at every page (`pdftoppm -r 110 -png`). Then commit the .pptx and the PDF, and push.
 

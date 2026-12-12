@@ -40,6 +40,18 @@ const lines = (items, o = {}) => items.flatMap(([lead, rest], i) => [
   { text: lead, options: { bold: true, color: o.lead || X.ink } },
   { text: rest, options: { color: o.color || X.ink, breakLine: i < items.length - 1, paraSpaceAfter: o.gap ?? 6 } },
 ]);
+// One text box per point, as Keynote's import drops the space after a paragraph: the gaps are set by position. Each
+// point's height is estimated from its length (about 0.55 em a character in Helvetica Neue), so a long point pushes
+// the next one down. Returns where the next thing can start.
+function stack(s, items, { x, y, w, size = 12, gap = 0.16 }) {
+  const per = (size * 0.55) / 72, lh = (size * 1.22) / 72;
+  for (const [lead, rest] of items) {
+    const n = Math.max(1, Math.ceil(((lead + rest).length * per) / w));
+    tb(s, [{ text: lead, options: { bold: true } }, { text: rest }], { x, y, w, h: n * lh + 0.04, fontSize: size });
+    y += n * lh + gap;
+  }
+  return y;
+}
 
 // 1, 2: the problem and the evidence, as submitted
 original(1);
@@ -94,35 +106,29 @@ original(2);
 // 4: the trust boundary, as submitted
 original(4);
 
-// 5: the jeweller's side, with the owner's view as built
+// 5: the jeweller's side, with the owner's view as built. 12 Dec: four points instead of seven, in larger type, and no
+// pilot box (the pass marks are on slide 6); what left the slide is in the notes.
 {
   const s = pres.addSlide();
   s.background = { color: X.paper };
   title(s, "Know every gram that came in, at every counter.", { x: 0.6, y: 0.42, w: 12, h: 0.6 });
   tb(s, "Chains' share of jewellery sales grew from 22% to 36–38%. Raseed gives independent shops evidence at their own counter.", { x: 0.6, y: 1.08, w: 12, h: 0.35, fontSize: 13, color: X.grey });
-  // one text box per point: Keynote's import drops the space after a paragraph, so the gaps are set by position
-  let y = 1.75;
-  [["Every melt checks the counters: ", "the bar is matched to the gold each counter counted in; a counter that keeps coming up short is named.", 3],
-   ["Family-confirmed records, ", "with the photos sealed into the signature: a swapped photo shows.", 2],
-   ["Cuts follow the posted policy; ", "exceptions need the owner, unusual cuts raise an alert, and cash and PAN limits are warned before signing.", 3],
-   ["A second purity reading ", "only when the meter and hallmark differ by over 0.5%, or there's no hallmark. If the two disagree: an expert check before melting.", 3],
-   ["XRF reports, read from a photo: ", "a hidden metal such as iridium puts a warning on the bill and offers to settle on the melted bar.", 3],
-   ["HUID register: ", "every piece in and out; repeated HUIDs across Raseed shops are flagged.", 2],
-   ["Built on government checks: ", "BIS hallmark and HUID, the scale's Legal Metrology certificate on the receipt, and the consumer helpline (1915).", 3],
-  ].forEach(([lead, rest, n]) => {
-    tb(s, [{ text: lead, options: { bold: true } }, { text: rest }], { x: 0.6, y, w: 3.9, h: n * 0.21, fontSize: 12 });
-    y += n * 0.21 + 0.1;
-  });
-  box(s, { x: 0.6, y: 6.5, w: 3.9, h: 0.52, fill: X.tan });
-  tb(s, [{ text: "To prove in the pilot: ", options: { bold: true } }, { text: "fewer revisits, faster dispute resolution, repeat customers." }], { x: 0.72, y: 6.57, w: 3.7, h: 0.42, fontSize: 11 });
+  stack(s, [
+    ["Every melt checks the counters: ", "a counter whose pieces keep coming up short is named."],
+    ["Purity gets a second look: ", "a second reading when the meter and hallmark differ, and a hidden metal on the shop's XRF report is flagged on the bill."],
+    ["Cuts follow the posted policy: ", "exceptions need the owner, and unusual cuts raise an alert."],
+    ["Built on government checks: ", "BIS hallmark and HUID, the scale's Legal Metrology certificate, the consumer helpline (1915)."],
+  ], { x: 0.6, y: 1.8, w: 4.2, size: 14, gap: 0.34 });
   tb(s, "Chains' share of jewellery sales, FY19–FY25: Multibagg (Oct 2026)", { x: 0.6, y: 7.1, w: 4, h: 0.2, fontSize: 8, color: X.grey });
   const m = png("melt.png");
   shot(s, "melt.png", 5.25, 1.6, 7.3, 7.3 * m.h / m.w);
-  tb(s, "The owner's melt page in the demo: every bar matched to the gold the counters counted into it. Demo shop: readings and melts simulated, with Counter 1's pieces set to come up about 1.5% short; the split across counters is the real calculation.", { x: 5.25, y: 7.05, w: 7.3, h: 0.3, fontSize: 9, color: X.grey });
-  s.addNotes("The jeweller's side, as built. The screen is the owner's melt page: when the shop melts what it bought, the bar's weight and purity are matched to the fine gold each counter counted in. Over a few weeks of melts, a counter whose pieces keep coming up short is named; when every counter comes up short alike, the meter or the melting is blamed instead of the staff. Everything on the left is in the app and the dashboard, including the second purity reading and its expert-check flag, the photo fingerprints signed with each receipt, the cash and PAN warnings, the CSV export and re-sending a receipt link. A shop's XRF report is read from a photo: a hidden metal that a surface reading can miss (iridium, ruthenium, osmium or rhenium) puts a warning on the bill and offers to settle on the melted bar. The last point leans on government checks without claiming any approval: the BIS hallmark and HUID, the scale's Legal Metrology certificate as the shop declares it, and the National Consumer Helpline after a dispute.");
+  tb(s, "The owner's melt page in the demo. Its readings and melts are simulated, with Counter 1 set to come up about 1.5% short.", { x: 5.25, y: 7.05, w: 7.3, h: 0.3, fontSize: 9, color: X.grey });
+  s.addNotes("The jeweller's side, as built. The screen is the owner's melt page: when the shop melts what it bought, the bar's weight and purity are matched to the fine gold each counter counted in. Over a few weeks of melts, a counter whose pieces keep coming up short is named; when every counter comes up short alike, the meter or the melting is blamed instead of the staff. On simulated shops (slide 7), after 14 melts a counter 1.5% short was named in 91% of 300 shops. The second purity reading is asked for when the meter and the hallmark differ by more than 0.5%, or there is no hallmark; if the two disagree, the piece waits for an expert check before melting. A shop's XRF report is read from a photo: a hidden metal that a surface reading can miss (iridium, ruthenium, osmium or rhenium) puts a warning on the bill and offers to settle on the melted bar. Also in the app and the dashboard: records the family confirmed, with each photo's fingerprint signed into the receipt, so a swapped photo shows; a HUID register of every piece in and out, with repeated HUIDs across Raseed shops flagged; cash and PAN warnings before signing; the CSV export; re-sending a receipt link. The government checks are leaned on without claiming any approval: the BIS hallmark and HUID, the scale's Legal Metrology certificate as the shop declares it, and the National Consumer Helpline after a dispute. The pilot would show whether this means fewer revisits, faster dispute resolution and repeat customers.");
 }
 
-// 6: who pays, and why each would (7 Dec: lenders taken back out; PS 2.1 is about jewellers and the families they serve)
+// 6: who pays, and why each would (7 Dec: lenders taken back out; PS 2.1 is about jewellers and the families they
+// serve). 12 Dec: fewer words; the old-gold figure (slide 1 has it), the purity paragraph (slides 4 and 5) and "Across
+// shops" (not built) are in the notes.
 {
   const s = pres.addSlide();
   s.background = { color: X.paper };
@@ -131,92 +137,85 @@ original(4);
 
   tb(s, "Who pays", { x: 0.6, y: 1.6, w: 6, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
   [["Families", "Free: every receipt, the SMS link and the checker.", X.white],
-   ["Jewellers", "₹999 a month for the owner: the dashboard, alerts, the melt check, the HUID register and the CSV.", X.tan],
+   ["Jewellers", "₹999 a month: the dashboard, alerts and the melt check.", X.tan],
   ].forEach(([who, what, fill], i) => {
     const y = 2.0 + i * 0.66;
     box(s, { x: 0.6, y, w: 6.1, h: 0.58, fill });
     tb(s, who, { x: 0.75, y: y + 0.17, w: 1.7, h: 0.3, bold: true, fontSize: 12, color: X.goldDeep });
-    tb(s, what, { x: 2.45, y: y + 0.08, w: 4.15, h: 0.45, fontSize: 11, valign: "middle" });
+    tb(s, what, { x: 2.45, y: y + 0.08, w: 4.15, h: 0.45, fontSize: 12, valign: "middle" });
   });
-  tb(s, "Lenders stay outside this plan. They would value the same signed record later, shared only with the family's consent.", { x: 0.6, y: 3.36, w: 6.1, h: 0.5, fontSize: 11, color: X.grey });
+  tb(s, "Lenders stay outside this plan; they would value the same record later, with the family's consent.", { x: 0.6, y: 3.42, w: 6.1, h: 0.45, fontSize: 11, color: X.grey });
   [["Revenue TAM", "₹249 cr a year, upper bound"], ["SAM", "to size in the pilot district"], ["SOM, year 1", "100 retained shops ≈ ₹12 lakh ARR"]].forEach(([k, v], i) => {
     const x = 0.6 + i * 2.07;
     box(s, { x, y: 4.05, w: 1.96, h: 0.7, fill: X.white });
-    tb(s, [{ text: k, options: { bold: true, fontSize: 10, color: X.goldDeep, breakLine: true, paraSpaceAfter: 2 } }, { text: v, options: { bold: true, fontSize: 11 } }], { x: x + 0.12, y: 4.12, w: 1.76, h: 0.6 });
+    tb(s, k, { x: x + 0.12, y: 4.12, w: 1.76, h: 0.22, bold: true, fontSize: 10, color: X.goldDeep });
+    tb(s, v, { x: x + 0.12, y: 4.34, w: 1.76, h: 0.36, bold: true, fontSize: 11 });
   });
-  tb(s, [{ text: "Context, not revenue: ", options: { bold: true } }, { text: "~₹1.6–2 lakh cr of old gold is recycled a year." }], { x: 0.6, y: 4.85, w: 6.1, h: 0.4, fontSize: 11, color: X.grey });
 
-  box(s, { x: 7.0, y: 1.6, w: 5.73, h: 1.55, fill: X.white });
-  tb(s, [
-    { text: "Exchange is where the next sale is made", options: { fontFace: HEAD, bold: true, fontSize: 16, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "About 35% of Tanishq's sales come through old-gold exchange, and 38–40% during its 2025 festive offer. Raseed lets an independent shop show the same family a record they can check.", options: { fontSize: 11 } },
-  ], { x: 7.18, y: 1.72, w: 5.4, h: 1.35 });
-  box(s, { x: 7.0, y: 3.27, w: 5.73, h: 1.85, fill: X.white });
-  tb(s, [
-    { text: "The record protects the shop too", options: { fontFace: HEAD, bold: true, fontSize: 16, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "If a family disputes a deal months later, the shop has a receipt the family confirmed, with the scale and meter photos fingerprinted inside it.", options: { fontSize: 11, breakLine: true, paraSpaceAfter: 6 } },
-    { text: "When two purity readings of a piece disagree, as plating or mixed metal can make them, the piece is priced on the lower one and flagged for an expert check before it is melted.", options: { fontSize: 11 } },
-  ], { x: 7.18, y: 3.39, w: 5.4, h: 1.7 });
+  box(s, { x: 7.0, y: 1.6, w: 5.73, h: 1.5, fill: X.white });
+  tb(s, "Exchange is where the next sale is made", { x: 7.18, y: 1.74, w: 5.4, h: 0.35, fontFace: HEAD, bold: true, fontSize: 16 });
+  tb(s, "About 35% of Tanishq's sales come through old-gold exchange. Raseed lets an independent shop show the same family a record they can check.", { x: 7.18, y: 2.18, w: 5.4, h: 0.8, fontSize: 12 });
+  box(s, { x: 7.0, y: 3.25, w: 5.73, h: 1.5, fill: X.white });
+  tb(s, "The record protects the shop too", { x: 7.18, y: 3.39, w: 5.4, h: 0.35, fontFace: HEAD, bold: true, fontSize: 16 });
+  tb(s, "A dispute months later meets a receipt the family confirmed, with the scale and meter photos fingerprinted inside it.", { x: 7.18, y: 3.83, w: 5.4, h: 0.8, fontSize: 12 });
 
   [["Billing software", "a bill, not proof", X.white], ["Chain-store karatmeter reports", "trusted only inside that chain", X.white],
    ["BIS CARE app", "the official HUID check; Raseed works alongside it", X.white], ["Raseed", "proves the deal", X.tan],
   ].forEach(([h, t, fill], i) => {
     const x = 0.6 + i * 3.04;
-    box(s, { x, y: 5.27, w: 2.93, h: 0.62, fill });
-    tb(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: t }], { x: x + 0.12, y: 5.33, w: 2.72, h: 0.52, fontSize: 10, valign: "middle" });
+    box(s, { x, y: 5.0, w: 2.93, h: 0.66, fill });
+    tb(s, [{ text: h, options: { bold: true, breakLine: true } }, { text: t }], { x: x + 0.12, y: 5.05, w: 2.72, h: 0.56, fontSize: 10, valign: "middle" });
   });
-  tb(s, lines([
-    ["Moat, if pilots work: ", "each shop's signed receipts, with every melt matched back to them. A billing vendor can copy a receipt, not that history."],
-    ["Across shops: ", "hidden metal found at one shop's melt, or the HUID of a melted piece turning up again, could warn every Raseed shop in the district."],
-    ["Go to market: ", "a 10-shop pilot proves the workflow; one district proves retention; then jewellers' associations and billing-software partners."],
+  stack(s, [
+    ["Moat, if pilots work: ", "each shop's signed history of receipts and melts, which a billing vendor can't copy."],
+    ["Go to market: ", "a 10-shop pilot, then one district for retention, then jewellers' associations and billing-software partners."],
     ["Pilot pass marks, 10 shops: ", "≥ 90% of display photos read correctly; under 90 seconds added per exchange; ≥ 70% of families can explain the cuts; 20% fewer dispute revisits."],
-  ], { gap: 3 }), { x: 0.6, y: 6.0, w: 12.13, h: 0.88, fontSize: 10 });
-  tb(s, "TAM is an upper bound: 2.08 lakh jewellers (Millennium Post) × ₹999 × 12 ≈ ₹249 cr. SOM: 100 × ₹999 × 12 ≈ ₹12 lakh. Context: 125–150 t (Deccan Herald) × ₹13,020 per g (ClearTax, 29 Oct 2026). Tanishq: Tata newsroom, Oct 2025. Prices, SAM, SOM and pass marks are targets to test in pilots.", { x: 0.6, y: 6.93, w: 12.13, h: 0.42, fontSize: 8, color: X.grey });
-  s.addNotes("Who pays, and why each would. Families never pay. The owner pays 999 rupees a month for the dashboard and alerts, and for each melt checked against the counters; the 249 crore ceiling is that price for every jeweller. The Tanishq figure shows that exchange is where a chain makes its next sale, which is the moment Raseed covers for an independent shop. The record also protects the shop: a dispute later meets a receipt the family confirmed, and a piece whose two readings disagree is priced on the lower one and checked by an expert before melting. Lenders stay outside the plan: the problem statement names them only among the other players, and they would value the same record later, with the family's consent. The moat is each shop's signed receipts with every melt matched back to them. Across shops, the same records could warn a district about hidden metal found at a melt, or a melted piece's HUID turning up again; that part is not built.");
+  ], { x: 0.6, y: 5.86, w: 12.13, size: 11, gap: 0.08 });
+  tb(s, "TAM is an upper bound: 2.08 lakh jewellers (Millennium Post) × ₹999 × 12 ≈ ₹249 cr. SOM: 100 × ₹999 × 12 ≈ ₹12 lakh. Tanishq: Tata newsroom, Oct 2025. Prices, SAM, SOM and pass marks are targets to test in pilots.", { x: 0.6, y: 7.02, w: 12.13, h: 0.3, fontSize: 8, color: X.grey });
+  s.addNotes("Who pays, and why each would. Families never pay. The owner pays 999 rupees a month for the dashboard and alerts, the melt check, the HUID register and the CSV export; the 249 crore ceiling is that price for every jeweller. For context, not revenue: about 1.6 to 2 lakh crore rupees of old gold is recycled a year (125 to 150 tonnes, Deccan Herald, at 13,020 rupees a gram, ClearTax, 29 Oct 2026). About 35% of Tanishq's sales come through old-gold exchange, and 38 to 40% during its 2025 festive offer: exchange is where a chain makes its next sale, which is the moment Raseed covers for an independent shop. The record also protects the shop: a dispute later meets a receipt the family confirmed, and a piece whose two readings disagree, as plating or mixed metal can make them, is priced on the lower one and checked by an expert before melting. Lenders stay outside the plan: the problem statement names them only among the other players, and they would value the same record later, with the family's consent. The moat is each shop's signed receipts with every melt matched back to them. Across shops, the same records could warn a district about hidden metal found at a melt, or a melted piece's HUID turning up again; that part is not built.");
 }
 
-// 7: measured performance (the problem is judged on it)
+// 7: measured performance (the problem is judged on it). 12 Dec: shorter tiles, the lower half lined up with them
+// (real photos under the first two, the melt check under the last two), the limits in one box; the detail is in the
+// notes.
 {
   const s = pres.addSlide();
   s.background = { color: X.paper };
   title(s, "The reader is measured: 99.8% exact, 1 wrong lock in 1,800.", { x: 0.6, y: 0.42, w: 12.2, h: 0.6 });
   tb(s, "Measured with the app's own code on photos the model never saw in training: synthetic, simulated, and real XRF reports.", { x: 0.6, y: 1.08, w: 12, h: 0.35, fontSize: 13, color: X.grey });
   const tiles = [
-    ["99.8%", "exact reads on 3,600 held-out displays: LCD and LED scales and meters, and printouts. The 8-bit model is 1.6 MB and runs on the phone."],
-    ["97.3%", "of 1,800 simulated phone-at-a-laptop tries lock a reading within 3 seconds, 1 of them wrong. A second set: 96.7%, 2 wrong."],
-    ["199 of 200", "pen-edited printouts caught at normal and moderate angles; the other one asked for a retake. No false alarms in 450 photos. Run again on new printouts: 400 of 400, no false alarms."],
+    ["99.8%", "exact reads on 3,600 held-out displays. The 1.6 MB model reads one in about 105 ms on a phone six times slower than a laptop."],
+    ["97.3%", "of 1,800 simulated phone-at-a-laptop tries lock a reading within 3 seconds; 1 was wrong."],
+    ["199 of 200", "pen-edited printouts caught at normal and moderate angles; the other asked for a retake. No false alarms."],
     ["9 in 7,200", "wrong readings from Capture once nine nearby framings must agree, down from 88."],
   ];
   tiles.forEach(([big, txt], i) => {
     const x = 0.6 + i * 3.08;
     s.addShape(pres.ShapeType.line, { x, y: 1.72, w: 2.85, h: 0, line: { color: X.goldDeep, width: 1.5 } });
     tb(s, big, { x, y: 1.85, w: 2.85, h: 0.75, fontFace: HEAD, bold: true, fontSize: 40, color: X.goldDeep });
-    tb(s, txt, { x, y: 2.68, w: 2.8, h: 1.35, fontSize: 12 });
+    tb(s, txt, { x, y: 2.68, w: 2.8, h: 1.3, fontSize: 12 });
   });
   // the real photos (11 Dec): one jeweller's XRF reports as WhatsApp delivered them (results/xrf_whatsapp.json, _harder)
-  tb(s, "Real photos: one jeweller's XRF reports", { x: 0.6, y: 4.2, w: 6.1, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
-  tb(s, lines([
-    ["39 of 39 purities and karats right ", "from WhatsApp photos of the shop's screen, read by the same model, not retrained; 18 of them were new to it."],
-    ["The table of other metals: ", "read in 31, declined in 8, never wrong. A hidden metal was warned on 10 of the 12 reports that show one."],
-    ["Made harder ", "(turned, shrunk, blurred or saved again), the purity was right in 34 to 39 of 39 and never wrong. All four at once, a little milder: 29 right, and 1 read 0.03 points low, its karat still right."],
-  ], { gap: 6 }), { x: 0.6, y: 4.6, w: 6.1, h: 1.55, fontSize: 11 });
-  tb(s, "Where it goes wrong", { x: 7.0, y: 4.2, w: 5.73, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
-  tb(s, lines([
-    ["A display cut at the frame's edge ", "is read as what is left (25.68 as 5.68); the nine-box check catches it."],
-    ["A 1 read as a 7 ", "when an LCD's faint segment looks lit; a value needs three matching frames, and staff and family check it."],
-    ["Confidence alone: ", "of 3,817 held-out reads at 0.75 or more, 3,815 were right."],
-  ], { gap: 6 }), { x: 7.0, y: 4.6, w: 5.73, h: 1.55, fontSize: 11 });
-  box(s, { x: 0.6, y: 6.24, w: 12.13, h: 0.74, fill: X.tan });
+  tb(s, "Real photos: one jeweller's XRF reports", { x: 0.6, y: 4.2, w: 5.93, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
+  stack(s, [
+    ["39 of 39 purities and karats right ", "from WhatsApp photos of the shop's screen; 18 were new to the reader."],
+    ["Other metals: ", "31 tables read, 8 declined, none wrong; a hidden metal flagged on 10 of 12."],
+    ["Made harder, ", "one change at a time: the purity right in 34 to 39 of 39, never wrong. All four at once: 1 read 0.03 points low."],
+  ], { x: 0.6, y: 4.62, w: 5.93, size: 12, gap: 0.12 });
+  tb(s, "The melt check, on simulated shops", { x: 6.76, y: 4.2, w: 5.93, h: 0.35, fontFace: HEAD, bold: true, fontSize: 17 });
+  stack(s, [
+    ["After 14 melts, ", "a counter whose pieces came up 1.5% short was named in 91% of 300 two-counter shops."],
+    ["With every counter honest ", "for 90 days, a counter was wrongly named in 1 of 600 shops."],
+  ], { x: 6.76, y: 4.62, w: 5.93, size: 12, gap: 0.12 });
+  box(s, { x: 0.6, y: 6.28, w: 12.09, h: 0.66, fill: X.tan });
   tb(s, [
-    { text: "The melt check, on simulated shops: ", options: { bold: true } },
-    { text: "after 14 melts, a counter whose pieces came up 1.5% short was named in 91% of 300 two-counter shops; with every counter honest for 90 days, a counter was wrongly named in 1 of 600 shops. " },
-    { text: "Speed: ", options: { bold: true } },
-    { text: "about 19 ms a read on a laptop, 105 ms on a phone six times slower. " },
+    { text: "Where it goes wrong: ", options: { bold: true } },
+    { text: "a display cut at the frame's edge, or a faint LCD segment that turns a 1 into a 7; the nine-box check and three matching frames catch both. " },
     { text: "Not yet measured: ", options: { bold: true } },
     { text: "photos of shop scales and meters, and a real shop's melts." },
-  ], { x: 0.75, y: 6.32, w: 11.85, h: 0.6, fontSize: 11 });
-  tb(s, "Sources: the results folder of github.com/pajiala99/raseed (model_metrics, screen_test, tamper_check, capture_test, confidence, melt_match, xrf_whatsapp, xrf_whatsapp_harder), each with the script that made it.", { x: 0.6, y: 7.08, w: 12.1, h: 0.2, fontSize: 8, color: X.grey });
-  s.addNotes("Problem 2.1 is judged on measured performance. Every number here is in the repository's results folder with the script that produced it. The real photos are 39 WhatsApp photos of one jeweller's XRF report screen, 39 different tests: the same model, not retrained, read the purity and karat right in all 39, the table of other metals in 31 (8 declined, none wrong), and warned about a hidden metal on 10 of the 12 reports that show one, never on one without. The reader's rules were set on 21 of these photos, so 18 are new to it. Made harder (turned by 3 degrees, shrunk to 60%, blurred, saved again as JPEG), the purity was right in 34 to 39 of 39 for each change, the rest declined, and no table was read wrong; with all four changes at once, a little milder, 29 were right, 9 declined and 1 was read 0.03 points low, its karat still right. The melt check is measured on simulated shops with the server's own split: model/melt_sim.py, 300 shops a setting, one melt a day. The honest gap: no real photos of shop scales or meters, and no real melts, yet.");
+  ], { x: 0.75, y: 6.36, w: 11.8, h: 0.52, fontSize: 11 });
+  tb(s, "Sources: the results folder of github.com/pajiala99/raseed (model_metrics, screen_test, tamper_check, capture_test, melt_match, xrf_whatsapp, xrf_whatsapp_harder), each with the script that made it.", { x: 0.6, y: 7.06, w: 12.1, h: 0.2, fontSize: 8, color: X.grey });
+  s.addNotes("Problem 2.1 is judged on measured performance. Every number here is in the repository's results folder with the script that produced it. The reader: 99.8% exact on 3,600 held-out displays (LCD and LED scales and meters, and printouts); the 8-bit model is 1.6 MB, about 19 ms a read in Chrome on a laptop and about 105 ms on a phone six times slower. Live capture: 97.3% of 1,800 simulated tries lock within 3 seconds, 1 wrong; a second set gave 96.7%, 2 wrong. The tamper check: 199 of 200 pen-edited printouts caught at normal and moderate angles, the other asked for a retake, no false alarms in 450 photos; run again on new printouts, 400 of 400, no false alarms. Confidence alone: of 3,817 held-out reads at 0.75 or more, 3,815 were right. The real photos are 39 WhatsApp photos of one jeweller's XRF report screen, 39 different tests: the same model, not retrained, read the purity and karat right in all 39, the table of other metals in 31 (8 declined, none wrong), and warned about a hidden metal on 10 of the 12 reports that show one, never on one without. The reader's rules were set on 21 of these photos, so 18 are new to it. Made harder (turned by 3 degrees, shrunk to 60%, blurred, saved again as JPEG), the purity was right in 34 to 39 of 39 for each change, the rest declined, and no table was read wrong; with all four changes at once, a little milder, 29 were right, 9 declined and 1 was read 0.03 points low, its karat still right. The melt check is measured on simulated shops with the server's own split: model/melt_sim.py, 300 shops a setting, one melt a day. Where it goes wrong: a display cut at the frame's edge is read as what is left (25.68 as 5.68), which the nine-box check catches; a faint LCD segment can make a 1 look like a 7, so a value needs three matching frames, and staff and family check it. The honest gap: no real photos of shop scales or meters, and no real melts, yet.");
 }
 
 // 8: how it's built, and where to try it

@@ -8,6 +8,8 @@ request, but its PDF is still the 9 Dec export, and SUBMISSION links the PDF. Be
 11:59 PM): pull, open `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` in Keynote, look at every page in the
 real fonts, fix any text that runs over in `deck/round2/build_deck.js` and rebuild, then export the PDF and push it.
 `deck/README.md` ("12 Dec, from the Windows laptop") says what changed slide by slide and what to look at first.
+At 21:51 slides 5 to 7 were made lighter at Daksh's request (a quarter to two fifths fewer words, the detail in the
+notes).
 
 State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 1f8c3c3 (deployed 11 Dec,
 22:38 IST, sw v97; every page and script it serves matches `main` byte for byte, checked after the deploy). The

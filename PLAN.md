@@ -1197,3 +1197,8 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   write a look-alike copy in Arial for checking. Checked: validate.py passes, numbers against results/, every slide
   drawn in the look-alike. Left for the Mac: look at every page in Keynote, fix any overflow, export the PDF
   (HANDOFF, top; deck/README.md, "12 Dec").
+- 12 Dec, 21:51, Windows (Claude): deck slides 5 to 7 made lighter, at Daksh's "too dense" (words on the slide 259
+  to 151, 405 to 282, 407 to 301). Every measured number stays; the cut detail is in the notes. Slide 5: four points
+  in 14 pt, no pilot box. Slide 6: no old-gold line, purity paragraph or "Across shops". Slide 7: shorter tiles, real
+  photos and the melt check lined up under them, limits in one box. One text box per point (stack()), since Keynote
+  drops paragraph spacing. validate.py passes; the Arial look-alike drawn and checked.
