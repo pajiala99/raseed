@@ -6,3 +6,6 @@ out/
 data/real/
 .DS_Store
 deck/round1/images/
+# Working notes, kept on the team's machines and off GitHub
+HANDOFF.md
+PLAN.md

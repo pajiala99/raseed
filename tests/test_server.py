@@ -436,7 +436,7 @@ def test_one_address_cannot_flood_the_demo_with_writes():
 
 
 def test_a_full_demo_takes_no_more_receipts_but_still_resets(monkeypatch):
-    """A script past WriteLimit could fill the free instance's disk with signed receipts and photos (HANDOFF's open
+    """A script past WriteLimit could fill the free instance's disk with signed receipts and photos (an open
     idea since 4 Dec). Past the cap, syncs, new phones and melts get 507; the owner's other writes and the reset don't."""
     from raseed import store
     cap = next(m for m in app.user_middleware if m.cls.__name__ == "StorageCap")
