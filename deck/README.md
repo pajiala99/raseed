@@ -47,8 +47,7 @@ Built: `round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` and `.pdf`, 8 slides
 
 ### 12 Dec, from the Windows laptop
 
-The .pptx is rebuilt with the latest results and screens. The PDF is not: it is still the 9 Dec Keynote export, and
-SUBMISSION links it, so the Mac exports it again (below).
+The .pptx is rebuilt with the latest results and screens. On 13 Dec the Mac exported the PDF from it (below).
 - Slide 3: "read aloud in six Indian languages and English" (it said seven Indian languages, counting English). Both
   screens are in the 10-11 Dec look: `counter.png` is the README's (`docs/screens/counter.png`), with no monospace
   amounts, capitals or middle dots, and `check.png` is retaken from the live demo. The jury test is drawn at most 3 in
@@ -96,6 +95,11 @@ For the Mac, in order:
 3. Export the PDF and look at every page (`pdftoppm -r 110 -png`). Then commit the .pptx and the PDF, and push.
 
 Nothing else needs the Mac. Slides 1, 2 and 4, the round-1 pages, stay as they are.
+
+Done on the Mac, 13 Dec, 06:42: the pushed .pptx opened in Keynote Creator Studio and exported to PDF, 8 pages in
+Avenir Next Condensed and Helvetica Neue (the Helvetica-Bold on slide 6, likely the bold rupee sign, was in the 9 Dec
+export too). Every page looked at (`pdftoppm -r 110`): no point runs into the next on slides 5 to 7, and slide 7's
+box and slide 3's steps fit, so `build_deck.js` and the .pptx are unchanged.
 
 Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. The .pptx uses Avenir Next
 Condensed and Helvetica Neue, as in round 1. Since 6 Dec the PDF is exported from Keynote again, in those fonts (how:

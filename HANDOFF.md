@@ -3,13 +3,9 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
-Mac, first (12 Dec, 19:31): the round-2 deck's content was updated and pushed from the Windows laptop, at Daksh's
-request, but its PDF is still the 9 Dec export, and SUBMISSION links the PDF. Before the form goes in (13 Dec,
-11:59 PM): pull, open `deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx` in Keynote, look at every page in the
-real fonts, fix any text that runs over in `deck/round2/build_deck.js` and rebuild, then export the PDF and push it.
-`deck/README.md` ("12 Dec, from the Windows laptop") says what changed slide by slide and what to look at first.
-At 21:51 slides 5 to 7 were made lighter at Daksh's request (a quarter to two fifths fewer words, the detail in the
-notes).
+Done 13 Dec, 06:42 (Mac): the round-2 deck's PDF is exported from Keynote again, from the .pptx as pushed on 12 Dec
+(21:51, slides 5 to 7 made lighter). Every page was looked at in the real fonts: nothing runs over, so
+`build_deck.js` and the .pptx are unchanged. SUBMISSION's deck link now gives the 12 Dec content.
 
 State as of 11 Dec 2026. Everything is pushed and deployed: the live demo runs `main` as of 1f8c3c3 (deployed 11 Dec,
 22:38 IST, sw v97; every page and script it serves matches `main` byte for byte, checked after the deploy). The
@@ -145,8 +141,7 @@ Claimed now:
 - Windows laptop: (12 Dec, 19:31) nothing claimed. The deck's content is pushed (top of this file); its PDF export is
   the Mac's. Everything else is pushed and deployed (1f8c3c3, sw v97, 11 Dec 22:38 IST); what changed is under
   "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
-- Mac: (13 Dec, 06:50) claims the round-2 deck (`deck/round2/build_deck.js`, the .pptx and the PDF) for the
-  Keynote check and the PDF export asked for at the top of this file.
+- Mac: (13 Dec, 06:55) nothing claimed. The deck's PDF is exported and pushed (top of this file).
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
 - 11 Dec, evening: the jeweller's XRF reports as WhatsApp delivered them. The team couldn't get photos of scales or
