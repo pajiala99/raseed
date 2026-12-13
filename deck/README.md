@@ -101,14 +101,40 @@ Avenir Next Condensed and Helvetica Neue (the Helvetica-Bold on slide 6, likely 
 export too). Every page looked at (`pdftoppm -r 110`): no point runs into the next on slides 5 to 7, and slide 7's
 box and slide 3's steps fit, so `build_deck.js` and the .pptx are unchanged.
 
+### 13 Dec, on the Mac: rebuilt after a jury-style review
+
+A jury-style review of the 12 Dec deck asked for one message per slide, narrower claims and the tamper
+test as the close. The deck takes its order and its narrower claims, not its copy: no slogans, footer, "90-second"
+or "30 days". The 12 Dec deck is in git at 32030c8.
+1. Cover and problem: the round-1 page, with the text below the logo covered on its flat panel to add one line: a
+   family-confirmed, tamper-evident record of what the counter showed, made before the gold is melted.
+2. Evidence: the round-1 page as submitted.
+3. The family's side: five steps, each headed by what it produced, the bill (`counter.png`), what the family gets,
+   and what the record proves and doesn't.
+4. What the record proves (new): what Raseed keeps against what needs checking elsewhere; what runs on the phone
+   offline, what needs the network and what the server checks; privacy as built.
+5. The melt check (`melt.png`): its real rule (beyond the shop's 0.5% tolerance with 95% confidence, over several
+   melts), and a flag starts the owner's review.
+6. The prototype tests, each figure defined, and what is not yet measured.
+7. Business: who pays, TAM, SAM and SOM, why a jeweller pays (one illustrative sum, worked out in the footnote), the
+   alternatives, moat and go to market. Tanishq has one figure, slide 1's.
+8. The live tamper test as the close (`check.png`), what is built and what is simulated, the 10-shop pilot's pass
+   marks and the ask.
+
+Every claim was checked against the app and the live demo on 13 Dec. Two were corrected on slide 8: the HUID check
+is not simulated (it is the shop's own register; the official check is BIS CARE), and the demo shows the OTP on
+screen, since it has no SMS gateway yet. `orig-4.jpg`, `photo_touchstone.jpg` and `today.png` stay in `assets/`,
+unused. `stack()` now takes a point's line count as a third item where Keynote's render showed it, since its guess
+runs a line long near a line's end. The PDF is exported from Keynote and every page looked at.
+
 Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. The .pptx uses Avenir Next
 Condensed and Helvetica Neue, as in round 1. Since 6 Dec the PDF is exported from Keynote again, in those fonts (how:
 below). From 4 to 6 Dec it was a LibreOffice export of a copy set in Arial Narrow and Arial, because Keynote crashed
 when a script opened the deck and LibreOffice can't find the Mac fonts.
 
 The screens:
-- `node deck/round2/shots.mjs` retakes `melt.png` (slide 5, the owner's melt page) and `check.png` (slide 3, the
-  jury test after one pen stroke on the payout) from the live demo, with headless Chrome. It only reads the demo.
+- `node deck/round2/shots.mjs` retakes `melt.png` (slide 5, the owner's melt page) and `check.png` (slide 8 since 13 Dec,
+  the jury test after one pen stroke on the payout) from the live demo, with headless Chrome. It only reads the demo.
   Name one to take only that, or give a local server: `node deck/round2/shots.mjs http://127.0.0.1:8792 melt`.
   Both were retaken from the live demo on 12 Dec, in the 10-11 Dec look (on Windows, set
   `CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe"`). The jury test taps the payout's second digit,
@@ -145,9 +171,13 @@ The screens:
   ```bash
   open -g -a "/Applications/Keynote Creator Studio.app" deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pptx
   osascript -l JavaScript -e "const k = Application('/Applications/Keynote Creator Studio.app');
-    k.export(k.documents[0], { to: Path('$PWD/deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf'),
-      as: 'PDF', withProperties: { pdfImageQuality: 'Best' } }); k.documents[0].close({ saving: 'no' })"
+    const d = k.documents().filter((x) => x.name().startsWith('Raseed_Lightfos_Tech4Bharat2026_round2'))[0];
+    k.export(d, { to: Path('$PWD/deck/round2/Raseed_Lightfos_Tech4Bharat2026_round2.pdf'),
+      as: 'PDF', withProperties: { pdfImageQuality: 'Best' } }); d.close({ saving: 'no' })"
   ```
+
+  Pick the deck by its name, not `documents[0]`: that is whichever presentation is in front, and on 13 Dec another
+  one was open, which `documents[0]` would have exported and then closed without saving.
 
 - Not these: AppleScript's `open` and `export` crashed Keynote Creator Studio on 6 Dec (a scripted export crashed
   Keynote on 4 Dec too), and the older Keynote 14.5 (`/Applications/Keynote.app`) shows a file panel at launch that

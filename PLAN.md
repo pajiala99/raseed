@@ -1206,3 +1206,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   served file is main's, Counter 1 short and Counter 2 within, 5 open alerts; tools/sweep_demo_dates.py clean to 28
   Dec). Exported the round-2 deck's PDF from Keynote from the 12 Dec .pptx; every page fits in the real fonts, so
   build_deck.js and the .pptx are unchanged.
+- 13 Dec, 19:40, Mac (Claude): round-2 deck rebuilt after a jury-style review of the 12 Dec deck: its slide order and
+  narrower claims, not its copy (slide list in deck/README.md, "13 Dec"). Every claim was checked against the code,
+  the live demo and CI first, and slide 8 corrected: the HUID check is the shop's own register, not simulated (BIS
+  CARE stays the official check), and the demo shows the OTP on screen (no SMS gateway). PDF exported from Keynote,
+  every page checked. deck/README.md's export command now picks the deck by name, since documents[0] is whichever
+  presentation is in front.

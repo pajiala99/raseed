@@ -3,6 +3,13 @@
 For a teammate, or a new Claude session, picking this up. Read this first, then `README.md` (what Raseed does and
 every measured number) and `docs/MODEL_CARD.md` (the display reader).
 
+Done 13 Dec, 19:40 (Mac): the round-2 deck is rebuilt after a jury-style review of the 12 Dec deck, taking its order
+and its narrower claims but not its copy; the slide list is in `deck/README.md`. Every claim in it was checked against
+the app and the live demo (which serves `main` byte for byte), and two were corrected on slide 8: the HUID check is
+not simulated (it is the shop's own register; the official check is BIS CARE), and the demo shows the OTP on screen
+because it has no SMS gateway yet. The PDF was exported from Keynote at 12:13 and every page looked at. The 12 Dec
+deck is in git at 32030c8. Pushed at Hardik's go-ahead, so SUBMISSION's deck link now gives this deck.
+
 Done 13 Dec, 06:42 (Mac): the round-2 deck's PDF is exported from Keynote again, from the .pptx as pushed on 12 Dec
 (21:51, slides 5 to 7 made lighter). Every page was looked at in the real fonts: nothing runs over, so
 `build_deck.js` and the .pptx are unchanged. SUBMISSION's deck link now gives the 12 Dec content.
@@ -735,7 +742,7 @@ For a Claude session:
 1. When photos are in `data/real/`:
    - run `.venv/bin/python model/bench.py && .venv/bin/python model/report.py`;
    - update `docs/MODEL_CARD.md` ("Not yet measured");
-   - update deck slide 7 (`deck/round2/build_deck.js`, the "Not yet measured" box), rebuild the deck, re-export the
+   - update deck slide 6 (`deck/round2/build_deck.js`, the "Not yet measured" line), rebuild the deck, re-export the
      PDF (the commands are in `deck/README.md`; look at every page after);
    - update the real-photo line in `submission/SUBMISSION.md`;
    - push, then deploy (Render: Manual Deploy, "Deploy latest commit").
