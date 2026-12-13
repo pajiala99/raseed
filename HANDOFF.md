@@ -70,7 +70,7 @@ shows what else the XRF report said. 211 tests pass; sw v57. Deck slides 7 and 8
 PLAN.md's 8 Dec entry has the details. Not committed, pushed or deployed.
 
 Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
-- Left before 13 Dec, in "Next steps, in order": the team sends the voice-review sheets (2), records the demo video
+- Left before 13 Dec, in "Next steps, in order": the team records the demo video
   (4), fills in the submission form (5) and tests on a real Android phone (6); a Claude session applies the voice
   corrections and any real-photo numbers when they come ("For a Claude session", 1 and 2).
 - Deployed 6 Dec, afternoon: the live demo runs 0ee2617 (sw v48). Checked: `/app/sw.js` v48, `/api/health`
@@ -85,8 +85,9 @@ Where the Mac session stopped (6 Dec, afternoon). Nothing is claimed.
   scale's and the purity meter's readings look like, framing, saving. Linked from `/collect/`.
 - Hardik is trying to get a shop's purity-meter readings; photos may come in any day: "For a Claude session", step 1.
 - Read-aloud languages: done. Hardik said on 7 Dec that native speakers of each language have tested it, so no review
-  step is left, and no corrections were passed on. The sheets stay in `docs/voice-review/` (one per language, every
-  spoken line numbered beside the English).
+  step is left, and no corrections were passed on. The sheets (one per language, every spoken line numbered
+  beside the English) were removed on 13 Dec as no longer needed; `git checkout d161b9f -- docs/voice-review` brings
+  them back, with `make.mjs` to regenerate them from `voice.js`.
 - Deck: content updated 12 Dec on the Windows laptop (the 39 real XRF photos and the harder ones, six Indian
   languages and English, 258 tests, the XRF report point, all three screens in the 10-11 Dec look); the PDF waits
   for the Mac's Keynote export (top of this file). `deck/README.md` says how. `deck/round1/` stays untouched.
@@ -145,8 +146,8 @@ release, receipt codes kept whole) at 00:25. The list of what the v27 demo got
   overflows, so `scrollWidth - innerWidth` reports 0 even when something is cut off.
 
 Claimed now:
-- Windows laptop: (12 Dec, 19:31) nothing claimed. The deck's content is pushed (top of this file); its PDF export is
-  the Mac's. Everything else is pushed and deployed (1f8c3c3, sw v97, 11 Dec 22:38 IST); what changed is under
+- Windows laptop: (13 Dec, 19:44) nothing claimed. At Daksh's request, removed what GitHub didn't need: the four
+  deck images the 13 Dec build doesn't use and `docs/voice-review/` (PLAN, 13 Dec, 19:44). Everything else is pushed and deployed (1f8c3c3, sw v97, 11 Dec 22:38 IST); what changed is under
   "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
 - Mac: (13 Dec, 06:44) nothing claimed. The deck's PDF is exported and pushed (top of this file).
 
@@ -701,7 +702,7 @@ For Hardik and the team (a session can't do these):
      don't replace each other in one folder (live since 6 Dec).
 2. Done 7 Dec: native speakers of each language have tested the read-aloud (Hardik). Also fixed 7 Dec: the answer to
    "Which rate?" no longer says "published at" the time the server read the rate; it names the IBJA session and its
-   date only. The voice-review sheets are regenerated (line 31).
+   date only. The voice-review sheets were regenerated then (removed 13 Dec; see "Read-aloud languages").
 3. Done 6 Dec: the round-2 deck PDF is exported from Keynote again, in Avenir Next Condensed and Helvetica Neue
    (Keynote Creator Studio, through JavaScript for Automation; `deck/README.md` has the commands).
 4. Record the demo video from `submission/demo_video_script.md` (updated 9 Dec: the owner's segment shows Melt

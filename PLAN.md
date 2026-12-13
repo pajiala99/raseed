@@ -1212,3 +1212,9 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   CARE stays the official check), and the demo shows the OTP on screen (no SMS gateway). PDF exported from Keynote,
   every page checked. deck/README.md's export command now picks the deck by name, since documents[0] is whichever
   presentation is in front.
+- 13 Dec, 19:44, Windows (Claude): at Daksh's "remove everything that's not needed on GitHub", removed the four deck
+  images the 13 Dec build doesn't use (orig-4.jpg, orig-6.jpg, photo_touchstone.jpg, today.png) and
+  docs/voice-review/ (the review is done, nothing linked to it, the lines live in voice.js). Kept, though nothing at
+  run time reads it: raseed/ui/app/model/reader.onnx, the full-size model quantize.py makes the phone's 8-bit one
+  from. Every other tracked file is used by the app, the tests, the measurements, the deck or the docs; GitHub has
+  only main. git checkout d161b9f -- <path> brings any of it back. The deck still builds; 255 tests pass.

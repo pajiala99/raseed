@@ -121,11 +121,12 @@ or "30 days". The 12 Dec deck is in git at 32030c8.
 8. The live tamper test as the close (`check.png`), what is built and what is simulated, the 10-shop pilot's pass
    marks and the ask.
 
-Every claim was checked against the app and the live demo on 13 Dec. Two were corrected on slide 8: the HUID check
-is not simulated (it is the shop's own register; the official check is BIS CARE), and the demo shows the OTP on
-screen, since it has no SMS gateway yet. `orig-4.jpg`, `photo_touchstone.jpg` and `today.png` stay in `assets/`,
-unused. `stack()` now takes a point's line count as a third item where Keynote's render showed it, since its guess
-runs a line long near a line's end. The PDF is exported from Keynote and every page looked at.
+Every claim was checked against the app and the live demo on 13 Dec. Two were corrected on slide 8: the HUID check is
+not simulated (it is the shop's own register; the official check is BIS CARE), and the demo shows the OTP on screen,
+since it has no SMS gateway yet. `orig-4.jpg`, `orig-6.jpg`, `photo_touchstone.jpg` and `today.png`, unused, were
+removed on 13 Dec (`git checkout d161b9f -- deck/round2/assets/<name>` brings one back). `stack()` now takes a point's
+line count as a third item where Keynote's render showed it, since its guess runs a line long near a line's end. The
+PDF is exported from Keynote and every page looked at.
 
 Rebuild with `NODE_PATH=<node_modules with pptxgenjs> node deck/round2/build_deck.js`. The .pptx uses Avenir Next
 Condensed and Helvetica Neue, as in round 1. Since 6 Dec the PDF is exported from Keynote again, in those fonts (how:
@@ -139,7 +140,7 @@ The screens:
   Both were retaken from the live demo on 12 Dec, in the 10-11 Dec look (on Windows, set
   `CHROME="C:/Program Files/Google/Chrome/Application/chrome.exe"`). The jury test taps the payout's second digit,
   or the next one if a stroke can't change it (an 8 can't take one). `today.png`, the Today page that slide 5 showed
-  until 7 Dec, stays in `assets/`.
+  until 7 Dec, was removed on 13 Dec.
 - `counter.png` (slide 3, the bill) needs an exchange made on the counter app, so it is taken by hand on a local
   server (`/app/` in a 375 px wide window, at 2x), never on the live demo. Check that its figures add up. Since 12 Dec
   it is the README's `docs/screens/counter.png`, taken 11 Dec the same way (Chrome emulating 375 x 812 at 2x, enrol
