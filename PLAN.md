@@ -1202,7 +1202,7 @@ pajiala99/raseed + Render account; team names/roles; commit trailer preference (
   in 14 pt, no pilot box. Slide 6: no old-gold line, purity paragraph or "Across shops". Slide 7: shorter tiles, real
   photos and the melt check lined up under them, limits in one box. One text box per point (stack()), since Keynote
   drops paragraph spacing. validate.py passes; the Arial look-alike drawn and checked.
-- 13 Dec, 06:55, Mac (Claude): checked GitHub (CI green on every commit to c0d7ccf) and the live demo (sw v97, every
+- 13 Dec, 06:44, Mac (Claude): checked GitHub (CI green on every commit to c0d7ccf) and the live demo (sw v97, every
   served file is main's, Counter 1 short and Counter 2 within, 5 open alerts; tools/sweep_demo_dates.py clean to 28
   Dec). Exported the round-2 deck's PDF from Keynote from the 12 Dec .pptx; every page fits in the real fonts, so
   build_deck.js and the .pptx are unchanged.

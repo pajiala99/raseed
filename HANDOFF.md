@@ -141,7 +141,7 @@ Claimed now:
 - Windows laptop: (12 Dec, 19:31) nothing claimed. The deck's content is pushed (top of this file); its PDF export is
   the Mac's. Everything else is pushed and deployed (1f8c3c3, sw v97, 11 Dec 22:38 IST); what changed is under
   "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
-- Mac: (13 Dec, 06:55) nothing claimed. The deck's PDF is exported and pushed (top of this file).
+- Mac: (13 Dec, 06:44) nothing claimed. The deck's PDF is exported and pushed (top of this file).
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
 - 11 Dec, evening: the jeweller's XRF reports as WhatsApp delivered them. The team couldn't get photos of scales or
