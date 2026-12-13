@@ -145,7 +145,8 @@ Claimed now:
 - Windows laptop: (12 Dec, 19:31) nothing claimed. The deck's content is pushed (top of this file); its PDF export is
   the Mac's. Everything else is pushed and deployed (1f8c3c3, sw v97, 11 Dec 22:38 IST); what changed is under
   "From the Windows laptop, 10 Dec", which runs on through 11 Dec.
-- Mac: (10 Dec, 04:00) nothing claimed. Its session stopped at its usage limit; see "Handover from the Mac".
+- Mac: (13 Dec, 06:50) claims the round-2 deck (`deck/round2/build_deck.js`, the .pptx and the PDF) for the
+  Keynote check and the PDF export asked for at the top of this file.
 
 From the Windows laptop, 10 Dec (the Mac has stopped; whoever deploys next, read this):
 - 11 Dec, evening: the jeweller's XRF reports as WhatsApp delivered them. The team couldn't get photos of scales or
