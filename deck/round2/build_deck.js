@@ -17,7 +17,7 @@
 // With DECK_FONTS=arial it writes a look-alike copy in Arial Narrow and Arial (Arial has Helvetica's widths) to
 // DECK_OUT, for a machine without the Mac fonts; the deck itself is always written in the Mac fonts.
 // Keynote's import: whole-point sizes only, no highlights, no native charts, one text box per point (it drops the
-// space after a paragraph). Export: see deck/README.md.
+// space after a paragraph). Export the PDF from Keynote, at Best image quality.
 const path = require("path");
 const fs = require("fs");
 const pptxgen = require("pptxgenjs");

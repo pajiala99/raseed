@@ -1,9 +1,9 @@
 // Retakes two of the deck's screens from the live demo with headless Chrome, over its DevTools protocol:
-//   melt.png   the owner's melt page (slide 5, since 7 Dec; it was the Today page, today.png), in the window the
+//   melt.png   the owner's melt page (slide 5), in the window the
 //              round-2 deck was first made with: 1280 x 940 at 1.25x
-//   check.png  the jury test after one pen stroke on the payout, and the checker's verdict (slide 3), at 2x
+//   check.png  the jury test after one pen stroke on the payout, and the checker's verdict (slide 8), at 2x
 // Both pages only read the demo: nothing is signed, sent or stored. counter.png needs an exchange made on the
-// counter app, so it is taken by hand from a local run (deck/README.md). Run:
+// counter app, so it is taken by hand from a local run. Run:
 //   node deck/round2/shots.mjs [base URL] [melt] [check]   (default: the live demo, both; Node 22 or later)
 import { spawn } from "node:child_process";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
