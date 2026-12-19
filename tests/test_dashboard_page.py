@@ -198,9 +198,9 @@ def test_a_receipt_says_whether_the_bill_was_read_aloud_as_it_records_it():
     assert ': agreedText(p.conf)],' in PAGE and "In person, after the breakdown was read aloud.\"" not in PAGE
 
 
-def test_reviewed_link_on_today_opens_the_reviewed_alerts_first():
-    """19 Dec, "reviewed should be above open here after we click this reviewed": Today's "Reviewed (n)" link opens
-    #/alerts/reviewed, where the reviewed alerts come before the open ones; any other way in keeps the open ones first."""
-    assert 'href="${D.reviewed?.length ? "#/alerts/reviewed" : "#/alerts"}"' in PAGE
-    assert 'if (page === "alerts") return alerts(arg === "reviewed");' in PAGE
-    assert "${reviewedFirst ? reviewed + open : open + reviewed}" in PAGE
+def test_the_alerts_page_puts_the_reviewed_alerts_above_the_open_ones():
+    """19 Dec, "reviewed should be above open": the Alerts page lists the reviewed alerts first, then the open ones,
+    whichever way the owner came in."""
+    page = PAGE[PAGE.index("function alerts() {"):PAGE.index("function huid()")]
+    assert page.index("${reviewed}") < page.index("${open}") and "reviewedFirst" not in PAGE
+    assert '<a class="aside elink" href="#/alerts">' in PAGE and "#/alerts/reviewed" not in PAGE
