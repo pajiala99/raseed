@@ -47,7 +47,7 @@ def test_text_from_a_phone_never_becomes_a_formula_in_the_spreadsheet():
 def test_the_alerts_page_lists_reviewed_alerts_with_the_note():
     """'Mark reviewed' said the note was kept with the alert, but a reviewed alert was on no page; and when the server
     refused (a note too long, an alert reviewed meanwhile in another tab) the button did nothing (4 Dec and before)."""
-    page = PAGE[PAGE.index("function alerts()"):PAGE.index("function huid()")]
+    page = PAGE[PAGE.index("function alerts("):PAGE.index("function huid()")]
     assert "D.reviewed" in page and "done.map(reviewedRow)" in page
     resolve = PAGE[PAGE.index("function bindResolve()"):PAGE.index("const stat = ")]
     assert "if (r?.ok) {" in resolve and 'await refused(r, "mark it reviewed")' in resolve
@@ -124,7 +124,7 @@ def test_a_receipt_or_the_measurements_say_so_when_the_server_cannot_be_reached(
     (4 Dec and before). Each now says what failed, with Try again, and leaves alone a page the owner moved on to."""
     cut = lambda start, end: PAGE[PAGE.index(start):PAGE.index(end)]  # noqa: E731
     js = (LOAD_HARNESS + 'let M = null; const location = { hash: "" }; const esc = (s) => String(s ?? "");\n'
-          + cut("function unreachable(", "async function load()") + cut("async function receipt(id)", "function alerts()")
+          + cut("function unreachable(", "async function load()") + cut("async function receipt(id)", "function alerts(")
           + cut("async function results()", "function about()") + r"""
 (async () => {
   const out = {}, view = () => $("#view").innerHTML;
@@ -169,9 +169,9 @@ def test_settings_no_longer_shows_the_demo_server_card():
 
 
 def test_today_greets_the_shop_and_the_demo_note_moved_to_settings():
-    """19 Dec: Today greets the shop by the time of day in India and lists the things that need your attention; the
+    """19 Dec: Today greets the jeweller by the time of day in India and lists the things that need your attention; the
     'This demo has been changed' note moved from the top of Today into Settings, beside Reset the demo shop."""
-    assert "<h1>${greeting()}, ${esc(D.shop.name)}</h1>" in PAGE and 'timeZone: "Asia/Kolkata" }).format(new Date())' in PAGE
+    assert "<h1>${greeting()}, Jeweller</h1>" in PAGE and 'timeZone: "Asia/Kolkata" }).format(new Date())' in PAGE
     assert 'your attention` : "Nothing needs your attention"' in PAGE and not re.search(r"needs? you\b", PAGE)
     assert PAGE.count("This demo has been changed:") == 1 and 'id="resetNow"' not in PAGE
     assert PAGE.index("function settings() {") < PAGE.index("This demo has been changed:") < PAGE.index("async function resetDemo()")
@@ -196,3 +196,11 @@ def test_a_receipt_says_whether_the_bill_was_read_aloud_as_it_records_it():
                    "In person. The breakdown wasn't read aloud.",
                    "By OTP, after the breakdown was read aloud in English."]
     assert ': agreedText(p.conf)],' in PAGE and "In person, after the breakdown was read aloud.\"" not in PAGE
+
+
+def test_reviewed_link_on_today_opens_the_reviewed_alerts_first():
+    """19 Dec, "reviewed should be above open here after we click this reviewed": Today's "Reviewed (n)" link opens
+    #/alerts/reviewed, where the reviewed alerts come before the open ones; any other way in keeps the open ones first."""
+    assert 'href="${D.reviewed?.length ? "#/alerts/reviewed" : "#/alerts"}"' in PAGE
+    assert 'if (page === "alerts") return alerts(arg === "reviewed");' in PAGE
+    assert "${reviewedFirst ? reviewed + open : open + reviewed}" in PAGE

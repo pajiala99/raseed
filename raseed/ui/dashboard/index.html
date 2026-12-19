@@ -270,6 +270,7 @@ function route() {
   document.title = `${TITLES[page] || TITLES[tab] || "Today"} - Raseed`;
   window.scrollTo(0, 0);
   if (page === "receipts" && arg) return receipt(decodeURIComponent(arg));
+  if (page === "alerts") return alerts(arg === "reviewed");
   (PAGES[page] || today)();
   if (page === "phones") $("#phonesCard")?.scrollIntoView();
 }
@@ -339,7 +340,7 @@ const paidOf = (r) => r.payload?.settle === "melt" && SETTLED()[r.id] != null ? 
 // a receipt on Today: the piece and what it was bought for, then the counter and when
 const latestRow = (r) => `<a class="lrow" href="#/receipts/${encodeURIComponent(r.id)}"><span class="p">${esc(r.item)}, ${K.grams(r.net_mg)} g${flag(r)}</span>
   <span class="a">${rs(paidOf(r))}</span><span class="c">${esc(r.staff)}</span><span class="w">${when(r.ts)}</span></a>`;
-// The owner's view greets the shop by the time of day in India, so it reads as the jeweller's own page (19 Dec)
+// The owner's view greets the jeweller by the time of day in India, so it reads as the jeweller's own page (19 Dec)
 function greeting() {
   const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
   return h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : "Good evening";
@@ -351,12 +352,12 @@ function today() {
   $("#view").innerHTML = `
     ${dismissed ? "" : `<div class="guide slim" id="guide"><p><b>New here?</b> Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. <a href="#/about">What the words here mean</a></p>
       <div class="paths"><a class="btn primary small" href="/app/" target="_blank" rel="noopener">Make an exchange</a><button class="btn link" id="dismiss">Dismiss</button></div></div>`}
-    <div class="pagehead"><div><h1>${greeting()}, ${esc(D.shop.name)}</h1><p>${day}</p></div>
+    <div class="pagehead"><div><h1>${greeting()}, Jeweller</h1><p>${day}</p></div>
       <div class="acts rateboard" title="${esc(D.rate.src)}, ${when(D.rate.at)}"><small>24K gold today</small><b>Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b><small>a gram${D.rate.live ? "" : ", sample rate"}</small></div></div>
     <p class="dayline">${n ? `${n} exchange${n === 1 ? "" : "s"} so far, buying ${rs(s.today.payout_paise)} of old gold.` : "No exchanges yet today."}</p>
     <p class="lede">${w.n ? `Melting loss this week averages <b${over ? ' class="over"' : ""}>${K.pct(w.avg_cut_bp)}%</b>, ${over ? "above" : "within"} your posted ${K.pct(w.policy_bp)}%.` : "No exchanges in the last 7 days."}</p>
     <div class="todaygrid">
-      <div class="worklist"><div class="wh"><h2>${open ? `${open} thing${open === 1 ? "" : "s"} need${open === 1 ? "s" : ""} your attention` : "Nothing needs your attention"}</h2><a class="aside elink" href="#/alerts">${D.reviewed?.length ? `Reviewed (${D.reviewed.length})` : "All alerts"}</a></div>
+      <div class="worklist"><div class="wh"><h2>${open ? `${open} thing${open === 1 ? "" : "s"} need${open === 1 ? "s" : ""} your attention` : "Nothing needs your attention"}</h2><a class="aside elink" href="${D.reviewed?.length ? "#/alerts/reviewed" : "#/alerts"}">${D.reviewed?.length ? `Reviewed (${D.reviewed.length})` : "All alerts"}</a></div>
         ${D.alerts.map(needRow).join("") || `<div class="state"><b>All clear</b><p>Every synced receipt passed the checks.</p></div>`}</div>
       <div class="worklist"><div class="wh"><h2>Latest receipts</h2><a class="aside elink" href="#/receipts">All receipts</a></div>
         ${D.receipts.slice(0, 5).map(latestRow).join("") || `<div class="state"><b>No receipts yet</b><p>Make an exchange on the counter app. It shows here once the phone syncs.</p></div>`}</div>
@@ -631,13 +632,15 @@ function meltPage() {
 }
 
 // ---------------------------------------------------------------- alerts, HUIDs, phones, policy
-function alerts() {
+// Alerts: the open ones first, or the reviewed ones first when the owner came from Today's "Reviewed (n)" link (19 Dec)
+function alerts(reviewedFirst = false) {
   const done = D.reviewed || [];
-  $("#view").innerHTML = `<div class="pagehead"><div><h1>Alerts</h1><p>Checks run on every receipt a phone syncs. Look into each one, then mark it reviewed with a note.</p></div></div>
-    <div class="worklist"><div class="wh"><h2>Open</h2><span class="aside">${D.alerts.length} open</span></div>
-      ${D.alerts.map((a) => alertRow(a)).join("") || `<div class="state"><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}</div>
-    <div class="worklist"><div class="wh"><h2>Reviewed</h2><span class="aside">${done.length >= 20 ? "the latest 20" : done.length ? `${done.length} reviewed` : ""}</span></div>
+  const open = `<div class="worklist"><div class="wh"><h2>Open</h2><span class="aside">${D.alerts.length} open</span></div>
+      ${D.alerts.map((a) => alertRow(a)).join("") || `<div class="state"><b>Nothing open</b><p>Every synced receipt passed the checks.</p></div>`}</div>`;
+  const reviewed = `<div class="worklist"><div class="wh"><h2>Reviewed</h2><span class="aside">${done.length >= 20 ? "the latest 20" : done.length ? `${done.length} reviewed` : ""}</span></div>
       ${done.map(reviewedRow).join("") || `<div class="state"><b>Nothing reviewed yet</b><p>An alert you mark reviewed moves here, with your note.</p></div>`}</div>`;
+  $("#view").innerHTML = `<div class="pagehead"><div><h1>Alerts</h1><p>Checks run on every receipt a phone syncs. Look into each one, then mark it reviewed with a note.</p></div></div>
+    ${reviewedFirst ? reviewed + open : open + reviewed}`;
   bindResolve();
 }
 function huid() {
