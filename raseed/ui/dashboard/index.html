@@ -126,6 +126,7 @@ details.how summary{font-size:14px}
 @media (max-width:1210px){.shell{grid-template-columns:1fr}aside.side{position:static;height:auto;margin:10px 10px 0;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px;padding:12px 14px}.side .brand{padding:0}.side .shopline{display:none}.side .sideacts{flex-direction:row;margin:0}.side .runbtn{width:auto}.sidenav{flex-direction:row;flex-wrap:wrap}.sidefoot{display:none}.footnav{display:flex}.sidenav a,.sidefoot a{white-space:nowrap}.cgrid,.two{grid-template-columns:1fr}}
 @media (max-width:400px){.side .runbtn .ico{display:none}}
 @media (max-width:760px){.pagehead .acts{flex-wrap:wrap;flex:initial}.mline{grid-template-columns:72px minmax(0,1fr) 84px}.mtext{margin-left:0}.mscale{grid-template-columns:0 1fr auto 1fr 0;gap:0 8px}.container{padding:24px 16px 48px}.appfoot{padding:16px 16px 24px}
+@media (max-width:760px){.wrow{grid-template-columns:minmax(0,1fr);gap:10px}.wrow > .row{flex-wrap:wrap;justify-content:flex-start}.wh .aside{white-space:nowrap}}   /* on a phone: an alert's buttons go under its text, and a list's link stays on one line (19 Dec) */
   .side .sideacts{gap:6px}.side .runbtn{height:36px;padding:0 13px;font-size:14px;gap:6px}.sidenav a{padding:6px 10px;gap:8px;font-size:14px}
   /* two even summary boxes a row: a long figure (7112.804 g) pushed the pair into a 360 px phone's right margin,
      and past the edge of a desktop window that narrow (9 Dec) */
@@ -338,28 +339,30 @@ const paidOf = (r) => r.payload?.settle === "melt" && SETTLED()[r.id] != null ? 
 // a receipt on Today: the piece and what it was bought for, then the counter and when
 const latestRow = (r) => `<a class="lrow" href="#/receipts/${encodeURIComponent(r.id)}"><span class="p">${esc(r.item)}, ${K.grams(r.net_mg)} g${flag(r)}</span>
   <span class="a">${rs(paidOf(r))}</span><span class="c">${esc(r.staff)}</span><span class="w">${when(r.ts)}</span></a>`;
+// The owner's view greets the shop by the time of day in India, so it reads as the jeweller's own page (19 Dec)
+function greeting() {
+  const h = Number(new Intl.DateTimeFormat("en-GB", { hour: "numeric", hourCycle: "h23", timeZone: "Asia/Kolkata" }).format(new Date()));
+  return h >= 5 && h < 12 ? "Good morning" : h >= 12 && h < 17 ? "Good afternoon" : "Good evening";
+}
 function today() {
   const s = D.summary, w = s.week, n = s.today.n, over = w.avg_cut_bp > w.policy_bp, open = D.alerts.length,
     dismissed = (() => { try { return localStorage.getItem("raseed-guide") === "off"; } catch { return false; } })();
   const day = new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long", timeZone: "Asia/Kolkata" });
   $("#view").innerHTML = `
-    ${D.demo_changes?.length ? `<div class="guide slim" id="changed"><p><b>This demo has been changed:</b> ${esc(D.demo_changes.join(", "))}, by you or an earlier visitor.</p>
-      <div class="paths"><button class="btn primary small" id="resetNow">Reset the demo shop</button></div></div>` : ""}
     ${dismissed ? "" : `<div class="guide slim" id="guide"><p><b>New here?</b> Make an exchange on the counter app, then change a digit on its printout and watch the checker catch it. <a href="#/about">What the words here mean</a></p>
       <div class="paths"><a class="btn primary small" href="/app/" target="_blank" rel="noopener">Make an exchange</a><button class="btn link" id="dismiss">Dismiss</button></div></div>`}
-    <div class="pagehead"><div><h1>Today</h1><p>${day}</p></div>
+    <div class="pagehead"><div><h1>${greeting()}, ${esc(D.shop.name)}</h1><p>${day}</p></div>
       <div class="acts rateboard" title="${esc(D.rate.src)}, ${when(D.rate.at)}"><small>24K gold today</small><b>Rs ${(D.rate.g24_paise / 100).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b><small>a gram${D.rate.live ? "" : ", sample rate"}</small></div></div>
     <p class="dayline">${n ? `${n} exchange${n === 1 ? "" : "s"} so far, buying ${rs(s.today.payout_paise)} of old gold.` : "No exchanges yet today."}</p>
     <p class="lede">${w.n ? `Melting loss this week averages <b${over ? ' class="over"' : ""}>${K.pct(w.avg_cut_bp)}%</b>, ${over ? "above" : "within"} your posted ${K.pct(w.policy_bp)}%.` : "No exchanges in the last 7 days."}</p>
     <div class="todaygrid">
-      <div class="worklist"><div class="wh"><h2>${open ? `${open} thing${open === 1 ? "" : "s"} need${open === 1 ? "s" : ""} you` : "Nothing needs you"}</h2><a class="aside elink" href="#/alerts">${D.reviewed?.length ? `Reviewed (${D.reviewed.length})` : "All alerts"}</a></div>
+      <div class="worklist"><div class="wh"><h2>${open ? `${open} thing${open === 1 ? "" : "s"} need${open === 1 ? "s" : ""} your attention` : "Nothing needs your attention"}</h2><a class="aside elink" href="#/alerts">${D.reviewed?.length ? `Reviewed (${D.reviewed.length})` : "All alerts"}</a></div>
         ${D.alerts.map(needRow).join("") || `<div class="state"><b>All clear</b><p>Every synced receipt passed the checks.</p></div>`}</div>
       <div class="worklist"><div class="wh"><h2>Latest receipts</h2><a class="aside elink" href="#/receipts">All receipts</a></div>
         ${D.receipts.slice(0, 5).map(latestRow).join("") || `<div class="state"><b>No receipts yet</b><p>Make an exchange on the counter app. It shows here once the phone syncs.</p></div>`}</div>
     </div>`;
   bindResolve();
   const dm = $("#dismiss"); if (dm) dm.onclick = () => { try { localStorage.setItem("raseed-guide", "off"); } catch {} $("#guide").remove(); };
-  const rn = $("#resetNow"); if (rn) rn.onclick = resetDemo;
 }
 
 // ---------------------------------------------------------------- receipts
@@ -648,23 +651,8 @@ function huid() {
       <span class="cell num">${K.grams(h.net_mg)} g</span><span class="cell">${count(h.huid) > 1 ? `<span class="status bad">Seen ${count(h.huid) === 2 ? "twice" : `${count(h.huid)} times`}</span>` : `<span class="status ok">First time</span>`}</span>
       <span class="cell">${esc(h.staff || "")}</span><span class="cell tnum">${when(h.ts)}</span></a>`).join("")}</div>`;
 }
-// The demo server (11 Dec): how long it has been awake, and the visits that keep Render's free instance from sleeping,
-// from /api/health. The count starts again whenever the server starts: a deploy, or Render waking it.
-const upFor = (s) => s < 60 ? "under a minute" : s < 3600 ? `${Math.floor(s / 60)} min` : s < 86400 ? `${Math.floor(s / 3600)} h ${Math.floor(s % 3600 / 60)} min`
-  : `${Math.floor(s / 86400)} ${s < 172800 ? "day" : "days"} ${Math.floor(s % 86400 / 3600)} h`;
-const istWhen = (s) => when(new Date((s + 19800) * 1000).toISOString());   // seconds since 1970 -> "11 Dec, 13:55", IST
-function awakeText(h) {
-  const w = h.stay_awake || {}, v = w.visits || { self: 0, github: 0 }, n = v.self + v.github, every = w.every_s || 300;
-  const up = `Awake for ${upFor(h.up_for_s)}, since ${istWhen(h.up_since)}.`;
-  if (!w.on) return [up, "Not kept awake: only the live demo, on Render's free plan, needs that."];
-  const mins = every < 90 ? `${every} seconds` : `${Math.round(every / 60)} minutes`;
-  return [up, (n ? `Kept awake by ${n} ${n === 1 ? "visit" : "visits"} since then: ${v.self || "none"} from the server itself, which visits every ${mins}, and ${v.github || "none"} from GitHub's backup schedule.`
-      : `No keep-awake visits yet: the server visits itself every ${mins}, the first by ${istWhen(h.up_since + every).slice(-5)}, and GitHub visits as a backup.`)
-    + (w.missed ? ` ${w.missed} of the server's own ${w.missed === 1 ? "visit" : "visits"} didn't get through.` : "")
-    + ` The visits go on until ${K.dateText(w.until)}: Render's free plan puts a server to sleep after 15 minutes without one.`];
-}
 // Settings (10 Dec): the posted policy, the counter phones and the demo shop, which were two pages; the demo server's
-// keep-awake count since 11 Dec
+// keep-awake count was here from 11 to 19 Dec
 function settings() {
   const p = D.shop.policy;
   $("#view").innerHTML = `<div class="pagehead"><div><h1>Settings</h1><p>What the shop has promised, and the phones that sign its receipts.</p></div></div>
@@ -678,9 +666,8 @@ function settings() {
     <div><div class="panel side-card"><div class="card-h"><h2>Set by the app</h2></div><div class="card-b"><dl class="kv">
       <dt>Hallmark grade is used when the meter agrees within</dt><dd>${K.pct(p.purity_agree_bp)}%</dd>
       <dt>A rate older than this is flagged as stale</dt><dd>${p.rate_stale_hours} h</dd></dl></div></div>
-      <div class="panel side-card"><div class="card-h"><h2>Demo shop</h2></div><div class="card-b"><p class="muted" style="margin:0 0 12px;font-size:14px">Replace this week's receipts with a fresh simulated week. Phones already set up for the demo set themselves up again.</p>
-        <button class="btn danger" id="reset">Reset the demo shop</button></div></div>
-      <div class="panel side-card"><div class="card-h"><h2>Demo server</h2></div><div class="card-b" id="awake"><p class="muted" style="margin:0;font-size:14px">Asking the server how long it has been awake.</p></div></div></div></div>
+      <div class="panel side-card"><div class="card-h"><h2>Demo shop</h2></div><div class="card-b">${D.demo_changes?.length ? `<p style="margin:0 0 8px;font-size:14px"><b>This demo has been changed:</b> ${esc(D.demo_changes.join(", "))}, by you or an earlier visitor.</p>` : ""}<p class="muted" style="margin:0 0 12px;font-size:14px">Replace this week's receipts with a fresh simulated week. Phones already set up for the demo set themselves up again.</p>
+        <button class="btn danger" id="reset">Reset the demo shop</button></div></div></div></div>
     <div class="worklist" id="phonesCard"><div class="wh"><h2>Counter phones</h2><a class="aside btn small" href="/app/" target="_blank" rel="noopener">${ico("plus")}Set up a phone</a></div>
       <p class="muted" style="margin:0;padding:12px 20px;font-size:14px;border-bottom:1px solid var(--hair)">Each phone signs with its own key, made on the phone. Revoke a lost phone: it can't sign new receipts, and the ones it signed still check out.</p>
       <div class="qrow head pq"><span>Phone</span><span>Key</span><span>Set up</span><span class="num">Receipts</span><span>Last sync</span><span>Status</span><span></span></div>
@@ -702,10 +689,6 @@ function settings() {
     await refused(r, "save the policy");
   };
   $("#reset").onclick = resetDemo;
-  const awake = (html) => { const el = $("#awake"); if (el) el.innerHTML = html; };   // gone if the owner moved on
-  fetch("/api/health").then((r) => r.json()).then((h) => awake(awakeText(h).map((t, i) =>
-    `<p class="${i ? "muted" : ""}" style="margin:${i ? "8px 0 0" : "0"};font-size:14px">${esc(t).replace(/^Kept awake by (\d+ visits?)/, "Kept awake by <b>$1</b>")}</p>`).join("")))
-    .catch(() => awake(`<p class="muted" style="margin:0;font-size:14px">Couldn't reach the server to ask.</p>`));
 }
 async function resetDemo() {
   if (!(await ask({ title: "Reset the demo shop?", text: "This replaces the week of simulated receipts and clears the alerts.", ok: "Reset", danger: true }))) return;
