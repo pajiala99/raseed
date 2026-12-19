@@ -370,7 +370,7 @@ let RF = { show: "all", q: "" };
 function receipts() {
   const all = D.receipts, flagged = all.filter((r) => r.flags.length && r.status !== "disputed").length, held = all.filter((r) => r.status === "disputed").length;
   $("#view").innerHTML = `
-    <div class="pagehead"><div><h1>Receipts</h1><p>Every exchange the counter phones signed. Open one to see what the family was told.</p></div>
+    <div class="pagehead"><div><h1>Receipts</h1><p>Every exchange the counter phones signed. Open one to see what the customer was told.</p></div>
       <div class="acts"><a class="btn" href="#/huid">${ico("tag")}HUID register</a></div></div>
     <div class="filterbar"><div class="seg" role="group" aria-label="Show">${[["all", `All ${all.length}`], ["flagged", `Flagged ${flagged}`], ["held", `Re-test holds ${held}`]].map(([k, l]) => `<button data-show="${k}" aria-pressed="${RF.show === k}">${l}</button>`).join("")}</div>
       <input class="inp grow" id="fq" placeholder="Search piece, counter, HUID or receipt code" value="${esc(RF.q)}" aria-label="Search receipts">
