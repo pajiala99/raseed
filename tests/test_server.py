@@ -9,12 +9,12 @@ os.environ.setdefault("RASEED_DB", os.path.join(tempfile.mkdtemp(), "test.db"))
 
 from raseed.server import app, health, lifespan, stay_awake_plan  # noqa: E402
 
-RENDER = {"RENDER_EXTERNAL_URL": "https://raseed-dfym.onrender.com/"}
+RENDER = {"RENDER_EXTERNAL_URL": "https://raseed.example.com/"}
 
 
 def test_stays_awake_on_render_until_after_the_finale():
     url, until = stay_awake_plan(RENDER, today=date(2026, 12, 1))
-    assert url == "https://raseed-dfym.onrender.com/api/health?wake=self"   # counted as the server's own visit
+    assert url == "https://raseed.example.com/api/health?wake=self"   # counted as the server's own visit
     assert until == date(2026, 12, 28)
     assert stay_awake_plan(RENDER, today=date(2026, 12, 28))[0]
 
@@ -66,10 +66,10 @@ def test_a_keep_awake_visit_that_fails_is_counted_as_missed(monkeypatch):
 
     monkeypatch.setattr(server, "_visit", unreachable)
     before = server.WAKE["missed"]
-    assert server._wake_visit("https://raseed-dfym.onrender.com/api/health?wake=self") is False
+    assert server._wake_visit("https://raseed.example.com/api/health?wake=self") is False
     assert server.WAKE["missed"] == before + 1
     monkeypatch.setattr(server, "_visit", lambda url: 200)
-    assert server._wake_visit("https://raseed-dfym.onrender.com/api/health?wake=self") is True
+    assert server._wake_visit("https://raseed.example.com/api/health?wake=self") is True
     assert server.WAKE["missed"] == before + 1
 
 
@@ -213,8 +213,8 @@ def test_a_shared_link_to_the_demo_shows_a_preview():
     tags = dict(re.findall(r'<meta (?:property|name)="((?:og|twitter):[a-z:_]+)" content="([^"]*)">', html))
     assert tags["og:title"] == re.search(r"<title>([^<]*)</title>", html).group(1)
     assert tags["og:description"] == re.search(r'<meta name="description" content="([^"]*)">', html).group(1)
-    assert tags["og:url"] == "https://raseed-dfym.onrender.com/" and tags["twitter:card"] == "summary_large_image"
-    assert tags["og:image"] == "https://raseed-dfym.onrender.com/landing/og.jpg" and tags["og:image:alt"]
+    assert tags["og:url"] == "https://pajiala99.github.io/raseed/" and tags["twitter:card"] == "summary_large_image"
+    assert tags["og:image"] == "https://pajiala99.github.io/raseed/landing/og.jpg" and tags["og:image:alt"]
     status, headers, jpg = _get("/landing/og.jpg", with_body=True)
     assert status == 200 and headers["content-type"] == "image/jpeg" and len(jpg) < 300_000
     i = 2   # the size, from the JPEG's frame header (CI has no imaging library)

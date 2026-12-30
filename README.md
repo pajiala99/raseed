@@ -5,7 +5,7 @@
 **A receipt nobody can quietly change.**
 Built by Team Lightfos for Tech4Bharat 2026 (Theme 2, Jeweltech; problem 2.1, verifying gold value).
 
-**Live demo: <https://raseed-dfym.onrender.com>** (a free server, kept awake until 28 Dec 2026).
+**Live demo: <https://pajiala99.github.io/raseed/>** (on GitHub Pages; it runs in your own browser, with no server to wait for).
 
 When a family exchanges old gold, the weight, purity, rate and deductions are usually said across the counter and
 never written down. Raseed turns each exchange into an itemised receipt that the family hears in their own language
@@ -34,14 +34,15 @@ bill on the counter phone, with the weight read by the model from the scale's di
 
 ## Try it
 
-Open the live demo on a laptop and a phone (the phone needs the HTTPS link for its camera and signing key).
+Open the [live demo](https://pajiala99.github.io/raseed/) on a phone or a laptop. Each browser keeps a demo shop of its own, so check a receipt, and
+see it in the owner's view, in the browser that made it.
 
 | Page | What to do there |
 |---|---|
-| `/app/` | The counter app. Set up the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, then print the receipt or share it to WhatsApp. |
-| `/verify/` | Anyone checks a receipt. In the **Jury test**, tap a printed digit to add a pen stroke, then scan: Valid turns into Altered. |
-| `/dashboard/` | The owner's view: receipts (and a CSV for the shop's books), each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, the melt match, phone keys. **About this demo** explains the jewellers' words it uses. Demo PIN `2468`. |
-| `/instrument/` | A simulated scale, meter or XRF report screen for a laptop, to photograph with the counter app on a real phone. |
+| [`/app/`](https://pajiala99.github.io/raseed/app/) | The counter app. Set up the phone, start an exchange, photograph the scale and meter (or tap **Simulated**), hear the breakdown, confirm with an OTP, then print the receipt or share it to WhatsApp. |
+| [`/verify/`](https://pajiala99.github.io/raseed/verify/) | Anyone checks a receipt. In the **Jury test**, tap a printed digit to add a pen stroke, then scan: Valid turns into Altered. |
+| [`/dashboard/`](https://pajiala99.github.io/raseed/dashboard/) | The owner's view: receipts (and a CSV for the shop's books), each staff member's cuts against the posted policy, repeated HUIDs, missing receipts, the melt match, phone keys. **About this demo** explains the jewellers' words it uses. Demo PIN `2468`. |
+| [`/instrument/`](https://pajiala99.github.io/raseed/instrument/) | A simulated scale, meter or XRF report screen for a laptop, to photograph with the counter app on a real phone. |
 
 ## One exchange
 
@@ -310,7 +311,8 @@ flowchart LR
 
 The signed record holds integers only (milligrams, basis points, paise), in sorted-key JSON with no spaces, so the
 phone (JavaScript) and the server (Python) produce the same bytes. `tests/test_parity.py` signs on the phone side and
-checks the receipt on the server side, and the other way round.
+checks the receipt on the server side, and the other way round. In the live demo the server's part runs in the visitor's
+browser instead ([Deploy](#deploy)).
 
 | File | What it holds |
 |---|---|
@@ -318,11 +320,12 @@ checks the receipt on the server side, and the other way round.
 | `raseed/ui/shared/core.js` | Canonical form, keys and signatures, receipt codes, the printed verify block, homography, the reader |
 | `raseed/ui/verify/`, `dashboard/`, `instrument/`, `landing/` | The other pages |
 | `raseed/server.py`, `store.py`, `receipts.py`, `rates.py`, `seed.py` | API, ledger and checks, signatures (Python side), IBJA rate, demo shop |
+| `raseed/ui/local/`, `tools/build_pages.py` | The server's part again in JavaScript, for the live demo, and the script that builds that site |
 | `model/synth.py`, `train.py`, `quantize.py`, `bench.py`, `screen_test.py`, `melt_sim.py`, `report.py` | Synthetic displays, training, the 8-bit version, the real-photo test, the phone-at-a-laptop test, the melt split on simulated shops, and the script that writes the Measured section |
 | `raseed/ui/shared/bench.js` | The browser measurements: reading displays, catching pen edits on printouts, gallery search |
 | `docs/MODEL_CARD.md` | The display reader in one page: what it reads, training, results, where it goes wrong, and the safeguards |
 | `results/` | Every number in the Measured section |
-| `tests/` | Ledger checks, phone/server parity, the read-aloud in every language |
+| `tests/` | Ledger checks, phone/server parity, the browser's answers against the server's, the read-aloud in every language |
 
 ## Run it
 
@@ -367,18 +370,23 @@ does the naming: take a photo, type what the display shows, and it saves the pho
 
 ## Deploy
 
-Render: New, Blueprint, pick this repository (`render.yaml`). Docker:
+The live demo is on GitHub Pages, which is free and never sleeps but only hands out files. So the pages' `/api/` calls
+are answered in the visitor's browser: `raseed/ui/local/` has the same routes, checks and messages as the Python server
+and keeps the demo shop in that browser. `tests/test_local_server.py` plays the same requests to both and compares every
+answer. `tools/build_pages.py` builds the site, and `.github/workflows/pages.yml` publishes it on every push to `main`
+and every four hours, for the day's IBJA rate. (GitHub pauses a schedule after 60 days without a commit. The app then
+calls its rate stale; **Run workflow** under Actions, pages, starts it again.)
+
+One shop shared by several phones needs the Python server. With Docker, on any host:
 
 ```bash
 docker build -t raseed . && docker run -p 8780:8780 raseed
 ```
 
-The live demo runs this way on Render's free plan. The demo shop reseeds itself when the database is empty, so an
-instance that sleeps and loses its disk comes back with the same demo data. A counter phone that finds the server has
-forgotten its key enrols the same key again and re-sends every receipt it signed, so nothing signed on a phone is lost.
-Until 28 Dec 2026 the server also visits its own public address every five minutes, so the free instance doesn't fall
-asleep while the jury is looking (`STAY_AWAKE_UNTIL` in `raseed/server.py`; `GET /api/health` shows how long it has
-been up and counts the visits that keep it awake, from the server itself and from GitHub's backup schedule).
+Or on Render: New, Blueprint, pick this repository (`render.yaml`). The demo shop reseeds itself when the database is
+empty, so an instance that sleeps and loses its disk comes back with the same demo data. A counter phone that finds the
+server has forgotten its key enrols the same key again and re-sends every receipt it signed, so nothing signed on a
+phone is lost.
 
 ## Limits
 

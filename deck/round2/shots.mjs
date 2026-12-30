@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-const BASE = (process.argv[2] || "https://raseed-dfym.onrender.com").replace(/\/$/, "");
+const BASE = (process.argv[2] || "https://pajiala99.github.io/raseed").replace(/\/$/, "");
 const ONLY = process.argv.slice(3), want = (shot) => !ONLY.length || ONLY.includes(shot);
 const CHROME = process.env.CHROME || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const OUT = path.join(path.dirname(fileURLToPath(import.meta.url)), "assets");

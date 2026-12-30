@@ -62,7 +62,7 @@ log = logging.getLogger("uvicorn.error")
 STAY_AWAKE_UNTIL = "2026-12-28"
 STAY_AWAKE_EVERY_S = 300
 # The keep-awake visits since this server started, counted where they arrive, by who sent them: the server itself
-# ("self", every 5 minutes) and GitHub's backup schedule ("github", .github/workflows/keepalive.yml). "missed" counts
+# ("self", every 5 minutes) and any outside schedule that calls it ("github", as a GitHub workflow did until the finale). "missed" counts
 # the server's own visits that didn't get through. All start again from 0 whenever the server starts (a deploy, or
 # Render waking it), because the free instance keeps no files; up_since says when that was. Shown under Settings.
 WAKE = {"self": 0, "github": 0, "missed": 0, "last": None}
