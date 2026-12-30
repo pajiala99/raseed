@@ -1,0 +1,49 @@
+name: pages
+
+# The live demo, https://pajiala99.github.io/raseed/: files only, no server (tools/build_pages.py says how). Published on
+# every push to main, and every four hours for the day's IBJA gold rate, which the counter app calls stale after six.
+# GitHub pauses a schedule after 60 days without a commit: "Run workflow" on this page of Actions starts it again.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "10 */4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.site.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Install
+        run: pip install -r requirements.txt pytest
+      - name: The browser answers as the server does, and the site is whole
+        run: python -m pytest -q tests/test_local_server.py tests/test_pages_site.py
+      - name: Build
+        run: python tools/build_pages.py _site
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+      - id: site
+        uses: actions/deploy-pages@v5
