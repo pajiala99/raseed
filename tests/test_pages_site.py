@@ -6,6 +6,7 @@ import os
 import re
 import shutil
 import tempfile
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -69,7 +70,7 @@ def test_the_measured_results_and_the_lists_for_crawlers_come_with_it(site):
     assert "https://pajiala99.github.io/raseed/api/metrics.json)" in llms and "{base}" not in llms
 
 
-def test_a_rate_that_cant_be_read_is_never_made_up(monkeypatch):
+def test_a_rate_that_cant_be_read_is_never_made_up_and_a_new_one_is_published(monkeypatch):
     def down(*a, **k):
         raise OSError("no route to host")
     monkeypatch.setattr(pages.rates, "fetch_ibja", down)
@@ -78,6 +79,12 @@ def test_a_rate_that_cant_be_read_is_never_made_up(monkeypatch):
     assert pages.day_rate() == earlier                          # the one already on the site, with its own time
     monkeypatch.setattr(pages.urllib.request, "urlopen", down)
     assert pages.day_rate() == pages.rates.SAMPLE and pages.day_rate()["live"] is False
+    # the hourly run publishes for a new rate or a check three hours old, and leaves the site alone otherwise
+    now = datetime.fromisoformat("2026-12-30T14:00:00+05:30")
+    assert pages.due(RATE, RATE, now) == "" == pages.due(RATE, None, now)
+    assert pages.due(earlier, RATE, now) == "the rate was last checked 5.8 hours ago"
+    evening = {**RATE, "src": "IBJA 999 PM (ibjarates.com)"}
+    assert pages.due(RATE, evening, now) == pages.due(None, evening, now) == "a new rate, IBJA 999 PM (ibjarates.com)"
 
 
 def _written(rate: dict) -> str:

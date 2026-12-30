@@ -7,6 +7,7 @@ sentences that assume a shared server, and writes what the server would have mad
 results, the sitemap and llms.txt. It stops if a page names a file that isn't in the build.
 
     python tools/build_pages.py _site          # .github/workflows/pages.yml runs this
+    python tools/build_pages.py --due          # and, every hour, this: is there a rate worth publishing again for?
 
 To try it here, build into a folder called raseed and serve the folder above it:
 
@@ -16,10 +17,12 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 import shutil
 import sys
 import urllib.request
+from datetime import datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -61,10 +64,27 @@ WORDS = {
 }
 
 
+def site_rate() -> dict:
+    return json.load(urllib.request.urlopen(f"{SITE}/api/rate.json", timeout=10))
+
+
+def due(site: dict | None, ibja: dict | None, now: datetime) -> str:
+    """Why the site should be published again for its rate, or "" when the rate on it can stand. The counter app calls a
+    rate stale six hours after it was last checked, and GitHub starts scheduled runs late and drops many (one asked for
+    every five minutes ran 3 to 6 times a day in late December 2026). So it is asked every hour, and publishes for a new
+    rate or a check three hours old."""
+    if not ibja:
+        return ""   # IBJA's page can't be read: nothing newer to say
+    if not site or (site["g24_paise"], site["src"]) != (ibja["g24_paise"], ibja["src"]):
+        return f"a new rate, {ibja['src']}"
+    hours = (now - datetime.fromisoformat(site["at"])).total_seconds() / 3600
+    return f"the rate was last checked {hours:.1f} hours ago" if hours >= 3 else ""
+
+
 def day_rate() -> dict:
     """IBJA's rate now. When their page can't be read, the rate already on the site, with its own time; before there is
     one, the sample that says it is a sample."""
-    for where, read in (("ibjarates.com", rates.fetch_ibja), ("the live site", lambda: json.load(urllib.request.urlopen(f"{SITE}/api/rate.json", timeout=10)))):
+    for where, read in (("ibjarates.com", rates.fetch_ibja), ("the live site", site_rate)):
         try:
             rate = read()
             print(f"rate from {where}: {rate['src']}, {rate['at']}")
@@ -138,7 +158,22 @@ def build(out: Path, rate: dict) -> Path:
     return out
 
 
+def tried(read) -> dict | None:
+    try:
+        return read()
+    except Exception as e:
+        print(f"not read: {e}")
+        return None
+
+
 if __name__ == "__main__":
+    if sys.argv[1:] == ["--due"]:
+        why = due(tried(site_rate), tried(rates.fetch_ibja), datetime.fromisoformat(rates.store.now()))
+        print(why or "the rate on the site can stand")
+        if os.environ.get("GITHUB_OUTPUT"):
+            with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+                f.write(f"why={why}\n")
+        raise SystemExit
     if len(sys.argv) != 2:
         raise SystemExit(__doc__)
     made = build(Path(sys.argv[1]), day_rate())

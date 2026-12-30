@@ -373,9 +373,10 @@ does the naming: take a photo, type what the display shows, and it saves the pho
 The live demo is on GitHub Pages, which is free and never sleeps but only hands out files. So the pages' `/api/` calls
 are answered in the visitor's browser: `raseed/ui/local/` has the same routes, checks and messages as the Python server
 and keeps the demo shop in that browser. `tests/test_local_server.py` plays the same requests to both and compares every
-answer. `tools/build_pages.py` builds the site, and `.github/workflows/pages.yml` publishes it on every push to `main`
-and every four hours, for the day's IBJA rate. (GitHub pauses a schedule after 60 days without a commit. The app then
-calls its rate stale; **Run workflow** under Actions, pages, starts it again.)
+answer. `tools/build_pages.py` builds the site, and `.github/workflows/pages.yml` publishes it on every push to `main`,
+and between pushes when IBJA has a new rate or the last check is three hours old. (It asks every hour, because GitHub
+starts scheduled runs late and drops some. GitHub also switches the workflow off after 60 days with no activity in the
+repository; the app then calls its rate stale, and **Enable workflow** under Actions, pages, switches it back on.)
 
 One shop shared by several phones needs the Python server. With Docker, on any host:
 
